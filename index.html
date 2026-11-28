@@ -221,9 +221,11 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <h2>Pets</h2>
           <button class="btn" id="petClose">Close (J)</button>
         </div>
-        <p class="body" style="margin:0">Pets follow you everywhere and give a perk. Some of them fight too. Rarer pets have stronger perks. Equip one at a time.</p>
+        <p class="body" style="margin:0">Pets follow you everywhere and give a perk. Some of them fight too. Rarer pets have stronger perks, and your equipped pet levels up (to 10) as you destroy bots. Equip one at a time.</p>
         <p class="label">Hatch a capsule</p>
         <div id="capGrid" class="sgrid"></div>
+        <p class="label">Fuse</p>
+        <div id="fuseRow" class="btns"></div>
         <p class="label">Your pets <span id="petCount"></span></p>
         <div id="petGrid" class="sgrid"></div>
       </div>
@@ -1160,7 +1162,7 @@ function killEnemy(e){
   mission('kill'); if (isNight) mission('night');
   burst(e.x,e.y,'#ffb347',26,180); burst(e.x,e.y,'#555',10,90); ring(e.x,e.y,'#ffdd88',30*e.sc); spillDebris(e);
   const reward = Math.round(3*e.tier*e.tier*ESIZE[e.size||1].rw * (P.inMech ? ST.scrapMul : 1));
-  S.scrap += reward; S.kills++; killStreak(e); addXp(Math.round((4 + 3*e.tier) * ESIZE[e.size||1].rw)); if ((e.size||1) >= 3) hitStop = Math.max(hitStop, 0.08);
+  S.scrap += reward; S.kills++; killStreak(e); petKill(); addXp(Math.round((4 + 3*e.tier) * ESIZE[e.size||1].rw)); if ((e.size||1) >= 3) hitStop = Math.max(hitStop, 0.08);
   floater(e.x, e.y, '+'+reward+' scrap', '#ffcf3a', 46*e.sc); spillCoins(e.x, e.y, Math.min(12, 3 + (e.size||1)*2 + (e.elite ? 4 : 0)));
   if (e.kind==='rival'){
     note('Rival Mech destroyed! +'+reward+' scrap','#ff8c7a');
@@ -1391,18 +1393,31 @@ var PETS = [null,   // var, not const: stats() can run before this line on load
   {n:'Star Owl',         perk:'open', v:0.06, t:'opens crates {p}% faster'}];
 const CAPS = [{n:'Basic capsule', cost:3000, w:[60,28,10,2,0,0,0,0]}, {n:'Rare capsule', cost:40000, w:[0,20,40,28,10,2,0,0]},
   {n:'Mythic capsule', cost:600000, w:[0,0,0,30,38,22,8,2]}, {n:'Secret capsule', cost:8000000, w:[0,0,0,0,25,40,25,10]}];
-function petMul(t){ return 1 + (t-1)*0.32; }
-const petName = p => TIERS[p.t].r + ' ' + PETS[p.k].n;
-const petPerk = p => PETS[p.k].t.replace('{p}', +(PETS[p.k].v*petMul(p.t)*100).toFixed(1));
+function petMul(t, lv){ return (1 + (t-1)*0.32)*(1 + ((lv||1)-1)*0.06); }   // rarity, then level (up to 10)
+const petName = p => TIERS[p.t].r + ' ' + PETS[p.k].n + ((p.lv||1) > 1 ? ' Lv ' + p.lv : '');
+const petNeed = lv => 20 + lv*lv*15;   // kills to the next level
+const petPerk = p => PETS[p.k].t.replace('{p}', +(PETS[p.k].v*petMul(p.t, p.lv)*100).toFixed(1));
 const petValue = p => Math.round(CAPS[Math.min(3, Math.floor((p.t-1)/2))].cost*0.25*(1 + (p.t-1)%2*0.5));
 function myPet(){ return S.pet && S.pets ? S.pets.find(q => q.id === S.pet) || null : null; }   // a function declaration: stats() calls it before this line runs
 function petApply(st){
-  const p = myPet(); if (!p || typeof PETS === 'undefined') return st; const D = PETS[p.k], v = D.v*petMul(p.t);
+  const p = myPet(); if (!p || typeof PETS === 'undefined') return st; const D = PETS[p.k], v = D.v*petMul(p.t, p.lv);
   if (D.perk === 'scrap') st.scrapMul = (st.scrapMul||1)*(1 + v);
   if (D.perk === 'resist') st.resist = 1 - (1 - (st.resist||0))*(1 - v);
   if (D.perk === 'luck') st.luck = (st.luck||0) + v;
   if (D.perk === 'open') st.openMul = (st.openMul||1)*(1 - Math.min(0.6, v));
   return st;
+}
+function petKill(){
+  const p = myPet(); if (!p || (p.lv||1) >= 10) return; p.xp = (p.xp||0) + 1; p.lv = p.lv || 1;
+  if (p.xp >= petNeed(p.lv)){ p.xp = 0; p.lv++; afterGearChange(); sfx('chime'); if (petPos) ring(petPos.x, petPos.y, TIERS[p.t].c, 40);
+    note(PETS[p.k].n + ' reached level ' + p.lv + '! It now ' + petPerk(p) + '.', TIERS[p.t].c); }
+}
+// fusion: 3 pets of the same kind and rarity become 1 of the next rarity
+function fusePets(k, t){
+  if (t >= NR) return; const same = S.pets.filter(q => q.k === k && q.t === t && q.id !== S.pet).sort((a, b) => (a.lv||1) - (b.lv||1));
+  if (same.length < 3){ sfx('error'); return; } const gone = new Set(same.slice(0, 3).map(q => q.id)); S.pets = S.pets.filter(q => !gone.has(q.id));
+  const p = {id:S.petId++, k, t:t + 1, lv:1, xp:0}; S.pets.push(p); flash(TIERS[t+1].c, 0.45); sfx('fanfare');
+  note('FUSED! 3 ' + TIERS[t].r + ' ' + PETS[k].n + 's became a ' + TIERS[t+1].r + ' one!', TIERS[t+1].c); save(); renderPets();
 }
 function hatch(tier, why){
   const p = {id:S.petId++, k:ri(1, 8), t:tier}; S.pets.push(p); if (!S.pet) S.pet = p.id;
@@ -1419,7 +1434,11 @@ function renderPets(){
     '<button class="btn" data-cap="'+i+'"'+(S.scrap < c.cost ? ' disabled' : '')+'>Hatch '+c.cost.toLocaleString()+'</button></div>').join('');
   const list = S.pets.slice().sort((a, b) => b.t - a.t || a.k - b.k);
   $('petCount').textContent = S.pets.length + ' / 40 · ' + new Set(S.pets.map(p => p.k)).size + ' of 8 kinds';
+  const groups = {}; for (const p of S.pets) if (p.id !== S.pet && p.t < NR){ const g = p.k + ':' + p.t; groups[g] = (groups[g]||0) + 1; }
+  const fuse = Object.entries(groups).filter(([, n]) => n >= 3).map(([g]) => g.split(':').map(Number));
+  $('fuseRow').innerHTML = fuse.length ? fuse.map(([k, t]) => '<button class="btn" data-fuse="'+k+':'+t+'">Fuse 3 '+TIERS[t].r+' '+PETS[k].n+'s → '+TIERS[t+1].r+'</button>').join('') : '<span class="label">Have 3 of the same pet and rarity (not equipped) to fuse them into the next rarity.</span>';
   $('petGrid').innerHTML = list.length ? list.map(p => '<div class="scard'+(S.pet === p.id ? ' on' : '')+'" style="border-color:'+TIERS[p.t].c+'"><b style="color:'+TIERS[p.t].c+'">'+petName(p)+'</b><span class="label">'+petPerk(p)+'</span>'+
+    ((p.lv||1) < 10 ? '<span class="label">Level '+(p.lv||1)+' · '+(p.xp||0)+' / '+petNeed(p.lv||1)+' kills to level up</span>' : '<span class="label">Max level</span>')+
     '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-pet="'+p.id+'" data-act="eq">'+(S.pet === p.id ? 'Unequip' : 'Equip')+'</button><button class="btn" data-pet="'+p.id+'" data-act="rel">Release +'+petValue(p).toLocaleString()+'</button></span></div>').join('')
     : '<p class="body">No pets yet. Hatch a capsule above, or beat a boss or catch a golden bot for a chance at a free one.</p>';
 }
@@ -1433,7 +1452,7 @@ function togglePets(force){
 let petPos = null;
 function petTick(dt){
   const p = myPet(); if (!p){ petPos = null; return; }
-  const D = PETS[p.k], v = D.v*petMul(p.t), big = P.inMech ? mS()/1.45 : 0.6;
+  const D = PETS[p.k], v = D.v*petMul(p.t, p.lv), big = P.inMech ? mS()/1.45 : 0.6;
   const want = {x:P.x - Math.cos(P.face)*30*big + Math.cos(P.face + 1.57)*20*big, y:P.y - Math.sin(P.face)*30*big + Math.sin(P.face + 1.57)*20*big};
   if (!petPos || Math.hypot(petPos.x - P.x, petPos.y - P.y) > 600) petPos = {x:want.x, y:want.y, yaw:P.face, hop:0, fireT:1, walk:0};
   const dx = want.x - petPos.x, dy = want.y - petPos.y, d = Math.hypot(dx, dy), sp = Math.min(d*4, 520);
@@ -1999,6 +2018,7 @@ $('idxClose').addEventListener('click', () => toggleIndex(false));
 $('skinBtn').addEventListener('click', () => toggleSkins());
 $('petBtn').addEventListener('click', () => togglePets());
 $('petClose').addEventListener('click', () => togglePets(false));
+$('fuseRow').addEventListener('click', e => { const b = e.target.closest('button[data-fuse]'); if (b){ const [k, t] = b.dataset.fuse.split(':').map(Number); fusePets(k, t); } });
 $('capGrid').addEventListener('click', e => { const b = e.target.closest('button[data-cap]'); if (b) buyCapsule(+b.dataset.cap); });
 $('petGrid').addEventListener('click', e => { const b = e.target.closest('button[data-pet]'); if (!b) return; const id = +b.dataset.pet, p = S.pets.find(q => q.id === id); if (!p) return;
   if (b.dataset.act === 'eq'){ S.pet = S.pet === id ? null : id; sfx('equip'); petPos = null; }
