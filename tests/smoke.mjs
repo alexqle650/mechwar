@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOOK = `window.__mw = {P, S, NET, get R(){ return NET.R; }, tp:(x,y)=>{P.x=x;P.y=y;},
   build:(tier,area)=>{ S.parts.length = 0; for (const sl of SLOTS){ const p = newPart(tier, sl, area, 1); if (sl === 'Weapon'){ const it = ITEMS.find(i => i.slot === 'Weapon' && i.k === 'Blaster'); p.name = it.name; p.area = it.area; } S.parts.push(p); S.eq[sl] = p.id; }   // a gun, not a random melee weapon
     S.mechBuilt = true; ST = stats(); MECH.state='parked'; MECH.x=P.x; MECH.y=P.y; enterMech(); MECH.hp = ST.maxhp; },
-  fire:()=>{ P.aim = Math.atan2(NET.R.y - P.y, NET.R.x - P.x); fire(); }, live:()=>pvpLive(), PADS, LOCK, pad:(i)=>{ const q = newPart(4, 'Head', 1, 1); S.parts.push(q); S.pads[i] = q.id; NET.baseT = 0; return q.name; }};
+  fire:()=>{ P.aim = Math.atan2(NET.R.y - P.y, NET.R.x - P.x); fire(); }, live:()=>pvpLive(), emo:()=>emoR && EMOTES[emoR.i], PADS, LOCK, pad:(i)=>{ const q = newPart(4, 'Head', 1, 1); S.parts.push(q); S.pads[i] = q.id; NET.baseT = 0; return q.name; }};
 /* ================= loop ================= */`;
 const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('/* ================= loop ================= */', HOOK);
 const server = http.createServer((req, res) => {
@@ -52,6 +52,9 @@ try {
   for (let i = 0; i < 150 && !(await B.evaluate(() => (window.__mw.S.pvpDeaths||0) > 0)); i++){ await A.evaluate(() => window.__mw.live() && window.__mw.fire()); await A.waitForTimeout(200); }
   for (let i = 0; i < 20 && !(await B.evaluate(() => (window.__mw.S.pvpDeaths||0) > 0)); i++) await A.waitForTimeout(250);   // hits are applied on the victim's side, a moment later
   check(await B.evaluate(() => (window.__mw.S.pvpDeaths||0) > 0), 'PvP hits land and knock the other player out');
+  // quick chat: A holds V and presses 2, B sees "GG!"
+  await A.keyboard.down('KeyV'); await A.keyboard.press('Digit2'); await A.keyboard.up('KeyV'); await B.waitForTimeout(600);
+  check(await B.evaluate(() => window.__mw.emo()) === 'GG!', 'quick chat reaches the friend');
   // stealing: A puts a part on pad 0, B walks into A's base (west of B's own on B's map) and grabs it, then runs home
   await A.evaluate(() => { window.__mw.tp(0, 300); window.__mw.pad(0); }); await A.waitForTimeout(4000);
   const nB = await B.evaluate(() => window.__mw.S.parts.length);
