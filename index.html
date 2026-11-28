@@ -308,7 +308,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           </div>
         </div>
         <p class="label" style="margin-top:12px">Controls</p>
-        <p class="body" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause</p>
+        <p class="body" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause</p>
         <div class="btns" style="margin-top:10px"><button class="btn" id="quitBtn">Back to title</button></div>
       </div>
     </div>
@@ -857,12 +857,13 @@ function ensureMissions(){
   if (!Array.isArray(S.missions)) S.missions = [];
   while (S.missions.length < 3) S.missions.push(newMission(S.missions.map(m => m.t)));
 }
+let missionSeenT = 0;   // not saved: the clock restarts each session
 function mission(t, n){
   tutEvent(t);
   ensureMissions();
   S.missions.forEach((m, i) => {
     if (m.t !== t || m.have >= m.need) return;
-    m.have = Math.min(m.need, m.have + (n||1));
+    m.have = Math.min(m.need, m.have + (n||1)); missionSeenT = clock + 5;
     if (m.have >= m.need){
       S.scrap += m.reward; sfx('fanfare');
       note('MISSION COMPLETE: '+m.text+'! +'+m.reward+' scrap', '#7ee08a');
@@ -977,6 +978,16 @@ function arenaClamp(e){
   const ai = arenaAt(e.x, e.y); if (!ai) return;
   const a = ARENA(ai), d = Math.hypot(e.x-a.x, e.y-a.y), m = a.r - e.r;
   if (d > m && d > 0){ e.x = a.x + (e.x-a.x)/d*m; e.y = a.y + (e.y-a.y)/d*m; }
+}
+// fast travel from the world map: zones you've been to, or home. Not while a fight is on.
+function warpTo(z){
+  if (!BIGMAP || P.dead) return;
+  if (P.carry){ note('You can\'t warp while carrying a stolen part!', '#ff8c7a'); return; }
+  if (arenaAt(P.x, P.y)){ note('Finish the boss fight first (or walk out of the arena).', '#ff8c7a'); return; }
+  if (enemies.some(e => !e.dead && e.aggro > 0 && dist(e, P) < 500)){ note('Too dangerous to warp: bots are chasing you!', '#ff8c7a'); sfx('error'); return; }
+  if (z === 0){ BIGMAP = false; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); note('Warped home.', '#7ee08a'); return; }
+  if (!(S.visited||{})[z]){ note('Walk to ' + ZONES[z-1].n + ' once first, then you can warp there.', '#ff8c7a'); sfx('error'); return; }
+  BIGMAP = false; teleport(0, zBottom(z) - 140, -Math.PI/2); note('Warped to ' + ZONES[z-1].n + '.', ZONES[z-1].acc);
 }
 function teleport(x, y, yaw){
   burst(P.x, P.y, '#ff5cf0', 30, 220); ring(P.x, P.y, '#ff5cf0', 60);
@@ -1790,7 +1801,7 @@ const toCanvas = (cx,cy) => { const r = cv.getBoundingClientRect(); return {x:(c
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   keys[e.code] = true;
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   if (e.code==='KeyB') toggleBay();
   if (e.code==='KeyI') toggleIndex();
@@ -1799,6 +1810,7 @@ addEventListener('keydown', e => {
   if (e.code==='KeyU') toggleUp();
   if (e.code==='KeyM') toggleMute();
   if (e.code==='KeyN') BIGMAP = !BIGMAP;
+  if (BIGMAP && /^Digit[0-8]$/.test(e.code)) warpTo(+e.code.slice(5));
   if (e.code==='KeyP') toggleNet();
   if (e.code==='KeyF') choose(true);
   if (e.code==='KeyG') choose(false);
@@ -2647,6 +2659,7 @@ function updateBullets(dt){
   for (const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= 0.9; p.vy *= 0.9; p.life -= dt; if (p.vh){ p.h += p.vh*dt; p.vh -= 340*dt; if (p.h < 0){ p.h = 0; p.vh *= -0.35; } } }
   parts = parts.filter(p => p.life > 0);
   coinTick(dt); debrisTick(dt); eventTick(dt); achTick(dt); petTick(dt);
+  { const zv = zoneAt(P.x, P.y); if (zv && !(S.visited||(S.visited={}))[zv]){ S.visited[zv] = 1; note('New area: ' + ZONES[zv-1].n + '. You can now warp here from the world map (N).', ZONES[zv-1].acc); } }
   for (const f of floaters){ f.h += 22*dt; f.life -= dt; }
   floaters = floaters.filter(f => f.life > 0);
   for (const b of bolts) b.t -= dt;
@@ -4398,12 +4411,13 @@ function drawBigMap(){
   ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(left, top, right-left, bot-top); ctx.clip();
   mapWorld(ctx, sc); mapThings(ctx, sc, 0); ctx.restore();
   const T = (x, y) => [ox + x*sc, oy + y*sc];
-  for (let i=1;i<=NZ;i++){ const [lx, ly] = T(-Z/2 - 30, zTop(i) + Z/2); text('Z' + i + ' ' + ZONES[i-1].n.toUpperCase(), lx, ly - 3, ZONES[i-1].acc, 8, 'right');
+  for (let i=1;i<=NZ;i++){ const [lx, ly] = T(-Z/2 - 30, zTop(i) + Z/2); const vis = (S.visited||{})[i];
+    text((vis ? '[' + i + '] ' : '') + 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase(), lx, ly - 3, vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
     const a = ARENA(i), [bx, by] = T(a.x + a.r + 30, a.y); text(BOSS_NAMES[i-1].toUpperCase() + (bosses[i] && bosses[i].alive ? '  (here now)' : ''), bx, by - 3, bosses[i] && bosses[i].alive ? '#ff6b6b' : '#7a8090', 8, 'left'); }
   { const [lx, ly] = T(HUB.x - 30, HUB.y + HUB.h/2); text('BASE', lx, ly - 3, '#7ee08a', 8, 'right'); }
   { const [mx2, my2] = T(P.x, P.y); ctx.save(); ctx.translate(mx2, my2); ctx.rotate(camYaw + Math.PI/2); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill(); ctx.restore();
     if (Math.floor(clock*3)%2){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx2, my2, 9, 0, 6.283); ctx.stroke(); } }
-  text('WORLD MAP   N: CLOSE   RED: BOSSES   PINK: PORTALS   GREEN: FRIEND', W/2, H - 14, '#c9d2e3', 8, 'center');
+  text('WORLD MAP   N: CLOSE   1-8: WARP TO A ZONE YOU HAVE VISITED   0: WARP HOME', W/2, H - 14, '#c9d2e3', 8, 'center');
 }
 let VIGNETTE = null;
 // ---------- animation helpers ----------
@@ -4540,7 +4554,11 @@ function drawHUDInner(){
   }
   drawMinimap(); netBadge();
   // missions under the minimap
-  if (!zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-150, my = 148; px(mx-4, my-4, 148, 14 + S.missions.length*22, 'rgba(8,12,24,.58)');
+  // compact one-line summary unless you hold Tab or a mission just moved; it used to cover the base's labels
+  const missFull = keys.Tab || missionFlash > 0 || clock < missionSeenT;
+  if (!missFull && !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150){ const mx = W-150, my = 148, done = S.missions.filter(m => m.have >= m.need).length;
+    px(mx-4, my-4, 148, 14, 'rgba(8,12,24,.58)'); text('MISSIONS ' + done + '/' + S.missions.length + '  (HOLD TAB)', mx, my-1, '#ffcf3a'); }
+  else if (!zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-150, my = 148; px(mx-4, my-4, 148, 14 + S.missions.length*22, 'rgba(8,12,24,.58)');
     text('MISSIONS', mx, my-1, missionFlash > 0 ? '#7ee08a' : '#ffcf3a');
     S.missions.forEach((m, i) => { const y = my + 11 + i*22;
       text(m.text.toUpperCase(), mx, y, '#c9d2e3');
