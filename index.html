@@ -147,7 +147,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <li><b>Build a mech.</b> Buy parts off the conveyor (E), fill all 6 slots at the Mech Workshop (B), then climb in (R).</li>
             <li><b>Crack crates.</b> Head north, beat the guard bots, hold <b>E</b> to open. Fight the wave after for bonus loot, or flee with it.</li>
             <li><b>Get stronger.</b> Better parts raise your Power and open gates to tougher zones with rarer crates and a boss in each.</li>
-            <li><b>Show off.</b> Spare parts on display pads earn scrap. Play with a friend (P) to ambush, steal and team up.</li>
+            <li><b>Show off.</b> Spare parts on display pads earn scrap. Play with up to 4 friends (P) to ambush, steal and team up.</li>
           </ol>
           <p style="margin:8px 0 0;color:var(--dim);font-size:.85rem">Space jump · X leg ability · Q pulse · Esc settings. Progress saves in this browser.</p>
         </div>
@@ -412,14 +412,14 @@ const KINDS = {
   Weapon:['Blade','Hammer','Spear','Claws','Drill','Whip','Blaster','Scatter Gun','Tesla Coil','Minigun','Laser','Flamethrower','Boomerang','Rail Cannon','Rocket Pod','Mortar','Sniper','Grenade Launcher']};
 const MELEE = ['Blade','Hammer','Spear','Claws','Drill','Whip'], FASTW = ['Blaster','Scatter Gun','Tesla Coil','Minigun','Laser','Flamethrower','Boomerang'], SLOWW = ['Rail Cannon','Rocket Pod','Mortar','Sniper','Grenade Launcher'];
 const weaponCat = k => MELEE.includes(k) ? 'Melee' : SLOWW.includes(k) ? 'Slow ranged' : 'Fast ranged';
-// every zone has its own 26 parts: 4 per body slot and 2 melee, 2 fast and 2 slow weapons, each with a zone look
+// every zone has its own 29 parts: 4 per body slot plus jet wings, and 3 melee, 3 fast and 3 slow weapons, each with a zone look
 const AREA_PREFIX = ['Junk','Vine','Dust','Frost','Chrome','Ember','Void','Star'];
 const AREA_KIDX = [[0,1,2,3],[0,3,4,5],[1,2,4,5],[0,2,3,5],[1,3,4,5],[0,1,4,5],[2,3,4,5],[0,1,2,5]];
 const ITEMS = [], ITEM_BY_NAME = {};
 for (let a=1;a<=NZ;a++){
   for (const sl of ['Head','Torso','Arms','Legs','Core']) for (const i of AREA_KIDX[a-1]){ const k = KINDS[sl][i], name = AREA_PREFIX[a-1]+' '+k; const it = {name, slot:sl, area:a, k}; ITEMS.push(it); ITEM_BY_NAME[name] = it; }
   { const name = AREA_PREFIX[a-1]+' Jet Wings'; const it = {name, slot:'Legs', area:a, k:'Jet Wings'}; ITEMS.push(it); ITEM_BY_NAME[name] = it; }
-  for (const k of [MELEE[(a-1)%6], MELEE[(a+2)%6], FASTW[(a-1)%7], FASTW[(a+2)%7], SLOWW[(a-1)%5], SLOWW[(a+1)%5]]){ const name = AREA_PREFIX[a-1]+' '+k; const it = {name, slot:'Weapon', area:a, k}; ITEMS.push(it); ITEM_BY_NAME[name] = it; }
+  for (const k of [MELEE[(a-1)%6], MELEE[(a+2)%6], MELEE[(a+4)%6], FASTW[(a-1)%7], FASTW[(a+2)%7], FASTW[(a+4)%7], SLOWW[(a-1)%5], SLOWW[(a+1)%5], SLOWW[(a+2)%5]]){ const name = AREA_PREFIX[a-1]+' '+k; const it = {name, slot:'Weapon', area:a, k}; ITEMS.push(it); ITEM_BY_NAME[name] = it; }
 }
 const NAMES = KINDS;
 function kindOf(p){ if (!p) return null; const it = ITEM_BY_NAME[p.name]; if (it) return it.k; for (const k of KINDS[p.slot]) if (p.name.endsWith(k)) return k; return KINDS[p.slot][0]; }
@@ -513,7 +513,7 @@ const ARENA = i => ({x:Z/2 + 3200, y:zTop(i)+Z/2, r:1100});         // the boss 
 const arenaAt = (x,y) => { for (let i=1;i<=NZ;i++){ const a = ARENA(i); if (Math.hypot(x-a.x, y-a.y) < a.r + 200) return i; } return 0; };
 const SPAWN = {x:0, y:1420};
 const REPAIR = {x:300, y:1380};
-const TREADS = [{x:430, y:1180, rate:1, need:0, n:'Basic'}, {x:560, y:1180, rate:3, need:10, n:'Pro'}, {x:690, y:1180, rate:8, need:30, n:'Turbo'}];
+const TREADS = [{x:430, y:1180, rate:2, need:0, n:'Basic'}, {x:560, y:1180, rate:5, need:10, n:'Pro'}, {x:690, y:1180, rate:12, need:25, n:'Turbo'}];
 const FOUNTAIN = {x:0, y:820};
 const HANGAR = {x:-470, y:950};
 // multiplayer: up to 5 plots side by side, DX apart. Everyone sees their own plot at x=0 and the others in room order,
@@ -602,6 +602,8 @@ function newPart(tier, slot, area, size){
 }
 function unlocked(i){ return true; }
 const trainMul = () => 1 + 0.03*(S.speedLvl||0);
+// training needed for the next speed level: grows gently so higher levels stay reachable
+const speedNeed = () => Math.round(8*Math.pow(1.08, S.speedLvl||0));
 
 /* ================= world ================= */
 const obs = [], decals = [], lamps = [], signs = [];
@@ -2115,7 +2117,7 @@ $('mgClose').addEventListener('click', closeGames);
 addEventListener('keydown', e => { if (e.code === 'Escape' && !$('ovGame').hidden) closeGames(); });
 function mgMenu(){
   mgClear();
-  const need = Math.round(10*Math.pow(1.17, S.speedLvl||0));
+  const need = speedNeed();
   $('mgTitle').textContent = mgTread.n+' treadmill minigames';
   $('mgInfo').textContent = 'Speed level '+(S.speedLvl||0)+' ('+Math.floor(S.speedXp||0)+'/'+need+' training). Win games to train much faster than walking. Better treadmills and skins give more.';
   $('mgBody').innerHTML = '<div class="sgrid">'+MG.map(g => { const b = (S.mgBest||{})[g.id];
@@ -2125,10 +2127,10 @@ $('mgBody').addEventListener('click', e => { const b = e.target.closest('[data-m
 function mgDone(id, score){
   mgClear(); score = clamp(score, 0, 1);
   if (!S.mgBest) S.mgBest = {}; S.mgBest[id] = Math.max(S.mgBest[id]||0, score);
-  const need = Math.round(10*Math.pow(1.17, S.speedLvl||0));
+  const need = speedNeed();
   const xp = need*(0.15 + 0.6*score)*Math.sqrt(mgTread.rate)*(skin().train||1), cash = Math.round((20 + 60*score)*Math.max(1, S.maxArea||1)*rbScrap());
   S.speedXp = (S.speedXp||0) + xp; S.scrap += cash; addXp(Math.round(10*score));
-  let ups = 0; for (;;){ const nd = Math.round(10*Math.pow(1.17, S.speedLvl||0)); if (S.speedXp < nd) break; S.speedXp -= nd; S.speedLvl = (S.speedLvl||0) + 1; ups++; }
+  let ups = 0; for (;;){ const nd = speedNeed(); if (S.speedXp < nd) break; S.speedXp -= nd; S.speedLvl = (S.speedLvl||0) + 1; ups++; }
   if (score >= 0.6) sfx('loot'); else sfx('click');
   const g = MG.find(x => x.id === id);
   $('mgBody').innerHTML = '<div class="scard" style="width:100%;align-items:center;text-align:center"><b style="font-size:1.4rem">'+(score >= 0.9 ? 'PERFECT!' : score >= 0.6 ? 'NICE!' : score > 0.2 ? 'OK!' : 'TRY AGAIN')+'</b>'+
@@ -2574,7 +2576,7 @@ function updatePlayer(dt){
     else if (m > 0.05){
       P.x = t.x + (P.x - t.x)*0.8; P.y = t.y; P.walk += dt*14*(P.inMech ? 0.5 : 1); P.amp = 1;
       S.speedXp = (S.speedXp||0) + t.rate * (skin().train||1) * dt;
-      const need = Math.round(10*Math.pow(1.17, S.speedLvl||0));
+      const need = speedNeed();
       if (S.speedXp >= need){ S.speedXp -= need; S.speedLvl = (S.speedLvl||0) + 1; sfx('chime'); floater(P.x, P.y, 'SPEED LV '+S.speedLvl+'!', '#ff9a2e', 40); }
     }
   }
@@ -4505,7 +4507,7 @@ function drawHUDInner(){
   const zi = zoneAt(P.x,P.y);
   const ai = arenaAt(P.x,P.y);
   text(ai ? 'BOSS ARENA: '+BOSS_NAMES[ai-1].toUpperCase() : zi ? 'ZONE '+zi+' '+ZONES[zi-1].n.toUpperCase() : 'BASE', 10, 33, ai ? '#ff5d4a' : zi ? ZONES[zi-1].acc : '#5fe0ff');
-  text('LV '+(S.lvl||1)+(S.rb ? '  REBIRTH '+S.rb : '')+'  SPEED '+(S.speedLvl||0)+'  DRONES '+droneCount(), 10, 44, '#9aa6bd');
+  text('LV '+(S.lvl||1)+(S.rb ? '  REBIRTH '+S.rb : '')+'  SPEED LV '+(S.speedLvl||0)+' = X'+(trailMul()*trainMul()).toFixed(2)+(droneCount() ? '  DRONES '+droneCount() : ''), 10, 44, '#9aa6bd');
   px(10,65,142,3,'#0b1a22'); px(10,65,142*Math.min(1,(S.xp||0)/xpNeed(S.lvl||1)),3,'#ffd23f');
   const ms = !S.mechBuilt ? 'NO MECH YET: GO TO WORKSHOP' : P.inMech ? 'IN MECH  (R TO HOP OUT)' : MECH.state === 'repair' ? 'MECH REPAIRING '+Math.ceil(MECH.repairT)+'S' : 'MECH PARKED '+Math.ceil(MECH.hp)+'/'+ST.maxhp;
   text(ms, 10, 55, P.inMech ? '#5fe0ff' : !S.mechBuilt ? '#ffcf3a' : '#c9d2e3');
@@ -4523,7 +4525,12 @@ function drawHUDInner(){
   const abName = !P.inMech ? 'DODGE' : ST.K.Legs === 'Jet Wings' ? (P.fly ? 'LAND' : 'FLY') : ST.K.Legs === 'Thruster Legs' ? 'DASH' : ST.K.Legs === 'Piston Legs' ? 'SLAM' : ST.K.Legs === 'Spider Legs' ? 'WEB' : null;
   if (abName){ px(100,H-20,90,14,'rgba(8,12,24,.58)'); px(103,H-17,84*(P.abT > 0 ? 1-P.abT/(P.inMech ? (abName==='SLAM'?5:abName==='WEB'?4:ST.dashCd) : 1.4) : 1),8, P.abT<=0 ? '#ffcf3a' : '#7a6420');
     text(P.abT<=0 ? 'X '+abName : abName+' '+Math.ceil(P.abT), 145, H-17, '#fff', 8, 'center'); }
-  if (P.onTread) text((S.speedLvl||0) >= P.onTread.need ? 'PRESS E: TREADMILL MINIGAMES (TRAIN FASTER)' : 'NEEDS SPEED LEVEL '+P.onTread.need, W/2, H-74, '#ff9a2e', 8, 'center');
+  if (P.onTread){
+    const ok = (S.speedLvl||0) >= P.onTread.need, need = speedNeed(), k = clamp((S.speedXp||0)/need, 0, 1), rate = P.onTread.rate*(skin().train||1);
+    text(ok ? 'PRESS E: TREADMILL MINIGAMES (TRAIN FASTER)' : 'NEEDS SPEED LEVEL '+P.onTread.need, W/2, H-74, '#ff9a2e', 8, 'center');
+    if (ok){ const w = 180, x0 = W/2 - w/2, y0 = H-62; px(x0, y0, w, 8, '#000'); px(x0, y0, w*k, 8, '#ff9a2e');
+      text('SPEED LV '+(S.speedLvl||0)+'  '+Math.floor(S.speedXp||0)+'/'+need+'  +'+rate.toFixed(1)+'/S WHILE WALKING  NOW X'+(trailMul()*trainMul()).toFixed(2), W/2, y0+11, '#ffcf9a', 8, 'center'); }
+  }
   if (P.inMech && ST.K.Legs === 'Jet Wings'){ px(100,H-30,90,8,'rgba(8,12,24,.58)'); px(102,H-28,86*(P.fuel??1),4, P.fly ? '#ffb347' : '#9be7ff'); text('FUEL', 100, H-40, '#9be7ff', 8); }
   if (P.inMech && ST.shield > 0){ px(10,19,142,3,'#0b1a22'); px(10,19,142*P.shield/ST.shield,3,'#5fe0ff'); }
   if (P.odT > 0 && P.inMech) text('OVERDRIVE '+Math.ceil(P.odT), W/2, 56, '#ff9a2e', 8, 'center');
