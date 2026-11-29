@@ -34918,6 +34918,41 @@ HKMBX['Sand Pharaoh']={w:58,h:62,f:function(k){var i,g=k.g;k.glow('#ffd36a',29,2
   k.PF('#14121f',[[25,13],[28,13.6],[27.6,15],[25.2,14.6]]);k.PF('#14121f',[[33,13],[30,13.6],[30.4,15],[32.8,14.6]]);k.glow('#5ae8ff',29,14,4,.8);k.R('#5ae8ff',25.6,13.6,2,.8);k.R('#5ae8ff',30.4,13.6,2,.8);
   k.PF('#2a5ad8',[[28,19],[30,19],[30.4,24],[27.6,24]]);k.PF('#ffd36a',[[27,3],[29,-2],[31,3]]);k.C('#2a5ad8',29,1,1);}};
 
+/* Sugar Queen: a candy sorceress on a cotton-candy cloud, a frosted layer-cake gown with sprinkles, lollipop sceptre, peppermint shield and a gumdrop crown */
+HKMBX['Sugar Queen']={w:58,h:62,f:function(k){var i;k.glow('#ffb8e0',29,30,24,.25);
+  /* cotton-candy cloud */
+  [[14,54,7],[24,56,8],[34,56,8],[44,54,7],[29,52,7]].forEach(function(c){k.C('#14121f',c[0],c[1],c[2]+.8);});[[14,54,7],[24,56,8],[34,56,8],[44,54,7],[29,52,7]].forEach(function(c,j){k.C(G(k,0,c[1]-c[2],0,c[1]+c[2],j%2?'#c8e8ff':'#ffd0f0','#e890c8'),c[0],c[1],c[2]);});
+  /* layer-cake gown */
+  [[44,50,'#ff9ad8'],[38,42,'#fff0f8'],[32,34,'#ffb8e8']].forEach(function(t,j){var w=8+(2-j)*5;k.PF('#14121f',[[29-w-1,t[1]+.6],[29+w+1,t[1]+.6],[29+w-1,t[0]-8.6],[29-w+1,t[0]-8.6]]);k.PF(t[2],[[29-w,t[1]],[29+w,t[1]],[29+w-1.4,t[0]-8],[29-w+1.4,t[0]-8]]);
+    for(i=0;i<5;i++)k.C('#ffffff',29-w+2+i*(w*2-4)/4,t[0]-8+1.4,1.6);for(i=0;i<4;i++)k.R(['#ff4a6a','#4ae0ff','#ffe36a','#7aff6a'][i],29-w+3+i*w*.45,t[1]-3,1.6,.7);});
+  /* bodice and arms */
+  k.PF(G(k,0,18,0,30,'#ff7ac8','#c83a8a'),[[24,20],[34,20],[33,28],[25,28]]);k.C('#ffffff',29,23,1.2);k.C('#ff4a6a',29,23,.6);
+  k.Q('#14121f',3,[24,21,18,26,14,24]);k.Q('#ffd8e8',2,[24,21,18,26,14,24]);k.Q('#14121f',3,[34,21,40,26,44,22]);k.Q('#ffd8e8',2,[34,21,40,26,44,22]);
+  /* peppermint shield */
+  k.C('#14121f',11,28,7);k.C('#ffffff',11,28,6.3);for(i=0;i<6;i++){var a=i*1.047;k.PF('#ff3a5a',[[11,28],[11+Math.cos(a)*6.3,28+Math.sin(a)*6.3],[11+Math.cos(a+.5)*6.3,28+Math.sin(a+.5)*6.3]]);}k.C('#ffffff',11,28,1.4);
+  /* lollipop sceptre */
+  k.L('#14121f',45,22,49,56,2);k.L('#ffffff',45,22,49,56,1.2);k.C('#14121f',45,14,6.4);k.C('#ff8ad8',45,14,5.8);
+  for(i=0;i<16;i++){var b=i*.5,r=i*.34;k.C(i%2?'#ffffff':'#ff3a8a',45+Math.cos(b)*r,14+Math.sin(b)*r,.9);}k.Q('#ffd36a',1,[42,21,45,22,48,21]);
+  /* face, pink curls, gumdrop crown */
+  for(i=0;i<6;i++)k.C(i%2?'#ff7ac8':'#ff9ad8',22+i*2.8,12+(i%2)*1.6,3.6);
+  k.E(G(k,0,6,0,20,'#fff0f4','#f0c8d4'),29,14,5.4,6);
+  k.E('#14121f',26.8,13.6,1,1.2);k.E('#14121f',31.2,13.6,1,1.2);k.C('#ffffff',26.6,13.2,.4);k.C('#ffffff',31,13.2,.4);k.Q('#c83a6a',.7,[27.6,17,29,18,30.4,17]);k.E('rgba(255,120,170,.5)',25.4,16,1.2,.7);k.E('rgba(255,120,170,.5)',32.6,16,1.2,.7);
+  [[24,'#ff4a6a'],[27,'#4ae0ff'],[30,'#ffe36a'],[33,'#7aff6a']].forEach(function(gd){k.E('#14121f',gd[0]+1,6.4,2.2,2.6);k.E(gd[1],gd[0]+1,6.4,1.6,2);k.C('#ffffff',gd[0]+.4,5.6,.4);});k.R('#ffd36a',23,8,13,1.4);}};
+
+/* The Eternal One: a serene six-armed being of light, a radiant halo of rings, flowing white robes edged in gold, a faceless glowing mask and floating hands of light */
+HKMBX['The Eternal One']={w:60,h:62,f:function(k){var i;k.glow('#fff6c8',30,20,26,.35);k.g.save();k.g.translate(3,6);k.g.scale(.9,.9);
+  /* rings of the halo */
+  [[20,'#ffe36a',1.2],[16,'#fff6c8',.8],[12,'#ffe36a',.6]].forEach(function(r){k.g.strokeStyle='#14121f';k.g.lineWidth=r[2]+1;k.g.beginPath();k.g.arc(30,16,r[0],0,6.283);k.g.stroke();k.g.strokeStyle=r[1];k.g.lineWidth=r[2];k.g.beginPath();k.g.arc(30,16,r[0],0,6.283);k.g.stroke();});
+  for(i=0;i<12;i++){var a=i*.5236;k.C('#ffffff',30+Math.cos(a)*20,16+Math.sin(a)*20,.8);}
+  /* flowing robe */
+  k.PF(G(k,0,20,0,62,'#ffffff','#c8c0d8'),[[22,22],[38,22],[46,60],[14,60]]);for(i=0;i<5;i++)k.Q('rgba(140,130,170,.45)',.7,[24+i*3,26,22+i*4,44,18+i*6,60]);
+  k.PF('#ffd36a',[[14,58],[46,58],[46,60],[14,60]]);k.PF('#ffd36a',[[28,22],[32,22],[33,58],[27,58]]);for(i=0;i<4;i++)k.C('#fff6c8',30,28+i*8,1);
+  /* six arms: three pairs fanning outward with open hands of light */
+  [[22,-1,0],[38,1,0],[22,-1,1],[38,1,1],[22,-1,2],[38,1,2]].forEach(function(q){var x=q[0],d=q[1],n=q[2],ex=x+d*(14+n*1.6),ey=20+n*8-6;k.Q('#14121f',2.6,[x,24+n*3,x+d*8,22+n*5,ex,ey]);k.Q('#f0e8f8',1.6,[x,24+n*3,x+d*8,22+n*5,ex,ey]);k.glow('#fff6c8',ex,ey,3,.8);k.C('#ffffff',ex,ey,1.6);});
+  /* hood and faceless glowing mask */
+  k.PF('#14121f',[[22,24],[23,8],[30,4],[37,8],[38,24],[34,20],[26,20]]);k.PF(G(k,0,4,0,24,'#ffffff','#d8d0e8'),[[23,23],[24,8.6],[30,5],[36,8.6],[37,23],[34,19],[26,19]]);
+  k.glow('#fff6c8',30,13,5,.9);k.E('#ffe36a',30,13,4.4,5.4);k.E('#ffffff',30,13,3,4);k.E('#14121f',28.4,12.4,.6,.9);k.E('#14121f',31.6,12.4,.6,.9);k.g.restore();}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
