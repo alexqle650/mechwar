@@ -32747,20 +32747,22 @@ GB.push({w:70,h:80,f:function(k){var i;k.glow('#ffd36a',35,40,30,.22);
   k.PF('#14121f',[[31,3],[35,-2],[39,3],[35,6]]);k.PF('#2a6ad8',[[32,3],[35,-.6],[38,3],[35,5]]);}});
 /* XIV The Hollow Watcher: a giant floating eye with an eyelid of stone, void tentacles and little orbiting eyes */
 GB.push({w:84,h:74,f:function(k){var i;k.glow('#c83aff',42,32,36,.3);
-  for(i=0;i<6;i++){var x=20+i*9;limb(k,[x,46,x+(i%2?-6:6),58,x+(i%2?4:-4),72],5,'#5a1a8a','#c86aff');}
+  for(i=0;i<6;i++){var x=20+i*9,d=i%2?-1:1,T=[x,44,x+d*9,58,x+d*2,73];tube(k,T,5,1.6,'#5a1a8a','#c86aff',14);for(var j=1;j<4;j++){var q=qp(T,.2+j*.18);k.C('#e8b8ff',q[0]-d*1.6,q[1],.9);}}
   k.E(k.RG(42,30,3,30,[[0,'#7a3ab8'],[.6,'#3a1458'],[1,'#14082a']]),42,30,30,24);
-  k.PF('#2a1440',[[12,22],[42,6],[72,22],[60,16],[42,12],[24,16]]);k.PF('#2a1440',[[14,38],[42,54],[70,38],[58,46],[42,50],[26,46]]);
+  k.PF('#14121f',[[10,24],[42,5],[74,24],[60,17],[42,12],[24,17]]);k.PF(k.LG(0,5,0,24,[[0,'#6a5a7a'],[1,'#2a1e3a']]),[[11.4,23],[42,6.4],[72.6,23],[59.6,17.8],[42,13],[24.4,17.8]]);
+  k.PF('#14121f',[[12,36],[42,55],[72,36],[58,45],[42,50],[26,45]]);k.PF(k.LG(0,36,0,55,[[0,'#2a1e3a'],[1,'#6a5a7a']]),[[13.4,37],[42,53.6],[70.6,37],[57.6,44],[42,49],[26.4,44]]);
+  for(i=0;i<5;i++){k.L('#8a7a9a',20+i*11,18-Math.abs(i-2)*3,24+i*10,20-Math.abs(i-2)*3,.7);k.L('#8a7a9a',20+i*11,44+Math.abs(i-2)*2,24+i*10,46+Math.abs(i-2)*2,.7);}
   eye(k,42,30,16,'#e05aff');k.glow('#ff8aff',42,30,10,.4);
   for(i=0;i<5;i++){var a=i/5*6.283,ex=42+Math.cos(a)*38,ey=30+Math.sin(a)*28;k.C('#3a1458',ex,ey,4.4);eye(k,ex,ey,2.6,'#c83aff');}}});
 /* XV Aeon, the First Dragon: a huge golden dragon with one great galaxy wing raised, ivory horns and a halo. Older than the stars. */
-GB.push({w:116,h:98,f:function(k){k.g.save();k.g.translate(0,6);aeonFront(k);k.g.restore();}});
+GB.push({w:116,h:106,f:function(k){k.g.save();k.g.translate(0,14);aeonFront(k);k.g.restore();}});
 /* Aeon faces you head-on: two huge galaxy wings, ivory horns, a halo behind its head and a chest that glows like a star */
 function aeonFront(k){var i,q,g=k.g;k.glow('#fff4c0',58,44,50,.25);
   [-1,1].forEach(function(d){var X=function(v){return 58+d*v;},P=[[X(14),40],[X(26),10],[X(44),2],[X(58),6],[X(52),16],[X(58),26],[X(48),32],[X(54),44],[X(40),46],[X(30),56],[X(16),52]];
     k.PF('#14121f',P.map(function(p){return [p[0]+d*.8,p[1]+(p[1]<30?-.8:.8)];}));g.save();g.beginPath();P.forEach(function(p,j){j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.closePath();g.clip();
     g.fillStyle=k.LG(0,0,0,56,[[0,'#8a6af0'],[.5,'#3a2a8a'],[1,'#140a34']]);g.fillRect(0,0,116,60);for(var j=0;j<18;j++)star(k,j%4?'#ffffff':'#ffd36a',X(18+(j*11)%38),4+(j*7)%46,.7+(j%3)*.4);g.globalAlpha=.35;g.fillStyle='#ff8aff';g.beginPath();g.ellipse(X(36),24,9,5,d*.5,0,6.283);g.fill();g.restore();
     [[44,2],[58,6],[58,26],[54,44]].forEach(function(t){k.Q('#14121f',3.4,[X(14),40,X(24),18,t[0]===44?X(44):X(t[0]),t[1]]);k.Q('#ffd36a',2,[X(14),40,X(24),18,X(t[0]),t[1]]);});});
-  k.g.save();k.g.strokeStyle='#14121f';k.g.lineWidth=3.4;k.g.beginPath();k.g.arc(64,18,16,0,6.283);k.g.stroke();k.g.strokeStyle='#ffe36a';k.g.lineWidth=1.8;k.g.stroke();k.g.restore();
+  k.g.save();k.g.strokeStyle='#14121f';k.g.lineWidth=3.4;k.g.beginPath();k.g.arc(66,17,19,0,6.283);k.g.stroke();k.g.strokeStyle='#ffe36a';k.g.lineWidth=1.8;k.g.stroke();k.g.restore();
   tube(k,[40,80,24,88,14,80],6,3,'#d8a040','#ffe08a',12);
   [-1,1].forEach(function(d){var X=function(v){return 58+d*v;};k.E(k.RG(X(14),66,2,10,[[0,'#ffe8a0'],[1,'#a8742a']]),X(16),72,9,9);tube(k,[X(18),76,X(20),84,X(16),88],6,6,'#d8a040',null,6);for(var c=0;c<3;c++)k.PF('#fff4c0',[[X(12+c*3.4),88],[X(13.2+c*3.4),91.6],[X(14.6+c*3.4),88]]);});
   k.PF('#14121f',[[44,40],[72,40],[76,64],[68,82],[48,82],[40,64]]);k.PF(k.LG(0,40,0,82,[[0,'#ffe08a'],[.5,'#e0a840'],[1,'#8a5a1a']]),[[45,41],[71,41],[75,64],[67.4,81],[48.6,81],[41,64]]);
@@ -32768,10 +32770,12 @@ function aeonFront(k){var i,q,g=k.g;k.glow('#fff4c0',58,44,50,.25);
   k.glow('#fff4c0',58,58,10,.6);star(k,'#ffffff',58,58,4);
   [-1,1].forEach(function(d){var X=function(v){return 58+d*v;};tube(k,[X(14),46,X(22),58,X(16),70],5,4,'#e0a840','#ffe08a',10);for(var c=0;c<3;c++)k.PF('#fff4c0',[[X(12+c*2.6),70],[X(13+c*2.6),74],[X(14.2+c*2.6),70]]);});
   tube(k,[58,44,56,32,62,24],9,7,'#e0a840','#ffe08a',8);for(i=0;i<3;i++){q=qp([58,44,56,32,62,24],.2+i*.3);cr(k,q[0]-6,q[1],2,5,'#fff4c0','#ffffff');}
+  g.save();g.translate(66,22);g.scale(1.3,1.3);g.translate(-66,-22);
   k.Q('#14121f',4.6,[62,16,52,8,42,6]);k.Q('#fff4c0',3.2,[62,16,52,8,42,6]);k.Q('#14121f',3.6,[66,14,62,4,56,0]);k.Q('#fff4c0',2.4,[66,14,62,4,56,0]);
   k.E(k.RG(64,18,2,11,[[0,'#ffe8a0'],[1,'#b87a2a']]),66,20,10,8.4);
   k.PF('#14121f',[[70,13],[86,18],[87,23],[72,25]]);k.PF('#e0a840',[[71,14],[85,18.6],[85.6,22.4],[72,24]]);k.PF('#fff4d0',[[72,24],[85,23],[81,29],[69,27]]);for(i=0;i<4;i++)k.PF('#ffffff',[[73+i*2.8,23.6],[74.2+i*2.8,26.4],[75.4+i*2.8,23.6]]);k.C('#14121f',83.6,19.4,.8);
   k.PF('#a8742a',[[62,15],[74,13.4],[73,16.6],[63,17]]);eye(k,69,17.6,3,'#ffd36a');k.glow('#ffd36a',69,17.6,6,.5);
+  g.restore();
   for(i=0;i<3;i++)k.PF('#fff4c0',[[56+i*3,22-i*3],[54+i*3,16-i*3],[59+i*3,20-i*3]]);}
 
 function aeonDraw(k,o){var i,q,g=k.g,WG=o.wing||[[0,'#8a6af0'],[.5,'#3a2a8a'],[1,'#140a34']],WD=o.wingD||[[0,'#3a2a7a'],[1,'#0a0620']];if(!o.plain){k.glow('#fff4c0',60,46,48,.25);k.glow('#a88aff',30,22,30,.3);}
