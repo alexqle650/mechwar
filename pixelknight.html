@@ -11607,19 +11607,27 @@ function hkDrawScrap(e){var B=e.hkb,cam=G.cam,t=G.time,M=hkMoundArt(),FR=L.hk.RH
   ctx.fillStyle='#c8902a';ctx.fillRect(mx-jw/2-3,my-jh/2-11,jw+6,2);
   ctx.fillStyle='#e8e8f0';for(var k=0;k<9;k++){var tx=mx-jw/2+1+k*7.2;ctx.beginPath();ctx.moveTo(tx,my-jh/2);ctx.lineTo(tx+6.4,my-jh/2);ctx.lineTo(tx+3.2,my-jh/2+7+(k%2)*2);ctx.fill();ctx.beginPath();ctx.moveTo(tx+2,my+jh/2);ctx.lineTo(tx+8.4,my+jh/2);ctx.lineTo(tx+5.2,my+jh/2-7-(k%2)*2);ctx.fill();}
   var ey=my-jh/2-26;
+  /* a riveted steel dorsal fin rising behind the head (the magnet core sits at its tip) */
+  (function(){var fx=mx-4,fb=ey-14,ft=ey-58,sw=Math.sin(t*2)*1.5;
+    ctx.fillStyle='#14121f';ctx.beginPath();ctx.moveTo(fx-18,fb+4);ctx.quadraticCurveTo(fx-8,fb-20,fx+2+sw,ft-3);ctx.lineTo(fx+12+sw,ft+2);ctx.quadraticCurveTo(fx+10,fb-16,fx+22,fb+4);ctx.closePath();ctx.fill();
+    ctx.fillStyle=fl2?'#ffffff':'#5a6a7a';ctx.beginPath();ctx.moveTo(fx-15,fb+3);ctx.quadraticCurveTo(fx-6,fb-20,fx+3+sw,ft);ctx.lineTo(fx+9+sw,ft+4);ctx.quadraticCurveTo(fx+8,fb-16,fx+19,fb+3);ctx.closePath();ctx.fill();
+    ctx.fillStyle=fl2?'#ffffff':'#7e8e9e';ctx.beginPath();ctx.moveTo(fx-12,fb+2);ctx.quadraticCurveTo(fx-5,fb-18,fx+3+sw,ft+3);ctx.lineTo(fx+2,fb+2);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#3a4450';[[2,-8],[4,-22],[6,-36]].forEach(function(o){ctx.fillRect(Math.round(fx+o[0]),Math.round(fb+o[1]),8,1);});
+    ctx.fillStyle='#c8d0d8';[[-6,-4],[8,-6],[0,-18],[8,-30],[4,-42]].forEach(function(o){ctx.fillRect(Math.round(fx+o[0]),Math.round(fb+o[1]),2,2);});
+    ctx.fillStyle='#14121f';ctx.fillRect(Math.round(fx+9),Math.round(fb-12),3,2);ctx.fillRect(Math.round(fx+11),Math.round(fb-10),2,3);})();
   /* a pointed metal snout above the jaws */
   ctx.fillStyle='#14121f';ctx.beginPath();ctx.moveTo(mx-jw/2-8,my-jh/2-9);ctx.quadraticCurveTo(mx-jw/2-24,ey-6,mx-6,ey-26);ctx.lineTo(mx+jw/2+6,ey-14);ctx.lineTo(mx+jw/2+6,my-jh/2-9);ctx.closePath();ctx.fill();
   ctx.fillStyle=fl2?'#ffffff':'#6a7a8a';ctx.beginPath();ctx.moveTo(mx-jw/2-5,my-jh/2-11);ctx.quadraticCurveTo(mx-jw/2-20,ey-6,mx-6,ey-23);ctx.lineTo(mx+jw/2+3,ey-12);ctx.lineTo(mx+jw/2+3,my-jh/2-11);ctx.closePath();ctx.fill();
   ctx.fillStyle='#9aa8b4';[[-26,-14],[-8,-20],[12,-12],[-30,-2],[20,-2]].forEach(function(o){ctx.fillRect(mx+o[0],ey+o[1]+8,2,2);});ctx.fillStyle='#14121f';ctx.fillRect(mx-jw/2-14,ey+2,3,2);ctx.fillRect(mx-jw/2-10,ey+4,3,2);
   /* cold shark eyes: small, black and glossy, under riveted steel brow plates */
   [[-20,0,1],[22,-2,-1]].forEach(function(o,i){var ex=mx+o[0],yy=ey+o[1],sd=o[2],c2=B.phase===3?'#ff3a3a':'#ffb03a';
-    ctx.fillStyle='#14121f';ctx.beginPath();ctx.ellipse(ex,yy,6.5,3.6,sd*.18,0,6.283);ctx.fill();
-    ctx.fillStyle='#05030a';ctx.beginPath();ctx.ellipse(ex,yy,5.5,2.8,sd*.18,0,6.283);ctx.fill();
+    ctx.fillStyle='#14121f';ctx.beginPath();ctx.ellipse(ex,yy,6.5,3.6,-sd*.25,0,6.283);ctx.fill();
+    ctx.fillStyle='#05030a';ctx.beginPath();ctx.ellipse(ex,yy,5.5,2.8,-sd*.25,0,6.283);ctx.fill();
     ctx.globalAlpha=.5+.3*Math.sin(t*4+i);ctx.fillStyle=c2;ctx.fillRect(Math.round(ex-1+sd),Math.round(yy-1),2,2);ctx.globalAlpha=1;
     ctx.fillStyle='#e8eef4';ctx.fillRect(Math.round(ex-3*sd),Math.round(yy-2),1,1);
     /* the brow plate */
-    ctx.fillStyle='#14121f';ctx.beginPath();ctx.moveTo(ex-10,yy-6+sd*2);ctx.lineTo(ex+10,yy-6-sd*2);ctx.lineTo(ex+10,yy-2-sd*2);ctx.lineTo(ex-10,yy-2+sd*2);ctx.closePath();ctx.fill();
-    ctx.fillStyle=fl2?'#ffffff':'#8a9aaa';ctx.beginPath();ctx.moveTo(ex-9,yy-5+sd*2);ctx.lineTo(ex+9,yy-5-sd*2);ctx.lineTo(ex+9,yy-3-sd*2);ctx.lineTo(ex-9,yy-3+sd*2);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#14121f';ctx.beginPath();ctx.moveTo(ex-10,yy-7-sd*3);ctx.lineTo(ex+10,yy-7+sd*3);ctx.lineTo(ex+10,yy-2+sd*3);ctx.lineTo(ex-10,yy-2-sd*3);ctx.closePath();ctx.fill();
+    ctx.fillStyle=fl2?'#ffffff':'#8a9aaa';ctx.beginPath();ctx.moveTo(ex-9,yy-6-sd*3);ctx.lineTo(ex+9,yy-6+sd*3);ctx.lineTo(ex+9,yy-3+sd*3);ctx.lineTo(ex-9,yy-3-sd*3);ctx.closePath();ctx.fill();
     ctx.fillStyle='#c8d0d8';ctx.fillRect(Math.round(ex-6),Math.round(yy-5+sd*1.2),1,1);ctx.fillRect(Math.round(ex+5),Math.round(yy-5-sd*1.2),1,1);});
   /* gill slits beside the jaws */
   ctx.strokeStyle='#14121f';ctx.lineWidth=2;for(var gs=0;gs<3;gs++){var gx2=mx+jw/2+14+gs*7;ctx.beginPath();ctx.moveTo(gx2,my-jh/2-4);ctx.quadraticCurveTo(gx2+4,my,gx2,my+jh/2+4);ctx.stroke();}
@@ -24318,7 +24326,7 @@ var PK_BANTER=[[['knight','Not this time, Jester. That treasure stays here.'],['
 /* ================= SCRAP SHARK MAGNET CORE: a magnet glows in its junk pile; during Magnet Pull (and a moment after) hits on it deal 1.8x and don't clang off ================= */
 (function(){if(typeof hkDrawScrap!=='function')return;
   function coreOpen(e){var B=e&&e.hkb;return !!(B&&((B.cur&&B.cur.k==='pull')||(B.coreT>0)));}
-  function corePos(e){return {x:e.x+e.w*.72,y:e.y+2};}
+  function corePos(e){var B=e.hkb||{},jh=10+36*(B.mouth||0);return {x:e.x+e.w/2+1,y:e.y+e.h*.62-jh/2-26-58};}
   var _ai=hkBossAI;hkBossAI=function(e,dt){var r=_ai.apply(this,arguments);try{if(e&&e.hkG==='scrap'&&!e.dead){var B=e.hkb;if(B.cur&&B.cur.k==='pull'){if(!(B.coreT>0))txt(corePos(e).x,corePos(e).y-24,'MAGNET CORE OPEN!','#ff5a5a');B.coreT=2.5;}else B.coreT=Math.max(0,(B.coreT||0)-dt);}}catch(er){}return r;};
   var _de=damageEnemy;damageEnemy=function(e,dmg){if(e&&e.hkG==='scrap'&&typeof dmg==='number'&&coreOpen(e)&&!e.dead){var B=e.hkb,m=B.mouth;B.mouth=1;var a=Array.prototype.slice.call(arguments);a[1]=dmg*1.8;
       try{if(!e.coreT2||G.time-e.coreT2>.6){e.coreT2=G.time;var p=corePos(e);txt(p.x,p.y-14,'CORE HIT!','#ff9a6a');}}catch(er){}try{return _de.apply(this,a);}finally{B.mouth=m;}}return _de.apply(this,arguments);};
@@ -32350,7 +32358,7 @@ for(var n in M)HKMBX[n]=M[n];
     var o=c.getContext('2d');o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,c.width,c.height);o.imageSmoothingEnabled=false;o.drawImage(s,0,0,c.width,c.height);o.restore();
     function tint(cl,t){var og=t.getContext('2d');og.save();og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,t.width,t.height);og.globalCompositeOperation='source-over';og.imageSmoothingEnabled=false;og.drawImage(c,0,0);og.globalCompositeOperation='source-atop';og.fillStyle=cl;og.fillRect(0,0,t.width,t.height);og.restore();}
     if(A.f)tint('rgba(255,255,255,.75)',A.f);if(A.r)tint('rgba(255,40,40,.35)',A.r);A.pkPix=1;return A;}
-  var NEW=function(hi){return hi>=25&&hi<=27+HKFANTN;};
+  var NEW=function(hi){return (hi>=25&&hi<=27+HKFANTN)||!!(window.__pkPixBoss&&window.__pkPixBoss[hi]);};
   var _b=hkGDXBuild;hkGDXBuild=function(hi){var A=_b.apply(this,arguments);return NEW(hi)?pixelate(A):A;};
   var MINI={};['Crystal Broodmother','Geode Colossus','Storm Spinosaur','Thunderwing','Moonhorn Stallion','Fae Knight Captain','Molten Drake','Kobold War-Chief','Arcane Colossus','Elder Griffin'].forEach(function(n){MINI['mbx:'+n]=1;});
   window.__pkPixMini=MINI;var _ga=hkGuardArt;hkGuardArt=function(k){var A=_ga.apply(this,arguments);if(typeof k==='number'&&NEW(k)&&A)return pixelate(A);if(typeof k==='string'&&MINI[k]&&A)return pixelate(A);return A;};
@@ -33106,8 +33114,9 @@ try{var KS=window.__pkFantKinds;if(KS){KS.push({n:6,make:function(){return {x:Ma
 /* the Starfall Citadel is no longer the end: Valdris now says so */
 try{HKREALMSAY[F0+4]=['The Dragon Emperor waits at the top of the citadel. Beyond him, the road goes on.','Valdris has slept for a thousand years. The Jester woke him up. Of course he did.'];}catch(e){}
 try{for(var k in HKFC)delete HKFC[k];for(var k2 in foeHiCache)delete foeHiCache[k2];}catch(e){}
-})();
 
+window.__pkArt={sm:sm,smClip:smClip,scl:scl,shade:shade,tbone:tbone,horn:horn,bwing:bwing,eye:eye,tube:tube,qp:qp,cr:cr,star:star,limb:limb,rr:rr,fwing:fwing,feather:feather,dk:dk,leg3:leg3,pwing:pwing};
+})();
 
 /* ================= FANTASY VI to XV: hand-made pixel art for all 60 new enemies (replaces the recoloured placeholders from q70) ================= */
 (function(){if(typeof HKPXA==='undefined'||!window.__pkFH)return;var A=HKPXA,H=window.__pkFH,R_=H.R_,OUT='#14121f';
@@ -33325,6 +33334,70 @@ A['Ageless Whelp']=function(K,fr){H.drake(K,fr,'#f0d070','#ffffff',24,22,.8,true
   function bolt(c,t,i,a){c.scale(1.6,1.6);var fl=Math.sin(t*30+i*3)>-.3;c.globalAlpha*=fl?1:.4;c.rotate(Math.sin(t*2+i)*.4);c.shadowColor='#fff4a0';c.shadowBlur=6;c.fillStyle='#14121f';c.beginPath();c.moveTo(-1,-8);c.lineTo(5,-1);c.lineTo(1,-1);c.lineTo(4,8);c.lineTo(-5,0);c.lineTo(-1,0);c.closePath();c.fill();c.shadowBlur=0;c.fillStyle='#fff4a0';c.beginPath();c.moveTo(-.4,-6.4);c.lineTo(3.8,-1.6);c.lineTo(.2,-1.6);c.lineTo(2.6,5.6);c.lineTo(-3.8,-.6);c.lineTo(-.2,-.6);c.closePath();c.fill();}
   window.__pkSwirl={};window.__pkSwirl[HKOFFICE]={n:6,sp:1.3,rx:.66,ry:.46,d:paper};window.__pkSwirl[F0+1]={n:4,sp:1.7,rx:.6,ry:.4,d:bolt};
 })();
+
+/* ================= OLDER GUARDIANS REDRAWN: the Undying Elder, Astra the Nebula Queen, the Hive Overmind and the Venom Hydra,
+   in the same smooth, shaded style as the Fantasy bosses ================= */
+(function(){var Z=window.__pkArt;if(!Z||typeof HKGDX==='undefined')return;var sm=Z.sm,smClip=Z.smClip,scl=Z.scl,shade=Z.shade,tbone=Z.tbone,horn=Z.horn,eye=Z.eye,tube=Z.tube,qp=Z.qp,cr=Z.cr,star=Z.star,leg3=Z.leg3,pwing=Z.pwing,dk=Z.dk;
+window.__pkPixBoss=window.__pkPixBoss||{};
+/* 6 · The Undying Elder: an ancient tree giant with a carved face, root legs, branch arms and a crown of leaves */
+HKGDX[5]={w:84,h:92,f:function(k){var i,g=k.g;k.glow('#7aff7a',42,46,36,.18);
+  var BK='#6a4a2e',BD='#3a2818',BL='#8a6a44';
+  [[30,74,18,88],[38,76,34,92],[48,76,52,92],[56,74,68,88]].forEach(function(r){tbone(k,[r[0],r[1]],[(r[0]+r[2])/2,r[1]+6],[r[2],r[3]],7,2,BK);});
+  var TR=[[26,30],[42,26],[58,30],[60,60],[62,78],[42,82],[22,78],[24,60]];sm(k,TR,BK,'#14121f',1.8);shade(k,TR,26,82,.45);
+  g.save();smClip(k,TR);g.strokeStyle=BD;g.lineWidth=.9;for(i=0;i<9;i++){g.beginPath();g.moveTo(26+i*4.4,28);g.quadraticCurveTo(24+i*4.6+(i%2?3:-3),55,25+i*4.4,82);g.stroke();}g.restore();
+  sm(k,[[30,46],[37,42],[40,49],[34,52]],BD,null);sm(k,[[54,46],[47,42],[44,49],[50,52]],BD,null);eye(k,35,47.4,3,'#7aff7a');eye(k,49,47.4,3,'#7aff7a');
+  sm(k,[[34,60],[42,58],[50,60],[48,68],[42,70],[36,68]],'#1e140c','#14121f',1.2);for(i=0;i<3;i++)k.C('#7aff7a',38+i*4,64,.7);
+  sm(k,[[24,62],[28,58],[30,66],[25,70]],'#5aa84a',null);sm(k,[[56,40],[60,36],[62,44],[57,46]],'#5aa84a',null);
+  tbone(k,[26,38],[12,40],[6,54],7,4,BK);tbone(k,[6,54],[2,60],[0,66],4,1,BK);tbone(k,[6,54],[8,62],[10,66],3,1,BK);tbone(k,[6,54],[12,58],[16,60],3,1,BK);
+  tbone(k,[58,38],[70,34],[76,20],7,4,BK);tbone(k,[76,20],[78,12],[80,8],4,1,BK);tbone(k,[76,20],[82,18],[84,14],3,1,BK);
+  [[40,22,28],[18,24,18],[64,22,18],[28,10,16],[54,8,16],[40,4,14]].forEach(function(c,n){var pts=[];for(var j=0;j<10;j++){var a=j/10*6.283,rr=c[2]*(j%2?.86:1);pts.push([c[0]+Math.cos(a)*rr,c[1]+Math.sin(a)*rr*.72]);}sm(k,pts,n%2?'#3a8a3a':'#4aa84a','#14121f',1.4);shade(k,pts,c[1]-c[2],c[1]+c[2],.4);});
+  for(i=0;i<12;i++)k.C(i%3?'#8ae07a':'#c8ff9a',8+(i*13)%70,(i*7)%26+2,1.2);
+  [[30,26],[52,26],[44,28]].forEach(function(v){tube(k,[v[0],v[1],v[0]-2,v[1]+10,v[0]+1,v[1]+20],1,.6,'#3a8a3a',null,8);});
+  [[62,64],[22,52]].forEach(function(m){k.R('#f0e8d0',m[0]-.6,m[1],1.4,3);k.E('#14121f',m[0],m[1],3.4,2);k.E('#e84a3a',m[0],m[1],2.8,1.6);k.C('#ffffff',m[0]-1,m[1]-.4,.5);});
+  for(i=0;i<6;i++)k.C('#c8ff9a',4+i*15,30+((i*17)%50),.8);}};
+/* 22 · Astra the Nebula Queen: a star queen with a gown full of galaxies, nebula wings, flowing pink hair and a star wand */
+HKGDX[21]={w:80,h:90,f:function(k){var i,g=k.g;k.glow('#ff9af0',40,44,36,.25);
+  pwing(k,38,34,-2.6,20,9,'#ffb8f8','#8a4ad8');pwing(k,42,34,-.54,20,9,'#ffb8f8','#8a4ad8');pwing(k,38,42,-3.4,15,6,'#d8a8ff','#5a2aa8');pwing(k,42,42,.26,15,6,'#d8a8ff','#5a2aa8');
+  for(i=0;i<10;i++)star(k,'#ffffff',8+(i*13)%64,14+(i*11)%40,.7+(i%3)*.3);
+  for(i=0;i<6;i++)k.Q('#ff9ad8',2.6,[36+i*1.6,18,30+i*2,34,28+i*3,52+(i%2)*4]);
+  var GW=[[32,40],[48,40],[60,84],[40,88],[20,84]];g.save();sm(k,GW,'#2a1a5a','#14121f',1.6);smClip(k,GW);var gr=g.createLinearGradient(0,40,0,88);gr.addColorStop(0,'#7a4ae8');gr.addColorStop(.6,'#3a1a8a');gr.addColorStop(1,'#140a34');g.fillStyle=gr;g.fillRect(10,36,60,56);
+  g.globalAlpha=.45;g.fillStyle='#ff8ae8';g.beginPath();g.ellipse(36,66,10,5,.5,0,6.283);g.fill();g.fillStyle='#8af0ff';g.beginPath();g.ellipse(48,76,8,4,-.4,0,6.283);g.fill();g.globalAlpha=1;for(i=0;i<16;i++)star(k,i%4?'#ffffff':'#ffd36a',22+(i*11)%36,44+(i*7)%42,.6+(i%3)*.4);g.restore();
+  k.R('#ffd36a',30,42,20,1.6);
+  var BD=[[33,28],[47,28],[46,42],[34,42]];sm(k,BD,'#e8d0ff','#14121f',1.4);sm(k,[[36,30],[44,30],[43,38],[37,38]],'#8a5ae8',null);star(k,'#ffd36a',40,34,2.6);
+  tbone(k,[34,30],[26,38],[22,46],2.6,2,'#f8e0f0');tbone(k,[46,30],[54,34],[58,30],2.6,2,'#f8e0f0');k.C('#f8e0f0',22,47,2);
+  tbone(k,[58,44],[58,26],[58,10],1.6,1.6,'#ffd36a');star(k,'#fff4c0',58,8,5);k.glow('#fff4c0',58,8,8,.6);
+  var HD=[[34,14],[40,9],[46,14],[46,22],[40,26],[34,22]];sm(k,HD,'#ffe8f0','#14121f',1.4);eye(k,37.4,18,1.9,'#c86aff');eye(k,42.6,18,1.9,'#c86aff');k.Q('#d86a8a',.8,[38.6,22.4,40,23,41.4,22.4]);k.C('#ff9ac0',36,21,.9);k.C('#ff9ac0',44,21,.9);
+  sm(k,[[32,16],[40,6],[48,16],[46,11],[40,8],[34,11]],'#ff9ad8',null);
+  k.PF('#14121f',[[34,8],[36,1],[38,5],[40,-1],[42,5],[44,1],[46,8]]);k.PF('#ffd36a',[[34.8,7.6],[36.4,2.4],[38,6],[40,.6],[42,6],[43.6,2.4],[45.2,7.6]]);star(k,'#ffffff',40,2,2);}};
+/* 23 · The Hive Overmind: a huge hive queen with a glowing honeycomb abdomen, many calm eyes, jointed legs and mandibles */
+HKGDX[22]={w:92,h:76,f:function(k){var i,g=k.g;k.glow('#9aff6a',46,40,40,.2);
+  var C1='#4a8a3a',C2='#2a5a2a',AM='#e8b84a';
+  for(i=0;i<3;i++){leg3(k,[30-i*6,50],[16-i*6,54+i*2],[10-i*4,74],3.4,C2);leg3(k,[54+i*5,48],[70+i*6,52+i*2],[78+i*4,74],3.4,C2);}
+  var AB=[[8,40],[16,24],[34,18],[46,26],[44,50],[30,60],[12,56]];sm(k,AB,AM,'#14121f',1.8);shade(k,AB,18,60,.4);
+  g.save();smClip(k,AB);g.strokeStyle='#8a6a1a';g.lineWidth=.9;for(var r=0;r<7;r++)for(var c=0;c<6;c++){var hx=10+c*7+(r%2)*3.5,hy=20+r*6;g.beginPath();for(var j=0;j<6;j++){var a=j/6*6.283;g.lineTo(hx+Math.cos(a)*3.4,hy+Math.sin(a)*3.4);}g.closePath();g.stroke();if((r+c)%4===0){g.fillStyle='rgba(255,240,150,.6)';g.fill();}}g.restore();
+  var TH=[[42,30],[54,26],[62,34],[58,50],[46,52]];sm(k,TH,C1,'#14121f',1.6);shade(k,TH,26,52,.35);scl(k,TH,'rgba(20,60,20,.5)',42,26,62,52,4);
+  var HD=[[56,18],[70,12],[84,18],[88,32],[80,46],[62,46],[54,32]];sm(k,HD,C1,'#14121f',1.8);shade(k,HD,12,46,.35);
+  [[64,24,3],[74,22,3.4],[82,28,2.6],[68,34,2.6],[78,36,2.4],[60,31,2]].forEach(function(e){eye(k,e[0],e[1],e[2],'#ffd36a');});
+  [[66,44,62,54,66,58],[80,44,84,54,80,58]].forEach(function(m){tbone(k,[m[0],m[1]],[m[2],m[3]],[m[4],m[5]],3.4,.6,'#d8e8c0');});
+  tbone(k,[62,16],[56,6],[50,2],1.6,.6,C2);tbone(k,[76,14],[80,4],[86,0],1.6,.6,C2);k.C('#9aff6a',50,2,1.6);k.C('#9aff6a',86,0,1.6);
+  for(i=0;i<4;i++){g.save();g.globalAlpha=.8;tube(k,[20+i*6,58,20+i*6,62,21+i*6,66],1.4,.4,'#9aff6a',null,6);g.restore();}}};
+/* 25 · The Venom Hydra: three serpent heads on long necks from one scaly body, dripping venom */
+HKGDX[24]={w:100,h:96,f:function(k){var i,g=k.g;k.glow('#9aff4a',50,50,44,.2);
+  var C1='#3a9a4a',C2='#1e5a2a',BL='#c8e8a0';
+  var TL=[[30,78],[16,82],[4,76],[2,66],[8,70],[16,74],[30,70]];sm(k,TL,C1,'#14121f',1.4);
+  [[34,76,30,86,32,94],[46,78,46,88,44,94],[60,78,62,88,64,94],[70,74,74,86,74,94]].forEach(function(l){tbone(k,[l[0],l[1]],[l[2],l[3]],[l[4],l[5]],6,5,C2);for(var c=0;c<3;c++)tbone(k,[l[4]-2+c*2,l[5]-1],[l[4]-2+c*2.4,l[5]+1],[l[4]-3+c*3,l[5]+2],1.4,.3,'#e8f0d0');});
+  var BD=[[26,64],[40,52],[62,50],[78,60],[76,78],[56,84],[32,82]];sm(k,BD,C1,'#14121f',1.8);scl(k,BD,'rgba(10,50,20,.5)',26,50,80,84,4.4);shade(k,BD,50,86,.45);g.save();smClip(k,BD);sm(k,[[32,76],[56,74],[76,72],[76,90],[32,90]],BL,null);g.restore();
+  var NK=[[[40,58,30,40,22,24],[22,24]],[[52,54,52,34,50,14],[50,14]],[[64,58,74,40,80,24],[80,24]]];
+  NK.forEach(function(n,ni){var p=n[0];tube(k,p,8,6,C1,'#6ad87a',14);for(var j=0;j<4;j++){var q=qp(p,.15+j*.22);k.E('rgba(200,232,160,.8)',q[0]+(ni===0?2:ni===2?-2:0),q[1],3.2,2);cr(k,q[0]+(ni===0?-5:5)*(ni===1?0:1),q[1]-3,1.6,4,'#9aff4a','#e8ffc0');}});
+  [[22,24,-1],[50,14,0],[80,24,1]].forEach(function(h,ni){var x=h[0],y=h[1],d=h[2]===0?1:h[2];
+    var HD=[[x-7*d,y+2],[x-2*d,y-6],[x+8*d,y-6],[x+14*d,y-2],[x+14*d,y+3],[x+4*d,y+6],[x-5*d,y+6]];sm(k,HD,C1,'#14121f',1.6);shade(k,HD,y-6,y+6,.3);
+    sm(k,[[x+2*d,y+3],[x+14*d,y+2],[x+12*d,y+8],[x+2*d,y+7]],'#2a6a3a','#14121f',1.2);for(var t=0;t<3;t++)k.PF('#ffffff',[[x+(5+t*3)*d,y+3],[x+(6+t*3)*d,y+6],[x+(7+t*3)*d,y+3]]);
+    eye(k,x+3*d,y-2,2.2,'#ffe36a');horn(k,[x-3*d,y-4],[x-6*d,y-10],[x-10*d,y-12],2.6,'#d8e8a0');horn(k,[x,y-6],[x-2*d,y-12],[x-6*d,y-15],2.2,'#d8e8a0');
+    g.save();g.globalAlpha=.85;tube(k,[x+8*d,y+7,x+8*d,y+11,x+9*d,y+15],1,.4,'#9aff4a',null,6);k.C('#9aff4a',x+9*d,y+16,1.2);g.restore();});
+  for(i=0;i<5;i++){g.save();g.globalAlpha=.5;k.C('#9aff4a',30+i*10,92-((i*7)%6),1.6);g.restore();}}};
+[5,21,22,24].forEach(function(h){window.__pkPixBoss[h]=1;});
+})();
+
 
 /* ================= THE EXO FRAME comes from the Lunar Outpost: it is built at the Exo Forge there from Lunar materials (no longer bought for gold), and its weapons now out-hit the best Exo weapons ================= */
 (function(){
