@@ -34759,6 +34759,39 @@ HKMBX['Mutant Behemoth']={w:62,h:58,f:function(k){var i;k.glow('#9aff3a',31,30,2
   k.Q('#14121f',1,[30,3,28,-2,26,-2]);k.Q('#14121f',1,[38,3,40,-2,42,-2]);k.C('#c8ff6a',26,-2,1);k.C('#c8ff6a',42,-2,1);
   k.Q('#9aff3a',1.2,[30,16,30.4,20,30,23]);k.C('#c8ff6a',30,23.6,1);}};
 
+/* The Worldeater: a living black hole of a beast, a ring of teeth around a swirling event horizon, a galaxy spiraling in, many eyes on the rim and tendrils of space */
+HKMBX['The Worldeater']={w:62,h:62,f:function(k){var i,g=k.g;k.glow('#b060ff',31,31,30,.3);
+  /* tendrils */
+  for(i=0;i<8;i++){var a=i*.785+.2,x1=31+Math.cos(a)*22,y1=31+Math.sin(a)*22,x2=31+Math.cos(a+.4)*30,y2=31+Math.sin(a+.4)*30;k.Q('#14121f',3,[x1,y1,(x1+x2)/2+Math.cos(a)*3,(y1+y2)/2+Math.sin(a)*3,x2,y2]);k.Q('#5a2a9a',1.8,[x1,y1,(x1+x2)/2+Math.cos(a)*3,(y1+y2)/2+Math.sin(a)*3,x2,y2]);}
+  /* the rim of the maw */
+  k.C('#14121f',31,31,23);k.C(G(k,8,8,54,54,'#6a3aa8','#1a0838'),31,31,22);
+  /* eyes on the rim */
+  for(i=0;i<8;i++){var b=i*.785,ex=31+Math.cos(b)*19,ey=31+Math.sin(b)*19;k.C('#14121f',ex,ey,2.2);k.C('#ffe36a',ex,ey,1.6);k.E('#14121f',ex,ey,.5,1.2);}
+  /* teeth ring */
+  for(i=0;i<20;i++){var c=i*.314;k.PF('#14121f',[[31+Math.cos(c-.12)*16.6,31+Math.sin(c-.12)*16.6],[31+Math.cos(c)*11,31+Math.sin(c)*11],[31+Math.cos(c+.12)*16.6,31+Math.sin(c+.12)*16.6]]);k.PF('#f0e8ff',[[31+Math.cos(c-.1)*16,31+Math.sin(c-.1)*16],[31+Math.cos(c)*11.8,31+Math.sin(c)*11.8],[31+Math.cos(c+.1)*16,31+Math.sin(c+.1)*16]]);}
+  /* event horizon with a galaxy spiraling in */
+  k.C('#05020a',31,31,11);
+  for(i=0;i<40;i++){var t=i/40,a2=t*Math.PI*4,r=10-t*9;k.C(i%4?'rgba(255,200,255,.8)':'#ffe36a',31+Math.cos(a2)*r,31+Math.sin(a2)*r*.6,.5+(1-t)*.5);}
+  k.glow('#ffffff',31,31,3,.8);k.C('#ffffff',31,31,1);}};
+
+/* Angler Terror: a monstrous deep anglerfish, a huge underbite of fangs, a bioluminescent lure, translucent fins, glowing spots and a pale clouded eye */
+HKMBX['Angler Terror']={w:68,h:52,f:function(k){var i,g=k.g;k.glow('#5affe0',52,6,8,.7);
+  k.PF(G(k,0,14,0,46,'#2a4a6a','#06101a'),[[12,30],[2,18],[4,30],[2,42]]);
+  var B=[[10,30],[18,16],[34,10],[50,14],[60,24],[60,38],[48,46],[28,46],[16,40]];
+  k.PF(G(k,0,10,0,46,'#2a5a7a','#06101a'),B);
+  g.save();g.beginPath();B.forEach(function(p,j){j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.closePath();g.clip();
+  for(i=0;i<20;i++)k.C('rgba(10,30,44,.6)',16+((i*7)%40),16+((i*5)%26),1+(i%3)*.4);g.restore();
+  for(i=0;i<8;i++){var px=18+i*5,py=40+Math.sin(i)*1.6;k.glow('#5affe0',px,py,2,.6);k.C('#bffff0',px,py,.6);}
+  /* translucent fins */
+  g.save();g.globalAlpha=.6;k.PF('#5ab0d8',[[28,12],[30,2],[38,4],[40,11]]);k.PF('#5ab0d8',[[30,42],[26,52],[36,48]]);g.restore();
+  /* huge underbite jaw */
+  k.PF('#14121f',[[44,22],[68,26],[66,44],[46,42]]);k.PF('#1a0408',[[46,24],[66,27.6],[64.4,42.4],[47,40.6]]);
+  for(i=0;i<5;i++)k.PF('#f0fff8',[[48+i*3.6,24.6],[49.6+i*3.6,24.8],[48.8+i*3.6,29]]);for(i=0;i<6;i++)k.PF('#f0fff8',[[47+i*3.4,41],[49+i*3.4,41.4],[48+i*3.4,33+(i%2)*2]]);
+  /* clouded eye */
+  k.C('#14121f',44,18,3.4);k.C('#d8e8f0',44,18,2.8);k.C('#8aa0b0',44.6,18.4,1.4);k.C('#ffffff',43.2,17,.6);
+  /* the lure */
+  k.Q('#14121f',2,[42,12,48,-2,56,4]);k.Q('#3a7a9a',1.1,[42,12,48,-2,56,4]);k.glow('#5affe0',56,7,7,.9);k.C('#14121f',56,7,3.2);k.C('#bffff0',56,7,2.5);k.C('#ffffff',55.2,6.2,.9);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
