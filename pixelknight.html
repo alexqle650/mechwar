@@ -32489,10 +32489,10 @@ for(var n in M)HKMBX[n]=M[n];
     var o=c.getContext('2d');o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,c.width,c.height);o.imageSmoothingEnabled=false;o.drawImage(s,0,0,c.width,c.height);o.restore();
     function tint(cl,t){var og=t.getContext('2d');og.save();og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,t.width,t.height);og.globalCompositeOperation='source-over';og.imageSmoothingEnabled=false;og.drawImage(c,0,0);og.globalCompositeOperation='source-atop';og.fillStyle=cl;og.fillRect(0,0,t.width,t.height);og.restore();}
     if(A.f)tint('rgba(255,255,255,.75)',A.f);if(A.r)tint('rgba(255,40,40,.35)',A.r);A.pkPix=1;return A;}
-  var NEW=function(hi){return (hi>=25&&hi<=27+HKFANTN)||!!(window.__pkPixBoss&&window.__pkPixBoss[hi]);};
+  var NEW=function(hi){return (hi>=25&&hi<HKFANT0)||!!(window.__pkPixBoss&&window.__pkPixBoss[hi]);};
   var _b=hkGDXBuild;hkGDXBuild=function(hi){var A=_b.apply(this,arguments);return NEW(hi)?pixelate(A):A;};
   var MINI={};['Crystal Broodmother','Geode Colossus','Storm Spinosaur','Thunderwing','Moonhorn Stallion','Fae Knight Captain','Molten Drake','Kobold War-Chief','Arcane Colossus','Elder Griffin'].forEach(function(n){MINI['mbx:'+n]=1;});
-  window.__pkPixMini=MINI;var _ga=hkGuardArt;hkGuardArt=function(k){var A=_ga.apply(this,arguments);if(typeof k==='number'&&NEW(k)&&A)return pixelate(A);if(typeof k==='string'&&MINI[k]&&A)return pixelate(A);return A;};
+  window.__pkPixMini=MINI;var _ga=hkGuardArt;hkGuardArt=function(k){var A=_ga.apply(this,arguments);if(typeof k==='number'&&NEW(k)&&A)return pixelate(A);return A;};
 })();
 
 
@@ -32892,13 +32892,13 @@ GB.push({w:84,h:94,f:function(k){k.g.save();k.g.translate(2,13);ignis(k);k.g.res
 function ignis(k){var i;k.glow('#ff6a2a',38,40,34,.3);
   tube(k,[30,58,26,68,26,78],9,8,'#3a2a24',null,8);tube(k,[46,58,50,68,50,78],9,8,'#3a2a24',null,8);rr(k,'#2a1e1a',18,76,16,4,2);rr(k,'#2a1e1a',42,76,16,4,2);[[30,66],[48,66]].forEach(function(p){k.L('#ff8a2a',p[0]-3,p[1],p[0]+3,p[1]+4,1.4);});
   k.PF('#14121f',[[14,24],[62,24],[56,50],[48,62],[28,62],[20,50]]);k.PF(k.LG(0,24,0,62,[[0,'#6a4a3a'],[.5,'#3a2a24'],[1,'#1e1612']]),[[15,24.8],[61,24.8],[55.2,49.6],[47.4,61.2],[28.6,61.2],[20.8,49.6]]);
-  k.PF('#4a3a30',[[24,30],[37,28],[36,42],[26,44]]);k.PF('#4a3a30',[[52,30],[39,28],[40,42],[50,44]]);k.R('#5a2a1a',26,50,24,4);k.R('#ffb04a',36,50,4,4);
+  k.PF('#4a3a30',[[24,30],[37,28],[36,42],[26,44]]);k.PF('#4a3a30',[[52,30],[39,28],[40,42],[50,44]]);k.Q('rgba(255,160,90,.45)',1.2,[16,26,30,24,38,27]);k.Q('rgba(255,160,90,.45)',1.2,[60,26,46,24,38,27]);k.Q('#2a1e1a',.8,[38,28,37.6,40,38,48]);k.Q('rgba(255,140,80,.35)',.8,[22,46,30,48,36,46]);k.Q('rgba(255,140,80,.35)',.8,[54,46,46,48,40,46]);k.R('#5a2a1a',26,50,24,4);k.R('#ffb04a',36,50,4,4);
   [[24,34,30,46],[50,32,44,44],[32,46,38,58],[44,48,48,58]].forEach(function(l){k.L('#ff8a2a',l[0],l[1],l[2],l[3],1.8);k.L('#fff0a0',l[0],l[1],l[2],l[3],.6);});k.glow('#ff8a3a',38,40,10,.35);
   k.E(k.RG(14,26,2,10,[[0,'#6a4a3a'],[1,'#2a1e1a']]),14,28,9,7);k.E(k.RG(62,26,2,10,[[0,'#6a4a3a'],[1,'#2a1e1a']]),62,28,9,7);
   tube(k,[12,32,6,44,10,54],7,6,'#4a3a30',null,10);ignisFist(k,10,57,0);
   tube(k,[64,32,72,30,70,18],7,6,'#4a3a30',null,10);
-  k.Q('#14121f',4.4,[70,24,70,8,70,-4]);k.Q('#6a4a2a',3,[70,24,70,8,70,-4]);rr(k,k.LG(0,-10,0,2,[[0,'#a8a8b8'],[1,'#3a3a44']]),58,-10,24,11,2);k.R('#ff8a3a',58,-1,24,1.6);k.glow('#ff8a3a',70,-1,8,.4);ignisFist(k,70,17,1);
-  k.E('#14121f',38,18,11.6,10.6);k.E(k.RG(36,14,1,11,[[0,'#7a5a4a'],[1,'#2a1e1a']]),38,18,10.8,9.8);k.PF('#2a1e1a',[[28,13],[38,15],[48,13],[46,17],[30,17]]);eye(k,33,16.6,2.8,'#ffd36a');eye(k,43,16.6,2.8,'#ffd36a');
+  k.Q('#14121f',4.4,[70,24,70,8,70,-4]);k.Q('#6a4a2a',3,[70,24,70,8,70,-4]);rr(k,k.LG(0,-10,0,2,[[0,'#a8a8b8'],[1,'#3a3a44']]),58,-10,24,11,2);k.R('#ff8a3a',58,-1,24,1.6);k.R('#e8e8f0',59,-9,22,.8);[61,79].forEach(function(x){k.C('#14121f',x,-5,1.1);k.C('#c8c8d0',x,-5,.6);});k.R('#5a5a68',68,-9,4,8);k.glow('#ff8a3a',70,-1,8,.4);ignisFist(k,70,17,1);
+  k.E('#14121f',38,18,11.6,10.6);k.E(k.RG(36,22,1,12,[[0,'#c8805a'],[.55,'#8a4a32'],[1,'#3a2018']]),38,18,10.8,9.8);k.Q('rgba(255,200,140,.55)',1,[30,10,38,8,46,10]);k.PF('#14121f',[[27,12],[38,14.4],[49,12],[47,16.4],[38,15.4],[29,16.4]]);k.PF('#5a2a18',[[28,12.6],[38,14.8],[48,12.6],[46.6,15.6],[38,14.8],[29.4,15.6]]);k.glow('#ffd36a',38,17,6,.5);eye(k,33,17.4,2.8,'#ffd36a');eye(k,43,17.4,2.8,'#ffd36a');k.PF('#14121f',[[36.6,18],[39.4,18],[40.4,22],[35.6,22]]);k.PF('#a85a3a',[[37.1,18.6],[38.9,18.6],[39.6,21.4],[36.4,21.4]]);k.L('#ff8a2a',29,19,31,23,1);k.L('#fff0a0',29,19,31,23,.4);k.L('#ff8a2a',47,19,45,23,1);k.L('#fff0a0',47,19,45,23,.4);
   k.PF('#14121f',[[27,21],[49,21],[46,30],[42,38],[38,34],[34,38],[30,30]]);k.PF(k.LG(0,21,0,38,[[0,'#fff0a0'],[.4,'#ff8a2a'],[1,'#c82a1a']]),[[28,21.8],[48,21.8],[45.2,29.6],[41.6,36.6],[38,33],[34.4,36.6],[30.8,29.6]]);
   k.PF('#14121f',[[25,11],[29,-1],[33,6],[38,-3],[43,6],[47,-1],[51,11]]);k.PF(k.LG(0,-2,0,11,[[0,'#fff0a0'],[1,'#ff6a2a']]),[[26,10.4],[29.4,.6],[33,7],[38,-1.4],[43,7],[46.6,.6],[50,10.4]]);
   k.PF('#14121f',[[27,12],[18,4],[22,14]]);k.PF('#d8c8b0',[[27.4,12],[19,5],[22.4,13]]);k.PF('#14121f',[[49,12],[58,4],[54,14]]);k.PF('#d8c8b0',[[48.6,12],[57,5],[53.6,13]]);
