@@ -32825,7 +32825,14 @@ var GB=[];
 /* VI Glacia the Frost Wyrm: a long coiled ice serpent with icy spines and frozen wings */
 function qp(p,t){var u=1-t;return [u*u*p[0]+2*u*t*p[2]+t*t*p[4],u*u*p[1]+2*u*t*p[3]+t*t*p[5]];}
 function dk(c){if(typeof c!=='string'||c[0]!=='#')return '#14121f';var r=h2r(c);return r2h(r[0]*.45,r[1]*.45,r[2]*.5);}
-function tube(k,p,r0,r1,c,c2,n){n=n||14;var i,q,oc=dk(c);for(i=0;i<=n;i++){q=qp(p,i/n);k.C(oc,q[0],q[1],r0+(r1-r0)*i/n+.7);}for(i=0;i<=n;i++){q=qp(p,i/n);k.C(c,q[0],q[1],r0+(r1-r0)*i/n);}if(c2)for(i=0;i<=n;i++){q=qp(p,i/n);var r=r0+(r1-r0)*i/n;k.C(c2,q[0]-r*.25,q[1]-r*.35,r*.42);}}
+function tube(k,p,r0,r1,c,c2,n){var N=28,i,oc=dk(c),g=k.g;
+  function band(grow,f0,f1){var L=[],R=[];for(var i=0;i<=N;i++){var t=i/N,a=qp(p,Math.max(0,t-.01)),b=qp(p,Math.min(1,t+.01)),q=qp(p,t),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,r=(r0+(r1-r0)*t)+grow;L.push([q[0]+nx*r*f0,q[1]+ny*r*f0]);R.push([q[0]+nx*r*f1,q[1]+ny*r*f1]);}return L.concat(R.reverse());}
+  function fill(pts,col){g.fillStyle=col;g.beginPath();pts.forEach(function(q,j){if(j)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);});g.closePath();g.fill();}
+  var s=qp(p,0),e=qp(p,1);
+  /* dark rim first (outside only), then the body: one smooth tapered silhouette */
+  fill(band(.7,1,-1),oc);k.C(oc,s[0],s[1],r0+.7);k.C(oc,e[0],e[1],r1+.7);
+  fill(band(0,1,-1),c);k.C(c,s[0],s[1],r0);k.C(c,e[0],e[1],r1);
+  if(c2){var m=qp(p,.5),a=qp(p,.45),b=qp(p,.55),ny=b[0]-a[0];var up=ny>=0?1:-1;g.save();g.globalAlpha=.8;fill(band(0,up*.78,up*.22),c2);g.restore();}}
 GB.push({w:104,h:80,f:function(k){k.g.save();k.g.translate(0,6);glacia(k);k.g.restore();}});
 function glacia(k){var i,q;k.glow('#bfefff',52,40,40,.3);
   bwing(k,[50,34],[[44,4],[22,-2],[6,8],[4,26]],[30,38],[[0,'#e8f8ff'],[.5,'#7ac0f0'],[1,'#2a5a98']],'#a8d8f8');
