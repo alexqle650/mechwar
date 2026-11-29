@@ -34451,6 +34451,61 @@ HKMBX['Reef Colossus']={w:68,h:56,f:function(k){var i;k.glow('#ff9ac8',24,24,20,
   /* bubbles and a little fish */
   for(i=0;i<3;i++)k.C('rgba(200,240,255,.8)',58+i*2,10-i*4,1.2-i*.2);k.E('#3af0ff',8,52,3,1.6);k.PF('#3af0ff',[[5,52],[2,50],[2,54]]);k.C('#14121f',9.4,51.6,.4);}};
 
+/* Fire Salamander: a sinuous lava lizard, glowing ember belly, spiny flame crest, smoldering spots and a tail that burns at the tip */
+HKMBX['Fire Salamander']={w:70,h:40,f:function(k){var i;k.glow('#ff7a1a',36,24,24,.25);
+  var P=[];for(i=0;i<=24;i++){var t=i/24;P.push([6+t*52,26+Math.sin(t*6)*3-(t>.8?(t-.8)*20:0),t<.15?2+t*20:t>.8?7-(t-.8)*10:5.4+Math.sin(t*3)*.8]);}
+  P.forEach(function(p){k.C('#14121f',p[0],p[1],p[2]+.8);});P.forEach(function(p){k.C(G(k,0,p[1]-p[2],0,p[1]+p[2],'#ff8a3a','#8a1a0a'),p[0],p[1],p[2]);});
+  P.forEach(function(p,j){if(j>3&&j<20)k.E('#ffd36a',p[0],p[1]+p[2]*.55,p[2]*.5,p[2]*.25);if(j%3===0&&j>2)k.C('#3a0a04',p[0],p[1]-p[2]*.3,p[2]*.25);});
+  /* flame crest */
+  for(i=3;i<20;i+=2){var p=P[i];k.PF('#14121f',[[p[0]-1.6,p[1]-p[2]+.6],[p[0]+.4,p[1]-p[2]-5-(i%4)],[p[0]+2,p[1]-p[2]+.6]]);k.PF(i%4?'#ffe36a':'#ff7a1a',[[p[0]-1,p[1]-p[2]+.6],[p[0]+.4,p[1]-p[2]-4-(i%4)],[p[0]+1.4,p[1]-p[2]+.6]]);}
+  /* legs */
+  [[16,1],[24,-1],[42,1],[50,-1]].forEach(function(l){var x=l[0];k.Q('#14121f',2.6,[x,28,x+l[1]*3,34,x+l[1]*5,37]);k.Q('#e8603a',1.6,[x,28,x+l[1]*3,34,x+l[1]*5,37]);for(var c=0;c<3;c++)k.L('#ffe36a',x+l[1]*5,37,x+l[1]*5-1.6+c*1.6,39,.5);});
+  /* head */
+  var hx=P[24][0]+4,hy=P[24][1];k.E('#14121f',hx,hy,7,4.6);k.E(G(k,0,hy-4,0,hy+4,'#ff9a4a','#8a1a0a'),hx,hy,6.2,3.8);
+  k.E('#14121f',hx+1,hy-1.4,1.6,1.4);k.E('#ffe36a',hx+1,hy-1.4,1.1,.9);k.C('#14121f',hx+1.2,hy-1.4,.4);k.Q('#3a0a04',.7,[hx+2,hy+1.8,hx+4,hy+2.4,hx+6,hy+1.4]);
+  k.Q('#ff3a5a',.8,[hx+6,hy+1,hx+9,hy+2,hx+10,hy]);
+  /* burning tail tip */
+  k.glow('#ffb03a',P[0][0],P[0][1],5,.8);k.PF('#ff7a1a',[[3,27],[0,20],[4,23],[5,17],[8,24]]);k.PF('#ffe36a',[[4,26],[2.6,22],[4.8,23.6],[5.6,20],[7,25]]);}};
+
+/* Magma Colossus: a molten giant of cooling basalt plates over a river of magma, a furnace heart, a crown of flame and dripping lava fists */
+HKMBX['Magma Colossus']={w:58,h:62,f:function(k){var i;k.glow('#ff7a1a',29,30,18,.4);
+  var Rk='#4a3028',RkD='#120806';
+  [[19,-1],[39,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-6,44,x+6,58,Rk,RkD),[[x-6,44],[x+6,44],[x+7,58],[x-7,58]]);k.Q('#ff7a1a',1.2,[x-2,46,x+1,51,x-1,57]);k.PF('#ff7a1a',[[x-8,58],[x+8,58],[x+8,62],[x-8,62]]);k.R('#ffe36a',x-7,58.4,14,.8);});
+  k.PF(G(k,10,14,48,46,'#6a4438',RkD),[[12,15],[46,15],[50,28],[46,46],[12,46],[8,28]]);
+  /* magma seams between basalt plates */
+  [[12,24,22,22,26,30],[26,30,30,40,24,46],[32,15,34,22,40,26],[40,26,46,30,48,38],[16,36,20,40,14,44]].forEach(function(v){k.Q('#ff5a1a',2,v);k.Q('#ffe36a',.7,v);});
+  /* furnace heart */
+  k.glow('#ffb03a',29,30,8,.9);k.C('#14121f',29,30,6);k.C(k.RG(29,30,1,6,[[0,'#ffffff'],[.35,'#ffe36a'],[.8,'#ff7a1a'],[1,'#8a2a0a']]),29,30,5.2);
+  /* shoulders and lava fists */
+  [[8,-1],[50,1]].forEach(function(q){var x=q[0],d=q[1];k.C(G(k,x-7,14,x+7,28,'#6a4438',RkD),x,20,7);k.Q('#ff5a1a',1,[x-3,18,x,22,x+3,19]);
+    k.PF(G(k,x-5,24,x+5,42,Rk,RkD),[[x-5,24],[x+5,24],[x+6+d,40],[x-4+d,40]]);
+    k.C(G(k,0,38,0,50,'#6a4438',RkD),x+d,44,6);k.Q('#ff5a1a',1,[x-3+d,42,x+d,45,x+3+d,42]);
+    for(var dr=0;dr<2;dr++){k.Q('#ff7a1a',1.2,[x-1+d+dr*3,49,x-1+d+dr*3,52,x-1.4+d+dr*3,55]);k.C('#ffe36a',x-1.4+d+dr*3,55.6,.9);}});
+  /* head: basalt brow over burning eyes, a crown of flame */
+  k.PF(G(k,0,2,0,16,'#6a4438',RkD),[[19,16],[20,6],[29,2],[38,6],[39,16]]);
+  k.PF('#14121f',[[21,9],[28,10.4],[27.6,12.6],[21.4,11]]);k.PF('#14121f',[[37,9],[30,10.4],[30.4,12.6],[36.6,11]]);
+  k.glow('#ffb03a',29,11,5,.8);k.PF('#ffe36a',[[22,9.6],[27.4,10.8],[27,12],[22.4,11]]);k.PF('#ffe36a',[[36,9.6],[30.6,10.8],[31,12],[35.6,11]]);
+  k.Q('#ff7a1a',1,[24,14.6,29,15.8,34,14.6]);
+  for(i=0;i<5;i++){var cx=21+i*4;k.PF('#ff5a1a',[[cx-2,5],[cx,-3-(i%2)*2],[cx+2,5]]);k.PF('#ffe36a',[[cx-1,5],[cx,-1-(i%2)*2],[cx+1,5]]);}}};
+
+/* Cloud Whale: a gentle giant whale made of storm cloud, a fluffy white back, a pale belly, a lightning spout and rain falling from its fins */
+HKMBX['Cloud Whale']={w:72,h:50,f:function(k){var i;k.glow('#c8e8ff',36,24,26,.25);
+  /* tail */
+  k.PF('#14121f',[[12,24],[0,12],[4,24],[0,36]]);k.PF(G(k,0,12,0,36,'#a8c8f0','#3a5a8a'),[[11,24],[1.4,13.6],[5,24],[1.4,34.4]]);
+  /* body */
+  k.PF('#14121f',[[10,26],[18,16],[40,12],[60,16],[70,26],[64,36],[40,40],[18,36]]);
+  k.PF(G(k,0,12,0,40,'#7ab0f0','#1a3a7a'),[[11,26],[18.6,17],[40,13],[59.6,17],[68.6,26],[63.4,35],[40,39],[18.6,35]]);
+  k.PF(G(k,0,28,0,40,'#ffffff','#b8d0f0'),[[20,32],[40,30],[64,30],[60,35],[40,38.4],[22,35]]);for(i=0;i<8;i++)k.L('#8ab0d8',26+i*4.6,31,25.6+i*4.6,37,.6);
+  /* fluffy cloud back */
+  [[18,16,5],[26,12,6],[35,10,6.6],[44,10,6],[52,13,5.4],[59,17,4.6]].forEach(function(c){k.C('#14121f',c[0],c[1],c[2]+.8);});
+  [[18,16,5],[26,12,6],[35,10,6.6],[44,10,6],[52,13,5.4],[59,17,4.6]].forEach(function(c){k.C(G(k,0,c[1]-c[2],0,c[1]+c[2],'#ffffff','#c8d8ec'),c[0],c[1],c[2]);});
+  /* fin raining */
+  k.PF('#14121f',[[36,34],[30,44],[42,38]]);k.PF('#5a8ad8',[[36,35],[31.4,42.6],[41,38]]);for(i=0;i<4;i++)k.L('rgba(160,200,255,.8)',30+i*3,44,29+i*3,49,.6);
+  /* face */
+  k.E('#14121f',58,23,1.8,1.6);k.E('#ffffff',58,23,1.2,1.1);k.C('#14121f',58.4,23.2,.6);k.Q('#14121f',.8,[56,29,62,30,68,27]);k.E('rgba(255,160,200,.45)',61,27,1.6,.8);
+  /* lightning spout */
+  k.glow('#fff6b0',40,2,5,.8);k.PF('#14121f',[[38,8],[42,1],[40.4,4.6],[44,4],[39,11],[40.6,6.6]]);k.PF('#ffe36a',[[38.8,7.4],[41.6,2],[40.6,5.2],[43,4.8],[39.6,9.6],[40.8,6.2]]);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
