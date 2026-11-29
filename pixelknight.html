@@ -25118,14 +25118,21 @@ function pkAmmoRow(){try{if(G.village)return 0;if(typeof mechOn==='function'&&me
 
   /* ---- pictures for the Dune Devourer, the Leviathan and the Void Behemoth ---- */
   var ART={
-   10:{w:64,h:60,f:function(k){var g=k.g,i;k.glow('#ffd88a',40,22,24,.18);
-      for(i=0;i<9;i++){var t=i/8,x=6+t*30,y=56-Math.sin(t*2.4)*30,r=9-t*2.5+(i%2?0:.6);k.C('#14121f',x,y,r+.8);k.C(i%2?'#c8a060':'#d8b878',x,y,r);k.Q('rgba(90,60,20,.55)',.7,[x-r*.7,y-r*.3,x,y+r*.5,x+r*.7,y-r*.3]);}
-      for(i=0;i<5;i++)k.C('#e8d0a0',4+i*5,58-i*.5,2.4);
-      k.C('#14121f',46,22,15.8);k.C(k.RG(42,18,2,15,[[0,'#f0d8a0'],[1,'#a87a3a']]),46,22,15);k.C('#3a1a10',47,23,10);k.C('#14121f',48,24,6.5);
-      for(i=0;i<14;i++){var a=i/14*6.283,x1=47+Math.cos(a)*10,y1=23+Math.sin(a)*10,x2=47+Math.cos(a)*6.5,y2=23+Math.sin(a)*6.5,pa=a+.18,pb=a-.18;k.PF('#fff6e0',[[47+Math.cos(pa)*10,23+Math.sin(pa)*10],[47+Math.cos(pb)*10,23+Math.sin(pb)*10],[x2,y2]]);}
-      for(i=0;i<8;i++){var a2=i/8*6.283;k.PF('#f0e0c0',[[47+Math.cos(a2-.12)*6,23+Math.sin(a2-.12)*6],[47+Math.cos(a2+.12)*6,23+Math.sin(a2+.12)*6],[47+Math.cos(a2)*3,23+Math.sin(a2)*3]]);}
-      k.Q('rgba(255,255,255,.5)',.8,[35,14,40,8,48,8]);
-      for(i=0;i<10;i++)k.C(i%2?'#e8d0a0':'#d0b880',26+Math.random()*36,44+Math.random()*14,.9+Math.random());}},
+   10:{w:66,h:62,f:function(k){var g=k.g,i;k.glow('#ffb04a',46,22,22,.25);
+      /* the body: armoured ring segments, dark underside, a spined ridge along the back */
+      var S=[];for(i=0;i<10;i++){var t=i/9;S.push([6+t*30,58-Math.sin(t*2.4)*30,9.6-t*2.6+(i%2?0:.5)]);}
+      for(i=0;i<S.length;i++){var x=S[i][0],y=S[i][1],r=S[i][2];k.C('#14121f',x,y,r+.9);k.C(k.RG(x-r*.4,y-r*.5,r*.1,r*1.1,[[0,'#f0d8a0'],[.55,'#c8a060'],[1,'#6a4a20']]),x,y,r);
+        k.Q('rgba(60,36,12,.7)',.9,[x-r*.75,y-r*.2,x,y+r*.55,x+r*.75,y-r*.2]);k.Q('rgba(255,240,200,.55)',.6,[x-r*.6,y-r*.6,x-r*.1,y-r*.95,x+r*.5,y-r*.7]);
+        var ang=Math.atan2(-(S[Math.min(i+1,S.length-1)][1]-S[Math.max(i-1,0)][1]),1)-0.4;k.PF('#14121f',[[x-r*.5,y-r*.75],[x-r*.25-1.4,y-r-4.2],[x+r*.15,y-r*.85]]);k.PF('#8a5a28',[[x-r*.42,y-r*.78],[x-r*.25-1,y-r-3.2],[x+r*.05,y-r*.86]]);}
+      for(i=0;i<5;i++)k.C('#e8d0a0',4+i*5,59.4-i*.5,2.4);
+      /* the maw: a ring of armoured lip plates, three rings of teeth and a burning throat */
+      var mx=47,my=22;for(i=0;i<10;i++){var a=i/10*6.283+.3;k.PF('#14121f',[[mx+Math.cos(a-.36)*13,my+Math.sin(a-.36)*13],[mx+Math.cos(a)*18,my+Math.sin(a)*18],[mx+Math.cos(a+.36)*13,my+Math.sin(a+.36)*13]]);k.PF(i%2?'#c8a060':'#a07840',[[mx+Math.cos(a-.3)*13.4,my+Math.sin(a-.3)*13.4],[mx+Math.cos(a)*17,my+Math.sin(a)*17],[mx+Math.cos(a+.3)*13.4,my+Math.sin(a+.3)*13.4]]);}
+      k.C('#14121f',mx,my,15.6);k.C(k.RG(mx-4,my-4,2,15,[[0,'#f8e0a8'],[1,'#8a6028']]),mx,my,14.8);k.C('#14121f',mx,my,11);
+      k.C(k.RG(mx,my,0,10,[[0,'#ffe36a'],[.35,'#ff7a1a'],[.7,'#5a1404'],[1,'#1a0604']]),mx,my,10.4);k.glow('#ff8a2a',mx,my,8,.6);
+      [[10.4,6.6,14,'#fff6e0'],[7.6,4.6,11,'#f0e0c0'],[5,2.8,8,'#e8d0a8']].forEach(function(R){for(i=0;i<R[2];i++){var a=i/R[2]*6.283+R[0]*.1;k.PF('#14121f',[[mx+Math.cos(a-.2)*R[0],my+Math.sin(a-.2)*R[0]],[mx+Math.cos(a+.2)*R[0],my+Math.sin(a+.2)*R[0]],[mx+Math.cos(a)*R[1],my+Math.sin(a)*R[1]]]);k.PF(R[3],[[mx+Math.cos(a-.15)*(R[0]-.3),my+Math.sin(a-.15)*(R[0]-.3)],[mx+Math.cos(a+.15)*(R[0]-.3),my+Math.sin(a+.15)*(R[0]-.3)],[mx+Math.cos(a)*(R[1]+.4),my+Math.sin(a)*(R[1]+.4)]]);}});
+      k.Q('rgba(255,255,255,.55)',.8,[35,14,40,8,48,8]);
+      /* sand pouring off it */
+      for(i=0;i<12;i++)k.C(i%2?'#e8d0a0':'#d0b880',28+((i*17)%34),46+((i*7)%14),.8+(i%3)*.4);}},
    15:{w:72,h:66,f:function(k){var g=k.g,i;g.save();g.translate(0,4);
       var RB=['#ff4a6a','#ffa03a','#ffe36a','#6aea5a','#3ac8ff','#a86aff'];k.glow('#ffb8f0',38,30,34,.22);
       /* flowing rainbow tail */
