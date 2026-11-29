@@ -33999,6 +33999,114 @@ HKMBX['Mother Nova']={w:58,h:62,f:function(k){var i,g=k.g;k.glow('#ff7ae0',29,20
   k.Q('#8a3a6a',.7,[25.4,19,27,18.2,28,19]);k.Q('#8a3a6a',.7,[30,19,31,18.2,32.6,19]);k.Q('#c84a8a',.7,[27.6,22.4,29,23.2,30.4,22.4]);
   k.E('rgba(255,120,180,.45)',25.6,21,1.2,.7);k.E('rgba(255,120,180,.45)',32.4,21,1.2,.7);star4(k,'#ffe36a',29,13,.9);}};
 
+/* The Brood Queen: a spider-moth queen, a swollen violet abdomen with glowing egg pods, mantis arms raised, a crowned head with many eyes */
+HKMBX['The Brood Queen']={w:62,h:54,f:function(k){var i;k.glow('#c070ff',22,36,18,.3);
+  /* legs */
+  [[18,40,6,52],[24,42,16,54],[30,42,34,54],[36,40,46,52]].forEach(function(l){k.Q('#14121f',2.6,[l[0],l[1],l[0]+(l[2]-l[0])*.4,l[1]-4,l[2],l[3]]);k.Q('#5a3a7a',1.4,[l[0],l[1],l[0]+(l[2]-l[0])*.4,l[1]-4,l[2],l[3]]);});
+  /* abdomen with stripes and glowing egg pods */
+  k.E(G(k,0,26,0,50,'#9a5ad8','#2a1048'),20,38,18,11);for(i=0;i<4;i++)k.Q('rgba(30,10,50,.55)',1.4,[8+i*7,29,6+i*7,38,8+i*7,47]);
+  k.Q('rgba(255,255,255,.35)',.8,[8,31,18,27,30,29]);
+  [[10,44],[17,47],[24,47],[31,44]].forEach(function(e){k.glow('#e8a0ff',e[0],e[1],3,.6);k.E('#f0d0ff',e[0],e[1],2.6,2);k.E('#c070ff',e[0]+.4,e[1]+.4,1.2,.9);});
+  /* thorax */
+  k.E(G(k,34,20,46,40,'#7a4ab0','#1e0c38'),40,30,7,9);
+  /* moth wings */
+  k.g.save();k.g.globalAlpha=.85;k.PF(G(k,0,4,0,30,'#e8c0ff','#6a3aa8'),[[38,24],[30,6],[22,8],[28,20]]);k.PF(G(k,0,4,0,30,'#e8c0ff','#6a3aa8'),[[42,24],[50,4],[58,10],[50,22]]);k.g.restore();
+  k.C('#ff7ae0',30,12,1.6);k.C('#14121f',30,12,.7);k.C('#ff7ae0',51,11,1.6);k.C('#14121f',51,11,.7);
+  /* mantis arms raised */
+  [[44,28,54,18,50,10],[38,28,34,18,38,12]].forEach(function(a,j){k.Q('#14121f',3,[a[0],a[1],a[2],a[3],a[4],a[5]]);k.Q('#9a5ad8',1.8,[a[0],a[1],a[2],a[3],a[4],a[5]]);for(var t=0;t<3;t++)k.PF('#f0e0ff',[[a[4]+t*1.2-1,a[5]+t*1.6],[a[4]+t*1.2+(j?-2:2),a[5]+t*1.6+.6],[a[4]+t*1.2,a[5]+t*1.6+1.2]]);});
+  /* head: a crown and a cluster of eyes */
+  k.E(G(k,40,12,54,28,'#9a5ad8','#2a1048'),47,21,6.4,6);
+  [[44.6,19,1.6],[49.4,19,1.6],[47,22.6,1.2],[43,22.6,.8],[51,22.6,.8]].forEach(function(e){k.C('#14121f',e[0],e[1],e[2]+.4);k.C('#ff5ae0',e[0],e[1],e[2]);k.C('#ffffff',e[0]-.4,e[1]-.4,.35);});
+  k.PF('#e8d8ff',[[45,26],[46,29],[47,26]]);k.PF('#e8d8ff',[[49,26],[48,29],[47,26]]);
+  k.PF('#c8902a',[[42,16],[43,10],[45.4,13],[47,8.6],[48.6,13],[51,10],[52,16]]);k.PF('#ffe36a',[[42.8,15.4],[43.4,11.4],[45.4,14],[47,10],[48.6,14],[50.6,11.4],[51.2,15.4]]);}};
+
+/* The Kraken Spawn: a young kraken, big curious-mean eyes, little beak, curling tentacles with pink suckers and a few bubbles */
+HKMBX['The Kraken Spawn']={w:52,h:48,f:function(k){var i;k.glow('#c890ff',26,20,20,.2);
+  for(i=0;i<6;i++){var bx=8+i*7,d=i%2?1:-1,P=[bx,26,bx+d*6,36,bx-d*2,46];var n=10;for(var j=0;j<=n;j++){var t=j/n,u=1-t,x=u*u*P[0]+2*u*t*P[2]+t*t*P[4],y=u*u*P[1]+2*u*t*P[3]+t*t*P[5],r=3.4-t*2.4;k.C('#14121f',x,y,r+.7);}
+    for(j=0;j<=n;j++){t=j/n;u=1-t;x=u*u*P[0]+2*u*t*P[2]+t*t*P[4];y=u*u*P[1]+2*u*t*P[3]+t*t*P[5];r=3.4-t*2.4;k.C(j<3?'#6a3aa8':'#8a5ac8',x,y,r);if(j>1&&j%2===0)k.C('#f8b8e0',x-d*r*.4,y+r*.2,Math.max(.4,r*.35));}}
+  k.E(G(k,8,0,44,30,'#b080f0','#4a1e88'),26,17,16,14);k.E('rgba(255,255,255,.35)',20,8,6,3);
+  [[18,6,1.4],[34,8,1.2],[38,16,1],[14,14,1]].forEach(function(c){k.C('#6a3aa8',c[0],c[1],c[2]);});
+  [[20,1],[32,-1]].forEach(function(q){var x=q[0],s=q[1];k.E('#14121f',x,19,4.4,4.8);k.E('#ffe36a',x,19,3.6,4);k.E('#14121f',x,19.4,1,3);k.C('#ffffff',x-1.2,17.6,.8);k.PF('#3a1a6a',[[x-s*5,13.6],[x+s*4.4,16.6],[x+s*4.4,18],[x-s*5,15.6]]);});
+  k.PF('#1e0e38',[[23.4,26],[28.6,26],[26,29.4]]);k.PF('#e8dcc0',[[24,26],[25.4,26],[24.8,27.4]]);k.PF('#e8dcc0',[[26.6,26],[28,26],[27.2,27.4]]);
+  for(i=0;i<3;i++)k.C('rgba(190,240,255,.8)',44+i*2,10-i*4,1.2-i*.2);}};
+
+/* Meteor Marshal: a lawman made of a cooling meteor, a molten star badge, a smoking rock pistol and a flaming meteor in the other hand */
+HKMBX['Meteor Marshal']={w:52,h:60,f:function(k){var i;k.glow('#ff7a2a',42,16,10,.4);
+  var R1='#7a5a48',R2='#2a1a14';
+  [[18,-1],[32,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-5,42,x+5,56,R1,R2),[[x-5,42],[x+5,42],[x+6,56],[x-6,56]]);k.PF('#14121f',[[x-7,55],[x+7,55],[x+8,60],[x-8,60]]);k.Q('#ff7a2a',.6,[x-2,44,x,48,x-1,52]);});
+  /* duster coat */
+  k.PF(G(k,0,18,0,54,'#8a5a3a','#2a1408'),[[13,20],[37,20],[42,52],[34,50],[25,44],[16,50],[8,52]]);k.L('#2a1408',25,22,25,44,.8);
+  /* rock chest with molten cracks and a star badge */
+  k.PF(G(k,14,18,36,42,R1,R2),[[17,19],[33,19],[34,38],[16,38]]);
+  k.Q('#ff7a2a',1.2,[19,24,22,28,20,33]);k.Q('#ffe36a',.5,[19,24,22,28,20,33]);k.Q('#ff7a2a',1,[30,22,28,27,31,33]);
+  k.glow('#ffe36a',28,26,3,.7);star4(k,'#ffe36a',28,26,1.2);k.R('#3a2010',16,37,18,2);k.R('#ffd36a',23.4,37,3.2,2);
+  /* arms: rock pistol, flaming meteor */
+  k.Q('#14121f',4.4,[16,22,10,30,8,36]);k.Q(R1,3.2,[16,22,10,30,8,36]);k.R('#14121f',1,33,9,3.4);k.R('#5a4a40',1.6,33.6,8,2.2);k.C('#ff7a2a',1.4,34.7,.8);for(i=0;i<3;i++)k.C('rgba(160,150,140,'+(.6-i*.15)+')',0-i,31-i*2,1+i*.4);
+  k.Q('#14121f',4.4,[34,22,40,22,42,16]);k.Q(R1,3.2,[34,22,40,22,42,16]);
+  k.glow('#ff7a2a',42,12,8,.7);k.PF('#ff7a2a',[[38,14],[39,6],[41,10],[42,2],[44,9],[46,5],[46,14]]);k.PF('#ffe36a',[[39.6,14],[40.6,9],[42,11],[43,5.4],[44.4,11],[45,14]]);k.C(G(k,38,10,46,18,'#a07050','#3a2014'),42,14,3.6);
+  /* head: a craggy rock face under a wide-brimmed hat */
+  k.E(G(k,18,6,32,20,R1,R2),25,13,6.4,6.4);k.PF('#14121f',[[20,12],[24,12.6],[24,14],[20,13.6]]);k.PF('#14121f',[[26,12.6],[30,12],[30,13.6],[26,14]]);k.R('#ff9a3a',21,12.6,2.4,.8);k.R('#ff9a3a',26.8,12.6,2.4,.8);
+  k.Q('#ff7a2a',.6,[22,17,25,16.4,28,17]);
+  k.PF('#14121f',[[11,8],[39,8],[36,10.4],[14,10.4]]);k.PF('#5a3a24',[[12,8.4],[38,8.4],[35.4,9.8],[14.6,9.8]]);k.PF('#5a3a24',[[18,8.6],[19,1],[25,0],[31,1],[32,8.6]]);k.R('#ff7a2a',18.4,6.6,13.2,1.2);}};
+
+/* Forge Colossus: a walking forge of brass and iron, a roaring furnace belly, bellows shoulders, a hammer arm and chimney smoke */
+HKMBX['Forge Colossus']={w:58,h:62,f:function(k){var i;k.glow('#ffb03a',29,36,14,.5);
+  var Br='#c8902a',BrD='#5a3a10',Ir='#4a4a58',IrD='#1a1a24';
+  [[19,-1],[39,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-6,46,x+6,58,Ir,IrD),[[x-6,46],[x+6,46],[x+6,57],[x-6,57]]);k.PF(G(k,0,55,0,62,Br,BrD),[[x-8,56],[x+8,56],[x+9,62],[x-9,62]]);for(var r=0;r<2;r++)k.C('#ffe9a0',x-3+r*6,51,.6);});
+  k.PF(G(k,10,14,48,48,Br,BrD),[[12,16],[46,16],[50,30],[46,48],[12,48],[8,30]]);k.L('#ffe9a0',13,17,45,17,.7);
+  for(i=0;i<7;i++){k.C('#3a2408',15+i*4.6,20,.7);k.C('#ffe9a0',14.8+i*4.6,19.8,.3);}
+  /* the furnace mouth */
+  k.PF('#14121f',[[18,27],[40,27],[42,44],[16,44]]);k.glow('#ff7a1a',29,36,10,.8);
+  k.PF(k.RG(29,40,1,12,[[0,'#ffffff'],[.3,'#ffe36a'],[.7,'#ff7a1a'],[1,'#8a2a0a']]),[[19,28.4],[39,28.4],[40.6,42.6],[17.4,42.6]]);
+  for(i=0;i<5;i++)k.R(IrD,20+i*4.4,28,1.2,15);k.R(IrD,17,34.6,24,1);
+  for(i=0;i<4;i++)k.PF('#ffe36a',[[22+i*5,43],[24+i*5,37-(i%2)*3],[26+i*5,43]]);
+  /* bellows shoulders */
+  [[8,-1],[50,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-7,12,x+7,26,'#8a5a3a','#3a2010'),[[x-7,24],[x-6,14],[x+6,14],[x+7,24]]);for(var r=0;r<3;r++)k.L('#2a1408',x-6,16+r*3,x+6,16+r*3,.6);});
+  /* left arm: a great forge hammer */
+  k.PF(G(k,2,24,10,42,Ir,IrD),[[3,24],[11,24],[10,40],[4,40]]);k.L('#8a5a2a',7,40,7,54,1.6);k.PF(G(k,0,48,0,58,'#6a6a78','#1a1a24'),[[0,48],[14,48],[14,58],[0,58]]);k.L('#a8a8b8',1,48.6,13,48.6,.6);
+  /* right arm: tongs gripping a glowing ingot */
+  k.PF(G(k,46,24,56,42,Ir,IrD),[[47,24],[55,24],[56,40],[48,40]]);k.Q('#14121f',1.4,[50,40,49,46,51,50]);k.Q('#14121f',1.4,[54,40,55,46,53,50]);k.glow('#ffb03a',52,51,4,.8);k.R('#ffb03a',49,49.4,6,3);k.R('#ffffff',50,50,2,1);
+  /* head: an iron helm with a glowing slit and twin chimneys */
+  k.PF(G(k,0,2,0,16,Ir,IrD),[[19,16],[20,6],[29,2],[38,6],[39,16]]);k.PF('#14121f',[[21,9],[37,9],[36.4,12],[21.6,12]]);k.glow('#ffb03a',29,10.4,4,.7);k.R('#ffb03a',22.6,10,12.8,1.2);
+  [[16,1],[42,1]].forEach(function(c){k.R(IrD,c[0]-1.6,0,3.2,8);k.R('#6a6a78',c[0]-1,0,2,8);});for(i=0;i<3;i++){k.C('rgba(160,150,150,'+(.6-i*.16)+')',16-i,-2-i*2,1.6+i*.6);k.C('rgba(160,150,150,'+(.6-i*.16)+')',42+i,-2-i*2,1.6+i*.6);}}};
+
+/* Corrosion Golem: a hulk of rusted, pitted metal oozing glowing green acid, a dripping core and corroded claws */
+HKMBX['Corrosion Golem']={w:54,h:60,f:function(k){var i;k.glow('#9aff3a',27,30,16,.35);
+  var M='#6a6a58',MD='#22241a',Ru='#8a4a1a';
+  [[18,-1],[36,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-6,44,x+6,58,M,MD),[[x-6,44],[x+6,44],[x+7,58],[x-7,58]]);k.C(Ru,x-2,50,1.6);k.Q('#9aff3a',1,[x+2,45,x+3,51,x+2,57]);k.C('#9aff3a',x+2,59,1.1);});
+  k.PF(G(k,10,14,44,46,'#8a8a72',MD),[[13,15],[41,15],[46,28],[42,46],[12,46],[8,28]]);
+  [[16,22,3],[36,20,2.4],[40,36,2.8],[14,38,2.2]].forEach(function(r){k.C(Ru,r[0],r[1],r[2]);k.C('rgba(60,30,10,.6)',r[0]+.4,r[1]+.4,r[2]*.6);});
+  for(i=0;i<6;i++)k.C('#3a3a2a',16+i*4.4,18,.6);
+  /* the acid core */
+  k.PF('#14121f',[[21,26],[33,26],[35,38],[19,38]]);k.glow('#9aff3a',27,32,8,.8);k.E(k.RG(27,32,1,7,[[0,'#f0ffc0'],[.5,'#9aff3a'],[1,'#3a8a0a']]),27,32,6,5);k.C('#ffffff',25,30,.8);
+  for(i=0;i<3;i++){k.Q('#9aff3a',1.4-i*.2,[22+i*5,38,21+i*5,42,22+i*5,46]);k.C('#c8ff6a',22+i*5,47,.9);}
+  /* arms with corroded claws dripping acid */
+  [[8,-1],[46,1]].forEach(function(q){var x=q[0],d=q[1];k.C(G(k,x-6,14,x+6,26,'#8a8a72',MD),x,20,6);k.C(Ru,x+d*2,19,1.6);
+    k.PF(G(k,x-4,24,x+4,42,M,MD),[[x-4,24],[x+4,24],[x+5+d,40],[x-3+d,40]]);
+    for(var c=0;c<3;c++)k.PF('#c8c8a8',[[x-3+d+c*3,40],[x-1.6+d+c*3,40],[x-2.6+d+c*3+d,46]]);k.C('#9aff3a',x+d*2,48,1);});
+  /* head: a pitted helm with glowing acid eyes and a dripping jaw */
+  k.PF(G(k,0,2,0,16,'#8a8a72',MD),[[18,15],[19,5],[27,1],[35,5],[36,15]]);k.C(Ru,32,6,1.4);
+  k.E('#14121f',23,9,2.4,1.8);k.E('#14121f',31,9,2.4,1.8);k.E('#9aff3a',23,9,1.6,1.1);k.E('#9aff3a',31,9,1.6,1.1);k.glow('#9aff3a',27,9,5,.6);
+  k.PF('#14121f',[[22,12.6],[32,12.6],[31,15],[23,15]]);k.Q('#9aff3a',.8,[25,15,25.4,18,25,20]);k.C('#c8ff6a',25,20.6,.8);}};
+
+/* The Acid Matriarch: a giant swamp slug-queen, glossy acid-green body with a frilled mantle, eye stalks, a crown and a trail of bubbling acid */
+HKMBX['The Acid Matriarch']={w:68,h:48,f:function(k){var i;k.glow('#9aff3a',32,32,26,.25);
+  /* acid trail */
+  k.E('rgba(154,255,58,.35)',22,45,22,3);for(i=0;i<6;i++)k.C('rgba(220,255,160,.8)',4+i*7,44-(i%2),.9+(i%3)*.3);
+  /* body */
+  k.PF(G(k,0,20,0,46,'#b8f05a','#2a5a0a'),[[2,44],[6,34],[18,26],[38,22],[52,22],[60,28],[58,40],[46,44]]);
+  k.Q('rgba(255,255,255,.45)',1,[10,32,26,24,46,23]);
+  /* frilled mantle */
+  for(i=0;i<8;i++){var x=14+i*5.4,y=27-Math.sin(i/7*3.1)*4;k.PF('#14121f',[[x-3,y+2],[x,y-4.6],[x+3,y+2]]);k.PF(i%2?'#7ad83a':'#c8ff6a',[[x-2.4,y+1.6],[x,y-3.6],[x+2.4,y+1.6]]);}
+  /* spots */
+  [[20,36,2],[32,34,2.6],[44,36,1.8],[12,40,1.4]].forEach(function(c){k.C('#3a7a1a',c[0],c[1],c[2]);k.C('#e8ffb0',c[0]-.4,c[1]-.4,c[2]*.35);});
+  /* head with eye stalks and a crown */
+  k.E(G(k,48,18,64,40,'#c8ff6a','#3a7a1a'),56,32,8,8);
+  [[54,24,50,12],[60,24,62,12]].forEach(function(e){k.Q('#14121f',2.6,[e[0],e[1],e[0]+(e[2]-e[0])*.3,e[1]-6,e[2],e[3]]);k.Q('#9ae85a',1.6,[e[0],e[1],e[0]+(e[2]-e[0])*.3,e[1]-6,e[2],e[3]]);k.C('#14121f',e[2],e[3],2.8);k.C('#ffe36a',e[2],e[3],2.1);k.C('#14121f',e[2]+.3,e[3],.8);k.C('#ffffff',e[2]-.6,e[3]-.7,.5);});
+  k.PF('#c8902a',[[51,24],[52,19],[54.4,22],[56,17.6],[57.6,22],[60,19],[61,24]]);k.PF('#ffe36a',[[51.8,23.4],[52.4,20.4],[54.4,23],[56,19.2],[57.6,23],[59.6,20.4],[60.2,23.4]]);
+  k.PF('#14121f',[[53,35],[61,35],[59,38.4],[55,38.4]]);for(i=0;i<3;i++)k.PF('#f0ffd0',[[54.4+i*2,35],[55.4+i*2,35],[54.9+i*2,36.8]]);
+  k.Q('#9aff3a',1,[57,38.4,57.4,41,57,43]);k.C('#c8ff6a',57,43.6,.9);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
