@@ -34812,6 +34812,24 @@ HKMBX['Chrono Titan']={w:58,h:62,f:function(k){var i;k.glow('#ffe36a',29,30,18,.
   k.PF('#14121f',[[22,8],[36,8],[35,12],[23,12]]);k.glow('#3af0ff',29,10,4,.7);k.C('#3af0ff',25.6,10,1.4);k.C('#3af0ff',32.4,10,1.4);k.L('#14121f',25.6,10,25.6,8.8,.4);k.L('#14121f',32.4,10,33.4,10,.4);
   for(i=0;i<8;i++){var b=i*.785;k.PF(BD,[[29+Math.cos(b-.2)*4,2+Math.sin(b-.2)*4],[29+Math.cos(b)*5.6,2+Math.sin(b)*5.6],[29+Math.cos(b+.2)*4,2+Math.sin(b+.2)*4]]);}k.C(B,29,2,4);k.C(BD,29,2,1.4);}};
 
+/* Clockwork Colossus: a steam-driven brass giant, an open chest of turning gears, twin smokestacks, piston arms with drill and claw, and a cat-eared helm */
+HKMBX['Clockwork Colossus']={w:62,h:62,f:function(k){var i;k.glow('#ffd36a',31,30,18,.25);
+  var B='#c8902a',BD='#4a2a08',BL='#ffe08a';
+  function gear(x,y,r,c){for(var j=0;j<8;j++){var a=j*.785;k.PF('#14121f',[[x+Math.cos(a-.22)*r,y+Math.sin(a-.22)*r],[x+Math.cos(a)*(r+2),y+Math.sin(a)*(r+2)],[x+Math.cos(a+.22)*r,y+Math.sin(a+.22)*r]]);}k.C('#14121f',x,y,r+.6);k.C(c,x,y,r);k.C('#14121f',x,y,r*.35);k.C(BL,x-r*.3,y-r*.3,r*.2);}
+  [[21,-1],[41,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-5,44,x+5,58,B,BD),[[x-5,44],[x+5,44],[x+5,56],[x-5,56]]);k.L('#8a8a98',x-2,44,x-2,56,1.2);k.PF(BD,[[x-7,56],[x+7,56],[x+8,61],[x-8,61]]);});
+  k.PF(G(k,12,14,50,46,BL,BD),[[14,16],[48,16],[52,30],[48,46],[14,46],[10,30]]);for(i=0;i<8;i++)k.C(BD,17+i*4,19,.7);
+  /* open gear chest */
+  k.PF('#14121f',[[19,22],[43,22],[42,42],[20,42]]);k.PF('#2a1a08',[[20,23],[42,23],[41,41],[21,41]]);
+  gear(27,30,5,'#e8b04a');gear(36,35,4,'#c8902a');gear(35,26,2.8,'#ffe08a');gear(25,38,2.6,'#ffe08a');k.glow('#ffb03a',31,32,6,.4);
+  /* smokestacks */
+  [[17,-1],[45,1]].forEach(function(q){var x=q[0];k.R('#14121f',x-3,2,6,14);k.R('#5a5a68',x-2.4,2,4.8,14);k.R('#14121f',x-4,1,8,2.4);for(var j=0;j<3;j++)k.C('rgba(180,170,170,'+(.6-j*.16)+')',x+q[1]*j,-1-j*2,1.6+j*.6);});
+  /* piston arms: a drill and a claw */
+  k.PF(G(k,4,18,12,40,B,BD),[[4,20],[12,20],[12,38],[4,38]]);k.L('#a8a8b8',8,22,8,36,1.6);k.PF('#14121f',[[3,38],[13,38],[8,52]]);k.PF(G(k,0,38,0,52,'#d8d8e0','#5a5a68'),[[4,38.8],[12,38.8],[8,50.6]]);for(i=0;i<3;i++)k.L('#5a5a68',5+i*.8,41+i*3,11-i*.8,40+i*3,.5);
+  k.PF(G(k,50,18,58,40,B,BD),[[50,20],[58,20],[58,38],[50,38]]);k.L('#a8a8b8',54,22,54,36,1.6);k.Q('#14121f',2.6,[51,38,48,44,51,48]);k.Q('#a8a8b8',1.6,[51,38,48,44,51,48]);k.Q('#14121f',2.6,[57,38,60,44,57,48]);k.Q('#a8a8b8',1.6,[57,38,60,44,57,48]);
+  /* cat-eared helm with glowing eyes */
+  k.PF(G(k,0,4,0,16,BL,BD),[[22,16],[23,6],[31,3],[39,6],[40,16]]);k.PF(B,[[23,7],[24,0],[28,5]]);k.PF(B,[[39,7],[38,0],[34,5]]);
+  k.C('#14121f',27,10,2.6);k.C('#14121f',35,10,2.6);k.glow('#ff9a3a',31,10,5,.7);k.C('#ffb03a',27,10,1.8);k.C('#ffb03a',35,10,1.8);k.C('#ffffff',26.4,9.4,.5);k.C('#ffffff',34.4,9.4,.5);k.R('#14121f',27,13.6,8,1);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
