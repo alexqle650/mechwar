@@ -26897,8 +26897,12 @@ HKGD5[4]={w:64,h:72,ox:0,oy:5,f:function(k){var R=k.R,C=k.C,E=k.E,L=k.L,PF=k.PF,
   /* big layered shoulder plates */
   [13,47].forEach(function(x){for(j=0;j<4;j++){PF(j%2?'#b82a3a':'#e04a5a',[[x-6.4,23+j*3.4],[x+6.4,23+j*3.4],[x+7,26.6+j*3.4],[x-7,26.6+j*3.4]]);R('#ffd36a',x-6.7,26+j*3.4,13.4,.7);}});
   /* arms */
-  L('#2a1a24',12,37,10.4,44,5);C('#f0d8c0',10.4,45.6,2.4);
-  L('#2a1a24',48,37,53,43,5);C('#f0d8c0',53.6,44.4,2.6);
+  [[12,37,10.4,44,-1],[48,37,53,43,1]].forEach(function(A){var x1=A[0],y1=A[1],x2=A[2],y2=A[3];L('#14121f',x1,y1,x2,y2,6.4);L('#2a1a24',x1,y1,x2,y2,5);
+    /* lacquered sleeve plates and a gold-trimmed bracer */
+    for(j=0;j<2;j++){var u=.2+j*.35,cx=x1+(x2-x1)*u,cy=y1+(y2-y1)*u;PF('#14121f',[[cx-3.4,cy-1.4],[cx+3.4,cy-1.4],[cx+3,cy+2.2],[cx-3,cy+2.2]]);PF(j?'#b82a3a':'#e04a5a',[[cx-2.8,cy-.9],[cx+2.8,cy-.9],[cx+2.5,cy+1.7],[cx-2.5,cy+1.7]]);R('#ffd36a',cx-2.6,cy+1.2,5.2,.5);}
+    var bx=x1+(x2-x1)*.92,by=y1+(y2-y1)*.92;PF('#14121f',[[bx-3,by-1.6],[bx+3,by-1.6],[bx+3,by+1.6],[bx-3,by+1.6]]);PF('#ffd36a',[[bx-2.5,by-1.1],[bx+2.5,by-1.1],[bx+2.5,by+1.1],[bx-2.5,by+1.1]]);
+    /* black gloved fist */
+    C('#14121f',x2,y2+2,3.1);C('#3a2a34',x2,y2+2,2.5);for(j=0;j<3;j++)L('#14121f',x2-1.4+j*1.3,y2+.8,x2-1.4+j*1.3,y2+3.6,.35);C('#5a4a54',x2-.8,y2+1.2,.6);});
   /* the katana: wrapped hilt, gold guard, a long bright blade with a pink edge */
   L('#14121f',52.4,49,54.8,41.6,2.6);L('#ff8ab8',52.9,47.4,53.9,44.4,.8);
   PF('#ffd36a',[[51.4,40.4],[58.2,42],[57.8,43.8],[51,42.2]]);
