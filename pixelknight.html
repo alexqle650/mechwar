@@ -34876,7 +34876,7 @@ HKMBX['Vampire Lord']={w:62,h:62,f:function(k){var i;k.glow('#ff3a5a',31,14,8,.4
   k.Q('#5a0a1a',.7,[28.6,15.6,31,16.6,33.4,15.6]);k.PF('#ffffff',[[29.4,16],[30.2,16],[29.8,17.6]]);k.PF('#ffffff',[[31.8,16],[32.6,16],[32.2,17.6]]);}};
 
 /* Bone Colossus: a giant built from a heap of bones, a huge horned skull, a ribcage with green soul-fire, a bone club and spine-ridge back */
-HKMBX['Bone Colossus']={w:60,h:62,f:function(k){var i;k.glow('#9aff6a',30,30,16,.3);k.g.save();k.g.translate(3,6);k.g.scale(.9,.9);
+HKMBX['Bone Colossus']={w:60,h:62,f:function(k){var i;k.glow('#9aff6a',30,30,16,.3);k.g.save();k.g.translate(3,6);k.g.scale(.9,.9);var _gw=k.glow;k.glow=function(c,x,y,r,al){_gw(c,3+x*.9,6+y*.9,r*.9,al);};
   var Bn='#f0e8d0',BnD='#8a7a5a';
   function bone(x1,y1,x2,y2,w){k.L('#14121f',x1,y1,x2,y2,w+1.4);k.L(Bn,x1,y1,x2,y2,w);k.C('#14121f',x1,y1,w*.9+.7);k.C('#14121f',x2,y2,w*.9+.7);k.C(Bn,x1,y1,w*.9);k.C(Bn,x2,y2,w*.9);}
   /* legs */
@@ -34896,7 +34896,7 @@ HKMBX['Bone Colossus']={w:60,h:62,f:function(k){var i;k.glow('#9aff6a',30,30,16,
   k.Q('#14121f',3.4,[22,8,14,4,12,-2]);k.Q('#c8b890',2.2,[22,8,14,4,12,-2]);k.Q('#14121f',3.4,[38,8,46,4,48,-2]);k.Q('#c8b890',2.2,[38,8,46,4,48,-2]);
   k.E('#14121f',30,9,9,8.4);k.E(G(k,0,2,0,18,'#ffffff','#b8a888'),30,9,8.4,7.8);
   k.E('#14121f',26.4,9,2.6,2.8);k.E('#14121f',33.6,9,2.6,2.8);k.glow('#9aff6a',30,9,5,.8);k.C('#9aff6a',26.4,9.4,1.1);k.C('#9aff6a',33.6,9.4,1.1);
-  k.PF('#14121f',[[29,12],[31,12],[30,14.4]]);k.PF('#14121f',[[24,14.6],[36,14.6],[34,17],[26,17]]);for(i=0;i<5;i++)k.R(Bn,25+i*2.2,14.8,1.4,2);k.g.restore();}};
+  k.PF('#14121f',[[29,12],[31,12],[30,14.4]]);k.PF('#14121f',[[24,14.6],[36,14.6],[34,17],[26,17]]);for(i=0;i<5;i++)k.R(Bn,25+i*2.2,14.8,1.4,2);k.glow=_gw;k.g.restore();}};
 
 /* Sand Pharaoh: a towering sand-wraith pharaoh rising from a whirl of sand, a gold nemes headdress, a gold death mask with glowing eyes, crook and flail */
 HKMBX['Sand Pharaoh']={w:58,h:62,f:function(k){var i,g=k.g;k.glow('#ffd36a',29,22,16,.3);
@@ -34942,7 +34942,7 @@ HKMBX['Sugar Queen']={w:58,h:62,f:function(k){var i;k.glow('#ffb8e0',29,30,24,.2
   [[24,'#ff4a6a'],[27,'#4ae0ff'],[30,'#ffe36a'],[33,'#7aff6a']].forEach(function(gd){k.E('#14121f',gd[0]+1,6.4,2.2,2.6);k.E(gd[1],gd[0]+1,6.4,1.6,2);k.C('#ffffff',gd[0]+.4,5.6,.4);});k.R('#ffd36a',23,8,13,1.4);}};
 
 /* The Eternal One: a serene six-armed being of light, a radiant halo of rings, flowing white robes edged in gold, a faceless glowing mask and floating hands of light */
-HKMBX['The Eternal One']={w:60,h:62,f:function(k){var i;k.glow('#fff6c8',30,20,26,.35);k.g.save();k.g.translate(3,6);k.g.scale(.9,.9);
+HKMBX['The Eternal One']={w:60,h:62,f:function(k){var i;k.glow('#fff6c8',30,20,26,.35);k.g.save();k.g.translate(3,6);k.g.scale(.9,.9);var _gw=k.glow;k.glow=function(c,x,y,r,al){_gw(c,3+x*.9,6+y*.9,r*.9,al);};
   /* rings of the halo */
   [[20,'#ffe36a',1.2],[16,'#fff6c8',.8],[12,'#ffe36a',.6]].forEach(function(r){k.g.strokeStyle='#14121f';k.g.lineWidth=r[2]+1;k.g.beginPath();k.g.arc(30,16,r[0],0,6.283);k.g.stroke();k.g.strokeStyle=r[1];k.g.lineWidth=r[2];k.g.beginPath();k.g.arc(30,16,r[0],0,6.283);k.g.stroke();});
   for(i=0;i<12;i++){var a=i*.5236;k.C('#ffffff',30+Math.cos(a)*20,16+Math.sin(a)*20,.8);}
@@ -34953,7 +34953,7 @@ HKMBX['The Eternal One']={w:60,h:62,f:function(k){var i;k.glow('#fff6c8',30,20,2
   [[22,-1,0],[38,1,0],[22,-1,1],[38,1,1],[22,-1,2],[38,1,2]].forEach(function(q){var x=q[0],d=q[1],n=q[2],ex=x+d*(14+n*1.6),ey=20+n*8-6;k.Q('#14121f',2.6,[x,24+n*3,x+d*8,22+n*5,ex,ey]);k.Q('#f0e8f8',1.6,[x,24+n*3,x+d*8,22+n*5,ex,ey]);k.glow('#fff6c8',ex,ey,3,.8);k.C('#ffffff',ex,ey,1.6);});
   /* hood and faceless glowing mask */
   k.PF('#14121f',[[22,24],[23,8],[30,4],[37,8],[38,24],[34,20],[26,20]]);k.PF(G(k,0,4,0,24,'#ffffff','#d8d0e8'),[[23,23],[24,8.6],[30,5],[36,8.6],[37,23],[34,19],[26,19]]);
-  k.glow('#fff6c8',30,13,5,.9);k.E('#ffe36a',30,13,4.4,5.4);k.E('#ffffff',30,13,3,4);k.E('#14121f',28.4,12.4,.6,.9);k.E('#14121f',31.6,12.4,.6,.9);k.g.restore();}};
+  k.glow('#fff6c8',30,13,5,.9);k.E('#ffe36a',30,13,4.4,5.4);k.E('#ffffff',30,13,3,4);k.E('#14121f',28.4,12.4,.6,.9);k.E('#14121f',31.6,12.4,.6,.9);k.glow=_gw;k.g.restore();}};
 
 /* Magma Lord: a horned fire demon-king of the volcano, a molten crown, an obsidian cloak, a flaming greatsword and burning fists */
 HKMBX['Magma Lord']={w:60,h:62,f:function(k){var i,g=k.g;k.glow('#ff7a1a',30,30,22,.3);
