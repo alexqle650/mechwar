@@ -319,7 +319,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <h2>Multiplayer</h2>
           <button class="btn" id="netClose">Close (P)</button>
         </div>
-        <p class="body" style="margin:0 0 8px;font-size:.9rem">Play online with one friend. You each keep your own save. You'll see each other move, and you can visit each other's base through the gate in the side wall.</p>
+        <p class="body" style="margin:0 0 8px;font-size:.9rem">Play online with up to 4 friends (5 players). Everyone gets their own base plot, side by side, and keeps their own save. Walk through the gates in the side walls to visit the other plots.</p>
         <p class="label">Your name</p>
         <input id="netName" maxlength="16" style="font-family:var(--f-label);font-size:1rem;padding:8px;background:#0b0e15;color:#fff;border:2px solid var(--line);text-transform:uppercase">
         <p class="label" style="margin-top:12px">Host a game</p>
@@ -329,7 +329,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         <p id="netCodeShow" style="font-family:var(--f-label);font-size:2rem;letter-spacing:.2em;color:var(--hazard);margin:12px 0 0"></p>
         <p class="body" id="netStatus" style="margin:6px 0 0;font-size:.9rem">Not connected.</p>
         <div class="btns"><button class="btn" id="netCopy" hidden>Copy code</button><button class="btn" id="netLeave" hidden>Leave</button></div>
-        <p class="body" style="margin:10px 0 0;font-size:.78rem;opacity:.8">Connects through the free PeerJS service, then directly between your two browsers. Your friend can see your IP address, so only play with people you know. School or work Wi-Fi sometimes blocks it.</p>
+        <p class="body" style="margin:10px 0 0;font-size:.78rem;opacity:.8">Connects through the free PeerJS service, then directly between browsers (everyone links through the host). The host can see every player's IP address, and players can see the host's, so only play with people you know. School or work Wi-Fi sometimes blocks it.</p>
       </div>
     </div>
 
@@ -516,7 +516,8 @@ const REPAIR = {x:300, y:1380};
 const TREADS = [{x:430, y:1180, rate:1, need:0, n:'Basic'}, {x:560, y:1180, rate:3, need:10, n:'Pro'}, {x:690, y:1180, rate:8, need:30, n:'Turbo'}];
 const FOUNTAIN = {x:0, y:820};
 const HANGAR = {x:-470, y:950};
-// multiplayer: a friend's base sits DX to the side (host sees it east, guest sees it west), joined by a gate in the side wall
+// multiplayer: up to 5 plots side by side, DX apart. Everyone sees their own plot at x=0 and the others in room order,
+// joined by gates in the side walls
 const DX = 1800, DOOR_Y0 = 540, DOOR_Y1 = 760;
 
 /* ================= helpers ================= */
@@ -626,28 +627,42 @@ function removeObs(o){
   const i = obs.indexOf(o); if (i >= 0) obs.splice(i, 1);
   for (const c of grid.values()){ const j = c.indexOf(o); if (j >= 0) c.splice(j, 1); }
 }
-const BASE_RANGE = {o0:0, o1:0, s0:0, s1:0}, BASE_GATES = {}, FRIEND_SIDES = [];
-// copy the base's walls, trees, lamps and signs to the side, open the gates between, and close the copy's own bridge
-function buildFriendBase(side){
-  const ox = side*DX;
-  for (const o of obs.slice(BASE_RANGE.o0, BASE_RANGE.o1)){
-    if (o.door === -side) continue;                 // the copy's gate that faces our base stays open
-    const c = addObs(Object.assign({}, o, {x:o.x+ox, friend:side}));
-    if (o.door) c.door = undefined;
+const BASE_RANGE = {o0:0, o1:0, s0:0, s1:0}, BASE_GATES = {}, FRIEND_SIDES = [], PLOT_GATES = {0:BASE_GATES}, PLOT_LINKS = new Set();
+const MAX_PLAYERS = 5;
+// copy the base's walls, trees, lamps and signs to plot k (k = -4..4, not 0), with closed gates and the copy's own bridge shut
+function buildFriendBase(k){
+  const ox = k*DX, G = PLOT_GATES[k] = {};
+  for (const o of BASE_RANGE.list){
+    const c = addObs(Object.assign({}, o, {x:o.x+ox, friend:k}));
+    if (o.door){ G[o.door] = c; c.door = undefined; }
     if (lamps.includes(o)) lamps.push(c);
   }
-  removeObs(BASE_GATES[side]);
-  const cx0 = side > 0 ? HUB.x+HUB.w+24 : -(DX-HUB.w/2-24), cw = DX-HUB.w-48;
-  wall(cx0, DOOR_Y0-24, cw, 24, '#ffffff'); wall(cx0, DOOR_Y1, cw, 24, '#ffffff');
   wall(ox-LANE, -24, LANE*2, 24, '#ff5cf0');
-  for (const s of signs.slice(BASE_RANGE.s0, BASE_RANGE.s1)) signs.push({x:s.x+ox, y:s.y, text:s.text, col:s.col, size:s.size, friend:side});
-  signs.push({x:ox, y:200, text:"FRIEND'S BASE", col:'#7ee08a', size:16, sub2:'THEIR SHOP AND CRATES ARE THEIRS: LOOK, DON\'T TOUCH', friendTitle:side});
-  signs.push({x:ox, y:60, text:"FRIEND'S BRIDGE: USE YOUR OWN", col:'#ff5cf0', size:8, friend:side});
-  signs.push({x:side*DX/2, y:DOOR_Y0+40, text:'GATE', col:'#5fe0ff', size:8, sub2: side > 0 ? 'EAST: FRIEND / WEST: HOME' : 'WEST: FRIEND / EAST: HOME'});
+  for (const s of BASE_RANGE.slist) signs.push({x:s.x+ox, y:s.y, text:s.text, col:s.col, size:s.size, friend:k});
+  signs.push({x:ox, y:200, text:'EMPTY PLOT', col:'#7ee08a', size:16, sub2:'THEIR SHOP AND CRATES ARE THEIRS: LOOK, DON\'T TOUCH', friendTitle:k});
+  signs.push({x:ox, y:60, text:"FRIEND'S BRIDGE: USE YOUR OWN", col:'#ff5cf0', size:8, friend:k});
 }
-function ensureFriendBase(side){
-  if (!side || FRIEND_SIDES.includes(side)) return;
-  FRIEND_SIDES.push(side); buildFriendBase(side);
+// open the gates between two neighbouring plots a and a+1 and wall the corridor between them
+function linkPlots(a){
+  if (PLOT_LINKS.has(a) || !PLOT_GATES[a] || !PLOT_GATES[a+1]) return;
+  PLOT_LINKS.add(a);
+  if (PLOT_GATES[a][1]) removeObs(PLOT_GATES[a][1]);
+  if (PLOT_GATES[a+1][-1]) removeObs(PLOT_GATES[a+1][-1]);
+  const cx0 = a*DX + HUB.x+HUB.w+24, cw = DX-HUB.w-48;
+  wall(cx0, DOOR_Y0-24, cw, 24, '#ffffff'); wall(cx0, DOOR_Y1, cw, 24, '#ffffff');
+  signs.push({x:(a+0.5)*DX, y:DOOR_Y0+40, text:'GATE', col:'#5fe0ff', size:8, sub2:'PLOTS ' + (a < 0 ? 'WEST' : 'EAST') + ' OF HOME'});
+}
+// make sure plot k and every plot between it and home exist (empty plots fill any gaps)
+function ensureFriendBase(k){
+  if (!k) return;
+  let changed = false;
+  for (let j = Math.sign(k); Math.abs(j) <= Math.abs(k); j += Math.sign(k)){
+    if (FRIEND_SIDES.includes(j)) continue;
+    FRIEND_SIDES.push(j); buildFriendBase(j); changed = true;
+  }
+  if (!changed) return;
+  for (const j of FRIEND_SIDES) { linkPlots(j); linkPlots(j-1); }
+  friendTitle();
   if (glOk){ STATIC.reset(); buildStatic(); uploadStatic(); }
 }
 const WORKSHOP_HALF = 270;
@@ -680,7 +695,7 @@ function buildWorld(){
   signs.push({x:560,y:1110,text:'SPEED GYM',col:'#ff9a2e',size:16, sub2:'WALK ON A TREADMILL TO TRAIN SPEED'});
   signs.push({x:0,y:1130,text:'UPGRADES: PRESS U',col:'#ff5cf0',size:8});
   for (const [x,y] of [[-600,180],[600,180],[-600,1300],[600,1300],[-300,620],[300,620],[0,1250],[-250,1150],[250,1150]]) lamps.push(addObs({x:x-4,y:y-4,w:8,h:8,type:'lamp',col:'#ffe08a'}));
-  BASE_RANGE.o1 = obs.length; BASE_RANGE.s1 = signs.length;
+  BASE_RANGE.o1 = obs.length; BASE_RANGE.s1 = signs.length; BASE_RANGE.list = obs.slice(BASE_RANGE.o0, BASE_RANGE.o1); BASE_RANGE.slist = signs.slice(BASE_RANGE.s0, BASE_RANGE.s1);
   // ---------- zones ----------
   for (let i=1;i<=NZ;i++){
     const zn = ZONES[i-1], bot = zBottom(i), top = zTop(i), wc = zn.wall;
@@ -1149,7 +1164,7 @@ function updateDrones(dt){
 function despawn(e){ if (e.dead) return; e.dead = true; burst(e.x,e.y,'#9be7ff',12); }
 function hurtEnemy(e, d, crit){
   if (e.dead) return;
-  if (e.pvp){ pvpHit(d, crit); return; }
+  if (e.pvp){ pvpHit(d, crit, e.R); return; }
   if (e.armor) d *= 1 - e.armor;
   e.regenT = 2;
   if (e.sh > 0){ const a = Math.min(e.sh, d); e.sh -= a; d -= a; e.shT = 4; e.aggro = 5;
@@ -3023,10 +3038,10 @@ function applyStyle(){
 function buildStatic(){
   const bt = STATIC;
   drawBaseStatic(bt);
-  for (const sd of FRIEND_SIDES){
-    GOX = sd*DX; drawBaseStatic(bt); GOX = 0;
-    box(bt, sd*DX/2, (DOOR_Y0+DOOR_Y1)/2, -4, DX-HUB.w, 4, DOOR_Y1-DOOR_Y0, 0, '#f1e3c4', 2);
-    for (let k=0;k<4;k++) box(bt, sd*(HUB.w/2+30+k*36), (DOOR_Y0+DOOR_Y1)/2, 0.2, 14, 0.4, DOOR_Y1-DOOR_Y0-40, 0, '#5fe0ff', 1);
+  for (const sd of FRIEND_SIDES){ GOX = sd*DX; drawBaseStatic(bt); GOX = 0; }
+  for (const a of PLOT_LINKS){
+    box(bt, (a+0.5)*DX, (DOOR_Y0+DOOR_Y1)/2, -4, DX-HUB.w, 4, DOOR_Y1-DOOR_Y0, 0, '#f1e3c4', 2);
+    for (let k=0;k<4;k++) box(bt, a*DX + HUB.w/2+30+k*36, (DOOR_Y0+DOOR_Y1)/2, 0.2, 14, 0.4, DOOR_Y1-DOOR_Y0-40, 0, '#5fe0ff', 1);
   }
   buildZonesStatic(bt);
 }
@@ -4363,7 +4378,7 @@ function mapWorld(ctx2, sc, lw){   // draws the world in world coordinates (call
     ctx2.fillStyle = '#3a4050'; ctx2.fillRect(-LANE, zBottom(i), LANE*2, B); }
   for (const bx of [0, ...FRIEND_SIDES.map(sd => sd*DX)]){ ctx2.fillStyle = bx ? '#355e46' : '#3f7a3c'; ctx2.fillRect(HUB.x + bx, HUB.y, HUB.w, HUB.h);
     ctx2.fillStyle = 'rgba(255,255,255,.18)'; ctx2.fillRect(-LANE + bx, 0, LANE*2, HUB.h); }
-  for (const sd of FRIEND_SIDES){ ctx2.fillStyle = '#5fe0ff'; ctx2.fillRect(sd > 0 ? HUB.w/2 : -DX + HUB.w/2, DOOR_Y0, DX - HUB.w, DOOR_Y1 - DOOR_Y0); }
+  for (const a of PLOT_LINKS){ ctx2.fillStyle = '#5fe0ff'; ctx2.fillRect(a*DX + HUB.w/2, DOOR_Y0, DX - HUB.w, DOOR_Y1 - DOOR_Y0); }
 }
 function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
   const dot = (x, y, r, col, sq) => { if (range && Math.hypot(x-P.x, y-P.y) > range) return; ctx2.fillStyle = col; if (sq) ctx2.fillRect(x - r/sc, y - r/sc, 2*r/sc, 2*r/sc); else { ctx2.beginPath(); ctx2.arc(x, y, r/sc, 0, 6.283); ctx2.fill(); } };
@@ -4380,7 +4395,7 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
   for (const e of enemies){ if (e.dead) continue; const boss = e.kind === 'boss', big = boss || e.mini;
     if (!range && !big) continue; dot(e.x, e.y, boss ? 4 : e.mini ? 3 : 1.6, boss ? '#ff3b3b' : e.mini ? '#ff9a2e' : e.kind === 'rival' ? '#ff3b3b' : '#ff8c7a'); }
   if (MECH.state === 'parked' || MECH.state === 'repair') dot(MECH.state === 'repair' ? HANGAR.x : MECH.x, MECH.state === 'repair' ? HANGAR.y : MECH.y, 2.6, '#9be7ff', true);
-  const R = NET.R; if (R && R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive() ? '#ff6b6b' : '#7ee08a');
+  for (const R of NET.RS.values()) if (R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive(R) ? '#ff6b6b' : '#7ee08a');
 }
 function drawMinimap(){
   if (BIGMAP) return drawBigMap();
@@ -4403,13 +4418,13 @@ function drawMinimap(){
   const st = typeof TUT !== 'undefined' && TUT[S.tut ?? 0], tg = st && st.at && st.at();
   if (tg){ const [tx, ty, edge] = onRing(tg.x - P.x, tg.y - P.y, 5); ctx.save(); ctx.translate(tx, ty); ctx.rotate(Math.PI/4); ctx.fillStyle = '#ffcf3a'; ctx.fillRect(-3, -3, 6, 6); ctx.restore(); }
   ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(4.5, 5); ctx.lineTo(0, 2.5); ctx.lineTo(-4.5, 5); ctx.closePath(); ctx.fill(); ctx.restore();
-  const label = ai ? 'BOSS ARENA' : zi ? 'Z' + zi + ' ' + ZONES[zi-1].n.toUpperCase() : (P.x > HUB.w/2+24 || P.x < -HUB.w/2-24) && FRIEND_SIDES.length ? ((NET.R ? NET.R.name : 'FRIEND') + "'S BASE") : 'BASE';
+  const label = ai ? 'BOSS ARENA' : zi ? 'Z' + zi + ' ' + ZONES[zi-1].n.toUpperCase() : (P.x > HUB.w/2+24 || P.x < -HUB.w/2-24) && FRIEND_SIDES.length ? plotName(Math.round(P.x/DX)) : 'BASE';
   const lc = ai ? '#ff8c7a' : zi ? ZONES[zi-1].acc : '#7ee08a';
   px(cx - 52, cy + R0 + 3, 104, 12, 'rgba(8,12,24,.7)'); text(label, cx, cy + R0 + 5, lc, 8, 'center');
   text('N: MAP', cx + R0 - 2, cy + R0 - 10, 'rgba(255,255,255,.55)', 8, 'right');
 }
 function drawBigMap(){
-  const top = zTop(NZ) - 100, bot = HUB.y + HUB.h + 100, left = -Z/2 - (FRIEND_SIDES.includes(-1) ? DX : 0) - 200, right = Z/2 + 3200 + 1300;
+  const top = zTop(NZ) - 100, bot = HUB.y + HUB.h + 100, left = Math.min(-Z/2 - 200, Math.min(0, ...FRIEND_SIDES)*DX - HUB.w/2 - 200), right = Math.max(Z/2 + 3200 + 1300, Math.max(0, ...FRIEND_SIDES)*DX + HUB.w/2 + 200);
   const sc = Math.min((H - 40)/(bot - top), (W - 40)/(right - left)), ox = W/2 - (left + right)/2*sc, oy = 20 - top*sc;
   px(0, 0, W, H, 'rgba(4,6,12,.82)');
   ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(left, top, right-left, bot-top); ctx.clip();
@@ -4595,8 +4610,10 @@ function drawHUDInner(){
 // after that they talk directly over WebRTC. Each player keeps their own save and their own world,
 // and just shows themselves (position, mech look, base) to the other.
 const PEER_SRC = ['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
-const NET_VER = 1, NET_HZ = 15;
-const NET = {peer:null, conn:null, role:null, side:0, code:'', status:'offline', msg:'Not connected.', R:null, base:null,
+const NET_VER = 2, NET_HZ = 15;
+// Star: the host links to up to 4 guests and passes each guest's messages on to the others, tagged with who sent them (_f).
+// Every player has a slot (host 0, guests 1-4). Plot k = (their slot - my slot) sits k*DX to the side of my base.
+const NET = {peer:null, conn:null, conns:new Map(), role:null, slot:-1, code:'', status:'offline', msg:'Not connected.', RS:new Map(),
   sendT:0, lookT:0, baseT:0, lastRecv:0, lookKey:'', joinTimer:0, retried:false};
 if (!S.name) S.name = 'PILOT ' + ri(100, 999);
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -4606,7 +4623,13 @@ const KIND_OK = new Set([].concat(...Object.values(KINDS), MELEE, FASTW, SLOWW))
 const okCol = c => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) ? c : null;
 const num = (v, lo, hi, d) => Number.isFinite(+v) && v !== null && v !== '' ? clamp(+v, lo, hi) : d;
 const cleanName = s => String(s || '').replace(/[^A-Za-z0-9 _.\-]/g, '').trim().slice(0, 16).toUpperCase() || 'FRIEND';
-const mapIn = (x, y) => y > -24 ? x + NET.side*DX : x;   // friend's base area lands next door; zones line up as they are
+const rk = R => R.slot - NET.slot;                                  // which plot a player's base is, seen from mine
+const mapIn = (x, y, R) => y > -24 ? x + rk(R)*DX : x;              // their base area lands on their plot; zones line up as they are
+const remotes = () => NET.RS.values();
+const netCount = () => NET.RS.size;
+const onlineNow = () => NET.status === 'online' && NET.RS.size > 0;
+function plotName(k){ if (!k) return 'BASE'; for (const R of remotes()) if (rk(R) === k) return R.name + "'S BASE"; return 'EMPTY PLOT'; }
+function nearestR(){ let b = null, bd = 1e9; for (const R of remotes()){ if (!R.seen) continue; const d = Math.hypot(R.x-P.x, R.y-P.y); if (d < bd){ bd = d; b = R; } } return b; }
 function loadPeer(i = 0){
   return new Promise((res, rej) => {
     if (window.Peer) return res();
@@ -4617,21 +4640,33 @@ function loadPeer(i = 0){
     document.head.appendChild(s);
   });
 }
-// quick chat: hold V and press 1-6. Fixed phrases only, shown over your head and your friend's
+// quick chat: hold V and press 1-6. Fixed phrases only, shown over your head and your friends'
 const EMOTES = ['HI!', 'GG!', 'FOLLOW ME!', 'HELP!', 'NICE!', 'BOSS TIME!'];
-let emoMe = null, emoR = null;
+let emoMe = null;
 function emote(i){ if (P.dead) return; emoMe = {i, t:3}; netSend({t:'emo', i}); sfx('click'); if (P.inMech && !(P.jh > 0)) jump(); }
 function emoteHUD(dt){
   const show = (e, x, z, h, col) => { if (!e) return; e.t -= dt; const pr = proj(x, h, z); if (!pr || e.t <= 0) return;
     const k = Math.min(1, e.t*3, (3 - e.t)*6), t = EMOTES[e.i], w = t.length*6 + 10, y = pr.y - 6*(1 - Math.min(1, (3 - e.t)*5));
     ctx.globalAlpha = k; px(pr.x - w/2, y - 13, w, 13, 'rgba(10,14,26,.9)'); px(pr.x - w/2, y, w, 2, col); px(pr.x - 2, y, 4, 4, col); text(t, pr.x, y - 10, col, 8, 'center'); ctx.globalAlpha = 1; };
-  if (emoMe && emoMe.t <= 0) emoMe = null; if (emoR && emoR.t <= 0) emoR = null;
+  if (emoMe && emoMe.t <= 0) emoMe = null;
   show(emoMe, P.x, P.y, (P.inMech ? 125*mS()/1.45 : 40) + (P.lift||0), '#7ee08a');
-  const R = NET.R; if (R && R.seen && !R.dead) show(emoR, R.x, R.y, (R.inMech ? 125*R.look.sc/1.45 : 40) + (R.jh||0), '#5fe0ff');
+  for (const R of remotes()){ if (R.emo && R.emo.t <= 0) R.emo = null;
+    if (R.emo && R.seen && !R.dead && R.look) show(R.emo, R.x, R.y, (R.inMech ? 125*R.look.sc/1.45 : 40) + (R.jh||0), '#5fe0ff'); }
   if (keys.KeyV && !BIGMAP){ const w = 330, x0 = W/2 - w/2, y0 = H - 92; px(x0, y0, w, 24, 'rgba(10,14,26,.9)');
     EMOTES.forEach((t, i) => text((i+1) + ' ' + t, x0 + 8 + (i%3)*108, y0 + 3 + Math.floor(i/3)*11, '#c9d2e3')); }
 }
-function netSend(m){ try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch(e){} }
+// who a message goes to: broadcast ones go to everyone; TARGETED ones carry 'to' (a slot) and the host passes them on
+const TARGETED = new Set(['hit', 'grab', 'grab-ok', 'grab-no', 'steal-done', 'steal-drop']);
+const RELAY = new Set(['hi', 'look', 's', 'base', 'fx', 'emo', 'lock', 'ko', 'bye']);
+function connSend(c, m){ try { if (c && c.open) c.send(m); } catch(e){} }
+function netSend(m){
+  if (NET.role === 'host') for (const c of NET.conns.values()) connSend(c, m);
+  else connSend(NET.conn, m);
+}
+function netTo(slot, m){
+  if (NET.role === 'host'){ connSend(NET.conns.get(slot), m); return; }
+  connSend(NET.conn, Object.assign({}, m, {to:slot}));
+}
 function myLook(){
   const L = mechLook(), sk = skin();
   const pt = myPet();
@@ -4656,15 +4691,15 @@ function myBase(){
     lock: myLocked() ? +(LOCK.until - clock).toFixed(0) : 0,
     mech: parked ? {st:MECH.state, x:Math.round(atHangar ? HANGAR.x : MECH.x), y:Math.round(atHangar ? HANGAR.y : MECH.y), f:+(MECH.face||0).toFixed(2)} : null};
 }
-function cleanBase(m){
+function cleanBase(m, R){
   const pads = [], yard = [];
   for (let i=0;i<6;i++){ const p = Array.isArray(m.pads) && m.pads[i];
     pads.push(p && SLOTS.includes(p.slot) && typeof p.name === 'string' && ITEM_BY_NAME[p.name] ? {slot:p.slot, tier:Math.round(num(p.tier,1,NR,1)), name:p.name, area:Math.round(num(p.area,1,NZ,1))} : null); }
   for (let i=0;i<4;i++){ const y = Array.isArray(m.yard) && m.yard[i];
     yard.push(y ? {tier:Math.round(num(y.tier,1,NR,1)), supply:!!y.supply, prog:num(y.prog,0,1,0)} : null); }
   let mech = null;
-  if (m.mech && typeof m.mech === 'object'){ const y = num(m.mech.y,-1e5,1e5,0); mech = {st:m.mech.st === 'repair' ? 'repair' : 'parked', x:mapIn(num(m.mech.x,-1e5,1e5,0), y), y, f:num(m.mech.f,-50,50,0)}; }
-  if (m.lock > 0) LOCK.friendUntil = Math.max(LOCK.friendUntil, clock + num(m.lock, 0, LOCK_S, 0));
+  if (m.mech && typeof m.mech === 'object'){ const y = num(m.mech.y,-1e5,1e5,0); mech = {st:m.mech.st === 'repair' ? 'repair' : 'parked', x:mapIn(num(m.mech.x,-1e5,1e5,0), y, R), y, f:num(m.mech.f,-50,50,0)}; }
+  if (m.lock > 0) R.lockUntil = Math.max(R.lockUntil || 0, clock + num(m.lock, 0, LOCK_S, 0));
   return {pads, yard, mech};
 }
 function sendState(){
@@ -4672,45 +4707,106 @@ function sendState(){
     fl:P.fly?1:0, sh:P.shootT > 0 || clock < (P.flashT||0) ? 1 : 0, sw:P.swingT > 0 ? +(P.swingT/P.swingMax).toFixed(2) : 0,
     hp:+clamp(P.hp/(CS().maxhp||1), 0, 1).toFixed(2), sf:clock < (P.pvpSafe||0) ? 1 : 0, cy:P.carry ? 1 : 0, j:Math.round(P.jh||0)});
 }
-function friendTitle(){ for (const s of signs) if (s.friendTitle) s.text = (NET.R ? NET.R.name : 'FRIEND') + "'S BASE"; }
-function onNetData(m){
+function friendTitle(){ for (const s of signs) if (s.friendTitle) s.text = plotName(s.friendTitle); }
+function getR(slot){
+  let R = NET.RS.get(slot);
+  if (!R){
+    R = {slot, name:'FRIEND', x:0, y:0, tx:0, ty:0, face:0, aim:0, walk:0, amp:0, seen:false, look:null, base:null, lockUntil:0, emo:null, pet:null, lastHitT:-1e9,
+      foe:{pvp:true, x:0, y:0, r:14, dead:true, size:4, sc:1, hitT:0}};
+    R.foe.R = R; NET.RS.set(slot, R);
+    ensureFriendBase(rk(R)); friendTitle();
+  }
+  return R;
+}
+// a message from the player in slot 'from' (already checked: it isn't me)
+function onNetData(m, from){
   if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
-  NET.lastRecv = performance.now();
-  const R = NET.R || (NET.R = {name:'FRIEND', x:0, y:0, tx:0, ty:0, face:0, aim:0, walk:0, amp:0, seen:false, look:null});
+  if (m.t === 'p') return;
+  if (m.t === 'bye'){ if (NET.RS.has(from)) netDropped(from, NET.RS.get(from).name + ' left the game.'); return; }
+  const R = getR(from);
   if (m.t === 'hi' || m.t === 'look'){
-    R.look = cleanLook(m); R.name = R.look.name; friendTitle();
+    R.look = cleanLook(m); R.name = R.look.name; R.lookMsg = m; friendTitle();
     if (m.t === 'hi' && !R.greeted){
       R.greeted = true; sfx('chime');
-      note(R.name + (NET.role === 'host' ? ' joined your game!' : ' is hosting. You are in!') + ' Their base is through the ' + (NET.side > 0 ? 'east' : 'west') + ' gate.', '#7ee08a');
-      if (m.v !== NET_VER) note('Your friend has a different version of the game. Refresh both pages if things look odd.', '#ffcf3a');
+      const k = rk(R), dir = k > 0 ? 'east' : 'west', far = Math.abs(k) > 1 ? ' (' + Math.abs(k) + ' plots ' + dir + ')' : '';
+      note(R.name + ' is in the game! Their base is through the ' + dir + ' gate' + far + '.', '#7ee08a');
+      if (m.v !== NET_VER) note(R.name + ' has a different version of the game. Refresh both pages if things look odd.', '#ffcf3a');
     }
     renderNet();
   } else if (m.t === 's'){
     const y = num(m.y,-1e5,1e5,0);
-    R.tx = mapIn(num(m.x,-1e5,1e5,0), y); R.ty = y; R.face = num(m.f,-50,50,0); R.aim = num(m.a,-50,50,0);
+    R.tx = mapIn(num(m.x,-1e5,1e5,0), y, R); R.ty = y; R.face = num(m.f,-50,50,0); R.aim = num(m.a,-50,50,0);
     R.inMech = !!m.m; R.dead = !!m.d; R.fly = !!m.fl; R.shoot = !!m.sh; R.swing = num(m.sw,0,1,0); R.hp = num(m.hp,0,1,1); R.safe = !!m.sf; R.carry = !!m.cy; R.jh = num(m.j, 0, 80, 0);
     if (!R.seen){ R.seen = true; R.x = R.tx; R.y = R.ty; }
-  } else if (m.t === 'base') NET.base = cleanBase(m);
-  else if (m.t === 'hit') pvpTakeHit(m);
-  else if (m.t === 'ko') pvpScored();
-  else if (m.t === 'fx') netFx(m);
-  else if (m.t === 'emo'){ const i = Math.round(num(m.i, 0, EMOTES.length-1, 0)); emoR = {i, t:3}; sfx('click'); }
-  else if (['grab','grab-ok','grab-no','steal-done','steal-drop','lock'].includes(m.t)) onSteal(m);
-  else if (m.t === 'full') netLeave('That room already has two players.');
-  else if (m.t === 'bye') netDropped(R.name + ' left the game.');
+  } else if (m.t === 'base'){ R.base = cleanBase(m, R); R.baseMsg = m; }
+  else if (m.t === 'hit') pvpTakeHit(m, R);
+  else if (m.t === 'ko') pvpScored(R);
+  else if (m.t === 'fx') netFx(m, R);
+  else if (m.t === 'emo'){ const i = Math.round(num(m.i, 0, EMOTES.length-1, 0)); R.emo = {i, t:3}; sfx('click'); }
+  else if (TARGETED.has(m.t) || m.t === 'lock') onSteal(m, R);
 }
-function attachConn(c){
+// host: a message from the guest in 'slot'. Handle it here, and pass it on with the sender's slot attached
+function hostRecv(slot, m){
+  if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
+  if (TARGETED.has(m.t)){
+    const to = Math.round(num(m.to, 0, MAX_PLAYERS-1, -1)), fwd = Object.assign({}, m, {_f:slot}); delete fwd.to;
+    if (to === 0) onNetData(fwd, slot);
+    else if (to !== slot) connSend(NET.conns.get(to), fwd);
+    return;
+  }
+  if (!RELAY.has(m.t)) { onNetData(m, slot); return; }
+  const fwd = Object.assign({}, m, {_f:slot}); delete fwd.to;
+  for (const [s, c] of NET.conns) if (s !== slot) connSend(c, fwd);
+  onNetData(fwd, slot);
+}
+// guest: everything comes from the host; _f says which player it is from (none = the host)
+function guestRecv(m){
+  if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
+  NET.lastRecv = performance.now();
+  if (m.t === 'wel'){
+    const s = Math.round(num(m.you, 1, MAX_PLAYERS-1, -1)); if (s < 1 || NET.slot >= 0) return;
+    NET.slot = s; clearTimeout(NET.joinTimer);
+    NET.lookKey = ''; NET.sendT = 0; NET.lookT = 5; NET.baseT = 0.5; NET.pvpWarned = false;
+    netSend(Object.assign({t:'hi', v:NET_VER}, myLook()));
+    setNet('online', 'Connected! You have plot ' + (s+1) + ' of ' + MAX_PLAYERS + '. Walk through the gates in your side walls to visit the other bases.');
+    return;
+  }
+  if (m.t === 'full'){ netLeave('That room is full (' + MAX_PLAYERS + ' players).'); return; }
+  if (NET.slot < 0) return;
+  const from = m._f === undefined ? 0 : Math.round(num(m._f, 1, MAX_PLAYERS-1, -1));
+  if (from < 0 || from === NET.slot) return;
+  if (m.t === 'bye' && from === 0){ netLeave('The host left, so the room closed.'); return; }
+  onNetData(m, from);
+}
+function attachGuestConn(c){
   NET.conn = c;
   c.on('open', () => {
     if (NET.conn !== c) return;
-    clearTimeout(NET.joinTimer); NET.lastRecv = performance.now();
-    ensureFriendBase(NET.side);
-    NET.lookKey = ''; NET.sendT = 0; NET.lookT = 5; NET.baseT = 0.5; NET.pvpWarned = false;
+    NET.lastRecv = performance.now();
     netSend(Object.assign({t:'hi', v:NET_VER}, myLook()));
-    setNet('online', 'Connected! Walk through the ' + (NET.side > 0 ? 'east' : 'west') + ' gate of your base to visit your friend.');
+    if (NET.slot < 0) setNet('connecting', 'Joining room ' + NET.code + '...');
   });
-  c.on('data', d => { if (NET.conn === c) onNetData(d); });
-  c.on('close', () => { if (NET.conn === c) netDropped((NET.R ? NET.R.name : 'Your friend') + ' disconnected.'); });
+  c.on('data', d => { if (NET.conn === c) guestRecv(d); });
+  c.on('close', () => { if (NET.conn === c) netLeave('Lost the connection to the host.'); });
+  c.on('error', e => console.warn('peer connection', e));
+}
+function attachHostConn(c){
+  let slot = -1;
+  c.on('open', () => {
+    if (NET.role !== 'host') return;
+    for (let s=1;s<MAX_PLAYERS;s++) if (!NET.conns.has(s)){ slot = s; break; }
+    if (slot < 0){ connSend(c, {t:'full'}); setTimeout(() => { try { c.close(); } catch(e){} }, 800); return; }
+    NET.conns.set(slot, c); c.lastRecv = performance.now();
+    connSend(c, {t:'wel', you:slot, v:NET_VER});
+    connSend(c, Object.assign({t:'hi', v:NET_VER}, myLook())); connSend(c, myBase());
+    for (const R of remotes()){ if (R.slot === slot) continue;      // tell the newcomer about everyone already here
+      if (R.lookMsg) connSend(c, Object.assign({}, R.lookMsg, {t:'hi', _f:R.slot}));
+      if (R.baseMsg) connSend(c, Object.assign({}, R.baseMsg, {_f:R.slot})); }
+    if (NET.status !== 'online'){ NET.lookKey = ''; NET.sendT = 0; NET.lookT = 5; NET.baseT = 0.5; NET.pvpWarned = false; }
+    setNet('online', 'Players: ' + (netCount() + 2) + '/' + MAX_PLAYERS + '. More friends can still join with the same code.');
+  });
+  c.on('data', d => { if (slot >= 0 && NET.conns.get(slot) === c){ c.lastRecv = performance.now(); hostRecv(slot, d); } });
+  c.on('close', () => { if (slot >= 0 && NET.conns.get(slot) === c) netDropped(slot, ((NET.RS.get(slot) || {}).name || 'A player') + ' disconnected.'); });
   c.on('error', e => console.warn('peer connection', e));
 }
 function netError(peer, err){
@@ -4721,7 +4817,7 @@ function netError(peer, err){
     : t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' ? 'Can\'t reach the PeerJS server. Check your internet; some school or work networks block it.'
     : t === 'browser-incompatible' ? 'This browser can\'t make peer-to-peer connections. Try Chrome, Edge or Firefox.'
     : 'Connection problem (' + (t || 'unknown') + ').';
-  if (NET.status === 'online'){ console.warn('peer', err); return; }   // the direct link can outlive a signaling hiccup
+  if (NET.status === 'online' || (NET.role === 'host' && NET.status === 'waiting' && t === 'peer-unavailable')){ console.warn('peer', err); return; }   // the direct links can outlive a signaling hiccup
   netLeave(msg);
 }
 async function netHost(){
@@ -4729,16 +4825,13 @@ async function netHost(){
   setNet('connecting', 'Loading the multiplayer library...');
   try { await loadPeer(); } catch(e){ return setNet('offline', e.message + '. Check your internet connection.'); }
   if (NET.peer) return;
-  NET.role = 'host'; NET.side = 1; NET.code = newRoomCode();
+  NET.role = 'host'; NET.slot = 0; NET.code = newRoomCode();
   const peer = NET.peer = new Peer(peerIdFor(NET.code), {debug:1});
   setNet('connecting', 'Opening a room...');
-  peer.on('open', () => { if (NET.peer === peer) setNet('waiting', 'Your room is open. Send this code to your friend and wait here or keep playing.'); });
-  peer.on('connection', c => {
-    if (NET.conn){ c.on('open', () => { try { c.send({t:'full'}); } catch(e){} setTimeout(() => c.close(), 800); }); return; }
-    attachConn(c);
-  });
+  peer.on('open', () => { if (NET.peer === peer) setNet('waiting', 'Your room is open for up to ' + (MAX_PLAYERS-1) + ' friends. Send them this code and wait here or keep playing.'); });
+  peer.on('connection', c => { if (NET.peer === peer) attachHostConn(c); });
   peer.on('error', err => netError(peer, err));
-  peer.on('disconnected', () => { if (NET.peer === peer && !peer.destroyed && NET.status === 'waiting') try { peer.reconnect(); } catch(e){} });
+  peer.on('disconnected', () => { if (NET.peer === peer && !peer.destroyed) try { peer.reconnect(); } catch(e){} });   // stay findable for more friends
 }
 async function netJoin(raw){
   if (NET.peer) return;
@@ -4747,59 +4840,69 @@ async function netJoin(raw){
   setNet('connecting', 'Loading the multiplayer library...');
   try { await loadPeer(); } catch(e){ return setNet('offline', e.message + '. Check your internet connection.'); }
   if (NET.peer) return;
-  NET.role = 'guest'; NET.side = -1; NET.code = code;
+  NET.role = 'guest'; NET.slot = -1; NET.code = code;
   const peer = NET.peer = new Peer({debug:1});
   setNet('connecting', 'Finding room ' + code + '...');
-  peer.on('open', () => { if (NET.peer !== peer) return; setNet('connecting', 'Joining room ' + code + '...'); attachConn(peer.connect(peerIdFor(code), {reliable:true})); });
+  peer.on('open', () => { if (NET.peer !== peer) return; setNet('connecting', 'Joining room ' + code + '...'); attachGuestConn(peer.connect(peerIdFor(code), {reliable:true})); });
   peer.on('error', err => netError(peer, err));
   NET.joinTimer = setTimeout(() => { if (NET.peer === peer && NET.status !== 'online')
     netLeave('Couldn\'t connect. The room may be closed, or your network may block direct connections (common on school or work Wi-Fi).'); }, 20000);
 }
-function netDropped(msg){
-  for (const i in HELD) restorePad(+i); if (P.carry){ P.carry = null; note('Lost the link: the part you were carrying went back.', '#ff8c7a'); }
-  LOCK.friendUntil = 0;
-  const c = NET.conn; NET.conn = null; NET.R = null; NET.base = null; friendTitle();
-  try { if (c) c.close(); } catch(e){}
-  note(msg, '#ffcf3a');
-  if (NET.role === 'host' && NET.peer && !NET.peer.destroyed) setNet('waiting', msg + ' Your room is still open with the same code.');
-  else netLeave(msg);
+// one player went away: put back anything they were carrying of mine, drop what I was carrying of theirs
+function netDropped(slot, msg){
+  const R = NET.RS.get(slot);
+  for (const i in HELD) if (HELD[i].by === slot) restorePad(+i);
+  if (P.carry && P.carry.from === slot){ P.carry = null; note('Lost the link: the part you were carrying went back.', '#ff8c7a'); }
+  NET.RS.delete(slot);
+  if (NET.role === 'host'){
+    const c = NET.conns.get(slot); NET.conns.delete(slot); try { if (c) c.close(); } catch(e){}
+    for (const c2 of NET.conns.values()) connSend(c2, {t:'bye', _f:slot});
+  }
+  friendTitle();
+  if (R) note(msg, '#ffcf3a');
+  if (NET.role === 'host') setNet(netCount() ? 'online' : 'waiting', netCount() ? 'Players: ' + (netCount() + 1) + '/' + MAX_PLAYERS + '.' : msg + ' Your room is still open with the same code.');
+  else renderNet();
 }
 function netLeave(msg){
   netSend({t:'bye'});
-  const c = NET.conn, p = NET.peer;
+  const cs = [NET.conn, ...NET.conns.values()], p = NET.peer;
   clearTimeout(NET.joinTimer);
-  Object.assign(NET, {peer:null, conn:null, role:null, side:0, code:'', R:null, base:null});
-  try { if (c) c.close(); } catch(e){}
+  for (const i in HELD) restorePad(+i); if (P.carry){ P.carry = null; note('Left the game: the part you were carrying went back.', '#ff8c7a'); }
+  NET.conns = new Map(); NET.RS = new Map();
+  Object.assign(NET, {peer:null, conn:null, role:null, slot:-1, code:''});
+  for (const c of cs) try { if (c) c.close(); } catch(e){}
   try { if (p) p.destroy(); } catch(e){}
   friendTitle();
   setNet('offline', msg || 'Not connected.');
 }
 function netTick(dt){
   pvpTick(dt); lockTick();
-  const R = NET.R;
-  if (R && R.seen){
+  for (const R of remotes()) if (R.seen){
     const dx = R.tx-R.x, dy = R.ty-R.y, d = Math.hypot(dx, dy);
     if (d > 350){ burst(R.x, R.y, '#7ee08a', 10); R.x = R.tx; R.y = R.ty; burst(R.x, R.y, '#7ee08a', 14); ring(R.x, R.y, '#7ee08a', 60); }
     else { const k = Math.min(1, dt*12); R.x += dx*k; R.y += dy*k; R.walk += d*k*6.283/(R.inMech ? 36 : 15); }
     R.amp += ((d > 1.5 ? 1 : 0) - R.amp)*Math.min(1, dt*8);
   }
-  if (NET.status !== 'online' || !NET.conn) return;
-  if (performance.now() - NET.lastRecv > 12000){ netDropped('Lost the connection to ' + (R ? R.name : 'your friend') + '.'); return; }
+  if (NET.status !== 'online') return;
+  const now = performance.now();
+  if (NET.role === 'host'){ for (const [s, c] of NET.conns) if (now - (c.lastRecv || now) > 12000){ netDropped(s, 'Lost the connection to ' + ((NET.RS.get(s) || {}).name || 'a player') + '.'); return; } }
+  else if (now - NET.lastRecv > 12000){ netLeave('Lost the connection to the host.'); return; }
   NET.sendT -= dt; if (NET.sendT <= 0){ NET.sendT = 1/NET_HZ; sendState(); }
   NET.lookT -= dt; if (NET.lookT <= 0){ NET.lookT = 1; const L = myLook(), k = JSON.stringify(L); if (k !== NET.lookKey){ NET.lookKey = k; netSend(Object.assign({t:'look'}, L)); } }
   NET.baseT -= dt; if (NET.baseT <= 0){ NET.baseT = 3; netSend(myBase()); }
 }
-// keep the link alive while this tab is in the background (animation frames stop there)
+// keep the links alive while this tab is in the background (animation frames stop there)
 setInterval(() => { if (NET.status === 'online' && document.hidden) netSend({t:'p'}); }, 2000);
 addEventListener('beforeunload', () => netSend({t:'bye'}));
 function setNet(status, msg){ NET.status = status; NET.msg = msg; renderNet(); }
 function renderNet(){
-  $('netStatus').textContent = NET.msg;
+  const who = [...remotes()].sort((p, q) => p.slot - q.slot).map(R => R.name + ' (' + (rk(R) > 0 ? rk(R) + ' east' : -rk(R) + ' west') + ')');
+  $('netStatus').textContent = NET.msg + (NET.status === 'online' && who.length ? ' In the room with you: ' + who.join(', ') + '.' : '');
   $('netCodeShow').textContent = NET.role === 'host' && NET.code && NET.status !== 'connecting' ? NET.code : '';
   const busy = NET.status !== 'offline';
   $('netHostBtn').disabled = busy; $('netJoinBtn').disabled = busy; $('netCode').disabled = busy;
   $('netLeave').hidden = !busy; $('netCopy').hidden = !(NET.role === 'host' && NET.code && NET.status !== 'connecting');
-  $('netBtn').textContent = NET.status === 'online' ? 'Online: ' + (NET.R ? NET.R.name : 'friend') + ' (P)' : NET.status === 'waiting' ? 'Hosting ' + NET.code + ' (P)' : 'Multiplayer (P)';
+  $('netBtn').textContent = NET.status === 'online' ? 'Online: ' + (netCount() + 1) + '/' + MAX_PLAYERS + ' (P)' : NET.status === 'waiting' ? 'Hosting ' + NET.code + ' (P)' : 'Multiplayer (P)';
 }
 function toggleNet(force){
   const on = force === undefined ? $('ovNet').hidden : force;
@@ -4928,79 +5031,87 @@ function tutHUD(){
   ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.fillStyle = '#ffcf3a'; ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(7,5); ctx.lineTo(-7,5); ctx.closePath(); ctx.fill(); ctx.restore();
   text(Math.round(d/9) + 'M', ax, ay+8, '#ffcf3a', 8, 'center');
 }
-// ---------- drawing the friend ----------
-let rPet = null;
+// ---------- drawing the other players ----------
 function drawRemotePet(bt){
-  const R = NET.R; if (!R || !R.seen || R.dead || !R.look || !R.look.pet){ rPet = null; return; }
-  if (Math.abs(R.x-P.x) > 1600 || Math.abs(R.y-P.y) > 1600) return;
-  const big = R.inMech ? R.look.sc/1.45 : 0.6, wx = R.x - Math.cos(R.face||0)*30*big, wy = R.y - Math.sin(R.face||0)*30*big;
-  if (!rPet || Math.hypot(rPet.x - wx, rPet.y - wy) > 600) rPet = {x:wx, y:wy, yaw:0, walk:0};
-  const dx = wx - rPet.x, dy = wy - rPet.y, d = Math.hypot(dx, dy), sp = Math.min(d*4, 520)/60;
-  if (d > 2){ rPet.x += dx/d*sp; rPet.y += dy/d*sp; rPet.yaw = Math.atan2(dy, dx); rPet.walk += sp*0.15; }
-  drawPet(bt, rPet.x, rPet.y, rPet.yaw, R.look.pet[0], R.look.pet[1], rPet.walk, Math.min(1, sp*60/120));
+  for (const R of remotes()){
+    if (!R.seen || R.dead || !R.look || !R.look.pet){ R.pet = null; continue; }
+    if (Math.abs(R.x-P.x) > 1600 || Math.abs(R.y-P.y) > 1600) continue;
+    const big = R.inMech ? R.look.sc/1.45 : 0.6, wx = R.x - Math.cos(R.face||0)*30*big, wy = R.y - Math.sin(R.face||0)*30*big;
+    if (!R.pet || Math.hypot(R.pet.x - wx, R.pet.y - wy) > 600) R.pet = {x:wx, y:wy, yaw:0, walk:0};
+    const q = R.pet, dx = wx - q.x, dy = wy - q.y, d = Math.hypot(dx, dy), sp = Math.min(d*4, 520)/60;
+    if (d > 2){ q.x += dx/d*sp; q.y += dy/d*sp; q.yaw = Math.atan2(dy, dx); q.walk += sp*0.15; }
+    drawPet(bt, q.x, q.y, q.yaw, R.look.pet[0], R.look.pet[1], q.walk, Math.min(1, sp*60/120));
+  }
 }
 function drawRemoteDyn(bt){
-  const R = NET.R; if (!R || !R.seen || R.dead || !R.look) return;
-  if (Math.abs(R.x-P.x) > 1600 || Math.abs(R.y-P.y) > 1600) return;
-  const L = R.look;
-  const RG = (AREA_SKIN[(L.Zn||{}).Core] || DSG[Math.max(1, Math.min(8, (L.T||{}).Core || 3))]).gl;
-  if (R.inMech) rig(bt, R.x, R.y, R.face, {lift:(R.fly ? 46*L.sc/1.45 : 0) + (R.jh||0), s:L.sc, body:L.m[0], dark:L.m[1], head:L.m[2], visor:RG, light:RG, glow:RG,
-    armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, antenna:true, gun:{kind:L.K.Weapon, tier:L.wt, aim:R.aim, col:DSG[Math.max(1, Math.min(8, L.wt||3))].gl, flash:R.shoot && Math.floor(clock*20)%2 === 0},
-    walk:R.fly ? 0 : R.walk, amp:R.fly ? 0 : R.amp, flying:R.fly, dashing:R.fly, swing:R.swing, hit:FOE.hitT > 0, lean:R.amp*0.5, recoil:R.shoot ? 0.5 : 0});
-  else rig(bt, R.x, R.y, R.face, {s:PILOT_S, pilot:true, body:L.p[0], dark:L.p[1], head:L.p[2], pack:L.p[3], visor:L.p[4], accent:L.p[5], light:'#7ee08a',
-    antenna:true, gun:{kind:'Pilot', col:'#5fe0ff'}, aimArm:R.shoot, walk:R.walk, amp:R.amp, hit:FOE.hitT > 0, lift:R.jh||0});
+  for (const R of remotes()){
+    if (!R.seen || R.dead || !R.look) continue;
+    if (Math.abs(R.x-P.x) > 1600 || Math.abs(R.y-P.y) > 1600) continue;
+    const L = R.look, hit = R.foe.hitT > 0;
+    const RG = (AREA_SKIN[(L.Zn||{}).Core] || DSG[Math.max(1, Math.min(8, (L.T||{}).Core || 3))]).gl;
+    if (R.inMech) rig(bt, R.x, R.y, R.face, {lift:(R.fly ? 46*L.sc/1.45 : 0) + (R.jh||0), s:L.sc, body:L.m[0], dark:L.m[1], head:L.m[2], visor:RG, light:RG, glow:RG,
+      armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, antenna:true, gun:{kind:L.K.Weapon, tier:L.wt, aim:R.aim, col:DSG[Math.max(1, Math.min(8, L.wt||3))].gl, flash:R.shoot && Math.floor(clock*20)%2 === 0},
+      walk:R.fly ? 0 : R.walk, amp:R.fly ? 0 : R.amp, flying:R.fly, dashing:R.fly, swing:R.swing, hit, lean:R.amp*0.5, recoil:R.shoot ? 0.5 : 0});
+    else rig(bt, R.x, R.y, R.face, {s:PILOT_S, pilot:true, body:L.p[0], dark:L.p[1], head:L.p[2], pack:L.p[3], visor:L.p[4], accent:L.p[5], light:'#7ee08a',
+      antenna:true, gun:{kind:'Pilot', col:'#5fe0ff'}, aimArm:R.shoot, walk:R.walk, amp:R.amp, hit, lift:R.jh||0});
+  }
 }
 function drawFriendBaseDyn(bt){
-  const sd = NET.side; if (!sd || !FRIEND_SIDES.includes(sd) || NET.status !== 'online') return;
-  const ox = sd*DX; if (Math.abs(P.x-ox) > 1500 || P.y < -900) return;
+  if (NET.status !== 'online') return;
+  if (P.y < -900) return;
   const BY = (BELT_Y0+BELT_Y1)/2;
-  for (let x = BELT_X0 + (beltScroll % 30); x < BELT_X1; x += 30) box(bt, x+ox, BY, 6, 4, 0.4, BELT_Y1-BELT_Y0, 0, '#1a1c22');
-  const B = NET.base; if (!B) return;
-  for (let i=0;i<6;i++){ const p = B.pads[i]; if (!p) continue; const pd = PADS[i], bob = 16 + Math.sin(clock*2+i)*3;
-    cyl(bt, pd.x+ox, pd.y, 3, 3, bob, 3, 0, '#5fe0ff', 1); partModel(bt, pd.x+ox, pd.y, bob, p, clock*0.8+i, 1.15); }
-  for (let i=0;i<4;i++){ const y = B.yard[i]; if (!y) continue; const sl = YARD[i], col = TIERS[y.tier].c, ready = y.prog >= 1, sz = y.supply ? 30 : 22, bob = ready ? Math.abs(Math.sin(clock*4))*4 : 0;
-    box(bt, sl.x+ox, sl.y, 3+bob, sz, sz, sz, 0, '#3b3f48'); box(bt, sl.x+ox, sl.y, 3+bob+sz*0.4, sz+1, sz*0.2, sz+1, 0, col, 1);
-    if (ready) cyl(bt, sl.x+ox, sl.y, 3, 3, 120, 3, 0, col, 1); }
-  const R = NET.R, L = R && R.look, M = B.mech;
-  if (L && M && !R.inMech) rig(bt, M.x, M.y, M.f, {s:L.sc, body:L.m[0], dark:L.m[1], head:L.m[2], visor:'#2a4a5a', armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, show:ALLSHOW,
-    gun:{kind:L.K.Weapon, tier:L.wt, col:L.A.Weapon || '#5fe0ff'}, hit:M.st === 'repair' && Math.floor(clock*3)%2 === 0});
+  for (const k of FRIEND_SIDES){ const ox = k*DX; if (Math.abs(P.x-ox) > 1500) continue;
+    for (let x = BELT_X0 + (beltScroll % 30); x < BELT_X1; x += 30) box(bt, x+ox, BY, 6, 4, 0.4, BELT_Y1-BELT_Y0, 0, '#1a1c22'); }
+  for (const R of remotes()){
+    const B = R.base, ox = rk(R)*DX; if (!B || Math.abs(P.x-ox) > 1500) continue;
+    for (let i=0;i<6;i++){ const p = B.pads[i]; if (!p) continue; const pd = PADS[i], bob = 16 + Math.sin(clock*2+i)*3;
+      cyl(bt, pd.x+ox, pd.y, 3, 3, bob, 3, 0, '#5fe0ff', 1); partModel(bt, pd.x+ox, pd.y, bob, p, clock*0.8+i, 1.15); }
+    for (let i=0;i<4;i++){ const y = B.yard[i]; if (!y) continue; const sl = YARD[i], col = TIERS[y.tier].c, ready = y.prog >= 1, sz = y.supply ? 30 : 22, bob = ready ? Math.abs(Math.sin(clock*4))*4 : 0;
+      box(bt, sl.x+ox, sl.y, 3+bob, sz, sz, sz, 0, '#3b3f48'); box(bt, sl.x+ox, sl.y, 3+bob+sz*0.4, sz+1, sz*0.2, sz+1, 0, col, 1);
+      if (ready) cyl(bt, sl.x+ox, sl.y, 3, 3, 120, 3, 0, col, 1); }
+    const L = R.look, M = B.mech;
+    if (L && M && !R.inMech) rig(bt, M.x, M.y, M.f, {s:L.sc, body:L.m[0], dark:L.m[1], head:L.m[2], visor:'#2a4a5a', armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, show:ALLSHOW,
+      gun:{kind:L.K.Weapon, tier:L.wt, col:L.A.Weapon || '#5fe0ff'}, hit:M.st === 'repair' && Math.floor(clock*3)%2 === 0});
+  }
 }
 function netLabels(){
-  const R = NET.R; if (!R || !R.seen || R.dead || !R.look || Math.hypot(R.x-P.x, R.y-P.y) > 1400) return;
-  const p = proj(R.x, R.inMech ? 42*R.look.sc : 24, R.y); if (!p) return;
-  const live = pvpLive();
-  text(R.name, p.x, p.y-12, live ? '#ff6b6b' : '#7ee08a', 8, 'center');
-  if (R.safe && inPvpArea(R.y)) text('SPAWN SHIELD', p.x, p.y-2, '#9be7ff', 8, 'center');
-  else if (live || (R.hp ?? 1) < 1){ px(p.x-20, p.y-1, 40, 4, '#000'); px(p.x-20, p.y-1, 40*(R.hp ?? 1), 4, live ? '#ff3b3b' : '#7ee08a'); }
-  else if (R.inMech && R.look.pw) text('POWER ' + R.look.pw, p.x, p.y-2, '#c9d2e3', 8, 'center');
+  for (const R of remotes()){
+    if (!R.seen || R.dead || !R.look || Math.hypot(R.x-P.x, R.y-P.y) > 1400) continue;
+    const p = proj(R.x, R.inMech ? 42*R.look.sc : 24, R.y); if (!p) continue;
+    const live = pvpLive(R);
+    text(R.name, p.x, p.y-12, live ? '#ff6b6b' : '#7ee08a', 8, 'center');
+    if (R.safe && inPvpArea(R.y)) text('SPAWN SHIELD', p.x, p.y-2, '#9be7ff', 8, 'center');
+    else if (live || (R.hp ?? 1) < 1){ px(p.x-20, p.y-1, 40, 4, '#000'); px(p.x-20, p.y-1, 40*(R.hp ?? 1), 4, live ? '#ff3b3b' : '#7ee08a'); }
+    else if (R.inMech && R.look.pw) text('POWER ' + R.look.pw, p.x, p.y-2, '#c9d2e3', 8, 'center');
+  }
 }
-// ---------- PvP: always on outside the two bases ----------
+// ---------- PvP: always on outside the bases ----------
 // The attacker's game decides what hit; the victim's game applies the damage to itself (scaled and capped),
-// and tells the attacker when it went down. Being defeated only sends you home: nothing is lost.
+// and tells everyone when it went down (only whoever hit it lately scores). Being defeated only sends you home: nothing is lost.
 const PVP_DMG = 0.3, PVP_CAP = 0.25, PVP_SAFE = 5, PVP_BOUNTY_CD = 120;
-const FOE = {pvp:true, x:0, y:0, r:14, dead:true, size:4, sc:1, hitT:0};
 const inPvpArea = y => y < -24;                       // everything north of the base walls: bridges, zones, arenas
-const pvpLive = () => NET.status === 'online' && !!NET.R && NET.R.seen && !NET.R.dead && !NET.R.safe && !P.dead &&
-  ((inPvpArea(NET.R.y) && inPvpArea(P.y)) || (NET.R.carry && inMyBase(NET.R.x, NET.R.y) && inMyBase(P.x, P.y)));   // or: catching a thief in your own base
-const targets = () => FOE.dead ? enemies : enemies.concat(FOE);
-function pvpHit(d, crit){
-  if (!pvpLive()) return;
-  netSend({t:'hit', d:Math.max(1, Math.round(d)), c:crit ? 1 : 0});
-  NET.lastHitT = clock; FOE.hitT = 0.12;
+const carryingMine = R => { for (const i in HELD) if (HELD[i].by === R.slot) return true; return false; };
+const pvpLive = R => NET.status === 'online' && !!R && R.seen && !R.dead && !R.safe && !P.dead &&
+  ((inPvpArea(R.y) && inPvpArea(P.y)) || (R.carry && carryingMine(R) && inMyBase(R.x, R.y) && inMyBase(P.x, P.y)));   // or: catching a thief in your own base
+function targets(){ if (!NET.RS.size) return enemies; const t = enemies.slice(); for (const R of remotes()) if (!R.foe.dead) t.push(R.foe); return t; }
+function pvpHit(d, crit, R){
+  if (!pvpLive(R)) return;
+  netTo(R.slot, {t:'hit', d:Math.max(1, Math.round(d)), c:crit ? 1 : 0});
+  R.lastHitT = clock; R.foe.hitT = 0.12;
   hitMark = crit ? -0.16 : 0.12; sfx(crit ? 'crit' : 'hit');
   if (P.inMech && ST.vamp && !P.dead) P.hp = Math.min(ST.maxhp, P.hp + d*PVP_DMG*ST.vamp);
-  floater(FOE.x, FOE.y, crit ? 'CRIT HIT' : 'HIT', crit ? '#ffd23f' : '#ff8c7a', NET.R && NET.R.inMech ? 60 : 28, crit ? 12 : 0);
+  floater(R.foe.x, R.foe.y, crit ? 'CRIT HIT' : 'HIT', crit ? '#ffd23f' : '#ff8c7a', R.inMech ? 60 : 28, crit ? 12 : 0);
 }
-function pvpTakeHit(m){
-  if (NET.status !== 'online' || P.dead || !NET.R) return;
-  if (Math.hypot(NET.R.x - P.x, NET.R.y - P.y) > 1200) return;                // too far away to have hit me
-  if (P.carry){ dropCarry('You got hit and dropped it! The part flew back home.'); return; }   // one hit and you drop it
+function pvpTakeHit(m, R){
+  if (NET.status !== 'online' || P.dead) return;
+  if (Math.hypot(R.x - P.x, R.y - P.y) > 1200) return;                // too far away to have hit me
+  if (P.carry){ if (P.carry.from === R.slot) dropCarry('You got hit and dropped it! The part flew back home.'); return; }   // the owner's one hit and you drop it
   if (!inPvpArea(P.y) || clock < (P.pvpSafe||0)) return;
   const d = Math.min(num(m.d, 0, 1e9, 0)*PVP_DMG, (CS().maxhp || 60)*PVP_CAP);
-  if (d > 0) hurtPlayer(d, null, true);
+  if (d > 0){ P.lastPvpBy = R.name; P.lastPvpT = clock; hurtPlayer(d, null, true); }
 }
 function pvpDefeat(){
-  const by = NET.R ? NET.R.name : 'Your friend';
+  const by = P.lastPvpBy && clock - (P.lastPvpT ?? -1e9) < 10 ? P.lastPvpBy : 'Another pilot';
   netSend({t:'ko'}); S.pvpDeaths = (S.pvpDeaths||0) + 1;
   burst(P.x, P.y, '#ff5d4a', 40, 220); ring(P.x, P.y, '#ff5d4a', 60); sfx('bigboom');
   if (wave) endWave(false);
@@ -5011,20 +5122,21 @@ function pvpDefeat(){
   note(by + ' ambushed you! You are back at base. Nothing was lost.', '#ff8c7a');
   save();
 }
-function pvpScored(){
-  if (clock - (NET.lastHitT ?? -1e9) > 6) return;      // only count a knockout we actually took part in
-  NET.lastHitT = -1e9;
-  const name = NET.R ? NET.R.name : 'your friend';
+function pvpScored(R){
+  if (clock - (R.lastHitT ?? -1e9) > 6) return;      // only count a knockout we actually took part in
+  R.lastHitT = -1e9;
   S.pvpKills = (S.pvpKills||0) + 1;
-  let msg = 'You took down ' + name + '!';
+  let msg = 'You took down ' + R.name + '!';
   if (clock - (NET.lastBounty ?? -1e9) > PVP_BOUNTY_CD){ NET.lastBounty = clock; const b = 50*Math.max(1, S.maxArea||1); S.scrap += b; msg += ' +' + b + ' scrap'; sfx('coin'); }
   else msg += ' (scrap bonus again in ' + fmt(PVP_BOUNTY_CD - (clock - NET.lastBounty)) + ')';
-  burst(FOE.x, FOE.y, '#ff5d4a', 40, 220); ring(FOE.x, FOE.y, '#ffcf3a', 60); shake = Math.max(shake, 2);
+  burst(R.foe.x, R.foe.y, '#ff5d4a', 40, 220); ring(R.foe.x, R.foe.y, '#ffcf3a', 60); shake = Math.max(shake, 2);
   note(msg, '#7ee08a'); save();
 }
-// show the friend our shots (pictures only), so an ambush can be seen coming
+// show the others our shots (pictures only), so an ambush can be seen coming
 function netShots(nb, nbm, nbo){
-  const R = NET.R; if (NET.status !== 'online' || !R || !R.seen || Math.hypot(R.x-P.x, R.y-P.y) > 1600) return;
+  if (NET.status !== 'online') return;
+  let near = false; for (const R of remotes()) if (R.seen && Math.hypot(R.x-P.x, R.y-P.y) < 1600){ near = true; break; }
+  if (!near) return;
   const r1 = Math.round, l = [];
   for (const b of bullets.slice(nb, nb+12)) l.push(b.mortar ? [r1(b.x), r1(b.y), r1(b.h), 0, 0, +b.life.toFixed(2), b.col, b.r, b.splash||0, r1(b.mortar.tx), r1(b.mortar.ty), +b.mortar.T.toFixed(2)]
     : [r1(b.x), r1(b.y), r1(b.h), r1(b.vx), r1(b.vy), +b.life.toFixed(2), b.col, b.r, b.splash||0]);
@@ -5032,116 +5144,121 @@ function netShots(nb, nbm, nbo){
   const bo = bolts.slice(nbo, nbo+6).map(b => [r1(b.x0), r1(b.y0), r1(b.x1), r1(b.y1), r1(b.h)]);
   if (l.length || bm.length || bo.length) netSend({t:'fx', l, bm, bo});
 }
-function netFx(m){
+function netFx(m, R){
+  if (!R.seen || Math.hypot(R.x-P.x, R.y-P.y) > 2000) return;
   const n = (v, d) => num(v, -1e5, 1e5, d), list = (a, k) => Array.isArray(a) ? a.slice(0, k).filter(Array.isArray) : [];
   for (const q of list(m.l, 12)){
-    const y = n(q[1], 0), x = mapIn(n(q[0], 0), y), col = okCol(q[6]) || '#ff8c7a', splash = num(q[8], 0, 200, 0);
+    const y = n(q[1], 0), x = mapIn(n(q[0], 0), y, R), col = okCol(q[6]) || '#ff8c7a', splash = num(q[8], 0, 200, 0);
     const b = {x, y, h:num(q[2], 0, 400, 10), vx:num(q[3], -2000, 2000, 0), vy:num(q[4], -2000, 2000, 0), life:num(q[5], 0, 5, 0.5), dmg:0, from:'fx', col, r:num(q[7], 1, 10, 3)};
     if (splash) b.splash = splash;
-    if (q.length >= 12){ const ty = n(q[10], y); b.mortar = {sx:x, sy:y, sh:b.h, tx:mapIn(n(q[9], x), ty), ty, t:0, T:num(q[11], 0.1, 3, 0.8)}; b.rocket = true; }
+    if (q.length >= 12){ const ty = n(q[10], y); b.mortar = {sx:x, sy:y, sh:b.h, tx:mapIn(n(q[9], x), ty, R), ty, t:0, T:num(q[11], 0.1, 3, 0.8)}; b.rocket = true; }
     bullets.push(b);
   }
-  for (const q of list(m.bm, 4)){ const y0 = n(q[1], 0), y1 = n(q[3], 0); beams.push({x0:mapIn(n(q[0], 0), y0), y0, x1:mapIn(n(q[2], 0), y1), y1, h:num(q[4], 0, 400, 20), t:0.09, col:okCol(q[5]) || '#ff8c7a'}); }
-  for (const q of list(m.bo, 6)){ const y0 = n(q[1], 0), y1 = n(q[3], 0); bolts.push({x0:mapIn(n(q[0], 0), y0), y0, x1:mapIn(n(q[2], 0), y1), y1, h:num(q[4], 0, 400, 20), t:0.14}); }
+  for (const q of list(m.bm, 4)){ const y0 = n(q[1], 0), y1 = n(q[3], 0); beams.push({x0:mapIn(n(q[0], 0), y0, R), y0, x1:mapIn(n(q[2], 0), y1, R), y1, h:num(q[4], 0, 400, 20), t:0.09, col:okCol(q[5]) || '#ff8c7a'}); }
+  for (const q of list(m.bo, 6)){ const y0 = n(q[1], 0), y1 = n(q[3], 0); bolts.push({x0:mapIn(n(q[0], 0), y0, R), y0, x1:mapIn(n(q[2], 0), y1, R), y1, h:num(q[4], 0, 400, 20), t:0.14}); }
 }
 function pvpTick(dt){
-  const R = NET.R;
-  FOE.hitT = Math.max(0, FOE.hitT - dt);
-  if (R){ FOE.x = R.x; FOE.y = R.y; FOE.r = R.inMech ? 15 : 7; }
-  FOE.dead = !pvpLive();
-  if (NET.status === 'online' && !P.dead && inPvpArea(P.y) && !NET.pvpWarned){
+  for (const R of remotes()){ const F = R.foe;
+    F.hitT = Math.max(0, F.hitT - dt); F.x = R.x; F.y = R.y; F.r = R.inMech ? 15 : 7; F.dead = !pvpLive(R); }
+  if (onlineNow() && !P.dead && inPvpArea(P.y) && !NET.pvpWarned){
     NET.pvpWarned = true;
-    note('PvP zone! Outside the bases ' + (R ? R.name : 'your friend') + ' can ambush you, and you can ambush them.', '#ff8c7a');
+    note('PvP zone! Outside the bases the other players can ambush you, and you can ambush them.', '#ff8c7a');
   }
 }
 // ---------- stealing and base lock ----------
-// Walk into your friend's base and press E at one of their display pads to grab the part. You carry it home slowly and
+// Walk into another player's base and press E at one of their display pads to grab the part. You carry it home slowly and
 // can't shoot; they get an alert and may hit you inside their base: one hit and it flies back. Reach your own base to keep it.
-// L in your own base locks your gate for 60 seconds (cooldown 2 minutes) and stops grabs.
-const LOCK = {until:0, cd:0, friendUntil:0, walls:{}}, HELD = {};   // HELD: my pads a thief is carrying away
+// L in your own base locks your gates for 60 seconds (cooldown 2 minutes) and stops grabs.
+const LOCK = {until:0, cd:0, walls:{}}, HELD = {};   // HELD: my pads a thief is carrying away ({id, until, by: their slot})
 const STEAL_SLOW = 0.6, LOCK_S = 60, LOCK_CD = 120;
-const myLocked = () => clock < LOCK.until, friendLocked = () => clock < LOCK.friendUntil;
+const myLocked = () => clock < LOCK.until, friendLocked = R => !!R && clock < (R.lockUntil || 0);
 const inMyBase = (x, y) => y > -24 && Math.abs(x) < HUB.w/2 + 24;
-function lockWall(key, on){
-  const sd = NET.side || 0; if (!sd) return;
+function lockWall(key, x, on){
   if (!on){ if (LOCK.walls[key]){ removeObs(LOCK.walls[key]); delete LOCK.walls[key]; } return; }
   if (LOCK.walls[key]) return;
-  const x = key === 'mine' ? (sd > 0 ? HUB.x + HUB.w : HUB.x - 24) : sd*DX + (sd > 0 ? HUB.x - 24 : HUB.x + HUB.w);
   LOCK.walls[key] = addObs({x, y:DOOR_Y0, w:24, h:DOOR_Y1 - DOOR_Y0, type:'lockwall', col:'#ff3b3b'});
 }
+// red walls over both side gates of plot k
+function lockPlot(name, k, on){
+  lockWall(name + 'w', k*DX + HUB.x - 24, on && PLOT_LINKS.has(k-1));
+  lockWall(name + 'e', k*DX + HUB.x + HUB.w, on && PLOT_LINKS.has(k));
+}
 function lockTick(){
-  lockWall('mine', myLocked() && FRIEND_SIDES.length > 0);
-  lockWall('friend', friendLocked() && FRIEND_SIDES.includes(NET.side));
+  lockPlot('mine', 0, myLocked() && NET.RS.size > 0);
+  for (let s=0;s<MAX_PLAYERS;s++){ const R = NET.RS.get(s); lockPlot('p' + s, R ? rk(R) : 0, !!R && friendLocked(R)); }
   for (const i in HELD) if (clock > HELD[i].until){ restorePad(+i); }
   if (P.carry && !P.dead && inMyBase(P.x, P.y) && Math.abs(P.x) < HUB.w/2){   // made it home
     const d = P.carry.p, np = newPart(d.tier, d.slot, d.area, d.size || 1); if (ITEM_BY_NAME[d.name]) np.name = d.name;
     S.parts.push(np); const free = S.pads.indexOf(null); if (free >= 0){ S.pads[free] = np.id; S.padCash[free] = 0; }
-    netSend({t:'steal-done', i:P.carry.i}); P.carry = null; S.steals = (S.steals||0) + 1; sfx('chime'); burst(P.x, P.y, '#ffcf3a', 30, 200); ring(P.x, P.y, '#ffcf3a', 60);
+    netTo(P.carry.from, {t:'steal-done', i:P.carry.i}); P.carry = null; S.steals = (S.steals||0) + 1; sfx('chime'); burst(P.x, P.y, '#ffcf3a', 30, 200); ring(P.x, P.y, '#ffcf3a', 60);
     note('Stolen! ' + np.name + (free >= 0 ? ' is on your display pad now.' : ' is in your inventory.'), '#7ee08a'); save();
   }
 }
 function toggleLock(){
-  if (NET.status !== 'online'){ note('The base lock is for multiplayer: it stops your friend from stealing.', '#c9d2e3'); return; }
+  if (!onlineNow()){ note('The base lock is for multiplayer: it stops other players from stealing.', '#c9d2e3'); return; }
   if (!inMyBase(P.x, P.y)){ note('Lock your base from inside it.', '#ff8c7a'); return; }
   if (Object.keys(HELD).length){ note('Get your part back first: hit the thief!', '#ff8c7a'); return; }
   if (clock < LOCK.cd){ note('Base lock ready in ' + Math.ceil(LOCK.cd - clock) + 's.', '#ff8c7a'); return; }
   LOCK.until = clock + LOCK_S; LOCK.cd = clock + LOCK_CD; netSend({t:'lock', s:LOCK_S}); sfx('chime');
   note('Base locked for ' + LOCK_S + ' seconds. Nobody can come in or grab your pads.', '#ff6b6b');
 }
-function stealTarget(){   // a friend's pad within reach, on my map
-  const B = NET.base; if (NET.status !== 'online' || !B || P.carry || P.dead) return -1;
-  const ox = NET.side*DX;
-  for (let i=0;i<6;i++){ if (!B.pads[i]) continue; const pd = PADS[i]; if (Math.hypot(P.x - (pd.x + ox), P.y - pd.y) < 34) return i; }
-  return -1;
+function stealTarget(){   // another player's pad within reach, on my map: {R, i}
+  if (NET.status !== 'online' || P.carry || P.dead) return null;
+  for (const R of remotes()){ const B = R.base; if (!B) continue; const ox = rk(R)*DX;
+    for (let i=0;i<6;i++){ if (!B.pads[i]) continue; const pd = PADS[i]; if (Math.hypot(P.x - (pd.x + ox), P.y - pd.y) < 34) return {R, i}; } }
+  return null;
 }
 function tryStealOrBuy(){
-  const i = stealTarget();
-  if (i < 0) return false;
-  if (friendLocked()){ note('Their base is locked. Wait it out!', '#ff8c7a'); return true; }
-  netSend({t:'grab', i}); note('Grabbing...', '#ffcf3a'); return true;
+  const t = stealTarget();
+  if (!t) return false;
+  if (friendLocked(t.R)){ note('Their base is locked. Wait it out!', '#ff8c7a'); return true; }
+  netTo(t.R.slot, {t:'grab', i:t.i}); note('Grabbing...', '#ffcf3a'); return true;
 }
 function restorePad(i){ const h = HELD[i]; if (!h) return; delete HELD[i]; if (partById(h.id) && S.pads[i] === null) S.pads[i] = h.id; }
-function onSteal(m){
-  const R = NET.R, nm = R ? R.name : 'Your friend';
+function onSteal(m, R){
+  const nm = R.name;
   if (m.t === 'grab'){   // I own the pad
     const i = Math.round(num(m.i, 0, 5, -1)), p = i >= 0 && partById(S.pads[i]);
-    if (!p || myLocked() || HELD[i]){ netSend({t:'grab-no', why: myLocked() ? 'locked' : 'gone'}); return; }
-    S.scrap += Math.floor(S.padCash[i]); S.padCash[i] = 0; S.pads[i] = null; HELD[i] = {id:p.id, until:clock + 120};
-    netSend({t:'grab-ok', i, p:{slot:p.slot, tier:p.tier, name:p.name, area:p.area || 1, size:p.size || 1}}); NET.baseT = 0;
+    if (!p || myLocked() || HELD[i]){ netTo(R.slot, {t:'grab-no', why: myLocked() ? 'locked' : 'gone'}); return; }
+    S.scrap += Math.floor(S.padCash[i]); S.padCash[i] = 0; S.pads[i] = null; HELD[i] = {id:p.id, until:clock + 120, by:R.slot};
+    netTo(R.slot, {t:'grab-ok', i, p:{slot:p.slot, tier:p.tier, name:p.name, area:p.area || 1, size:p.size || 1}}); NET.baseT = 0;
     sfx('alarm'); shake = Math.max(shake, 2);
     note('ALERT! ' + nm + ' grabbed your ' + p.name + '! Hit them inside your base before they get home.', '#ff3b3b');
   } else if (m.t === 'grab-ok'){
-    const d = m.p || {}; if (!SLOTS.includes(d.slot) || !ITEM_BY_NAME[d.name]) return;
-    P.carry = {i:Math.round(num(m.i, 0, 5, 0)), p:{slot:d.slot, tier:Math.round(num(d.tier, 1, NR, 1)), name:d.name, area:Math.round(num(d.area, 1, NZ, 1)), size:Math.round(num(d.size, 1, 4, 1))}};
-    sfx('coin'); note('Got it! Run it back to your base. You are slow and can\'t shoot. One hit and you drop it!', '#ffcf3a');
+    const d = m.p || {}; if (P.carry || !SLOTS.includes(d.slot) || !ITEM_BY_NAME[d.name]) return;
+    P.carry = {from:R.slot, i:Math.round(num(m.i, 0, 5, 0)), p:{slot:d.slot, tier:Math.round(num(d.tier, 1, NR, 1)), name:d.name, area:Math.round(num(d.area, 1, NZ, 1)), size:Math.round(num(d.size, 1, 4, 1))}};
+    sfx('coin'); note('Got it! Run it back to your base. You are slow and can\'t shoot. One hit from ' + nm + ' and you drop it!', '#ffcf3a');
   } else if (m.t === 'grab-no') note(m.why === 'locked' ? 'Their base is locked.' : 'Too late, that pad is empty.', '#ff8c7a');
-  else if (m.t === 'steal-done'){ const i = Math.round(num(m.i, 0, 5, -1)), h = HELD[i]; if (!h) return; delete HELD[i];
+  else if (m.t === 'steal-done'){ const i = Math.round(num(m.i, 0, 5, -1)), h = HELD[i]; if (!h || h.by !== R.slot) return; delete HELD[i];
     const k = S.parts.findIndex(q => q.id === h.id); if (k >= 0 && !SLOTS.some(sl => S.eq[sl] === h.id)) S.parts.splice(k, 1);
     note(nm + ' got away with your part. Steal something back!', '#ff8c7a'); save(); }
-  else if (m.t === 'steal-drop'){ restorePad(Math.round(num(m.i, 0, 5, -1))); note('You got your part back!', '#7ee08a'); sfx('chime'); NET.baseT = 0; }
-  else if (m.t === 'lock'){ LOCK.friendUntil = clock + num(m.s, 0, LOCK_S, 0); note(nm + ' locked their base for ' + LOCK_S + ' seconds.', '#ff8c7a'); }
+  else if (m.t === 'steal-drop'){ const i = Math.round(num(m.i, 0, 5, -1)), h = HELD[i]; if (!h || h.by !== R.slot) return;
+    restorePad(i); note('You got your part back!', '#7ee08a'); sfx('chime'); NET.baseT = 0; }
+  else if (m.t === 'lock'){ R.lockUntil = clock + num(m.s, 0, LOCK_S, 0); note(nm + ' locked their base for ' + LOCK_S + ' seconds.', '#ff8c7a'); }
 }
 function dropCarry(why){
-  if (!P.carry) return; netSend({t:'steal-drop', i:P.carry.i}); P.carry = null;
+  if (!P.carry) return; netTo(P.carry.from, {t:'steal-drop', i:P.carry.i}); P.carry = null;
   burst(P.x, P.y, '#ffcf3a', 20, 160); note(why || 'You dropped it! The part flew back home.', '#ff8c7a');
 }
 function stealHUD(){
   if (NET.status !== 'online') return;
-  const i = stealTarget();
-  if (i >= 0){ const p = NET.base.pads[i], [x, y] = [W/2, H/2 + 40]; text(friendLocked() ? 'BASE LOCKED' : 'E: STEAL ' + p.name.toUpperCase(), x, y, friendLocked() ? '#ff6b6b' : '#ffcf3a', 8, 'center'); }
+  const t = stealTarget();
+  if (t){ const p = t.R.base.pads[t.i], lk = friendLocked(t.R); text(lk ? 'BASE LOCKED' : 'E: STEAL ' + p.name.toUpperCase(), W/2, H/2 + 40, lk ? '#ff6b6b' : '#ffcf3a', 8, 'center'); }
   if (P.carry) text('CARRYING ' + P.carry.p.name.toUpperCase() + ': GET HOME!', W/2, H/2 + 52, '#ffcf3a', 8, 'center');
   if (myLocked()) text('YOUR BASE IS LOCKED  ' + Math.ceil(LOCK.until - clock) + 'S', W/2, 40, '#ff6b6b', 8, 'center');
-  else if (inMyBase(P.x, P.y) && NET.R) text(clock < LOCK.cd ? 'LOCK READY IN ' + Math.ceil(LOCK.cd - clock) + 'S' : 'L: LOCK YOUR BASE', W/2, 40, '#c9d2e3', 8, 'center');
+  else if (inMyBase(P.x, P.y) && NET.RS.size) text(clock < LOCK.cd ? 'LOCK READY IN ' + Math.ceil(LOCK.cd - clock) + 'S' : 'L: LOCK YOUR BASE', W/2, 40, '#c9d2e3', 8, 'center');
 }
 function lockDyn(bt){
   for (const k in LOCK.walls){ const o = LOCK.walls[k], f = 0.6 + 0.4*Math.sin(clock*6);
     for (let j=0;j<5;j++) box(bt, o.x + o.w/2, o.y + o.h/2, 4 + j*9 + f*2, 6, 2, o.h, 0, '#ff3b3b', 1); }
-  const R = NET.R; if (R && R.seen && R.carry && !R.dead) box(bt, R.x, R.y, R.inMech ? 62*R.look.sc/1.45 : 30, 10, 10, 10, clock*2, '#ffcf3a', 1);
+  for (const R of remotes()) if (R.seen && R.carry && !R.dead && R.look) box(bt, R.x, R.y, R.inMech ? 62*R.look.sc/1.45 : 30, 10, 10, 10, clock*2, '#ffcf3a', 1);
   if (P.carry) box(bt, P.x, P.y, P.inMech ? 62*mS()/1.45 : 30, 10, 10, 10, clock*2, '#ffcf3a', 1);
 }
 function netBadge(){
   const pv = (S.pvpKills || S.pvpDeaths) ? '  PVP ' + (S.pvpKills||0) + '-' + (S.pvpDeaths||0) : '';
-  if (NET.status === 'online') text('ONLINE: ' + (NET.R ? NET.R.name : 'FRIEND') + pv, W-6, 126, '#7ee08a', 8, 'right');
+  if (NET.status === 'online'){
+    text('ONLINE ' + (netCount() + 1) + '/' + MAX_PLAYERS + (NET.role === 'host' ? '  CODE ' + NET.code : '') + pv, W-6, 126, '#7ee08a', 8, 'right');
+  }
   if (NET.status === 'online' && inPvpArea(P.y) && !P.dead) text(clock < (P.pvpSafe||0) ? 'SPAWN SHIELD' : 'PVP ZONE', W-6, 136, clock < (P.pvpSafe||0) ? '#9be7ff' : '#ff6b6b', 8, 'right');
   else if (NET.status === 'waiting') text('HOSTING  CODE ' + NET.code, W-6, 126, '#ffcf3a', 8, 'right');
   else if (NET.status === 'connecting') text('CONNECTING...', W-6, 126, '#c9d2e3', 8, 'right');

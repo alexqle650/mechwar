@@ -9,10 +9,10 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // a test-only hook so the test can read and nudge game state (never shipped: added to the page in memory)
-const HOOK = `window.__mw = {P, S, NET, get R(){ return NET.R; }, tp:(x,y)=>{P.x=x;P.y=y;},
+const HOOK = `window.__mw = {P, S, NET, get R(){ return NET.RS.get(0) || NET.RS.values().next().value; }, rk:()=>rk(window.__mw.R), slots:()=>[...NET.RS.keys()].sort(), names:()=>[...NET.RS.values()].map(r => r.name).sort(), links:()=>[...PLOT_LINKS].sort((a,b)=>a-b), plots:()=>FRIEND_SIDES.slice().sort((a,b)=>a-b), title:k=>plotName(k), notes:()=>notes, tp:(x,y)=>{P.x=x;P.y=y;},
   build:(tier,area)=>{ S.parts.length = 0; for (const sl of SLOTS){ const p = newPart(tier, sl, area, 1); if (sl === 'Weapon'){ const it = ITEMS.find(i => i.slot === 'Weapon' && i.k === 'Blaster'); p.name = it.name; p.area = it.area; } S.parts.push(p); S.eq[sl] = p.id; }   // a gun, not a random melee weapon
     S.mechBuilt = true; ST = stats(); MECH.state='parked'; MECH.x=P.x; MECH.y=P.y; enterMech(); MECH.hp = ST.maxhp; },
-  fire:()=>{ P.aim = Math.atan2(NET.R.y - P.y, NET.R.x - P.x); fire(); }, live:()=>pvpLive(), emo:()=>emoR && EMOTES[emoR.i], PADS, LOCK, pad:(i)=>{ const q = newPart(4, 'Head', 1, 1); S.parts.push(q); S.pads[i] = q.id; NET.baseT = 0; return q.name; }};
+  fire:()=>{ const R = window.__mw.R; P.aim = Math.atan2(R.y - P.y, R.x - P.x); fire(); }, live:()=>pvpLive(window.__mw.R), emo:()=>{ const R = window.__mw.R; return R && R.emo && EMOTES[R.emo.i]; }, PADS, LOCK, pad:(i)=>{ const q = newPart(4, 'Head', 1, 1); S.parts.push(q); S.pads[i] = q.id; NET.baseT = 0; return q.name; }};
 /* ================= loop ================= */`;
 const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('/* ================= loop ================= */', HOOK);
 const server = http.createServer((req, res) => {
@@ -58,16 +58,45 @@ try {
   // stealing: A puts a part on pad 0, B walks into A's base (west of B's own on B's map) and grabs it, then runs home
   await A.evaluate(() => { window.__mw.tp(0, 300); window.__mw.pad(0); }); await A.waitForTimeout(4000);
   const nB = await B.evaluate(() => window.__mw.S.parts.length);
-  await B.evaluate(() => { const m = window.__mw, d = m.PADS[0]; m.P.dead = false; m.tp(d.x + m.NET.side*1800, d.y); });
+  await B.evaluate(() => { const m = window.__mw, d = m.PADS[0]; m.P.dead = false; m.tp(d.x + m.rk()*1800, d.y); });
   await B.waitForTimeout(300); await B.keyboard.press('KeyE'); await B.waitForTimeout(800);
   check(await B.evaluate(() => !!window.__mw.P.carry) && await A.evaluate(() => window.__mw.S.pads[0] === null), 'a part on a friend\'s pad can be grabbed');
   await B.evaluate(() => window.__mw.tp(0, 300)); await B.waitForTimeout(1000);
   check(await B.evaluate(n => !window.__mw.P.carry && window.__mw.S.parts.length === n + 1, nB), 'carrying it home keeps the stolen part');
   // base lock: A locks, then B can't grab
   await A.evaluate(() => window.__mw.pad(1)); await A.keyboard.press('KeyL'); await A.waitForTimeout(4000);
-  await B.evaluate(() => { const m = window.__mw, d = m.PADS[1]; m.tp(d.x + m.NET.side*1800, d.y); });
+  await B.evaluate(() => { const m = window.__mw, d = m.PADS[1]; m.tp(d.x + m.rk()*1800, d.y); });
   await B.waitForTimeout(300); await B.keyboard.press('KeyE'); await B.waitForTimeout(800);
   check(await A.evaluate(() => window.__mw.S.pads[1] !== null && window.__mw.LOCK.until > 0) && await B.evaluate(() => !window.__mw.P.carry), 'a locked base can\'t be robbed');
+  // more plots: C, D and E join the same room; everyone gets their own plot and sees everyone else through the host
+  const more = [];
+  for (const tag of ['C', 'D', 'E']){ const X = await open(tag);
+    await X.evaluate(t => { window.__mw.S.name = 'PILOT ' + t; }, tag);
+    await X.keyboard.press('KeyP'); await X.fill('#netCode', code); await X.click('#netJoinBtn'); await X.waitForTimeout(1500); await X.keyboard.press('KeyP'); more.push(X); }
+  await A.waitForTimeout(2500);
+  const [C, D, E] = more;
+  check(await A.evaluate(() => window.__mw.slots().join()) === '1,2,3,4', 'the host has 4 friends in 4 plots');
+  check(await C.evaluate(() => window.__mw.slots().join()) === '0,1,3,4' && await E.evaluate(() => window.__mw.slots().join()) === '0,1,2,3', 'guests see every other player through the host');
+  check(await A.evaluate(() => window.__mw.plots().join() === '1,2,3,4' && window.__mw.links().join() === '0,1,2,3'), 'the host sees 4 plots east, all linked by open gates');
+  check(await C.evaluate(() => window.__mw.plots().join() === '-2,-1,1,2' && window.__mw.links().join() === '-2,-1,0,1'), 'the middle player sees 2 plots each side');
+  check(await B.evaluate(() => window.__mw.title(1)) === "PILOT C'S BASE", 'plot signs show whose base it is');
+  await D.bringToFront(); await D.evaluate(() => window.__mw.tp(-100, -1500)); await B.waitForTimeout(3000);
+  check(await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && R.seen && Math.abs(R.x - -100) < 5; }), 'positions in the zones line up for everyone');
+  await D.evaluate(() => window.__mw.tp(0, 300)); await B.waitForTimeout(3000);
+  check(await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && Math.abs(R.x - 2*1800) < 5; }), 'a player in their base shows up on their own plot');
+  // guest to guest: E steals from D (the host passes the messages along)
+  await D.bringToFront(); await D.evaluate(() => { window.__mw.P.dead = false; window.__mw.pad(0); }); await D.waitForTimeout(4000);
+  await E.bringToFront(); await E.evaluate(() => { const m = window.__mw, d = m.PADS[0]; m.P.dead = false; m.tp(d.x - 1800, d.y); });
+  await E.waitForTimeout(400); await E.keyboard.press('KeyE'); await E.waitForTimeout(1500);
+  check(await E.evaluate(() => !!window.__mw.P.carry && window.__mw.P.carry.from === 3) && await D.evaluate(() => window.__mw.S.pads[0] === null), 'one guest can steal from another guest');
+  await B.bringToFront(); await B.evaluate(() => { window.__mw.tp(1300, 650); }); await B.waitForTimeout(1500);
+  await B.screenshot({ path: path.join(ROOT, 'tests/out-plots.png') });
+  const F = await open('F');
+  await F.keyboard.press('KeyP'); await F.fill('#netCode', code); await F.click('#netJoinBtn'); await F.waitForTimeout(2000);
+  check(await F.evaluate(() => window.__mw.NET.status === 'offline' && /full/.test(window.__mw.NET.msg)), 'a 6th player is told the room is full');
+  await C.bringToFront(); await C.keyboard.press('KeyP'); await C.click('#netLeave'); await A.waitForTimeout(4000);
+  check(await A.evaluate(() => window.__mw.slots().join()) === '1,3,4' && await B.evaluate(() => window.__mw.slots().join()) === '0,3,4', 'a player leaving is removed for everyone');
+  check(await B.evaluate(() => window.__mw.title(1)) === 'EMPTY PLOT', 'their plot becomes an empty plot');
   check(errors.length === 0, 'no errors on either page' + (errors.length ? ': ' + errors.join(' | ') : ''));
 } finally { await browser.close(); server.close(); }
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
