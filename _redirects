@@ -1,0 +1,5 @@
+# Netlify routing: the site's front page is The Index (hub.html); Mech Wars lives at /mechwar.
+# GitHub Pages ignores this file, so the game stays at the root there.
+/            /hub.html    200!
+/mechwar     /index.html  200
+/mechwar/    /index.html  200
