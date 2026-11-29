@@ -34506,6 +34506,24 @@ HKMBX['Cloud Whale']={w:72,h:50,f:function(k){var i;k.glow('#c8e8ff',36,24,26,.2
   /* lightning spout */
   k.glow('#fff6b0',40,2,5,.8);k.PF('#14121f',[[38,8],[42,1],[40.4,4.6],[44,4],[39,11],[40.6,6.6]]);k.PF('#ffe36a',[[38.8,7.4],[41.6,2],[40.6,5.2],[43,4.8],[39.6,9.6],[40.8,6.2]]);}};
 
+/* Scorpion King: a giant desert scorpion with a gold-banded carapace, big pincers, a venom stinger arched overhead and a crown */
+HKMBX['Scorpion King']={w:74,h:54,f:function(k){var i,g=k.g;g.save();g.translate(6,2);k.glow('#c8ff6a',32,6,6,.5);
+  var C2='#4a2410';
+  for(i=0;i<4;i++){[-1,1].forEach(function(d){var x=26+i*5;k.Q('#14121f',2.4,[x,38,x-4,44+d,x-8,50]);k.Q('#a8582a',1.4,[x,38,x-4,44+d,x-8,50]);});}
+  for(i=3;i>=0;i--){var x=24+i*7;k.E('#14121f',x,36,6.6,6);k.E(G(k,0,30,0,42,'#f0a050',C2),x,36,5.8,5.2);k.Q('#ffd36a',1,[x-4,32,x,31,x+4,32]);}
+  /* tail: a smooth arch, thick at the base */
+  var A=[48,34],B=[62,10],Cc=[36,4],N=24,pts=[];for(i=0;i<=N;i++){var t=i/N,u=1-t;pts.push([u*u*A[0]+2*u*t*B[0]+t*t*Cc[0],u*u*A[1]+2*u*t*B[1]+t*t*Cc[1],4.6-t*2.4]);}
+  pts.forEach(function(p){k.C('#14121f',p[0],p[1],p[2]+.8);});pts.forEach(function(p){k.C(G(k,0,p[1]-p[2],0,p[1]+p[2],'#f0a050',C2),p[0],p[1],p[2]);});
+  for(i=3;i<N;i+=4){var p=pts[i];k.L('#ffd36a',p[0]-p[2]*.6,p[1]-p[2]*.6,p[0]+p[2]*.6,p[1]+p[2]*.6,.8);}
+  k.PF('#14121f',[[37,2],[30,5],[34,10],[38,7]]);k.PF('#f0e0c0',[[36.4,3],[31.4,5.4],[34.2,9],[37.2,6.6]]);k.glow('#c8ff6a',31,8,3,.8);k.C('#c8ff6a',31,9.6,.9);k.C('#c8ff6a',31,12,.6);
+  /* head and pincers */
+  k.E('#14121f',16,36,7.6,6.2);k.E(G(k,0,30,0,42,'#f0a050',C2),16,36,7,5.6);
+  [[30,-1],[42,1]].forEach(function(p){var y=p[0];k.Q('#14121f',3.6,[12,y+(p[1]<0?2:-2),6,y,2,y]);k.Q('#c8783a',2.4,[12,y+(p[1]<0?2:-2),6,y,2,y]);
+    k.PF('#14121f',[[4,y-4],[-3,y-5],[-4,y-1],[0,y],[-4,y+1.6],[-3,y+5],[4,y+4]]);k.PF(G(k,0,y-5,0,y+5,'#f8b060',C2),[[3.4,y-3.4],[-2.4,y-4.2],[-3.2,y-1],[.4,y],[-3.2,y+1.2],[-2.4,y+4.2],[3.4,y+3.4]]);});
+  k.C('#14121f',14,33.6,1.2);k.C('#ffe36a',14,33.6,.7);k.C('#14121f',18,33.6,1.2);k.C('#ffe36a',18,33.6,.7);
+  k.PF('#c8902a',[[12,31],[13,26],[14.6,29],[16,24.6],[17.4,29],[19,26],[20,31]]);k.PF('#ffe36a',[[12.8,30.4],[13.4,27.6],[14.6,30],[16,26.4],[17.4,30],[18.6,27.6],[19.2,30.4]]);k.C('#3af0ff',16,29.4,.7);
+  g.restore();}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
