@@ -34363,6 +34363,94 @@ HKMBX['Moss Snail']={w:66,h:50,f:function(k){var i;k.glow('#9ae85a',28,22,20,.15
   [[18,6,'#e8483a'],[28,3,'#ff7a3a'],[37,6,'#e8483a']].forEach(function(m){k.L('#f0e8d0',m[0],m[1]+2,m[0],m[1]+5,1.2);k.E('#14121f',m[0],m[1]+1,4,2.6);k.E(m[2],m[0],m[1]+1,3.4,2);k.C('#ffffff',m[0]-1.4,m[1]+.6,.6);k.C('#ffffff',m[0]+1,m[1]+1.2,.5);});
   k.Q('#3a8a2a',1,[44,14,48,8,50,4]);for(i=0;i<3;i++){k.Q('#5aaa3a',.7,[46+i*1.2,10-i*2,49+i*1.2,10-i*2.4,50+i*1.2,8-i*2]);}}};
 
+/* Werewolf: a hunched, snarling wolf-man, shaggy fur in layers, torn trousers, clawed hands raised and moon-yellow eyes */
+HKMBX['Werewolf']={w:58,h:62,f:function(k){var i;k.glow('#ffe36a',36,12,8,.35);
+  var F='#6a6a80',FD='#1e1e2a',FL='#a8a8c0';
+  /* legs: digitigrade with claws */
+  [[20,-1],[34,1]].forEach(function(q){var x=q[0],d=q[1];k.PF(G(k,x-5,40,x+5,60,F,FD),[[x-5,40],[x+5,40],[x+3+d,50],[x+5+d,58],[x-3+d,58],[x-4,50]]);for(var c=0;c<3;c++)k.PF('#f0e8d8',[[x-2+d+c*2.4,58],[x-1+d+c*2.4,62],[x+d+c*2.4,58]]);});
+  /* torn trousers */
+  k.PF('#5a3a2a',[[14,38],[40,38],[42,48],[34,46],[28,49],[22,46],[13,48]]);k.R('#3a2418',14,38,26,2);
+  /* hunched torso with a pale chest and fur tufts */
+  k.PF(G(k,0,14,0,40,FL,FD),[[12,22],[20,14],[36,14],[44,22],[42,40],[14,40]]);
+  k.E(G(k,0,20,0,38,'#c8c8d8','#7a7a90'),28,30,8,8);
+  for(i=0;i<8;i++)k.PF(i%2?F:'#5a5a70',[[12+i*4,22-Math.sin(i/7*3.1)*7],[14+i*4,16-Math.sin(i/7*3.1)*7],[16+i*4,22-Math.sin(i/7*3.1)*7]]);
+  for(i=0;i<4;i++)k.Q('rgba(30,30,42,.6)',.7,[24+i*2.6,24,23+i*2.6,30,24+i*2.6,36]);
+  /* arms raised with claws */
+  [[12,-1],[44,1]].forEach(function(q){var x=q[0],d=q[1];k.Q('#14121f',6,[x,22,x+d*8,24,x+d*10,14]);k.Q(F,4.6,[x,22,x+d*8,24,x+d*10,14]);k.Q(FL,1.2,[x,20.6,x+d*7,22.6,x+d*9,14]);
+    for(var c=0;c<4;c++)k.PF('#f0e8d8',[[x+d*8+c*1.6-2,12],[x+d*8+c*1.6-1.4+d*.6,6],[x+d*8+c*1.6-.6,12]]);});
+  /* head: long snout, snarl, ears, glowing eyes */
+  k.PF(G(k,0,2,0,24,FL,FD),[[20,18],[22,8],[28,4],[34,8],[44,12],[46,18],[38,22],[24,22]]);
+  k.PF('#14121f',[[22,8],[20,0],[26,6]]);k.PF('#c87a8a',[[22.4,6.6],[21.6,2],[25,6]]);k.PF('#14121f',[[30,6],[32,-1],[34,7]]);k.PF('#c87a8a',[[30.8,5.6],[32,1],[33.2,6.4]]);
+  k.glow('#ffe36a',29,11,3,.8);k.PF('#14121f',[[26,10],[32,10.6],[31.6,13],[26.6,12.4]]);k.PF('#ffe36a',[[26.8,10.6],[31,11],[30.8,12.4],[27.2,12]]);k.C('#14121f',29.6,11.6,.6);
+  k.C('#14121f',45,14,1.2);k.PF('#5a0a14',[[34,17],[46,17],[44,21],[36,21]]);for(i=0;i<4;i++){k.PF('#ffffff',[[35+i*2.6,17],[36.4+i*2.6,17],[35.7+i*2.6,19.4]]);k.PF('#ffffff',[[35.4+i*2.6,21],[36.8+i*2.6,21],[36.1+i*2.6,19]]);}}};
+
+/* Tomb War-Chief: a jackal-headed tomb guardian, gold and lapis collar, ceremonial kilt, a khopesh-spear and a sun-disc shield */
+HKMBX['Tomb War-Chief']={w:56,h:62,f:function(k){var i;k.glow('#ffd36a',28,30,20,.18);
+  var Sk='#3a2a20',SkD='#140c08';
+  [[21,0],[33,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-3,42,x+3,58,Sk,SkD),[[x-3,42],[x+3,42],[x+3,57],[x-3,57]]);k.R('#ffd36a',x-3,50,6,1.4);k.PF('#ffd36a',[[x-4,57],[x+4,57],[x+5,60],[x-4,60]]);});
+  /* kilt with pleats and a gold belt */
+  k.PF(G(k,0,36,0,50,'#fff8e8','#c8b898'),[[16,38],[38,38],[42,50],[12,50]]);for(i=0;i<6;i++)k.L('#a8987a',18+i*4,39,16+i*4.6,50,.5);
+  k.PF('#ffd36a',[[24,38],[30,38],[29,48],[25,48]]);k.R('#2a5ad8',25.4,40,3.2,6);k.R('#14121f',15,36,24,2.4);k.R('#ffd36a',15,36.4,24,1.4);
+  /* torso */
+  k.PF(G(k,0,16,0,38,'#5a4232',SkD),[[16,18],[38,18],[38,36],[16,36]]);k.Q('rgba(140,110,90,.5)',.8,[20,26,27,28,34,26]);
+  /* collar: bands of gold and lapis */
+  for(i=0;i<3;i++)k.PF(i%2?'#2a5ad8':'#ffd36a',[[14+i,17+i*2],[40-i,17+i*2],[38-i,19.4+i*2],[16+i,19.4+i*2]]);
+  /* arms: spear and shield */
+  k.Q('#14121f',4.6,[16,20,12,28,10,36]);k.Q(Sk,3.4,[16,20,12,28,10,36]);k.R('#ffd36a',8.6,32,4,1.4);
+  k.Q('#14121f',4.6,[38,20,44,26,46,34]);k.Q(Sk,3.4,[38,20,44,26,46,34]);k.R('#ffd36a',44.4,30,4,1.4);
+  k.L('#14121f',47,4,47,62,2.6);k.L('#8a5a2a',47,4,47,62,1.4);k.PF('#14121f',[[47,-1],[50,6],[44,6]]);k.PF('#e8f0ff',[[47,.4],[49.2,5.4],[44.8,5.4]]);k.E('#5a4232',47,35,2.4,2);
+  k.C('#14121f',8,38,8.6);k.C(G(k,0,30,0,46,'#ffe9a0','#a8742a'),8,38,7.8);k.C('#2a5ad8',8,38,4.4);k.PF('#ffd36a',[[8,33.6],[10,38],[8,42.4],[6,38]]);k.glow('#ffe9a0',8,38,4,.4);
+  /* jackal head with tall ears and a lapis headdress */
+  k.PF('#2a5ad8',[[18,18],[19,8],[35,8],[36,18],[32,14],[22,14]]);for(i=0;i<4;i++)k.R('#ffd36a',19,9.6+i*2.4,2,1.2),k.R('#ffd36a',33,9.6+i*2.4,2,1.2);
+  k.PF(G(k,0,0,0,18,'#4a3a2a','#140c08'),[[21,14],[22,6],[28,4],[33,6],[40,10],[40,13],[33,15],[23,16]]);
+  k.PF('#14121f',[[22,6],[21,-6],[26,4]]);k.PF('#ffd36a',[[22.6,4],[22,-3.6],[25,3.6]]);k.PF('#14121f',[[29,4],[32,-6],[33,6]]);k.PF('#ffd36a',[[29.8,3.6],[31.6,-3.6],[32.4,5]]);
+  k.glow('#ffd36a',27,9.4,2.4,.8);k.PF('#ffffff',[[25,9],[29.6,8.6],[29,10.4],[25.4,10.2]]);k.C('#14121f',28,9.6,.6);k.L('#ffd36a',24,10.8,30,10.4,.5);k.C('#14121f',39.4,11,.8);}};
+
+/* Frost Mammoth: a huge woolly mammoth crusted with ice, shaggy layered fur, long curved tusks, icicle spikes on its back and frosty breath */
+HKMBX['Frost Mammoth']={w:68,h:56,f:function(k){var i,g=k.g;k.glow('#9fe8ff',40,24,24,.2);
+  [[14,0],[22,1],[42,0],[50,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-4,38,x+4,54,q[1]?'#8a6a5a':'#6a4a3a','#2a1a14'),[[x-4.6,38],[x+4.6,38],[x+5,53],[x-5,53]]);k.E('#e8e0d0',x,53.6,5.6,2);for(var c=0;c<3;c++)k.C('#c8c0b0',x-3+c*3,54,.8);});
+  /* shaggy body */
+  var B=[[8,30],[14,16],[30,10],[48,12],[56,22],[54,40],[12,42]];
+  k.PF(G(k,0,10,0,42,'#a88068','#3a2418'),B);
+  g.save();g.beginPath();B.forEach(function(p,j){j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.closePath();g.clip();
+  for(var r=0;r<5;r++)for(i=0;i<10;i++)k.Q('rgba(40,24,16,.5)',.8,[8+i*5+(r%2)*2.5,14+r*6,7+i*5+(r%2)*2.5,18+r*6,9+i*5+(r%2)*2.5,21+r*6]);
+  k.PF('rgba(240,250,255,.85)',[[10,18],[20,12],[34,9],[48,12],[52,18],[40,16],[24,17]]);g.restore();
+  for(i=0;i<8;i++)k.PF('#14121f',[[10+i*5,40],[11+i*5,45+(i%2)*2],[13+i*5,40]]);
+  /* icicles on the back */
+  for(i=0;i<5;i++){k.PF('#14121f',[[20+i*6,12-i*.2],[22+i*6,2+(i%2)*2],[24+i*6,11-i*.2]]);k.PF('#c8f4ff',[[20.6+i*6,11.4-i*.2],[22+i*6,3.4+(i%2)*2],[23.4+i*6,10.6-i*.2]]);}
+  /* head with a domed crown of fur, an eye, ear, trunk and tusks */
+  k.PF(G(k,0,8,0,40,'#a88068','#3a2418'),[[48,14],[58,10],[66,18],[64,30],[58,38],[52,34],[48,26]]);
+  k.E('#7a5a48',54,22,4,6);k.PF('rgba(240,250,255,.85)',[[50,12],[58,9],[64,13],[56,13]]);
+  k.E('#14121f',60,20,1.6,1.4);k.E('#3af0ff',60,20,1.1,.9);k.C('#ffffff',59.6,19.6,.4);
+  k.Q('#14121f',4,[62,30,64,42,58,48]);k.Q('#8a6a58',2.8,[62,30,64,42,58,48]);for(i=0;i<4;i++)k.L('#5a3a2a',61+i*.6,34+i*3,64+i*.4,34.6+i*3,.4);
+  k.Q('#14121f',3.4,[58,32,52,44,44,42]);k.Q('#fff8e8',2.4,[58,32,52,44,44,42]);k.Q('#14121f',3,[60,34,62,48,54,52]);k.Q('#fff8e8',2,[60,34,62,48,54,52]);
+  /* frosty breath */
+  for(i=0;i<4;i++)k.C('rgba(220,245,255,'+(.7-i*.15)+')',60-i*3,52+i*.6,1.6+i*.6);
+  /* tail */
+  k.Q('#14121f',2,[8,28,4,32,4,38]);k.Q('#8a6a58',1.2,[8,28,4,32,4,38]);}};
+
+/* Reef Colossus: a giant hermit crab living in a coral castle shell, huge armored claws, stalk eyes, anemones and fish around */
+HKMBX['Reef Colossus']={w:68,h:56,f:function(k){var i;k.glow('#ff9ac8',24,24,20,.18);
+  /* legs */
+  for(i=0;i<4;i++){var x=34+i*6;k.Q('#14121f',2.6,[x,40,x+3,46,x+1,54]);k.Q('#e8603a',1.6,[x,40,x+3,46,x+1,54]);}
+  /* the coral castle shell */
+  k.PF(G(k,0,4,0,46,'#ffb0c8','#a83a5a'),[[4,44],[6,24],[12,12],[24,6],[36,10],[42,22],[42,44]]);
+  for(i=0;i<5;i++)k.Q('rgba(140,40,70,.55)',.9,[8+i*7,42,10+i*6,26,14+i*5,12]);
+  [[10,18,4],[30,14,3],[20,30,3.6],[36,34,3]].forEach(function(h){k.C('#5a1a2a',h[0],h[1],h[2]);k.C('rgba(255,200,220,.4)',h[0]-.8,h[1]-.8,h[2]*.4);});
+  /* coral branches and anemones on top */
+  [[14,8,'#ff5a8a'],[26,4,'#ff9a3a'],[36,8,'#c86aff']].forEach(function(c){k.Q('#14121f',2.4,[c[0],c[1]+6,c[0]-2,c[1],c[0]+1,c[1]-4]);k.Q(c[2],1.4,[c[0],c[1]+6,c[0]-2,c[1],c[0]+1,c[1]-4]);k.Q(c[2],1,[c[0]-1,c[1]+2,c[0]+3,c[1],c[0]+4,c[1]-2]);});
+  for(i=0;i<5;i++)k.Q('#7affd8',.8,[22,10,20+i*1.4,6,19+i*2,3]);k.C('#2affd8',22,10,1.2);
+  /* crab body peeking out */
+  k.E(G(k,0,24,0,44,'#ff8a5a','#a83a1a'),46,34,10,8);for(i=0;i<3;i++)k.C('#c84a2a',42+i*4,32,.8);
+  /* stalk eyes */
+  [[48,26,46,14],[54,26,56,14]].forEach(function(e){k.Q('#14121f',2,[e[0],e[1],e[0]+(e[2]-e[0])*.5,e[1]-6,e[2],e[3]]);k.Q('#ff8a5a',1.2,[e[0],e[1],e[0]+(e[2]-e[0])*.5,e[1]-6,e[2],e[3]]);k.C('#14121f',e[2],e[3],2);k.C('#ffe36a',e[2],e[3],1.4);k.C('#14121f',e[2]+.3,e[3],.6);});
+  /* huge claws */
+  k.Q('#14121f',4,[54,36,60,32,62,26]);k.Q('#e8603a',2.8,[54,36,60,32,62,26]);
+  k.PF('#14121f',[[56,26],[66,18],[68,24],[64,28],[68,32],[60,32]]);k.PF(G(k,0,18,0,32,'#ffa07a','#a83a1a'),[[57,26],[65.4,19.4],[66.6,23.6],[62.4,27.4],[66.4,31],[60.4,31]]);
+  k.Q('#14121f',3,[42,38,36,40,32,36]);k.Q('#e8603a',2,[42,38,36,40,32,36]);k.PF('#14121f',[[34,36],[26,32],[28,40],[34,40]]);k.PF('#ffa07a',[[33.4,36.4],[27.4,33.2],[29,39.2],[33.4,39.4]]);
+  /* bubbles and a little fish */
+  for(i=0;i<3;i++)k.C('rgba(200,240,255,.8)',58+i*2,10-i*4,1.2-i*.2);k.E('#3af0ff',8,52,3,1.6);k.PF('#3af0ff',[[5,52],[2,50],[2,54]]);k.C('#14121f',9.4,51.6,.4);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
