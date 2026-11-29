@@ -34524,6 +34524,44 @@ HKMBX['Scorpion King']={w:74,h:54,f:function(k){var i,g=k.g;g.save();g.translate
   k.PF('#c8902a',[[12,31],[13,26],[14.6,29],[16,24.6],[17.4,29],[19,26],[20,31]]);k.PF('#ffe36a',[[12.8,30.4],[13.4,27.6],[14.6,30],[16,26.4],[17.4,30],[18.6,27.6],[19.2,30.4]]);k.C('#3af0ff',16,29.4,.7);
   g.restore();}};
 
+/* Arcane Colossus: a rune-carved violet stone guardian, a floating head with a glowing eye-slit, hovering hands and an arcane sigil core spinning in its chest */
+HKMBX['Arcane Colossus']={w:58,h:62,f:function(k){var i;k.glow('#c890ff',29,30,22,.25);
+  var S='#7a6aa8',SD='#1e1638',SL='#b8a8e8';
+  [[20,-1],[38,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-6,44,x+6,60,S,SD),[[x-6,44],[x+6,44],[x+5,58],[x-5,58]]);k.PF(SD,[[x-7,57],[x+7,57],[x+8,62],[x-8,62]]);k.L('#e080ff',x-3,50,x+3,50,.8);k.glow('#e080ff',x,50,2,.5);});
+  k.PF(G(k,10,16,48,46,SL,SD),[[12,17],[46,17],[50,30],[44,46],[14,46],[8,30]]);
+  [[14,22],[40,22],[16,38],[40,38]].forEach(function(r){k.L('#e080ff',r[0],r[1],r[0]+3,r[1]+2,.7);k.L('#e080ff',r[0]+3,r[1]+2,r[0]+1,r[1]+4,.7);});
+  /* the spinning sigil core */
+  k.glow('#e080ff',29,31,9,.8);k.C('#14121f',29,31,7);k.C(SD,29,31,6.3);
+  k.Q('#e080ff',.8,[23,31,29,23,35,31]);k.Q('#e080ff',.8,[23,31,29,39,35,31]);k.PF('#ffb8ff',[[29,26],[33.4,33.6],[24.6,33.6]]);k.PF(SD,[[29,28.4],[31.4,32.4],[26.6,32.4]]);k.C('#ffffff',29,31,.9);
+  /* floating shoulders and hands, detached by a gap of light */
+  [[6,-1],[52,1]].forEach(function(q){var x=q[0],d=q[1];k.C(G(k,x-6,14,x+6,26,SL,S),x,20,6);k.L('#e080ff',x-3,20,x+3,20,.6);
+    k.glow('#e080ff',x+d,32,3,.5);k.PF(G(k,x-4,28,x+4,40,S,SD),[[x-4,28],[x+4,28],[x+5+d,38],[x-3+d,38]]);
+    k.glow('#e080ff',x+d*2,44,4,.6);k.PF(G(k,0,40,0,50,SL,S),[[x-4+d*2,41],[x+4+d*2,41],[x+5+d*2,48],[x-5+d*2,48]]);for(var c=0;c<3;c++)k.L(SD,x-2.6+d*2+c*2.6,44,x-2.6+d*2+c*2.6,48,.5);});
+  /* floating head */
+  k.glow('#e080ff',29,15,3,.5);k.PF(G(k,0,0,0,13,SL,SD),[[21,13],[22,3],[29,0],[36,3],[37,13]]);k.L('#ffffff',23,3.4,29,1,.5);
+  k.PF('#14121f',[[23,6],[35,6],[34,9],[24,9]]);k.glow('#ff9aff',29,7.6,4,.8);k.R('#ff9aff',24.6,6.8,8.8,1.6);k.R('#ffffff',28,7,2,1);
+  for(i=0;i<4;i++)k.PF('#e080ff',[[6+i*15,4+(i%2)*4],[7+i*15,6+(i%2)*4],[6+i*15,8+(i%2)*4],[5+i*15,6+(i%2)*4]]);}};
+
+/* Geode Colossus: a cave giant whose cracked rock body splits open to reveal amethyst geodes, crystal clusters on its shoulders and a glowing gem heart */
+HKMBX['Geode Colossus']={w:60,h:62,f:function(k){var i;k.glow('#d890ff',30,30,20,.25);
+  var R='#6a5a5a',RD='#1e1618',RL='#9a8a86';
+  function cluster(x,y,n,s,c1,c2){for(var j=0;j<n;j++){var a=-1.6+(j-(n-1)/2)*.4,h=s*(1-Math.abs(j-(n-1)/2)*.18);k.PF('#14121f',[[x+Math.cos(a+1.57)*2.2,y],[x+Math.cos(a)*h,y+Math.sin(a)*h],[x-Math.cos(a+1.57)*2.2,y]]);k.PF(j%2?c1:c2,[[x+Math.cos(a+1.57)*1.6,y-.2],[x+Math.cos(a)*(h-.8),y+Math.sin(a)*(h-.8)],[x-Math.cos(a+1.57)*1.6,y-.2]]);}}
+  [[20,-1],[40,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-6,44,x+6,60,RL,RD),[[x-6,44],[x+6,44],[x+7,56],[x+5,60],[x-5,60],[x-7,56]]);k.Q('#14121f',.6,[x-3,46,x,51,x-2,57]);});
+  k.PF(G(k,10,14,50,46,RL,RD),[[12,16],[48,16],[52,30],[46,46],[14,46],[8,30]]);
+  /* the cracked-open geode chest */
+  k.PF('#14121f',[[18,22],[28,20],[40,22],[44,32],[38,42],[22,42],[16,32]]);k.PF('#3a1a4a',[[19,23],[28,21.4],[39,23],[42.6,32],[37,40.6],[23,40.6],[17.4,32]]);
+  for(i=0;i<10;i++){var a=i/10*6.283,x=30+Math.cos(a)*10,y=31+Math.sin(a)*8;k.PF(i%2?'#c890ff':'#e8c0ff',[[x,y],[30+Math.cos(a)*5,31+Math.sin(a)*4],[30+Math.cos(a+.3)*9,31+Math.sin(a+.3)*7]]);}
+  k.glow('#ff9aff',30,31,6,.9);k.C('#14121f',30,31,4);k.C(k.RG(29,30,.4,3.6,[[0,'#ffffff'],[.4,'#ffb8ff'],[1,'#a040e0']]),30,31,3.4);
+  for(i=0;i<5;i++)k.Q('rgba(20,16,18,.6)',.7,[12+i*9,18,14+i*8,26,11+i*9,32]);
+  /* shoulders crowned with crystal clusters */
+  [[9,-1],[51,1]].forEach(function(q){var x=q[0],d=q[1];k.C(G(k,x-7,12,x+7,28,RL,R),x,20,7);cluster(x,15,3,9,'#c8f0ff','#8ad8ff');
+    k.PF(G(k,x-5,26,x+5,44,R,RD),[[x-5,26],[x+5,26],[x+6+d,42],[x-4+d,42]]);
+    k.C(G(k,0,40,0,52,RL,RD),x+d,46,6);cluster(x+d,42,2,4,'#e8c0ff','#c890ff');});
+  /* head: a boulder with glowing crystal eyes and a crystal crest */
+  k.PF(G(k,0,2,0,16,RL,RD),[[20,16],[21,6],[30,2],[39,6],[40,16]]);cluster(30,4,5,8,'#e8c0ff','#c890ff');
+  k.PF('#14121f',[[23,9],[28,10],[27.6,12],[23.4,11.4]]);k.PF('#14121f',[[37,9],[32,10],[32.4,12],[36.6,11.4]]);
+  k.glow('#ff9aff',30,10.6,4,.7);k.R('#ff9aff',24,10.2,3,1);k.R('#ff9aff',33,10.2,3,1);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
