@@ -33917,6 +33917,88 @@ HKMBX['Matriarch Viper']={w:58,h:50,f:function(k){var i;k.glow('#8aff4a',40,18,1
   k.C('#8aff4a',hx-2,hy-.6,.6);k.C('#8aff4a',hx+2.2,hy+.6,.5);k.Q('#ff3a5a',.7,[hx,hy-2,hx+.6,hy+1.4,hx-.4,hy+2.4]);
   k.PF('#ffd36a',[[hx-4,hy-9.4],[hx-3,hy-12.4],[hx-1.4,hy-10.4],[hx,hy-13],[hx+1.4,hy-10.4],[hx+3,hy-12.4],[hx+4,hy-9.4]]);}};
 
+/* Star Leviathan: a whale of the night sky, its hide a field of stars and nebula, a glowing eye, baleen grin and a comet-tail fluke */
+HKMBX['Star Leviathan']={w:74,h:44,f:function(k){var i,g=k.g;k.glow('#c890ff',38,22,26,.22);
+  /* fluke */
+  k.PF(G(k,0,8,0,36,'#6a4ab0','#1a0e38'),[[12,22],[0,8],[2,20],[-1,34],[12,26]]);k.Q('#c8a0ff',.6,[1,10,6,18,11,22]);k.Q('#c8a0ff',.6,[0,33,6,26,11,24]);
+  /* body */
+  var B=[[10,22],[22,10],[42,6],[60,10],[70,18],[70,26],[60,34],[40,38],[22,34]];
+  k.PF(G(k,0,6,0,38,'#5a3a98','#120828'),B);
+  g.save();g.beginPath();B.forEach(function(p,j){j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.closePath();g.clip();
+  g.globalAlpha=.45;k.E('#ff7ae0',30,16,12,5);k.E('#5ac8ff',48,26,12,5);g.globalAlpha=1;
+  for(i=0;i<26;i++)k.C(i%4?'#ffffff':'#ffe0a0',14+((i*23)%54),9+((i*13)%26),i%5?.4:.75);
+  star4(k,'#ffffff',32,14,.7);star4(k,'#ffe0a0',50,20,.6);
+  k.E('rgba(240,230,255,.85)',46,32,20,4);for(i=0;i<7;i++)k.L('rgba(120,90,180,.6)',32+i*4,30,31+i*4,36,.5);g.restore();
+  k.Q('rgba(255,255,255,.5)',.7,[22,12,40,6,58,10]);
+  /* pectoral fin */
+  k.PF(G(k,0,26,0,40,'#7a5ac8','#2a1858'),[[40,30],[34,42],[44,36]]);
+  /* mouth with baleen and a glowing eye */
+  k.Q('#14121f',1,[54,27,62,28,70,24]);for(i=0;i<5;i++)k.L('#e8e0ff',56+i*2.6,27.4,56.4+i*2.6,29.4,.5);
+  k.glow('#ffe36a',60,17,5,.7);k.E('#14121f',60,17,2.8,2.2);k.E('#ffe36a',60,17,2.2,1.6);k.E('#14121f',60.4,17,.6,1.4);k.C('#ffffff',59.2,16.4,.5);
+  /* starlight spout */
+  for(i=0;i<5;i++)k.C('rgba(255,240,200,'+(.8-i*.14)+')',48+i*.6,4-i*2,1.2-i*.12);star4(k,'#ffffff',49,-4,.6);}};
+
+/* Star Titan: a giant in violet star-forged armor, a burning sun for a head, a star core in its chest and a cape of the cosmos */
+HKMBX['Star Titan']={w:58,h:62,f:function(k){var i,g=k.g;k.glow('#fff6b0',29,12,16,.4);
+  k.PF(G(k,0,16,0,62,'#2a1a48','#08040e'),[[14,16],[44,16],[54,62],[4,62]]);for(i=0;i<12;i++)k.C(i%3?'#ffffff':'#ffe0a0',8+((i*17)%42),26+((i*11)%34),.45);
+  [[22,-1],[36,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-5,44,x+5,58,'#8a6ab8','#2a1848'),[[x-5,44],[x+5,44],[x+5,57],[x-5,57]]);k.PF(G(k,0,55,0,62,'#ffe36a','#a8742a'),[[x-7,56],[x+7,56],[x+8,62],[x-8,62]]);k.R('#ffe36a',x-5,49,10,1.2);});
+  k.PF(G(k,14,16,44,46,'#a88ae0','#2a1a58'),[[15,17],[43,17],[46,30],[41,46],[17,46],[12,30]]);
+  k.PF(G(k,0,17,0,30,'#ffe9a0','#c8902a'),[[27,17],[31,17],[32,46],[26,46]]);k.R('#ffe36a',13,30,32,1.4);k.R('#ffe36a',16,44,26,1.4);
+  k.glow('#ff9a3a',29,31,7,.7);k.C(k.RG(28.4,30.4,.4,4.6,[[0,'#ffffff'],[.5,'#fff6b0'],[1,'#ff9a3a']]),29,31,4.4);star4(k,'#ffffff',29,31,1);
+  [[10,-1],[48,1]].forEach(function(q){var x=q[0],d=q[1];k.PF(G(k,x-7,12,x+7,24,'#ffe9a0','#c8902a'),[[x-7,24],[x-5,13],[x+5,13],[x+7,24]]);k.PF('#c8a0ff',[[x-1,13],[x+d*4,6],[x+2*d,14]]);
+    k.PF(G(k,x-4,24,x+4,44,'#8a6ab8','#2a1848'),[[x-4,24],[x+4,24],[x+5+d,40],[x-3+d,40]]);k.PF(G(k,0,38,0,46,'#ffe9a0','#a8742a'),[[x-5+d,38],[x+5+d,38],[x+5+d*2,46],[x-5+d*2,46]]);});
+  /* a burning sun head with a dark visor band */
+  for(i=0;i<12;i++){var a=i*.5236;k.PF(i%2?'#ffb03a':'#ffe36a',[[29+Math.cos(a-.14)*7,9+Math.sin(a-.14)*7],[29+Math.cos(a)*(i%2?11:13),9+Math.sin(a)*(i%2?11:13)],[29+Math.cos(a+.14)*7,9+Math.sin(a+.14)*7]]);}
+  k.C(k.RG(28,8,1,8,[[0,'#ffffff'],[.55,'#fff6b0'],[1,'#ffb03a']]),29,9,8);
+  k.PF('#14121f',[[22,8],[36,8],[35,11.4],[23,11.4]]);k.R('#ff7a1a',23.4,9,11.2,1.4);k.R('#ffffff',25,9.2,2,1);}};
+
+/* The Hollow Moon: a moon that woke up, cratered, a deep glowing crack for a mouth, one eye open and one cold crescent eye, chunks breaking off */
+HKMBX['The Hollow Moon']={w:58,h:58,f:function(k){var i;k.glow('#9fd8ff',29,29,28,.25);
+  k.C(G(k,6,6,52,52,'#f4f6fc','#5a5e70'),29,29,23);
+  k.E('rgba(40,44,60,.35)',36,36,16,14);
+  [[16,18,5],[38,16,3.4],[42,36,4.2],[18,40,3],[30,46,2.4],[10,30,2]].forEach(function(c){k.C('rgba(60,64,80,.5)',c[0],c[1],c[2]);k.C('rgba(60,64,80,.35)',c[0]+c[2]*.2,c[1]+c[2]*.2,c[2]*.8);k.Q('rgba(255,255,255,.6)',.5,[c[0]-c[2],c[1]+c[2]*.3,c[0],c[1]+c[2]*1.1,c[0]+c[2],c[1]+c[2]*.3]);});
+  /* eyes: one wide and glowing, one a narrow crescent */
+  k.E('#14121f',21,24,5,4.2);k.glow('#9fd8ff',21,24,5,.7);k.E('#9fd8ff',21,24,3.8,3.2);k.E('#14121f',21.4,24,1.2,2.6);k.C('#ffffff',19.8,22.8,.8);
+  k.Q('#14121f',2.6,[32,22,37,26,42,22]);k.Q('#9fd8ff',1,[32.6,22.6,37,25.4,41.4,22.6]);
+  /* a jagged glowing crack of a mouth */
+  k.PF('#14121f',[[15,34],[20,32],[24,36],[29,32],[34,36],[39,32],[43,34],[38,40],[29,42],[20,40]]);k.glow('#9fd8ff',29,37,8,.6);
+  k.PF('#c8ecff',[[17,34.6],[20,33.4],[24,37],[29,33.4],[34,37],[39,33.4],[41,34.6],[37,38.6],[29,40.4],[21,38.6]]);k.PF('#14121f',[[20,36],[38,36],[35,39],[23,39]]);
+  /* broken chunks floating off */
+  [[48,8,3,'#d8dce8'],[52,16,2,'#b8bcc8'],[6,46,2.6,'#c8ccd8']].forEach(function(r){k.PF(r[3],[[r[0]-r[2],r[1]],[r[0],r[1]-r[2]],[r[0]+r[2],r[1]-r[2]*.2],[r[0]+r[2]*.4,r[1]+r[2]]]);});
+  k.Q('#14121f',.8,[40,8,44,12,46,10]);k.Q('#14121f',.8,[8,40,12,42,10,46]);}};
+
+/* Comet King Halley: a blazing comet with a crowned icy face, a streaming tail of light and ice chunks trailing behind */
+HKMBX['Comet King Halley']={w:68,h:48,f:function(k){var i;k.glow('#9fe8ff',46,22,22,.35);
+  var TC=['#2a6ad8','#5aa8ff','#9fe8ff','#c8f4ff','#ffffff'];
+  for(i=0;i<5;i++)k.PF(TC[i],[[46,22-10+i*2],[2,4+i*3],[-2,22],[2,40-i*3],[46,22+10-i*2]]);
+  for(i=0;i<8;i++){var x=6+i*5,y=22+Math.sin(i*1.7)*10;k.PF('#e8f8ff',[[x,y-1.4],[x+1.4,y],[x,y+1.4],[x-1.4,y]]);}
+  /* icy head */
+  k.C(G(k,34,10,58,34,'#ffffff','#5a9ad8'),46,22,12);k.E('rgba(255,255,255,.7)',42,16,5,2.6);
+  [[52,16,1.6],[50,30,1.2],[40,30,1]].forEach(function(c){k.C('rgba(40,90,160,.4)',c[0],c[1],c[2]);});
+  /* face */
+  k.E('#14121f',42,22,2.6,3.2);k.E('#14121f',51,22,2.6,3.2);k.E('#ffffff',42,22,1.8,2.4);k.E('#ffffff',51,22,1.8,2.4);k.C('#2a6ad8',42.6,22.4,1.1);k.C('#2a6ad8',51.6,22.4,1.1);k.C('#ffffff',42.2,21.6,.4);k.C('#ffffff',51.2,21.6,.4);
+  k.L('#14121f',39,18.4,44.6,19.6,.9);k.L('#14121f',54,18.4,48.4,19.6,.9);
+  k.Q('#14121f',1,[42,28,46.5,31,51,28]);k.E('rgba(255,140,180,.4)',39,27,1.6,.9);k.E('rgba(255,140,180,.4)',54,27,1.6,.9);
+  /* crown of ice spikes */
+  k.PF('#c8902a',[[38,13],[39,5],[42,9],[46,2],[50,9],[53,5],[54,13]]);k.PF('#ffe36a',[[38.8,12.4],[39.6,6.6],[42,10],[46,3.6],[50,10],[52.4,6.6],[53.2,12.4]]);k.C('#9fe8ff',46,9,1);k.C('#ff5ab8',41,10.6,.6);k.C('#ff5ab8',51,10.6,.6);}};
+
+/* Mother Nova: a radiant star goddess, a corona of flame around a serene face, a gown of pink-and-gold starfire */
+HKMBX['Mother Nova']={w:58,h:62,f:function(k){var i,g=k.g;k.glow('#ff7ae0',29,20,26,.3);
+  for(i=0;i<16;i++){var a=i*.3927;k.PF(i%2?'#ff7ae0':'#fff0a0',[[29+Math.cos(a-.12)*11,18+Math.sin(a-.12)*11],[29+Math.cos(a)*(i%2?18:23),18+Math.sin(a)*(i%2?18:23)],[29+Math.cos(a+.12)*11,18+Math.sin(a+.12)*11]]);}
+  k.C(k.RG(29,18,2,12,[[0,'#ffffff'],[.6,'#fff0c0'],[1,'#ffb0e0']]),29,18,11);
+  /* gown flaring out in starfire */
+  k.PF(G(k,0,28,0,62,'#ff8ae0','#6a1a8a'),[[22,28],[36,28],[44,48],[52,62],[6,62],[14,48]]);
+  g.save();g.beginPath();g.moveTo(22,28);g.lineTo(36,28);g.lineTo(52,62);g.lineTo(6,62);g.closePath();g.clip();
+  for(i=0;i<5;i++)k.Q('rgba(255,240,160,.6)',.8,[26+i*1.6,30,22+i*3,46,16+i*6,62]);for(i=0;i<10;i++)star4(k,'#fff6d0',12+((i*13)%34),38+((i*7)%22),.4);g.restore();
+  k.R('#ffe36a',21,34,16,1.6);k.C('#ffffff',29,34.8,1.3);k.glow('#ffffff',29,34.8,3,.7);
+  /* arms open, palms glowing */
+  k.Q('#14121f',3.4,[22,30,14,36,10,34]);k.Q('#ffd0e8',2.2,[22,30,14,36,10,34]);k.glow('#fff0a0',9,33,5,.8);k.C('#ffffff',9,33,1.6);
+  k.Q('#14121f',3.4,[36,30,44,36,48,34]);k.Q('#ffd0e8',2.2,[36,30,44,36,48,34]);k.glow('#fff0a0',49,33,5,.8);k.C('#ffffff',49,33,1.6);
+  /* serene face */
+  k.E('#ffe8f0',29,19,5.4,6);k.PF('#ffb0e0',[[23,18],[29,12],[35,18],[34,14.6],[24,14.6]]);
+  k.Q('#8a3a6a',.7,[25.4,19,27,18.2,28,19]);k.Q('#8a3a6a',.7,[30,19,31,18.2,32.6,19]);k.Q('#c84a8a',.7,[27.6,22.4,29,23.2,30.4,22.4]);
+  k.E('rgba(255,120,180,.45)',25.6,21,1.2,.7);k.E('rgba(255,120,180,.45)',32.4,21,1.2,.7);star4(k,'#ffe36a',29,13,.9);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
