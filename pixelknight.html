@@ -34107,6 +34107,90 @@ HKMBX['The Acid Matriarch']={w:68,h:48,f:function(k){var i;k.glow('#9aff3a',32,3
   k.PF('#14121f',[[53,35],[61,35],[59,38.4],[55,38.4]]);for(i=0;i<3;i++)k.PF('#f0ffd0',[[54.4+i*2,35],[55.4+i*2,35],[54.9+i*2,36.8]]);
   k.Q('#9aff3a',1,[57,38.4,57.4,41,57,43]);k.C('#c8ff6a',57,43.6,.9);}};
 
+/* Sol Invictus, the Burning Throne: a furious sun king, a molten face in a corona of flame tongues, solar flares and a crown of fire */
+HKMBX['Sol Invictus, the Burning Throne']={w:64,h:64,f:function(k){var i;k.glow('#ffb03a',32,32,32,.35);
+  /* flame tongues, two rings */
+  for(i=0;i<18;i++){var a=i*.349+.17,r2=24+(i%3)*3;k.PF('#ff6a1a',[[32+Math.cos(a-.16)*16,32+Math.sin(a-.16)*16],[32+Math.cos(a+.05)*r2,32+Math.sin(a+.05)*r2],[32+Math.cos(a+.16)*16,32+Math.sin(a+.16)*16]]);}
+  for(i=0;i<18;i++){var a2=i*.349,r3=20+(i%2)*4;k.PF('#ffd36a',[[32+Math.cos(a2-.12)*15,32+Math.sin(a2-.12)*15],[32+Math.cos(a2)*r3,32+Math.sin(a2)*r3],[32+Math.cos(a2+.12)*15,32+Math.sin(a2+.12)*15]]);}
+  /* the sun's face */
+  k.C(k.RG(28,28,2,17,[[0,'#ffffff'],[.35,'#fff0a0'],[.75,'#ffb03a'],[1,'#e85a1a']]),32,32,16);
+  for(i=0;i<5;i++)k.Q('rgba(232,90,26,.35)',.8,[20+i*5,22,22+i*5,32,20+i*5,42]);
+  /* furious brows and burning eyes */
+  k.PF('#8a2a0a',[[20,24],[30,27.4],[29.6,29.4],[20.4,26.4]]);k.PF('#8a2a0a',[[44,24],[34,27.4],[34.4,29.4],[43.6,26.4]]);
+  k.E('#8a2a0a',25.6,31,3.6,2.6);k.E('#8a2a0a',38.4,31,3.6,2.6);k.E('#ffffff',25.6,31,2.6,1.8);k.E('#ffffff',38.4,31,2.6,1.8);k.C('#ff5a1a',26,31.2,1.2);k.C('#ff5a1a',38,31.2,1.2);
+  /* a roaring mouth of fire */
+  k.PF('#8a2a0a',[[24,37],[40,37],[37,44],[27,44]]);k.PF('#ff6a1a',[[25.6,38],[38.4,38],[36,43],[28,43]]);k.PF('#ffe36a',[[28,42.6],[30,39.4],[32,41.6],[34,39.4],[36,42.6]]);
+  for(i=0;i<4;i++)k.PF('#fff8e0',[[26.6+i*3.2,37.4],[28.6+i*3.2,37.4],[27.6+i*3.2,39.2]]);
+  /* crown of fire */
+  k.PF('#c8902a',[[22,18],[23,10],[26.4,14],[29,7],[32,12.6],[35,7],[37.6,14],[41,10],[42,18]]);k.PF('#ffe36a',[[23,17.4],[23.6,11.6],[26.4,15.4],[29,8.6],[32,14],[35,8.6],[37.6,15.4],[40.4,11.6],[41,17.4]]);
+  k.C('#ff3a3a',32,15.4,1.1);k.C('#3af0ff',26.4,16.2,.7);k.C('#3af0ff',37.6,16.2,.7);
+  /* solar flares looping off */
+  k.Q('#ffb03a',1.6,[48,14,58,4,56,18]);k.Q('#ffe36a',.6,[48,14,58,4,56,18]);k.Q('#ffb03a',1.4,[12,50,2,58,8,44]);k.Q('#ffe36a',.5,[12,50,2,58,8,44]);}};
+
+/* Bog Toad King: a huge warty toad monarch on a lily pad, a jeweled crown, a royal cloak of moss, a long tongue flicking out */
+HKMBX['Bog Toad King']={w:62,h:50,f:function(k){var i;k.glow('#9ae85a',30,30,24,.15);
+  /* lily pad */
+  k.E(G(k,0,40,0,50,'#3a8a3a','#14401a'),30,45,28,5);k.PF('#1a1a2a',[[30,45],[56,42],[58,46]]);k.C('#ff9ad8',8,44,2);k.C('#ffd0e8',7.4,43.4,.8);
+  /* moss cloak */
+  k.PF(G(k,0,18,0,46,'#5a7a2a','#1e3010'),[[10,26],[50,26],[56,44],[4,44]]);for(i=0;i<7;i++)k.PF('#3a5a1a',[[6+i*7.4,44],[9+i*7.4,40],[12+i*7.4,44]]);
+  /* body and back legs */
+  k.E(G(k,0,14,0,44,'#9ad84a','#2e5a14'),30,32,20,13);k.E('#e8f0a8',30,37,13,7);for(i=0;i<3;i++)k.Q('rgba(140,150,80,.5)',.6,[22,34+i*2.4,30,35.4+i*2.4,38,34+i*2.4]);
+  [[12,40,-1],[48,40,1]].forEach(function(f){var x=f[0],d=f[1];k.E(G(k,0,32,0,44,'#8ac83a','#2e5a14'),x,38,7,5);for(var t=0;t<3;t++)k.E('#c8e870',x+d*4+t*2.4*d-d*2,43.4,1.6,1);});
+  /* warts */
+  [[16,26,1.6],[22,22,1.2],[40,23,1.4],[44,28,1.6],[34,20,1],[18,33,1]].forEach(function(w){k.C('#5a8a2a',w[0],w[1],w[2]);k.C('#c8f07a',w[0]-.4,w[1]-.4,w[2]*.4);});
+  /* front arms */
+  k.Q('#2e5a14',3,[22,36,20,40,18,43]);k.Q('#8ac83a',2,[22,36,20,40,18,43]);k.Q('#2e5a14',3,[38,36,40,40,42,43]);k.Q('#8ac83a',2,[38,36,40,40,42,43]);
+  /* bulging eyes */
+  [[20,1],[40,-1]].forEach(function(q){var x=q[0];k.C(G(k,0,8,0,24,'#b8e86a','#4a7a1a'),x,16,6.6);k.E('#14121f',x,16,4.4,4.4);k.E('#ffe36a',x,16,3.6,3.6);k.E('#14121f',x,16.4,3,1);k.C('#ffffff',x-1.4,14.6,.9);k.Q('#2e5a14',1.4,[x-6,11.4,x,8.6,x+6,11.4]);});
+  /* wide mouth and a flicking tongue */
+  k.Q('#14121f',1.4,[14,28,30,33,46,28]);k.Q('#ff5a7a',2.2,[33,30,46,34,54,28]);k.C('#ff5a7a',54.6,27.6,2);k.C('#ff9aaa',54,27,.8);
+  /* crown */
+  k.PF('#c8902a',[[23,9],[24,2],[27,5.4],[30,0],[33,5.4],[36,2],[37,9]]);k.PF('#ffe36a',[[23.8,8.4],[24.6,3.6],[27,6.8],[30,1.6],[33,6.8],[35.4,3.6],[36.2,8.4]]);k.C('#ff3a5a',30,6.4,1);k.C('#3af0ff',26,7.4,.6);k.C('#3af0ff',34,7.4,.6);}};
+
+/* The Trench Horror: a deep-sea anglerfish monster, armored scales, a cavernous jaw of needle teeth, a glowing lure and bioluminescent spots */
+HKMBX['The Trench Horror']={w:72,h:50,f:function(k){var i,g=k.g;k.glow('#2affd8',60,8,8,.7);
+  /* tail fin */
+  k.PF(G(k,0,10,0,44,'#1a3a58','#06101a'),[[12,26],[0,10],[4,26],[0,42]]);k.Q('#2a6a8a',.6,[2,12,8,22,12,26]);k.Q('#2a6a8a',.6,[2,40,8,30,12,27]);
+  /* body */
+  var B=[[10,26],[18,14],[34,8],[52,10],[64,18],[66,30],[56,42],[34,44],[18,38]];
+  k.PF(G(k,0,8,0,44,'#2a5a7a','#08141e'),B);
+  g.save();g.beginPath();B.forEach(function(p,j){j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});g.closePath();g.clip();
+  for(i=0;i<16;i++){var sx=16+(i%6)*7+(Math.floor(i/6)%2)*3.5,sy=16+Math.floor(i/6)*7;k.Q('rgba(10,30,44,.7)',.6,[sx-3,sy,sx,sy+2.4,sx+3,sy]);}
+  k.E('rgba(150,190,200,.25)',36,40,18,5);g.restore();
+  for(i=0;i<7;i++){var px=20+i*6,py=34+Math.sin(i)*2;k.glow('#2affd8',px,py,2,.6);k.C('#9ffff0',px,py,.7);}
+  /* dorsal spines */
+  for(i=0;i<5;i++)k.PF('#14121f',[[24+i*6,12-i*.4],[26+i*6,3+i*.4],[29+i*6,11-i*.4]]);
+  /* the jaw: huge, open, full of needle teeth */
+  k.PF('#14121f',[[50,18],[70,16],[70,40],[52,36]]);k.PF('#1a0408',[[52,20],[68,18.6],[68,37.6],[53,34]]);
+  for(i=0;i<6;i++){k.PF('#e8f8ff',[[53+i*2.6,19.6],[54.4+i*2.6,19.4],[54+i*2.6,25]]);k.PF('#e8f8ff',[[53.4+i*2.6,35],[54.8+i*2.6,35.4],[54.4+i*2.6,29.6]]);}
+  /* glowing eye */
+  k.glow('#ffe36a',50,15,3,.6);k.C('#14121f',50,15,2.6);k.C('#ffe36a',50,15,1.9);k.C('#14121f',50.3,15,.7);
+  /* the lure */
+  k.Q('#14121f',1.8,[48,10,54,-2,62,4]);k.Q('#3a7a9a',1,[48,10,54,-2,62,4]);k.glow('#2affd8',62,7,7,.8);k.C('#14121f',62,7,3);k.C('#9ffff0',62,7,2.3);k.C('#ffffff',61.4,6.4,.8);}};
+
+/* The Rot Colossus: a hulking corpse-giant of bark and bone, a split ribcage glowing with spores, fungus shelves, a mushroom crown and grasping roots */
+HKMBX['The Rot Colossus']={w:58,h:62,f:function(k){var i;k.glow('#c8ff6a',29,30,14,.4);
+  var Bk='#5a4a2a',BkD='#1e160a',Mo='#5a7a2a';
+  /* root legs */
+  [[19,-1],[39,1]].forEach(function(q){var x=q[0],d=q[1];k.PF(G(k,x-6,44,x+6,58,Bk,BkD),[[x-6,44],[x+6,44],[x+5,56],[x-5,56]]);for(var r=0;r<3;r++)k.Q(BkD,1.6,[x-4+r*4,55,x-5+r*4+d*2,59,x-7+r*5+d*3,61]);k.Q('#3a2a14',.6,[x-2,46,x-1,50,x-2,54]);});
+  /* torso of bark with moss */
+  k.PF(G(k,10,14,48,46,'#7a6a3a',BkD),[[12,15],[46,15],[50,28],[46,46],[12,46],[8,28]]);
+  for(i=0;i<5;i++)k.Q('rgba(30,22,10,.6)',.8,[14+i*8,16,12+i*8,30,14+i*8,44]);
+  k.PF(Mo,[[12,15],[30,13],[46,15],[44,20],[30,18],[14,20]]);for(i=0;i<5;i++)k.C('#8ab84a',14+i*8,17,1.4);
+  /* the open ribcage with glowing spores */
+  k.PF('#14121f',[[20,23],[38,23],[37,41],[21,41]]);k.glow('#c8ff6a',29,32,8,.8);k.E(k.RG(29,32,1,8,[[0,'#f0ffc0'],[.5,'#9ae85a'],[1,'#2a4a0a']]),29,32,7,8);
+  for(i=0;i<5;i++){k.Q('#e8dcc0',1.4,[20,25+i*3.4,26,24+i*3.4,29,26+i*3.4]);k.Q('#e8dcc0',1.4,[38,25+i*3.4,32,24+i*3.4,29,26+i*3.4]);}
+  k.L('#e8dcc0',29,23,29,41,1.4);for(i=0;i<6;i++)k.C('#f0ffc0',22+((i*5)%15),27+((i*7)%12),.5);
+  /* fungus shelves */
+  [[10,30,-1],[48,26,1],[46,40,1]].forEach(function(f){k.E('#14121f',f[0],f[1],4.4,2);k.E(G(k,0,f[1]-2,0,f[1]+2,'#e8a85a','#8a5a2a'),f[0],f[1],3.8,1.5);});
+  /* arms of root and bone, one with grasping fingers */
+  [[8,-1],[50,1]].forEach(function(q){var x=q[0],d=q[1];k.PF(G(k,x-5,18,x+5,44,Bk,BkD),[[x-5,18],[x+5,18],[x+4+d*2,42],[x-4+d*2,42]]);
+    for(var c=0;c<4;c++)k.Q('#3a2a14',1.6,[x-3+d*2+c*2,42,x-4+d*3+c*2,46,x-3+d*4+c*2,50]);});
+  /* skull head with a mushroom crown */
+  k.E(G(k,0,4,0,20,'#e8dcc0','#8a7a5a'),29,13,7,7);k.E('#14121f',26,12.6,1.8,2.2);k.E('#14121f',32,12.6,1.8,2.2);k.C('#c8ff6a',26,12.8,.9);k.C('#c8ff6a',32,12.8,.9);k.glow('#c8ff6a',29,12.6,4,.5);
+  k.PF('#14121f',[[28,15.6],[30,15.6],[29,17.4]]);for(i=0;i<4;i++)k.R('#3a2a14',25.4+i*1.8,18.4,1.1,1.6);
+  [[24,5,3.6,'#e85a3a'],[30,3,4.4,'#c84a8a'],[35,6,3,'#e8a85a']].forEach(function(m){k.E('#14121f',m[0],m[1],m[2]+.6,m[2]*.6+.6);k.E(m[3],m[0],m[1],m[2],m[2]*.6);k.C('#ffffff',m[0]-m[2]*.3,m[1]-m[2]*.2,.6);k.C('#ffffff',m[0]+m[2]*.3,m[1],.4);});}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
