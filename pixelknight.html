@@ -32489,7 +32489,7 @@ for(var n in M)HKMBX[n]=M[n];
     var o=c.getContext('2d');o.save();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,c.width,c.height);o.imageSmoothingEnabled=false;o.drawImage(s,0,0,c.width,c.height);o.restore();
     function tint(cl,t){var og=t.getContext('2d');og.save();og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,t.width,t.height);og.globalCompositeOperation='source-over';og.imageSmoothingEnabled=false;og.drawImage(c,0,0);og.globalCompositeOperation='source-atop';og.fillStyle=cl;og.fillRect(0,0,t.width,t.height);og.restore();}
     if(A.f)tint('rgba(255,255,255,.75)',A.f);if(A.r)tint('rgba(255,40,40,.35)',A.r);A.pkPix=1;return A;}
-  var NEW=function(hi){return (hi>=25&&hi<HKFANT0)||!!(window.__pkPixBoss&&window.__pkPixBoss[hi]);};
+  var NEW=function(hi){return false;};
   var _b=hkGDXBuild;hkGDXBuild=function(hi){var A=_b.apply(this,arguments);return NEW(hi)?pixelate(A):A;};
   var MINI={};['Crystal Broodmother','Geode Colossus','Storm Spinosaur','Thunderwing','Moonhorn Stallion','Fae Knight Captain','Molten Drake','Kobold War-Chief','Arcane Colossus','Elder Griffin'].forEach(function(n){MINI['mbx:'+n]=1;});
   window.__pkPixMini=MINI;var _ga=hkGuardArt;hkGuardArt=function(k){var A=_ga.apply(this,arguments);if(typeof k==='number'&&NEW(k)&&A)return pixelate(A);return A;};
