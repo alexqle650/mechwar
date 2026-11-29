@@ -34953,6 +34953,29 @@ HKMBX['The Eternal One']={w:60,h:62,f:function(k){var i;k.glow('#fff6c8',30,20,2
   k.PF('#14121f',[[22,24],[23,8],[30,4],[37,8],[38,24],[34,20],[26,20]]);k.PF(G(k,0,4,0,24,'#ffffff','#d8d0e8'),[[23,23],[24,8.6],[30,5],[36,8.6],[37,23],[34,19],[26,19]]);
   k.glow('#fff6c8',30,13,5,.9);k.E('#ffe36a',30,13,4.4,5.4);k.E('#ffffff',30,13,3,4);k.E('#14121f',28.4,12.4,.6,.9);k.E('#14121f',31.6,12.4,.6,.9);k.g.restore();}};
 
+/* Magma Lord: a horned fire demon-king of the volcano, a molten crown, an obsidian cloak, a flaming greatsword and burning fists */
+HKMBX['Magma Lord']={w:60,h:62,f:function(k){var i,g=k.g;k.glow('#ff7a1a',30,30,22,.3);
+  /* obsidian cloak */
+  k.PF(G(k,0,16,0,62,'#3a2030','#0a0408'),[[18,18],[42,18],[52,60],[8,60]]);for(i=0;i<5;i++)k.Q('#ff5a1a',.6,[12+i*9,60,14+i*8,54,13+i*8.4,48]);
+  [[23,-1],[37,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-4,42,x+4,58,'#5a2a1a','#1a0806'),[[x-4,42],[x+4,42],[x+5,57],[x-5,57]]);k.Q('#ff7a1a',1,[x-1,44,x+1,50,x,56]);k.PF('#ff7a1a',[[x-6,57],[x+6,57],[x+6,60],[x-6,60]]);});
+  /* armored molten body */
+  k.PF(G(k,0,18,0,44,'#8a4028','#1a0806'),[[20,20],[40,20],[42,44],[18,44]]);
+  [[22,24,26,30,24,38],[36,24,34,32,38,40],[28,34,30,38,32,42]].forEach(function(v){k.Q('#ff5a1a',1.6,v);k.Q('#ffe36a',.5,v);});
+  k.glow('#ffb03a',30,28,4,.8);k.C('#14121f',30,28,3);k.C(k.RG(30,28,.3,2.6,[[0,'#ffffff'],[.4,'#ffe36a'],[1,'#ff5a1a']]),30,28,2.4);
+  /* spiked pauldrons */
+  [[16,-1],[44,1]].forEach(function(q){var x=q[0],d=q[1];k.E(G(k,0,14,0,26,'#6a3020','#1a0806'),x,20,6,5);for(var j=0;j<3;j++)k.PF('#14121f',[[x-3+j*3,17],[x-2+j*3+d,10-j],[x-1+j*3,17]]);});
+  /* left arm: burning fist; right arm: flaming greatsword */
+  k.Q('#14121f',4.4,[18,22,12,30,10,38]);k.Q('#5a2a1a',3.2,[18,22,12,30,10,38]);k.glow('#ff7a1a',9,41,6,.9);k.PF('#ff5a1a',[[5,44],[6,36],[8,40],[10,34],[12,40],[14,44]]);k.PF('#ffe36a',[[7,44],[8,40],[9.4,42],[10.6,38],[12,44]]);k.C('#3a1a10',9.6,42,3);
+  k.Q('#14121f',4.4,[42,22,48,28,50,34]);k.Q('#5a2a1a',3.2,[42,22,48,28,50,34]);
+  k.L('#14121f',50,36,54,2,4.6);k.glow('#ff9a3a',52,18,8,.6);k.PF(G(k,49,0,55,0,'#ffe36a','#ff5a1a'),[[49,34],[51.6,34],[55,4],[53.6,0],[52,4]]);k.L('#ffffff',51,30,53.4,6,.5);
+  k.R('#14121f',46,34,10,3);k.R('#c8902a',46.6,34.6,8.8,1.8);k.R('#5a2a1a',49.6,37,3,5);
+  /* horned head with a molten crown */
+  k.Q('#14121f',3.6,[24,10,18,4,16,-2]);k.Q('#c8a890',2.4,[24,10,18,4,16,-2]);k.Q('#14121f',3.6,[36,10,42,4,44,-2]);k.Q('#c8a890',2.4,[36,10,42,4,44,-2]);
+  k.E(G(k,0,4,0,20,'#7a3a24','#1a0806'),30,12,6.6,7);
+  k.PF('#14121f',[[25,10],[29,11.4],[28.6,13.4],[25.4,12.4]]);k.PF('#14121f',[[35,10],[31,11.4],[31.4,13.4],[34.6,12.4]]);k.glow('#ffe36a',30,12,4,.8);k.PF('#ffe36a',[[25.8,10.8],[28.6,11.8],[28.2,12.8],[26,12.2]]);k.PF('#ffe36a',[[34.2,10.8],[31.4,11.8],[31.8,12.8],[34,12.2]]);
+  k.PF('#14121f',[[26,15.6],[34,15.6],[33,18.4],[27,18.4]]);k.PF('#ff7a1a',[[26.8,16.2],[33.2,16.2],[32.4,17.8],[27.6,17.8]]);for(i=0;i<4;i++)k.PF('#fff0d0',[[27+i*1.8,16.2],[28.2+i*1.8,16.2],[27.6+i*1.8,17.4]]);
+  for(i=0;i<5;i++){var cx=24+i*3;k.PF('#ff5a1a',[[cx-1.6,6],[cx,-1-(i%2)*2],[cx+1.6,6]]);k.PF('#ffe36a',[[cx-.8,6],[cx,1-(i%2)*2],[cx+.8,6]]);}}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
