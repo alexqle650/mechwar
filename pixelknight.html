@@ -34792,6 +34792,26 @@ HKMBX['Angler Terror']={w:68,h:52,f:function(k){var i,g=k.g;k.glow('#5affe0',52,
   /* the lure */
   k.Q('#14121f',2,[42,12,48,-2,56,4]);k.Q('#3a7a9a',1.1,[42,12,48,-2,56,4]);k.glow('#5affe0',56,7,7,.9);k.C('#14121f',56,7,3.2);k.C('#bffff0',56,7,2.5);k.C('#ffffff',55.2,6.2,.9);}};
 
+/* Chrono Titan: a brass guardian of time, a great clock face for a chest with moving hands, hourglass shoulders, pendulum hanging below and a gear crown */
+HKMBX['Chrono Titan']={w:58,h:62,f:function(k){var i;k.glow('#ffe36a',29,30,18,.3);
+  var B='#d8a84a',BD='#5a3a10',BL='#ffe9a0';
+  /* pendulum */
+  k.L('#14121f',29,44,29,58,1.6);k.L('#c8902a',29,44,29,58,.8);k.C('#14121f',29,58,3.4);k.C(G(k,0,55,0,61,BL,BD),29,58,2.8);
+  [[20,-1],[38,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-5,44,x+5,58,B,BD),[[x-5,44],[x+5,44],[x+4,56],[x-4,56]]);k.PF(BD,[[x-7,56],[x+7,56],[x+8,60],[x-8,60]]);for(var g2=0;g2<2;g2++)k.C('#8a6a2a',x,48+g2*4,1);});
+  /* torso */
+  k.PF(G(k,10,14,48,46,BL,BD),[[12,16],[46,16],[50,30],[44,46],[14,46],[8,30]]);
+  /* clock face chest */
+  k.C('#14121f',29,30,11);k.C(G(k,0,19,0,41,'#ffffff','#e8d8b0'),29,30,10);
+  for(i=0;i<12;i++){var a=i*.5236;k.L('#3a2010',29+Math.cos(a)*8,30+Math.sin(a)*8,29+Math.cos(a)*(i%3?9:9.6),30+Math.sin(a)*(i%3?9:9.6),i%3?.4:.8);}
+  k.L('#14121f',29,30,29,22.6,1);k.L('#14121f',29,30,34,32,.8);k.C('#c83a2a',29,30,1);k.Q('rgba(255,255,255,.5)',.8,[21,24,25,21,30,20.4]);
+  /* hourglass shoulders */
+  [[8,-1],[50,1]].forEach(function(q){var x=q[0],d=q[1];k.R(BD,x-6,12,12,2);k.R(BD,x-6,24,12,2);k.PF('#c8f0ff',[[x-4,14],[x+4,14],[x,19],[x+4,24],[x-4,24],[x,19]]);k.PF('#ffd36a',[[x-2.6,21.4],[x+2.6,21.4],[x+3.6,24],[x-3.6,24]]);k.L('#ffd36a',x,19,x,21.4,.5);
+    k.PF(G(k,x-5,26,x+5,44,B,BD),[[x-5,26],[x+5,26],[x+5+d,40],[x-5+d,40]]);k.C('#8a6a2a',x+d,33,1.2);k.PF(G(k,0,40,0,48,BL,BD),[[x-5+d,40],[x+5+d,40],[x+5+d*2,47],[x-5+d*2,47]]);});
+  /* head: a domed helm with clock-hand eyes and a gear crown */
+  k.PF(G(k,0,2,0,16,BL,BD),[[20,16],[21,6],[29,2],[37,6],[38,16]]);
+  k.PF('#14121f',[[22,8],[36,8],[35,12],[23,12]]);k.glow('#3af0ff',29,10,4,.7);k.C('#3af0ff',25.6,10,1.4);k.C('#3af0ff',32.4,10,1.4);k.L('#14121f',25.6,10,25.6,8.8,.4);k.L('#14121f',32.4,10,33.4,10,.4);
+  for(i=0;i<8;i++){var b=i*.785;k.PF(BD,[[29+Math.cos(b-.2)*4,2+Math.sin(b-.2)*4],[29+Math.cos(b)*5.6,2+Math.sin(b)*5.6],[29+Math.cos(b+.2)*4,2+Math.sin(b+.2)*4]]);}k.C(B,29,2,4);k.C(BD,29,2,1.4);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
