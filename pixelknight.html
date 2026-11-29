@@ -34649,6 +34649,46 @@ HKMBX['Elemental Avatar']={w:60,h:62,f:function(k){var i,g=k.g;k.glow('#ffffff',
   k.E('#ff7a1a',27.6,9,1.2,1);k.E('#3a9ae8',32.4,9,1.2,1);k.glow('#ffffff',30,9,4,.5);
   [['#ff7a1a',24,2],['#3a9ae8',28,0],['#5a9a3a',32,0],['#e8f4ff',36,2]].forEach(function(c){k.PF('#14121f',[[c[1]-1.6,4],[c[1],c[2]-3],[c[1]+1.6,4]]);k.PF(c[0],[[c[1]-1,3.6],[c[1],c[2]-2],[c[1]+1,3.6]]);});}};
 
+/* Dead-Eye Marshal: a clockwork gunslinger, a weathered duster, a brass jaw, one glowing red targeting eye, twin revolvers and a star badge */
+HKMBX['Dead-Eye Marshal']={w:58,h:62,f:function(k){var i;k.glow('#ff3a3a',30,13,5,.6);
+  [[23,-1],[33,1]].forEach(function(q){var x=q[0];k.PF(G(k,x-4,42,x+4,58,'#4a3a2a','#140c08'),[[x-4,42],[x+4,42],[x+4,56],[x-4,56]]);k.PF('#2a1a10',[[x-5,55],[x+6,55],[x+7,60],[x-5,60]]);k.C('#c8a040',x+4,57.4,1);});
+  /* duster coat */
+  k.PF(G(k,0,18,0,56,'#8a6a4a','#2a1a0e'),[[18,20],[40,20],[48,54],[38,52],[34,44],[24,44],[20,52],[10,54]]);
+  for(i=0;i<4;i++)k.Q('rgba(30,18,8,.55)',.7,[20+i*5,24,18+i*6,40,14+i*8,54]);k.L('#2a1a0e',29,22,29,44,.8);
+  /* vest, gun belt, badge */
+  k.PF(G(k,0,20,0,40,'#a8a8b8','#4a4a58'),[[23,21],[35,21],[35,38],[23,38]]);k.R('#5a3a20',18,38,22,2.6);k.R('#c8a040',27,38.4,4,1.8);for(i=0;i<5;i++)k.R('#e8c870',19+i*1.6,38.6,.8,2);
+  k.glow('#ffe36a',26,27,3,.6);star4(k,'#ffd36a',26,27,1.6);k.C('#a8742a',26,27,.6);
+  /* arms with revolvers */
+  [[18,-1],[40,1]].forEach(function(q){var x=q[0],d=q[1];k.Q('#14121f',4.6,[x,22,x+d*4,30,x+d*6,36]);k.Q('#7a5a3a',3.4,[x,22,x+d*4,30,x+d*6,36]);k.E('#c8b8a8',x+d*6,37,2,1.8);
+    k.R('#14121f',d<0?x+d*6-11:x+d*6,35.6,11,3);k.R('#5a5a68',d<0?x+d*6-10.4:x+d*6+.4,36.2,9.8,1.6);k.C('#ff7a1a',d<0?x+d*6-10.4:x+d*6+10.4,37,.7);k.R('#3a2010',x+d*6-1,37,2,3.4);});
+  /* head: clockwork face, brass jaw, one red eye, a wide hat */
+  k.E(G(k,0,6,0,22,'#a8a8b8','#4a4a58'),29,14,6,6.6);k.PF(G(k,0,15,0,21,'#e8c870','#8a6a2a'),[[23.6,16],[34.4,16],[33,21],[25,21]]);for(i=0;i<3;i++)k.L('#5a3a10',25.6+i*2.6,17,25.6+i*2.6,20.4,.5);
+  k.C('#14121f',26.4,12.6,1.4);k.C('#6a6a78',26.4,12.6,.8);k.C('#14121f',31.8,12.6,2.4);k.C('#ff3a3a',31.8,12.6,1.8);k.C('#ffffff',31.4,12.2,.5);k.L('#ff3a3a',31.8,12.6,36,11,.4);
+  k.PF('#14121f',[[15,8],[43,8],[40,10.6],[18,10.6]]);k.PF('#6a4a2a',[[16,8.4],[42,8.4],[39.4,10],[18.6,10]]);k.PF('#6a4a2a',[[22,8.6],[23,1],[29,0],[35,1],[36,8.6]]);k.R('#3a2010',22.4,6.4,13.2,1.4);k.R('#c8a040',27.4,6.4,3,1.4);}};
+
+/* Mushroom Colossus: a towering old mushroom giant, a spotted red cap with gills, a bark-ringed stalk body, root arms, a mossy beard and drifting spores */
+HKMBX['Mushroom Colossus']={w:60,h:62,f:function(k){var i;k.glow('#ffd0a0',30,30,22,.15);
+  /* root feet */
+  [[22,-1],[38,1]].forEach(function(q){var x=q[0],d=q[1];for(var r=0;r<3;r++)k.Q('#14121f',2.4,[x,54,x+d*(r*3-2),58,x+d*(r*4-3),61]);for(r=0;r<3;r++)k.Q('#6a4a2a',1.4,[x,54,x+d*(r*3-2),58,x+d*(r*4-3),61]);});
+  /* stalk body with bark rings */
+  k.PF(G(k,16,22,44,56,'#fff4e0','#a8987a'),[[19,24],[41,24],[43,40],[42,56],[18,56],[17,40]]);
+  for(i=0;i<5;i++)k.Q('rgba(130,110,80,.55)',.8,[19,28+i*6,30,30+i*6,41,28+i*6]);
+  k.PF('#5a8a2a',[[22,32],[38,32],[36,40],[33,38],[30,42],[27,38],[24,40]]);for(i=0;i<4;i++)k.C('#8aba4a',24+i*4,33,1.2);
+  /* face */
+  k.E('#14121f',25,28,2.4,2.2);k.E('#14121f',35,28,2.4,2.2);k.E('#9aff6a',25,28,1.6,1.4);k.E('#9aff6a',35,28,1.6,1.4);k.C('#14121f',25.3,28,.6);k.C('#14121f',35.3,28,.6);
+  k.Q('#6a4a2a',1,[22,25,25,24,28,25.6]);k.Q('#6a4a2a',1,[32,25.6,35,24,38,25]);
+  /* root arms */
+  [[18,-1],[42,1]].forEach(function(q){var x=q[0],d=q[1];k.Q('#14121f',4,[x,30,x+d*8,36,x+d*10,46]);k.Q('#7a5a3a',2.8,[x,30,x+d*8,36,x+d*10,46]);for(var c=0;c<3;c++)k.Q('#7a5a3a',1.2,[x+d*10,46,x+d*(9+c*1.6),49,x+d*(8+c*2.4),51]);
+    k.E('#14121f',x+d*6,34,3.4,1.6);k.E('#e8a85a',x+d*6,34,2.8,1.1);});
+  /* the cap */
+  k.PF('#14121f',[[2,24],[8,12],[20,4],[40,4],[52,12],[58,24],[46,22],[14,22]]);
+  k.PF(G(k,0,4,0,24,'#ff6a5a','#9a1a1a'),[[3.4,23],[9,12.6],[20.6,5.2],[39.4,5.2],[51,12.6],[56.6,23],[46,21],[14,21]]);
+  k.Q('rgba(255,255,255,.45)',1.4,[10,14,20,7,32,6]);
+  [[14,14,3],[26,9,3.6],[38,10,2.8],[48,16,2.4],[22,17,2],[34,17,1.8]].forEach(function(d){k.E('#ffffff',d[0],d[1],d[2],d[2]*.8);k.E('rgba(220,200,200,.6)',d[0]+.4,d[1]+.4,d[2]*.6,d[2]*.4);});
+  k.PF('#e8d8c0',[[14,22],[46,22],[42,25],[18,25]]);for(i=0;i<9;i++)k.L('#b8a888',16+i*3.4,22,17+i*3,25,.5);
+  /* drifting spores */
+  for(i=0;i<6;i++){k.glow('#ffe0a0',6+i*10,34+((i*7)%14),1.6,.6);k.C('#fff0c0',6+i*10,34+((i*7)%14),.6);}}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
