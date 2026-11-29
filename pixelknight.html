@@ -34716,6 +34716,49 @@ HKMBX['Void Colossus']={w:60,h:62,f:function(k){var i,g=k.g;k.glow('#c040ff',30,
   /* orbiting eyes */
   [[6,10],[54,10],[4,34],[56,34],[30,0]].forEach(function(o){k.C('#14121f',o[0],o[1],4);k.C(G(k,0,o[1]-4,0,o[1]+4,'#6a3aa8','#1a0838'),o[0],o[1],3.4);k.E('#ff9aff',o[0],o[1],1.8,1.4);k.E('#14121f',o[0],o[1],.6,1.2);k.glow('#e080ff',o[0],o[1],4,.4);});}};
 
+/* Myconid King: a small regal mushroom-folk king, a purple spotted cap with a crown, a lantern of glowing spores, a root robe and a staff */
+HKMBX['Myconid King']={w:54,h:60,f:function(k){var i;k.glow('#9aff6a',42,34,8,.5);
+  /* root-hem robe */
+  k.PF(G(k,0,30,0,58,'#7a4ab0','#2a1048'),[[18,30],[36,30],[42,54],[12,54]]);for(i=0;i<6;i++)k.PF('#3a2414',[[13+i*5,54],[15+i*5,58],[17+i*5,54]]);
+  for(i=0;i<3;i++)k.Q('rgba(30,10,60,.55)',.7,[22+i*5,32,20+i*6,44,18+i*7,54]);k.R('#ffd36a',17,40,20,1.4);k.C('#9aff6a',27,40.7,1.2);
+  /* stalk-face */
+  k.E(G(k,0,18,0,34,'#fff4e0','#c8b898'),27,26,8,8);
+  k.E('#14121f',24,25,1.6,1.8);k.E('#14121f',30,25,1.6,1.8);k.C('#c890ff',24,25,.8);k.C('#c890ff',30,25,.8);k.Q('#8a6a4a',.7,[24.6,29.6,27,30.6,29.4,29.6]);
+  k.PF('#e8e0d0',[[21,29],[33,29],[31,36],[27,38],[23,36]]);for(i=0;i<3;i++)k.L('#b8b0a0',24+i*3,30,24+i*2.6,36,.5);
+  /* arms: lantern of spores, mushroom staff */
+  k.Q('#14121f',3.4,[36,32,42,34,44,30]);k.Q('#7a4ab0',2.2,[36,32,42,34,44,30]);k.L('#8a6a4a',44,30,44,34,.6);
+  k.glow('#9aff6a',44,37,5,.8);k.R('#14121f',41,34,6,7);k.R('#9aff6a',42,35,4,5);k.R('#ffffff',42.6,35.6,1.2,2.6);k.R('#5a3a20',40.6,33.6,6.8,1.2);
+  k.Q('#14121f',3.4,[18,32,12,36,10,40]);k.Q('#7a4ab0',2.2,[18,32,12,36,10,40]);k.L('#14121f',8,14,8,58,2);k.L('#8a6a4a',8,14,8,58,1);k.E('#14121f',8,13,5,3);k.E('#ff6a5a',8,13,4.4,2.4);k.C('#ffffff',6.6,12.4,.7);k.C('#ffffff',9.4,13,.6);
+  /* the cap */
+  k.PF('#14121f',[[8,22],[14,12],[27,6],[40,12],[46,22],[36,20],[18,20]]);k.PF(G(k,0,6,0,22,'#d890ff','#5a1a8a'),[[9.4,21],[14.6,12.6],[27,7.2],[39.4,12.6],[44.6,21],[36,19],[18,19]]);
+  k.Q('rgba(255,255,255,.45)',1,[14,14,22,9,30,8]);
+  [[16,15,2.4],[26,11,2.8],[37,14,2.2],[22,17,1.4],[32,17,1.4]].forEach(function(d){k.E('#ffffff',d[0],d[1],d[2],d[2]*.8);});
+  k.PF('#e8d8f0',[[18,20],[36,20],[34,22],[20,22]]);
+  k.PF('#c8902a',[[21,8],[22,2],[24.4,5],[27,0],[29.6,5],[32,2],[33,8]]);k.PF('#ffe36a',[[21.8,7.4],[22.6,3.6],[24.4,6.4],[27,1.6],[29.6,6.4],[31.4,3.6],[32.2,7.4]]);k.C('#9aff6a',27,5.4,.9);
+  for(i=0;i<5;i++)k.C(i%2?'#9aff6a':'#e8aaff',4+i*11,46+((i*7)%10),.7);}};
+
+/* Mutant Behemoth: a hulking lab-escaped mutant, toxic green hide, bulging muscles, stitched scars, a third eye, a cracked containment collar and dripping goo */
+HKMBX['Mutant Behemoth']={w:62,h:58,f:function(k){var i;k.glow('#9aff3a',31,30,22,.2);
+  var M='#6ac83a',MD='#1e4a10',ML='#a8f06a';
+  [[20,-1],[42,1]].forEach(function(q){var x=q[0],d=q[1];k.E(G(k,0,40,0,56,M,MD),x,48,7,8);for(var c=0;c<3;c++)k.PF('#f0e8d0',[[x-4+c*3.4,55],[x-3+c*3.4,58],[x-2+c*3.4,55]]);});
+  /* hunched body */
+  k.PF(G(k,0,10,0,50,ML,MD),[[10,30],[16,16],[30,10],[46,14],[54,28],[50,46],[14,46]]);
+  k.E('rgba(255,255,255,.25)',26,20,10,4);
+  /* stitched scar and sores */
+  k.L('#2a1a10',20,22,30,30,.8);for(i=0;i<5;i++){var sx=20+i*2.4,sy=22+i*1.9;k.L('#2a1a10',sx-1,sy+1.2,sx+1,sy-1.2,.6);}
+  [[40,24,2],[16,36,1.6],[44,38,1.4]].forEach(function(c){k.C('#c8ff6a',c[0],c[1],c[2]);k.C('#3a8a1a',c[0],c[1],c[2]*.5);});
+  /* containment collar, cracked */
+  k.PF('#14121f',[[24,14],[42,14],[42,19],[24,19]]);k.PF('#8a8a98',[[24.6,14.6],[41.4,14.6],[41.4,18.4],[24.6,18.4]]);k.L('#14121f',33,14.6,31,18.4,.7);k.C('#ff3a3a',37,16.5,1);k.glow('#ff3a3a',37,16.5,2.4,.6);
+  /* huge arms */
+  [[10,-1],[54,1]].forEach(function(q){var x=q[0],d=q[1];k.E(G(k,0,18,0,32,ML,M),x,24,8,8);k.PF(G(k,0,28,0,48,M,MD),[[x-6,28],[x+6,28],[x+7+d*2,44],[x-5+d*2,44]]);
+    k.E(G(k,0,42,0,54,ML,MD),x+d*2,48,6.4,5.4);for(var c=0;c<3;c++)k.PF('#f0e8d0',[[x+d*2-4+c*3.6,52],[x+d*2-3+c*3.6,56],[x+d*2-2+c*3.6,52]]);});
+  /* head: small for the body, three eyes, a jagged maw, antennae */
+  k.E(G(k,0,2,0,16,ML,M),34,9,9,7);
+  [[29,8,1.8],[39,8,1.8],[34,4.4,1.4]].forEach(function(e){k.C('#14121f',e[0],e[1],e[2]+.4);k.C('#ffe36a',e[0],e[1],e[2]);k.C('#14121f',e[0]+.3,e[1],e[2]*.4);});
+  k.PF('#14121f',[[28,12],[40,12],[38,15.6],[30,15.6]]);for(i=0;i<5;i++)k.PF('#f0ffd0',[[28.8+i*2.2,12],[30.2+i*2.2,12],[29.5+i*2.2,14]]);
+  k.Q('#14121f',1,[30,3,28,-2,26,-2]);k.Q('#14121f',1,[38,3,40,-2,42,-2]);k.C('#c8ff6a',26,-2,1);k.C('#c8ff6a',42,-2,1);
+  k.Q('#9aff3a',1.2,[30,16,30.4,20,30,23]);k.C('#c8ff6a',30,23.6,1);}};
+
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
