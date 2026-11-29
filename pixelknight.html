@@ -11582,6 +11582,9 @@ function hkMoundArt(){if(HKMOUND)return HKMOUND;var h=L.hk,W=L.W,FR=h.RH-1,x0=HK
   for(var pi=0;pi<150;pi++){var qx=rnd()*cw,qy=rnd()*ch,pw=14+rnd()*16,ph=9+rnd()*7,belly=qy>ch-46;g.fillStyle='#14121f';g.save();g.translate(qx,qy);g.rotate((rnd()-.5)*.5);g.fillRect(-1,-1,pw+2,ph+2);
     g.fillStyle=belly?(rnd()<.5?'#c8ccd0':'#a8b0b8'):(rnd()<.5?'#5a6a7a':'#4a5866');g.fillRect(0,0,pw,ph);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,pw,1);g.fillStyle='#9aa8b4';g.fillRect(2,2,1,1);g.fillRect(pw-3,2,1,1);g.fillRect(2,ph-3,1,1);g.fillRect(pw-3,ph-3,1,1);
     if(rnd()<.25){g.fillStyle='#8a4a2a';g.fillRect(rnd()*pw,rnd()*ph,3,2);}g.restore();}
+  /* one body: light from above, shadow underneath and toward the tail, so the pile reads as a single shark hull */
+  var sh=g.createLinearGradient(0,0,0,ch);sh.addColorStop(0,'rgba(200,220,240,.22)');sh.addColorStop(.45,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(10,8,20,.35)');g.fillStyle=sh;g.fillRect(0,0,cw,ch);
+  var sx=g.createLinearGradient(0,0,cw,0);sx.addColorStop(0,'rgba(0,0,0,0)');sx.addColorStop(1,'rgba(10,8,20,.28)');g.fillStyle=sx;g.fillRect(0,0,cw,ch);
   g.restore();
   /* the dorsal fin and the tail fin stick out of the hull */
   function topAt(col){for(var y=1;y<=FR;y++)if(tileAt(col,y)===1)return y*16;return FR*16;}
