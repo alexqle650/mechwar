@@ -11975,16 +11975,16 @@ function hkDrawTomato(e){var B=e.hkb,A=hkArenaBox(),fl=A.fl,cam=G.cam,t=G.time,b
   (B.vinesV||[]).forEach(function(v){var a=v.t-.6;if(a<0||a>.5)return;var up=Math.sin(Math.min(1,a/.5)*Math.PI)*96,x=v.x-cam;ctx.strokeStyle='#14121f';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(x,fl);ctx.quadraticCurveTo(x+10,fl-up*.5,x,fl-up);ctx.stroke();ctx.strokeStyle='#2e7a2e';ctx.lineWidth=7;ctx.stroke();
     ctx.fillStyle='#e8f0c8';for(var k=0;k<4;k++){var ty=fl-up*(k+1)/5;ctx.beginPath();ctx.moveTo(x+3,ty);ctx.lineTo(x+9,ty-2);ctx.lineTo(x+3,ty-4);ctx.fill();ctx.beginPath();ctx.moveTo(x-3,ty-6);ctx.lineTo(x-9,ty-8);ctx.lineTo(x-3,ty-10);ctx.fill();}});
   /* the giant tomato head */
-  var r=24,sq=1+.05*Math.sin(t*4),open=B.mouth||0;ctx.save();ctx.translate(hx,hy);ctx.scale(1/sq,sq);
+  var r=24,sq=1+.05*Math.sin(t*4),open=B.mouth||0;ctx.save();ctx.translate(hx,hy);ctx.scale(1.35/sq,1.35*sq);
   ctx.fillStyle='#14121f';ctx.beginPath();ctx.ellipse(0,0,r+2,r*.9+2,0,0,6.283);ctx.fill();ctx.fillStyle=fl2?'#ffffff':ph===3?'#ff2a1a':'#e0281e';ctx.beginPath();ctx.ellipse(0,0,r,r*.9,0,0,6.283);ctx.fill();
   ctx.fillStyle=fl2?'#ffffff':'#b81a14';ctx.beginPath();ctx.ellipse(4,6,r*.8,r*.6,0,0,Math.PI);ctx.fill();ctx.strokeStyle='#b81a14';ctx.lineWidth=1.5;[-10,10].forEach(function(o){ctx.beginPath();ctx.ellipse(o,0,4,r*.8,0,-1.2,1.2);ctx.stroke();});
-  ctx.fillStyle='#ffd0c8';ctx.beginPath();ctx.ellipse(-9,-10,6,4,-.5,0,6.283);ctx.fill();ctx.fillStyle='#ffffff';ctx.fillRect(-12,-12,3,2);
-  ctx.fillStyle='#2e7a2e';for(var l=0;l<5;l++){ctx.save();ctx.rotate(-Math.PI/2+(l-2)*.55);ctx.beginPath();ctx.ellipse(0,-r*.82,4,11,0,0,6.283);ctx.fill();ctx.restore();}ctx.fillStyle='#4aaa4a';ctx.fillRect(-2,-r-6,4,8);
+  ctx.fillStyle='#ff6a4a';ctx.beginPath();ctx.ellipse(-8,-7,12,9,-.5,0,6.283);ctx.fill();ctx.fillStyle='#ffd0c8';ctx.beginPath();ctx.ellipse(-12,-11,5,3,-.6,0,6.283);ctx.fill();ctx.fillStyle='#ffffff';ctx.fillRect(-14,-13,3,2);ctx.fillRect(15,-3,2,2);
+  for(var l=0;l<5;l++){var la=(l-2)*.62;ctx.save();ctx.translate(0,-r*.86);ctx.rotate(la);ctx.fillStyle='#14121f';ctx.beginPath();ctx.ellipse(0,-1,4.5,10.5,0,0,6.283);ctx.fill();ctx.fillStyle=fl2?'#ffffff':'#2e7a2e';ctx.beginPath();ctx.ellipse(0,-1,3,9,0,0,6.283);ctx.fill();ctx.fillStyle='#5ac85a';ctx.fillRect(-.5,-8,1,6);ctx.restore();}ctx.fillStyle='#14121f';ctx.fillRect(-3,-r-9,6,9);ctx.fillStyle='#4aaa4a';ctx.fillRect(-2,-r-8,4,8);
   var fx=e.face<0?-1:1;ctx.fillStyle='#14121f';[-7,7].forEach(function(o){ctx.beginPath();ctx.ellipse(o+fx*3,-4,4.5,5.5,0,0,6.283);ctx.fill();});ctx.fillStyle=ph===3?'#ffe36a':'#ffffff';[-7,7].forEach(function(o){ctx.beginPath();ctx.arc(o+fx*4,-5,2,0,6.283);ctx.fill();});
   ctx.strokeStyle='#14121f';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-13+fx*3,-12);ctx.lineTo(-3+fx*3,-8);ctx.moveTo(13+fx*3,-12);ctx.lineTo(3+fx*3,-8);ctx.stroke();
   var mh=3+9*open;ctx.fillStyle='#3a0a0a';ctx.beginPath();ctx.ellipse(fx*3,9,12,mh,0,0,6.283);ctx.fill();ctx.fillStyle='#fff0a0';for(var s2=0;s2<5;s2++){ctx.beginPath();ctx.ellipse(fx*3-8+s2*4,9+(s2%2)*mh*.5-mh*.2,1.2,1.8,0,0,6.283);ctx.fill();}
   ctx.fillStyle='#f0f0e8';for(var tt=0;tt<5;tt++){ctx.beginPath();ctx.moveTo(fx*3-11+tt*5,9-mh+1);ctx.lineTo(fx*3-8+tt*5,9-mh+1);ctx.lineTo(fx*3-9.5+tt*5,9-mh+5);ctx.fill();}
-  ctx.restore();if(e.tlg)T('!',hx,hy-36,'#ffe36a','center',14);}
+  ctx.restore();if(e.tlg)T('!',hx,hy-46,'#ffe36a','center',14);}
 (function(){var _dr=drawEnemy;drawEnemy=function(e){if(e&&e.hkG==='tomato'){hkDrawTomato(e);return;}return _dr.apply(this,arguments);};})();
 /* ================= REALMS EDITION: the secret foes — four hidden creatures per realm, found only in its secret area ================= */
 var HKSECRET=[
