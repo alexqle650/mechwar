@@ -6,18 +6,18 @@
 <title>Mech Wars: Crate Clash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: arcade cabinet, same family as Pixel Knight.
    IDEA: a scrapyard mech garage at night: steel panels, warning lights, tier-colored loot.
    PICTURE: the 16:9 game canvas itself, pixel robots in big zones.
-   COLOUR and TYPE: deep ink panels, steel blue edges, hazard yellow accent; Pixelify Sans + Silkscreen.
+   COLOUR and TYPE: deep ink panels, steel blue edges, hazard yellow accent; Pixelify Sans (labels too: Silkscreen's digits blurred together).
    LAYOUT: title bar with live chips, the stage, controls row, touch pad on phones. */
 :root{
   --ink:#0a0e18; --panel:#121a2b; --panel2:#1b2740; --line:#3c6aa8; --text:#ffffff; --dim:#a9bddb;
   --hazard:#ffcf3a; --ember:#ff5d4a; --moss:#7ee08a; --steel:#8fb3e0; --cyan:#5fe0ff;
   --f-ui:'Pixelify Sans',ui-monospace,Menlo,Consolas,monospace;
-  --f-label:'Silkscreen',ui-monospace,Menlo,Consolas,monospace;
+  --f-label:'Pixelify Sans',ui-monospace,Menlo,Consolas,monospace;   /* Silkscreen's 5 looked like an 8 at small sizes */
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
@@ -29,10 +29,10 @@ button{font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
 h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.16em;text-transform:uppercase;color:var(--hazard);margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-family:var(--f-label);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.45em .8em;--edge:var(--line);background:var(--panel);box-shadow:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge);margin:2px;white-space:nowrap}
+.chip{font-family:var(--f-label);font-weight:600;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;padding:.45em .8em;--edge:var(--line);background:var(--panel);box-shadow:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge);margin:2px;white-space:nowrap}
 .chip b{color:var(--hazard);font-weight:700}
 .nav{display:flex;flex-wrap:wrap;gap:10px}
-.btn{--edge:var(--line);font-family:var(--f-label);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border:0;cursor:pointer;padding:.75em 1.1em;margin:2px;background:var(--panel2);color:var(--text);box-shadow:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge),0 5px 0 0 #070910;transition:transform .06s;min-height:40px}
+.btn{--edge:var(--line);font-family:var(--f-label);font-weight:600;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;border:0;cursor:pointer;padding:.75em 1.1em;margin:2px;background:var(--panel2);color:var(--text);box-shadow:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge),0 5px 0 0 #070910;transition:transform .06s;min-height:40px}
 .btn:hover:not(:disabled){--edge:var(--steel)}
 .btn:active:not(:disabled){transform:translateY(2px)}
 .btn.primary{background:var(--hazard);color:#2a2104;--edge:#ffe596}
@@ -55,11 +55,11 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 .panel .body{color:var(--dim);font-size:.95rem}
 .panel .body b{color:var(--text);font-weight:500}
 .panel .btns{display:flex;flex-wrap:wrap;gap:10px}
-.label{font-family:var(--f-label);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0}
+.label{font-family:var(--f-label);font-weight:600;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0}
 .bay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
 .slots{display:flex;flex-direction:column;gap:6px}
 .slot{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--panel2);font-size:.92rem}
-.slot span:first-child{font-family:var(--f-label);font-size:.62rem;letter-spacing:.1em;color:var(--dim);padding-top:3px}
+.slot span:first-child{font-family:var(--f-label);font-weight:600;font-size:.72rem;letter-spacing:.1em;color:var(--dim);padding-top:3px}
 .statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 .statgrid div{background:var(--panel2);padding:6px 8px;display:flex;flex-direction:column}
 .statgrid b{font-size:1.1rem;font-variant-numeric:tabular-nums}
@@ -72,7 +72,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 .idxrow{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}
 .idxrow .nm{font-size:.85rem;line-height:1.15;padding:4px 0}
 .idxrow .nm small{display:block;color:var(--dim);font-size:.72rem}
-.cell{font-family:var(--f-label);font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;display:grid;place-items:center;text-align:center;min-height:34px;background:#0c0f16;color:#3a4256;box-shadow:inset 0 0 0 2px #1d2333}
+.cell{font-family:var(--f-label);font-weight:600;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;display:grid;place-items:center;text-align:center;min-height:34px;background:#0c0f16;color:#3a4256;box-shadow:inset 0 0 0 2px #1d2333}
 .cell.got{color:#0e1118;font-weight:700}
 .cell.na{background:transparent;box-shadow:none;color:#2a3142}
 .idxslot{font-family:var(--f-label);font-size:.62rem;letter-spacing:.12em;color:var(--hazard);margin-top:4px}
@@ -4321,7 +4321,7 @@ function render3D(){
 /* ================= HUD (2D overlay) ================= */
 const px = (x,y,w,h,c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
 function text(t,x,y,col,size,align){
-  ctx.font = (size||8)+'px Silkscreen, ui-monospace, monospace';
+  ctx.font = '600 '+Math.round((size||8)*1.15)+'px "Pixelify Sans", ui-monospace, monospace';
   ctx.textAlign = align||'left'; ctx.textBaseline = 'top';
   ctx.fillStyle = '#000'; ctx.fillText(t, Math.round(x)+1, Math.round(y)+1);
   ctx.fillStyle = col||'#fff'; ctx.fillText(t, Math.round(x), Math.round(y));
@@ -4535,7 +4535,7 @@ function drawHUDInner(){
   if (P.inMech && ST.shield > 0){ px(10,19,142,3,'#0b1a22'); px(10,19,142*P.shield/ST.shield,3,'#5fe0ff'); }
   if (P.odT > 0 && P.inMech) text('OVERDRIVE '+Math.ceil(P.odT), W/2, 56, '#ff9a2e', 8, 'center');
   let ny = 74;
-  ctx.font = '8px Silkscreen, ui-monospace, monospace';
+  ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
   for (const n of notes.slice(-3)){
     ctx.globalAlpha = Math.min(1, n.t);
     const w = Math.min(330, ctx.measureText(n.text).width + 8);
@@ -4547,7 +4547,7 @@ function drawHUDInner(){
   if (!P.inMech && S.mechBuilt && MECH.state === 'parked' && Math.hypot(MECH.x-P.x,MECH.y-P.y) < 46) prompt = isTouch ? 'TAP MECH TO GET IN' : 'PRESS R TO GET IN YOUR MECH';
   if (!S.mechBuilt && Math.hypot(HANGAR.x-P.x,HANGAR.y-P.y) < 90) prompt = isTouch ? 'TAP BAY TO BUILD YOUR MECH' : 'PRESS B TO BUILD YOUR MECH';
   const nb = nearBelt(); if (nb){ prompt = (isTouch ? 'TAP OPEN' : 'PRESS E') + ' TO BUY '+nb.p.name.toUpperCase()+' FOR '+nb.price; text(perkText(nb.p).toUpperCase(), W/2, H-58, '#c9d2e3', 8, 'center'); }
-  if (prompt){ ctx.font = '8px Silkscreen, ui-monospace, monospace'; const w = ctx.measureText(prompt).width+12; px(W/2-w/2, H-46, w, 14, 'rgba(8,12,24,.7)'); text(prompt, W/2, H-43, '#ffcf3a', 8, 'center'); }
+  if (prompt){ ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace'; const w = ctx.measureText(prompt).width+12; px(W/2-w/2, H-46, w, 14, 'rgba(8,12,24,.7)'); text(prompt, W/2, H-43, '#ffcf3a', 8, 'center'); }
   if (!isTouch && !paused() && !P.dead){
     if (shiftLock){ px(W-104, H-20, 98, 14, 'rgba(8,12,24,.58)'); text('SHIFT LOCK ON', W-55, H-17, '#5fe0ff', 8, 'center');
       if (!locked) text('MOVE MOUSE LEFT / RIGHT TO TURN', W/2, H-14, '#c9d2e3', 8, 'center'); }
