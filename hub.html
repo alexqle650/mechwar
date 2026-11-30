@@ -36,6 +36,33 @@ main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 56px}
 .play{margin-top:auto;align-self:flex-start;padding:10px 16px;border-radius:10px;background:var(--c);color:#0b0f1e;font-weight:700;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 .tag{font-size:13px;color:var(--dim)}
 footer{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 32px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:0 12px;min-height:46px}
+.search:focus-within{border-color:#ffcf3a}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:inherit;outline:none;min-height:42px}
+.search kbd{font:12px "Space Grotesk",sans-serif;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip,.btn{font:600 14px "Space Grotesk",sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed="true"]{background:#ffcf3a;border-color:#ffcf3a;color:#0b0f1e}
+.btn:hover,.chip:hover{border-color:#ffcf3a}
+.count{color:var(--dim);font-size:14px;margin:0 0 14px}
+.cardwrap{position:relative;display:flex}
+.cardwrap .card{flex:1}
+.fav{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:rgba(6,9,20,.8);color:var(--dim);font-size:20px;cursor:pointer;display:grid;place-items:center}
+.fav[aria-pressed="true"]{color:#ffcf3a;border-color:#ffcf3a}
+.fav:hover{border-color:#ffcf3a}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.badge.hot{border-color:var(--c);color:var(--c)}
+.where{font-size:13px;color:var(--dim)}
+.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.card:hover .screen svg,.card:focus-visible .screen svg{filter:brightness(1.15) saturate(1.15)}
+.continue{display:flex;justify-content:center;margin-top:16px}
+.continue a{color:#0b0f1e;background:#ffcf3a;text-decoration:none;font-weight:700;border-radius:12px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.empty{color:var(--dim);text-align:center;padding:40px 0}
+details.how{margin-top:4px;font-size:14px;color:var(--dim)}
+details.how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px;display:flex;align-items:center}
+details.how ul{margin:6px 0 0;padding-left:18px}
 </style>
 </head>
 <body>
@@ -43,8 +70,19 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 32px}
   <div class="marquee"><h1>THE INDEX</h1></div>
   <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <p class="sub">Every game in one place. Pick a cabinet and press play.</p>
+  <div class="continue" id="continue" hidden></div>
 </header>
 <main>
+  <div class="bar">
+    <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+    <div class="chips" role="group" aria-label="Show">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="multi" aria-pressed="false">Multiplayer</button>
+      <button class="chip" data-f="fav" aria-pressed="false">★ Favorites</button>
+    </div>
+    <button class="btn" id="random">🎲 Surprise me</button>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
   <div class="grid" id="grid"></div>
 </main>
 <footer>The Index · made with Claude</footer>
@@ -52,10 +90,11 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 32px}
 {
   // To add a game: add an entry here. "art" is the scene drawn on its cabinet screen.
   const GAMES = [
-    {name:'Mech Wars: Crate Clash', blurb:'Build a mech from crates, fight bots and bosses, collect pets, and ambush a friend online.', url:'/mechwar', col:'#ffb347', tag:'Multiplayer', art:'mech'},
-    {name:"Pixel Knight: Jester's Heist", blurb:'A pixel knight adventure across the realms. Multiplayer works here.', url:'/pixelknight', col:'#5fe0ff', tag:'Multiplayer', art:'knight'},
-    {name:'Ragdoll Powers Playground', blurb:'A ragdoll powers playground. Opens in a new tab.', url:'https://claude.ai/artifact/NmWWDRoyDoUUaaXsPpMt3u', col:'#ff5cf0', tag:'Game', art:'ragdoll'},
-    {name:'Blockbuster: Empty City', blurb:'A blocky city game. Opens in a new tab.', url:'https://claude.ai/artifact/6A3cZ3RieEuxuHpa5rSEhS', col:'#7ee08a', tag:'Game', art:'city'}];
+    {id:'mech', name:'Mech Wars: Crate Clash', blurb:'Build a mech from crates, fight bots and bosses, collect pets, and play online with up to 4 friends, each with their own base plot.', url:'/mechwar', col:'#ffb347', multi:true, players:'1–5 players', art:'mech',
+      how:['WASD to move, mouse to aim and shoot', 'E to open crates and buy parts, B for the Workshop, R to climb in', 'Space to jump, P for multiplayer, Esc for settings']},
+    {id:'knight', name:"Pixel Knight: Jester's Heist", blurb:'A pixel knight adventure across the realms. Multiplayer works here.', url:'/pixelknight', col:'#5fe0ff', multi:true, players:'Multiplayer', art:'knight'},
+    {id:'ragdoll', name:'Ragdoll Powers Playground', blurb:'A ragdoll powers playground.', url:'https://claude.ai/artifact/NmWWDRoyDoUUaaXsPpMt3u', col:'#ff5cf0', multi:false, players:'Game', art:'ragdoll'},
+    {id:'city', name:'Blockbuster: Empty City', blurb:'A blocky city game.', url:'https://claude.ai/artifact/6A3cZ3RieEuxuHpa5rSEhS', col:'#7ee08a', multi:false, players:'Game', art:'city'}];
   const ART = {
     mech: c => `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#121a36"/><rect y="74" width="160" height="26" fill="#1d2647"/>
       <g fill="#3a4260"><rect x="62" y="26" width="36" height="28" rx="3"/><rect x="70" y="12" width="20" height="14" rx="3"/><rect x="48" y="28" width="14" height="22" rx="3"/><rect x="98" y="28" width="14" height="22" rx="3"/>
@@ -76,12 +115,54 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 32px}
       <g fill="${c}" opacity=".85"><rect x="36" y="28" width="4" height="4"/><rect x="44" y="40" width="4" height="4"/><rect x="84" y="36" width="4" height="4"/><rect x="92" y="52" width="4" height="4"/><rect x="12" y="46" width="4" height="4"/><rect x="136" y="48" width="4" height="4"/><rect x="60" y="58" width="4" height="4"/></g>
       <rect y="88" width="160" height="12" fill="#1a2740"/><rect x="0" y="93" width="160" height="2" fill="#3a4a6a"/><g fill="#ffcf3a"><rect x="70" y="80" width="10" height="8"/><rect x="72" y="76" width="6" height="4"/></g></svg>`};
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  document.getElementById('grid').innerHTML = GAMES.map(g => {
-    const ext = /^https?:/.test(g.url);
-    return `<a class="card" style="--c:${g.col}" href="${esc(g.url)}"${ext ? ' target="_blank" rel="noopener"' : ''}>
-      <div class="screen">${ART[g.art](g.col)}</div>
-      <div class="body"><span class="tag">${esc(g.tag)}</span><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p><span class="play">Play ▶</span></div></a>`;
-  }).join('');
+  // favorites and last played are remembered in this browser only
+  const store = {get(k, d){ try { const v = JSON.parse(localStorage.getItem('theindex-' + k)); return v ?? d; } catch(e){ return d; } },
+                 set(k, v){ try { localStorage.setItem('theindex-' + k, JSON.stringify(v)); } catch(e){} }};
+  let favs = new Set(store.get('favs', [])), filter = 'all';
+  const $ = id => document.getElementById(id), grid = $('grid'), q = $('q');
+  const ext = g => /^https?:/.test(g.url);
+  const ago = t => { const m = Math.round((Date.now() - t)/60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m/60) + ' h ago' : Math.round(m/1440) + ' d ago'; };
+  function played(g){ const p = store.get('played', {}); p[g.id] = Date.now(); store.set('played', p); }
+  function render(){
+    const term = q.value.trim().toLowerCase(), plays = store.get('played', {});
+    const list = GAMES.filter(g => (filter === 'all' || (filter === 'multi' && g.multi) || (filter === 'fav' && favs.has(g.id)))
+      && (!term || (g.name + ' ' + g.blurb + ' ' + g.players).toLowerCase().includes(term)));
+    $('count').textContent = list.length === GAMES.length ? GAMES.length + ' games' : list.length + ' of ' + GAMES.length + ' games';
+    grid.innerHTML = list.length ? list.map(g => {
+      const last = plays[g.id];
+      return `<div class="cardwrap"><a class="card" style="--c:${g.col}" href="${esc(g.url)}" data-id="${g.id}"${ext(g) ? ' target="_blank" rel="noopener"' : ''}>
+        <div class="screen">${ART[g.art](g.col)}</div>
+        <div class="body"><div class="badges"><span class="badge${g.multi ? ' hot' : ''}">${esc(g.players)}</span>${last ? `<span class="badge">Played ${ago(last)}</span>` : ''}</div>
+        <h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p>
+        <span class="where">${ext(g) ? 'Opens on claude.ai in a new tab' : 'Plays right here'}</span>
+        <span class="play">Play ▶</span></div></a>
+        <button class="fav" data-fav="${g.id}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? 'Remove from' : 'Add to'} favorites: ${esc(g.name)}">${favs.has(g.id) ? '★' : '☆'}</button></div>`;
+    }).join('') : `<p class="empty">${filter === 'fav' && !favs.size ? 'No favorites yet. Tap ☆ on a game to add it.' : 'No games match that.'}</p>`;
+    // a short "how to play" under games that have one
+    for (const g of list) if (g.how){ const body = grid.querySelector(`[data-id="${g.id}"] .body`), d = document.createElement('details');
+      d.className = 'how'; d.innerHTML = '<summary>How to play</summary><ul>' + g.how.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>';
+      d.addEventListener('click', e => e.stopPropagation()); body.insertBefore(d, body.querySelector('.play')); }
+    // continue where you left off
+    const lastG = GAMES.filter(g => plays[g.id]).sort((a, b) => plays[b.id] - plays[a.id])[0], c = $('continue');
+    c.hidden = !lastG;
+    if (lastG){ c.innerHTML = `<a href="${esc(lastG.url)}"${ext(lastG) ? ' target="_blank" rel="noopener"' : ''} data-id="${lastG.id}">▶ Continue: ${esc(lastG.name)}</a>`; }
+  }
+  // details inside a link: open the details instead of following the link
+  grid.addEventListener('click', e => {
+    if (e.target.closest('details')){ e.preventDefault(); const d = e.target.closest('details'); if (e.target.closest('summary')) d.open = !d.open; return; }
+    const f = e.target.closest('[data-fav]');
+    if (f){ e.preventDefault(); const id = f.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); store.set('favs', [...favs]); render(); return; }
+    const a = e.target.closest('a[data-id]'); if (a){ played(GAMES.find(g => g.id === a.dataset.id)); setTimeout(render, 300); }
+  });
+  $('continue').addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (a) played(GAMES.find(g => g.id === a.dataset.id)); });
+  document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }));
+  q.addEventListener('input', render);
+  $('random').addEventListener('click', () => { const g = GAMES[Math.floor(Math.random()*GAMES.length)]; played(g);
+    if (ext(g)) window.open(g.url, '_blank', 'noopener'); else location.href = g.url; });
+  addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); } else if (e.key === 'Escape' && document.activeElement === q){ q.value = ''; render(); q.blur(); } });
+  addEventListener('pageshow', render);
+  render();
 }
 </script>
 </body>
