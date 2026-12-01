@@ -106,6 +106,8 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   // To add a game: add an entry here. "art" is the scene drawn on its cabinet screen.
   // newest first; date is when it went live
   const NEWS = [
+    {d:'2026-11-30', g:'The Index', t:'Your Mech Wars progress shows on its card, Copy link buttons, and this What\'s new list'},
+    {d:'2026-11-30', g:'Mech Wars', t:'Melee hits land harder: impact sparks, a short hit-pause and screen shake'},
     {d:'2026-11-30', g:'Mech Wars', t:'Home button (H), stronger Secret parts, every melee weapon rebalanced'},
     {d:'2026-11-30', g:'Mech Wars', t:'Daily challenge, swap missions (Tab + 1-3), scrap cache events, base decorations your friends can see, zone weather'},
     {d:'2026-11-30', g:'Mech Wars', t:'Ping a spot (Y), squad bonus, room list (Tab) and arrows to your friends when you play online'},
@@ -150,7 +152,7 @@ details.how ul{margin:6px 0 0;padding-left:18px}
     try { const s = JSON.parse(localStorage.getItem('mechwars-v2')); if (!s || !Array.isArray(s.parts)) return null;
       const RAR = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Cosmic', 'Secret'];
       const best = s.parts.reduce((a, q) => Math.max(a, q.tier|0), 0);
-      return [[s.lvl || 1, 'Level'], ['Zone ' + (s.maxArea || 1), 'Furthest'], [RAR[best] || 'None', 'Best part'], [(s.kills || 0).toLocaleString(), 'Bots'], [(s.pets || []).length, 'Pets'], [s.rb || 0, 'Rebirths']]; }
+      return [[s.lvl || 1, 'Level'], ['Zone ' + (s.maxArea || 1), 'Furthest'], [RAR[best] || 'None', 'Best part'], [(s.kills || 0).toLocaleString(), 'Bots'], [(s.pets || []).length, 'Pets'], s.playT ? [s.playT >= 3600 ? Math.floor(s.playT/3600) + 'h ' + Math.floor(s.playT%3600/60) + 'm' : Math.max(1, Math.floor(s.playT/60)) + 'm', 'Played'] : [s.rb || 0, 'Rebirths']]; }
     catch(e){ return null; }
   }
   function played(g){ const p = store.get('played', {}); p[g.id] = Date.now(); store.set('played', p); }
