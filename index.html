@@ -3992,6 +3992,9 @@ function rig(bt, x, z, yaw, o){
         for (const sd of [-1,1]) for (const k of [0,1]) part(box,-1.8-k*1.2,hb+3.8+k*1.4,sd*(3.4+k*0.6),4.2-k*1.2,0.5,1.8,k ? D.tr : D.hi,0,0.7);   // side wings
         for (let k=0;k<16;k++){ const an = k/16*6.283 + clock*0.4; part(box,-1.2+Math.cos(an)*4.8,hb+10.6,Math.sin(an)*4.8,1.9,0.5,0.7,gl,1,0,-an); }   // halo ring
       }
+      // a bright scanner light sweeps back and forth along visor slits
+      const VS = {2:[3.7,1.8,1.8,2.4], 3:hk === 'Optic Helm' ? null : [4.8,2.4,1,2.2], 4:[3.6,3.5,0.5,2.1], 8:[3.4,3,0.8,1.8]}[d];
+      if (VS && !o.enemyLook && !o.ghost){ const zz = Math.sin(clock*2.2 + x*0.01)*VS[3]; part(box,VS[0]+0.1,hb+VS[1]-0.1,zz,0.45,VS[2]+0.2,1.1,mix(vis,'#ffffff',0.55),1); }
       if (!o.pilot && A.Head) kit('Head', {hb});
       if (hk === 'Sensor Dome') part(sph,-0.8,hb+4.6,0,3.6,2.8,3.6,gl,1);
       if (hk === 'Crown Visor') for (const [a2,b2] of [[-2.4,-2.2],[-2.4,2.2],[-0.6,0]]) part(box,a2,hb+4.6,b2,1.2,a2 === -0.6 ? 6.4 : 5.2,1.2,'#ffd23f',1);
