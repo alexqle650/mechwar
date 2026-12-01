@@ -3514,6 +3514,19 @@ function mixKeep(a, b, t){
   const k = have > 0.01 ? 1 + (Math.min(1.5, want/have) - 1)*0.6 : 1, out = m.map(x => clamp(l + (x - l)*k, 0, 1));
   v = '#' + out.map(x => Math.round(x*255).toString(16).padStart(2, '0')).join(''); MIXK.set(key, v); return v;
 }
+// paint for a part: the area's hue and colourfulness, at a lightness between the area's and the rarity design's own
+const PAINT = new Map();
+function hsl(c){ const [r,g,b] = rgb(c), mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2, dd = mx - mn;
+  if (dd < 1e-4) return [0, 0, l]; const s2 = dd/(1 - Math.abs(2*l - 1));
+  let h = mx === r ? ((g - b)/dd) % 6 : mx === g ? (b - r)/dd + 2 : (r - g)/dd + 4; return [(h*60 + 360) % 360, s2, l]; }
+function hslHex(h, s2, l){ const c = (1 - Math.abs(2*l - 1))*s2, x2 = c*(1 - Math.abs((h/60) % 2 - 1)), m = l - c/2;
+  const [r,g,b] = h < 60 ? [c,x2,0] : h < 120 ? [x2,c,0] : h < 180 ? [0,c,x2] : h < 240 ? [0,x2,c] : h < 300 ? [x2,0,c] : [c,0,x2];
+  return '#' + [r,g,b].map(v => Math.round(clamp(v + m, 0, 1)*255).toString(16).padStart(2, '0')).join(''); }
+function areaPaint(areaC, rarC, d){
+  const key = areaC + rarC + d; let v = PAINT.get(key); if (v) return v;
+  const A = hsl(areaC), Rr = hsl(rarC), l = clamp(A[2]*0.45 + Rr[2]*0.55, 0.1, 0.62);
+  v = hslHex(A[0], clamp(A[1]*(d >= 6 ? 0.85 : 1), 0.18, 0.85), l); PAINT.set(key, v); return v;
+}
 // 24 bright hues for the prismatic lights on Secret parts (hex, so the colour cache stays small)
 const PRISM = Array.from({length:24}, (_, i) => { const h = i/24*6, f = h - Math.floor(h), q = 1 - f, v = [[1,f,0],[q,1,0],[0,1,f],[0,q,1],[f,0,1],[1,0,q]][Math.floor(h)];
   return '#' + v.map(c => Math.round(110 + c*145).toString(16).padStart(2, '0')).join(''); });
@@ -3548,7 +3561,7 @@ function rig(bt, x, z, yaw, o){
     const a = ZN[sl]; if (!a || o.ghost) return; const S_ = AREA_SKIN[a], T_ = S_.tr, G_ = S_.gl;
     const part = (fn,lx,ly,lz,sx,sy,sz,...r) => part0(fn,lx,ly,lz,sx*1.6,sy*1.6,sz*1.6,...r);   // kit pieces are big enough to change the silhouette
     if (sl === 'Head'){ const hb = q.hb;
-      if (a === 1){ part0(box,-0.4,hb+2.8,0,7.8,1.3,7.7,'#3a2e24'); for (const sd of [-1,1]){ part0(cyl,3.5,hb+2.6,sd*1.7,2.4,2,2.4,'#2a2018',0,Math.PI/2); part0(cyl,4.6,hb+2.8,sd*1.7,1.7,0.5,1.7,G_,1,Math.PI/2); } }   // welding goggles
+      if (a === 1){ for (const sd of [-1,1]){ part(cyl,-1.2,hb+1.6,sd*3.4,1.1,3.4,1.1,'#4a3a2c',0,0,0); part(cyl,-1.2,hb+5,sd*3.4,1.4,0.5,1.4,'#2a2018'); } part(box,-2.6,hb+3.4,0,1.2,2.4,3.6,'#86684a'); }   // scrap ear pipes and a bolted-on back plate (it used to add a second pair of eyes)
       if (a === 2) for (let k=0;k<4;k++) part(box,-0.8-k*0.9,hb+4.4,(k-1.5)*1.3,1.3,5.6-k*0.4,0.5,k%2 ? '#4f9a35' : '#78c24a',0,-0.6-k*0.12);   // leaf crest
       if (a === 3) for (const sd of [-1,1]) for (let k=0;k<4;k++) part(box,-0.6-k*0.9,hb+4.2+k*0.9-(k>2?1.4:0),sd*(3+k*0.8),1.8,1.8,1.6,k%2 ? '#d8c6a0' : '#bfa57a',0,0.3+k*0.4,sd*0.3);   // ram horns
       if (a === 4) for (let k=0;k<5;k++) part(box,-0.6+Math.cos(k*1.26)*2.2,hb+4.6,Math.sin(k*1.26)*2.6,1.2,3+(k%2)*2.4,1.2,'#5fb6e0',0,-0.15+Math.cos(k*1.26)*0.25);   // ice crown
@@ -3586,6 +3599,16 @@ function rig(bt, x, z, yaw, o){
       if (a === 6) for (const t of [1.4,3.6]) segAt(box,kx,ky,a2,t,2.5,1.6,0.35,0.5,lz,G_,1,);   // lava cracks
       if (a === 7) part0(box,kx+1.4,ky-1.2,lz,1.3,4,1.3,G_,1,-0.6);   // knee crystal
       if (a === 8) segAt(box,kx,ky,a2,2,2.5,3.6,0.4,2.6,lz,T_);   // station stripe
+      // every area also changes the feet and shins, so the legs look different too (big enough to see from the usual camera)
+      const fx = q.fx, gy = q.gy, sd = q.sd;
+      if (a === 1){ part0(box,kx+2.4,ky-2.4,lz,2.2,5.2,5.6,'#8a5a32',0,0.2); for (const dz of [-1.6,1.6]) part0(sph,kx+3.6,ky-1.2,lz+dz,0.9,0.9,0.9,'#7f8899'); part0(box,fx+1.6,gy,lz,12.4,2.4,7.6,'#4a3a2c'); }   // bolted rusty knee plate, oversized scrap boots
+      if (a === 2){ for (let k=0;k<3;k++) part0(box,fx+5.6,gy+0.5,lz+(k-1)*2.6,6.4,1.3,1.4,k%2 ? '#5a3a22' : '#6b4a2a',0,0.12,(k-1)*0.4); part0(sph,kx+2.2,ky-1.6,lz,3.6,2.6,4.6,'#3f8f3a'); }   // root toes, moss on the knee
+      if (a === 3){ part0(box,fx-4.2,gy+1.4,lz,2.2,1.6,0.8,'#e0b040'); part0(cyl,fx-5.6,gy+1.4,lz,2.4,0.5,2.4,'#e0b040',0,Math.PI/2); part0(box,fx+0.4,gy+4,lz,8.6,2.6,7.6,'#8a5a32'); for (let k=0;k<4;k++) part0(box,fx+4.4,gy+2.4,lz+(k-1.5)*1.7,0.6,1.8,0.9,'#6b4426'); }   // cowboy boot cuff with fringe, spur
+      if (a === 4){ part0(box,fx+1.2,gy-0.2,lz,13.6,1,9.4,'#33445e'); for (let k=0;k<4;k++) part0(box,kx+2,ky-4.2-k*0.3,lz+(k-1.5)*1.3,1,3.6-k*0.6,1,'#5fb6e0',0,Math.PI); }   // snowshoe plate, icicles under the knee
+      if (a === 5){ part0(cyl,fx+1,gy-0.6,lz,8.4,0.8,8.4,G_,1); part0(cyl,fx+1,gy-0.2,lz,6.2,0.6,6.2,'#262c3c'); segAt(box,kx,ky,a2,1,3.1,6.4,0.6,1.6,lz,G_,1); }   // big glowing hover pad, light strip down the shin
+      if (a === 6){ for (let k=0;k<3;k++) segAt(box,kx,ky,a2,1+k*2.1,-3,2.6,2,2,lz,'#2a1915',0); part0(box,fx+1,gy+0.2,lz,11,0.8,8,G_,1); part0(box,kx+2.6,ky-2.4,lz,2.6,4.4,5,'#3a221c',0,0.2); segAt(box,kx,ky,a2,2,3,4.6,0.5,0.8,lz,G_,1); }   // shin spikes, lava sole, cracked rock knee
+      if (a === 7){ segAt(box,kx,ky,a2,2,-3,6.6,1.8,1.8,lz,G_,1); for (let k=0;k<2;k++) part0(box,fx+(k ? 4.4 : -2.4),gy+5+Math.sin(clock*2+k+sd)*1,lz+sd*4.6,1.6,3.6,1.6,G_,1,0.5,k); }   // shin crystal and two floating shards
+      if (a === 8) for (let k=0;k<3;k++) part0(cyl,fx+0.6,gy+1.6+k*2,lz,9-k*1.4,0.5,9-k*1.4,G_,1);   // magnetic boot rings
     }
   };
   const deco = (sl, lx, ly, lz, k) => {
@@ -3615,9 +3638,11 @@ function rig(bt, x, z, yaw, o){
     const ar = AREA_SKIN[ZN[sl]];   // the area this part came from sets most of its colour; rarity sets its shape
     // the area paints the plates (mixing two strong colours half and half went muddy, like purple + sandstone = pink);
     // the rarity shows in the trim, the shape and the lights. Cosmic and Secret keep more of their own colours.
-    const ak = ar ? [0, 0.72, 0.68, 0.62, 0.6, 0.28, 0.25, 0.3, 0.25][d] : 0;   // dark lacquer designs (Samurai, Stealth) and Cosmic/Secret keep more of their own colour
-    const pl = ar ? mixKeep(q.pl, ar.pl, ak) : mix(q.pl, o.body, 0.12), trc = ar ? mixKeep(q.tr, ar.tr, d >= 7 ? 0.2 : 0.75) : q.tr;
-    const gl = d === 8 && !o.ghost ? prism(clock*6 + SLOTS.indexOf(sl)*4) : o.glow || (ar ? ar.gl : q.gl);   // Secret parts shimmer through the rainbow
+    // area = the paint's colour (its hue), rarity = how light or dark the paint is, plus the shape, the trim and the lights:
+    // so a Jungle part is always green, a Jungle Mythic is a dark green with red lights, a Jungle Secret a deep green with gold and rainbow
+    const pl = ar ? areaPaint(ar.pl, q.pl, d) : mix(q.pl, o.body, 0.12);
+    const trc = ar ? (d >= 7 ? q.tr : d >= 5 ? mixKeep(ar.tr, q.tr, 0.45) : ar.tr) : q.tr;
+    const gl = d === 8 && !o.ghost ? prism(clock*6 + SLOTS.indexOf(sl)*4) : (ar && d >= 6 ? q.gl : o.glow || (ar ? ar.gl : q.gl));   // Mythic and up glow in their rarity's colour; Secret shimmers through the rainbow
     return {d, pl, hi:shade(pl,1.16), lo:shade(pl,0.74), tr:trc, gl}; };
   const plate = sl => DS(sl).pl;
   const LEG1 = 8.2, LEG2 = 8.8, FOOT = 1.7, LEGS = [];
@@ -3691,7 +3716,7 @@ function rig(bt, x, z, yaw, o){
     if (K.Legs === 'Thruster Legs' || jet){ const tx = kx + Math.sin(a2)*6 - 2.8, tyy = ky - Math.cos(a2)*6;
       part(cyl,tx,tyy-1.5,lz,2.4,3,2.4,'#2a2e36'); part(sph,tx-0.4,tyy-2.4,lz,1.8,1.8,1.8,o.dashing ? '#ffd23f' : gl,1);
       if (o.dashing) part(sph,tx-1.4,tyy-8,lz,2.4,6,2.4,'#ffb347',1); }
-    if (A.Legs && biped) kit('Legs', {kx, ky, a2, lz});
+    if (A.Legs && biped) kit('Legs', {kx, ky, a2, lz, fx, gy, sd});
   };
   if (jet && sh.Torso){ // flying mech: swept wings and twin jet engines on the back
     const LPw = A.Legs && !o.enemyLook ? DS('Legs') : null, wc = LPw ? LPw.tr : A.Legs || '#8a93a3', fl = o.flying ? Math.sin(clock*10)*0.08 : 0;
