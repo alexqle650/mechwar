@@ -3584,10 +3584,10 @@ function rig(bt, x, z, yaw, o){
         for (let k=0;k<3;k++) part0(box,F-0.2+k*0.2,ty_+4.4+k*3,0,1,2.6,10-k*1.2,k%2 ? '#d99a5c' : '#b8733e');
         for (let k=0;k<6;k++) part0(box,F+0.9,ty_+3.6+k*1.6,-4.6+k*1.9,0.7,1.2,2,'#5a3a22',0,0,-0.7);
         for (let k=0;k<5;k++) part0(box,F+1.3,ty_+4.4+k*1.6,-3.8+k*1.9,0.6,1.4,0.6,'#e0b040');
-        for (let k=0;k<5;k++) part0(box,F+1.2,ty_+11.2,2.4,0.4,2.6,0.7,'#ffd23f',1,0,k*0.628); }
+        part0(cyl,F+1.1,ty_+11.2,2.4,2.4,0.5,2.4,'#5a3a22',0,Math.PI/2); for (let k=0;k<5;k++) part0(box,F+1.5,ty_+11.2,2.4,0.4,3.4,0.9,'#ffd23f',1,0,k*0.628); }
       if (a === 4){   // Frost Peaks: thick ice slabs on the chest, frosty fur collar, an ice crystal heart
-        for (const sd of [-1,1]) part0(box,F,ty_+8.6,sd*2.6,1.6,7.6,4.4,'#5fb6e0',0,0.05,sd*0.12);
-        part0(box,F+1,ty_+9,0,1,3,1.6,'#9be7ff',1,0,0.785);
+        for (const sd of [-1,1]){ part0(box,F,ty_+8.6,sd*2.6,1.8,7.6,4.4,'#3f9ccf',0,0.05,sd*0.12); part0(box,F+1,ty_+8.6,sd*2.6,0.4,7,0.4,'#9be7ff',1,0.05); }
+        part0(box,F+1.2,ty_+9,0,1.2,3.6,2,'#9be7ff',1,0,0.785);
         for (let k=0;k<8;k++){ const an = k/8*6.283; part0(box,Math.cos(an)*5.6,ty_+13.2,Math.sin(an)*6.6,4,3.4,3.6,k%2 ? '#6f9fc4' : '#88b6d8',0,0,-an); } }
       if (a === 5){   // Neon Foundry: chrome chest plate with glowing circuit lines and a reactor ring, coil on the back
         part0(box,F,ty_+8.4,0,1,8.4,9,'#3a4258'); part0(cyl,F+0.8,ty_+8.6,0,4.4,0.6,4.4,G_,1,Math.PI/2); part0(cyl,F+1,ty_+8.6,0,2.6,0.6,2.6,'#262c3c',0,Math.PI/2);
@@ -3608,6 +3608,14 @@ function rig(bt, x, z, yaw, o){
         if (!q.wings) for (const sd of [-1,1]) part(box,-5.6,ty_+9,sd*7,0.5,6,7,'#2a4a9a',0,0.15,sd*0.35); }
     }
     if (sl === 'Arms'){ const sy = q.sy + 2.2, lz = q.lz, ld = q.ld;   // grow out of the top of the shoulder
+      { const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a']}[a];
+        // forearm guard in the area's material on the outside of the arm, with the area's light on it for the glowing areas
+        segAt(box,q.ex,q.ey,q.a2,1,0,4.6,4.8,1.2,lz+ld*2.6,TH[0]); segAt(box,q.ex,q.ey,q.a2,1.4,2.6,3.8,1,4.4,lz,TH[1]);
+        if (a >= 5) segAt(box,q.ex,q.ey,q.a2,1.6,0,3.4,0.5,0.4,lz+ld*3.3,G_,1);
+        if (a === 2) for (let k=0;k<3;k++) segAt(box,q.ex,q.ey,q.a2,0.8+k*1.6,0,0.7,5.2,5.2,lz,k%2 ? '#4f9a35' : '#78c24a');   // vine wraps
+        if (a === 4) for (let k=0;k<2;k++) segAt(box,q.ex,q.ey,q.a2,1.6+k*2,-2.8,2.4,0.8,0.8,lz,'#5fb6e0');                       // icicles under the forearm
+        if (a === 8) segAt(box,q.ex,q.ey,q.a2,1.2,0,2,2.2,0.4,lz+ld*3.4,'#ffd23f',1);                                              // wrist display
+      }
       if (a === 1){ part(cyl,-1.6,sy+0.4,lz+ld*1.4,1.4,5,1.4,'#4a3a2c'); part(box,1.2,sy+0.6,lz+ld*2.8,3,2.4,0.4,'#86684a',0,0.3); }   // pipe and welded patch
       if (a === 2) for (let k=0;k<2;k++) part(box,-1+k*1.6,sy+0.6,lz+ld*(2+k*0.8),1.4,6-k,0.5,k ? '#4f9a35' : '#78c24a',0,-0.3,ld*0.5);   // leaf fronds
       if (a === 3){ part0(box,0,sy+0.2,lz+ld*1.2,7.2,1.6,6.4,'#b8733e',0,0.12,0.3); part0(box,0.4,sy+1.8,lz+ld*1.4,5.6,1.4,5,'#d99a5c',0,0.12,0.45); part0(box,0.8,sy+3.2,lz+ld*1.6,3.6,1.2,3.4,'#b8733e',0,0.12,0.6); }   // sandstone strata on the shoulder
@@ -3922,7 +3930,7 @@ function rig(bt, x, z, yaw, o){
       } else if (d === 6){ // Stealth: swept shoulder blade, slim forearm with a wrist blade
         part(box,0,sy-1.8,lz+ld*1,6,3.6,5,pl); part(box,-1.6,sy+1,lz+ld*2.4,6.6,1,1.4,lo,0,0.9);
         segAt(box,ex,ey,a2,0.4,0,6,3.4,3.8,lz,pl); segAt(box,ex,ey,a2,0.6,1.85,5.4,0.3,0.4,lz,gl,1);
-        if (!holds) segAt(box,ex,ey,a2,4,-1.8,7,0.4,1.6,lz,'#c9d2e3');   // wrist blade
+        if (!holds) segAt(box,ex,ey,a2,4,-1.8,7,0.4,1.6,lz,'#7f8899');   // wrist blade
         part(box,hx,hy-1.2,lz,2.4,2.4,2.6,dk,0,a2); fingers(dk);
       } else if (d === 7){ // Cosmic: shoulder crystal hovering above, shards around the forearm
         const fl = Math.sin(clock*2.2 + lz)*0.8;
@@ -3938,7 +3946,7 @@ function rig(bt, x, z, yaw, o){
       if (K.Arms === 'Hydraulic Arms' && d !== 2) segAt(cyl,0,sy0,a1,0.5,-1.8,5.5,1,1,lz,'#7f8899');
       if (K.Arms === 'Drone Arms'){ part(cyl,0,sy+4.6,lz,10,0.6,10,'#5a6070'); part(box,0,sy+5.1,lz,11,0.4,1.4,'#7f8899',0,0,clock*25); }
       // Repair Arms: no floating cross (it hovered above the shoulder)
-      if (A.Arms) kit('Arms', {sy, lz, ld});
+      if (A.Arms) kit('Arms', {sy, lz, ld, ex, ey, a2});
     };
     for (const [lz0,pp] of [[-8.4,la],[8.4,ra]]){
       const lz = o.pilot ? lz0 : Math.sign(lz0)*9.8;
