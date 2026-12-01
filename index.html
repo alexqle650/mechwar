@@ -4325,7 +4325,7 @@ function drawCrateDyn(bt, c){
     const on = Math.floor(clock*3)%2 === 0; sph(bt, c.x, c.y, Hb + sz*0.3, sz*0.12, sz*0.12, sz*0.12, 0, on ? '#ff5d4a' : '#5a1a10', on ? 1 : 0); }
 }
 function ringDyn(bt, p){
-  if (p.dull){ const r = p.ring*(1-p.life/p.max)+4; cyl(ALPHA, p.x, p.y, 0.4, r*2, 0.8, r*2, 0, p.col, 5); return; }
+  if (p.dull){ const r = p.ring*(1-p.life/p.max)+4; cyl(ALPHA, p.x, p.y, 0.4, r*2, 0.8, r*2, 0, shade(p.col, 0.62), 5); return; }   // darker, so dust rings don't read as white circles
   const r = p.ring*(1-p.life/p.max)+4, n = 28;
   for (let k=0;k<n;k++){ const a = k/n*6.283; sph(bt, p.x+Math.cos(a)*r, p.y+Math.sin(a)*r, 1, 4, 4, 4, 0, p.col, p.dull ? 0 : 1); }
 }
@@ -4458,7 +4458,7 @@ function buildDynamic(){
       px0 = nx; pz0 = nz;
     }
   }
-  for (const p of parts){ if (p.ring) ringDyn(bt, p); else if (p.dull){ const k = 2 + (1 - p.life/p.max)*5; sph(ALPHA, p.x, p.y, (p.h||2)*0.4, p.s*k, p.s*k*0.7, p.s*k, 0, p.col, 5); } else sph(bt, p.x, p.y, p.h||2, p.s*1.8, p.s*1.8, p.s*1.8, 0, p.col, 1); }
+  for (const p of parts){ if (p.ring) ringDyn(bt, p); else if (p.dull){ const k = 1.4 + (1 - p.life/p.max)*3; sph(ALPHA, p.x, p.y, (p.h||2)*0.4, p.s*k, p.s*k*0.7, p.s*k, 0, shade(p.col, 0.7), 5); } else sph(bt, p.x, p.y, p.h||2, p.s*1.8, p.s*1.8, p.s*1.8, 0, p.col, 1); }
 }
 
 /* ---------- frame ---------- */
