@@ -4086,6 +4086,12 @@ function drawPlayerDyn(bt){
     rig(bt, mx, my, MECH.face, {s:mS(), body:SM[0], dark:SM[1], head:SM[2], visor: MECH.state==='parked' ? '#2a4a5a' : '#1a1d22',
       armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, show: built ? ALLSHOW : L.show, gun:{kind:L.K.Weapon, tier:L.wt, col:weaponGlow(L.wt)}, noShadow: !built && !L.show.Legs,
       hit: MECH.state === 'repair' && Math.floor(clock*3)%2 === 0});
+    if (MECH.state === 'repair' && !paused() && Math.hypot(mx - P.x, my - P.y) < 900){   // welding arms at work: a bright arc and sparks
+      const sc = mS()/1.45, an = clock*1.3, wx2 = mx + Math.cos(an)*14*sc, wy2 = my + Math.sin(an)*14*sc, wh2 = (22 + Math.sin(clock*0.7)*14)*sc;
+      cyl(bt, mx + Math.cos(an)*30*sc, my + Math.sin(an)*30*sc, wh2, 2, 70 - wh2, 2, 0, '#3a404d');
+      if (Math.floor(clock*12) % 3) sph(bt, wx2, wy2, wh2, 3, 3, 3, 0, '#9be7ff', 1);
+      if (R() < 0.35) parts.push({x:wx2, y:wy2, h:wh2, vh:rr(20, 80), vx:rr(-90, 90), vy:rr(-90, 90), life:0.4, max:0.4, col:R() < 0.5 ? '#ffd23f' : '#ff9a2e', s:1.1});
+    }
   }
   if (P.dead) return;
   const hit = P.hurtT > 0 && Math.floor(P.hurtT*30)%2 === 0, leanP = P.amp*0.5 + (P.dashT > 0 ? 1.5 : 0) - (P.recoilK||0)*0.9;
