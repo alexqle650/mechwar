@@ -3534,7 +3534,9 @@ function rig(bt, x, z, yaw, o){
     if (dd > 0.001) h = mx === r ? ((g - b)/dd + 6) % 6 : mx === g ? (b - r)/dd + 2 : (r - g)/dd + 4;
     seam = 7 + Math.min(0.999, h/6); };
   let pn = 0;   // each part is a tiny bit bigger or smaller than the last, so overlapping faces never sit exactly on top of each other (that flickers)
+  let HY = 0, hcs = 1, hsn = 0;   // head turn: pieces of the head swing round the neck towards where the mech aims
   const part = (fn,lx,ly,lz,sx,sy,sz,col,mode,pitch,dyaw) => {
+    if (HY){ const rx = lx + 0.4; lx = rx*hcs - lz*hsn - 0.4; lz = rx*hsn + lz*hcs; dyaw = (dyaw||0) + HY; }
     if (o.ghost){ col = o.ghost; mode = 5; } else if (!mode) mode = seam || fin;   // 6: painted mech armour (seams and clear-coat in the shader); 7.xx: glowing seams
     const k = ly > HIP ? ly - HIP : 0, [a,b] = at(lx + lean*k*0.09, lz + swayZ*k*0.05), j = 1 + ((pn++ % 7) - 3)*0.004;
     fn(bt,a,b,(ly+L0)*s - (j - 1)*sy*s*0.5,sx*s*j,sy*s*j,sz*s*j,yaw+(dyaw||0),col,mode,pitch); };
@@ -3951,7 +3953,8 @@ function rig(bt, x, z, yaw, o){
       part(sph,0,ty+12.4,-5.6,1.4,1.4,1.4,o.accent,1); part(sph,0,ty+12.4,5.6,1.4,1.4,1.4,o.accent,1);
     } else {
       const D = DS('Head'), d = D.d, hc = D.pl, gl = D.gl, vis = o.enemyLook ? o.visor : gl, hk = K.Head, hb = ty + 15.4; setSeam(D);
-      part(cyl,0,ty+14.4,0,3.4,1.6,3.4,dk);                                   // neck
+      part(cyl,0,ty+14.4,0,3.4,1.6,3.4,dk);                                   // neck (stays put)
+      HY = o.gun && Number.isFinite(o.gun.aim) && !o.pilot ? clamp(angDiff(o.gun.aim, yaw), -0.7, 0.7) : 0; hcs = Math.cos(HY); hsn = Math.sin(HY);
       if (d === 1){        // Scrap: tin-can head, one big round eye, lid and grille
         part(cyl,0,hb-0.8,0,6.4,6.6,6.4,hc); part(cyl,-0.4,hb+5.8,0,6.8,1,6.8,D.tr); part(sph,3.2,hb+2.4,-0.6,2.4,2.4,2.4,vis,1);
         for (let k=0;k<3;k++) part(box,3.1,hb-0.2+k*0.7,1.6,0.3,0.3,1.8,'#2a2e36');
@@ -3998,6 +4001,7 @@ function rig(bt, x, z, yaw, o){
       if (!o.pilot && A.Head) kit('Head', {hb});
       if (hk === 'Sensor Dome') part(sph,-0.8,hb+4.6,0,3.6,2.8,3.6,gl,1);
       if (hk === 'Crown Visor') for (const [a2,b2] of [[-2.4,-2.2],[-2.4,2.2],[-0.6,0]]) part(box,a2,hb+4.6,b2,1.2,a2 === -0.6 ? 6.4 : 5.2,1.2,'#ffd23f',1);
+      HY = 0;
     }
     if (!o.pilot && A.Head) deco('Head',-0.6,ty+24.6,0,1);
     if (o.antenna){ const ab = o.pilot ? ty+17 : ty+20.6; part(cyl,-1.6,ab,2.4,0.7,o.pilot ? 6 : 5,0.7,'#2a2e36'); part(sph,-1.6,ab+(o.pilot ? 5.5 : 4.6),2.4,o.pilot ? 2.2 : 1.2,o.pilot ? 2.2 : 1.2,o.pilot ? 2.2 : 1.2,o.pilot ? '#ff4a4a' : G,1); }
