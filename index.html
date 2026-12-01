@@ -3397,9 +3397,9 @@ const ALLSHOW = {Legs:true, Torso:true, Arms:true, Head:true, Weapon:true, Core:
 function gunModel(bt, x, z, h, yaw, kind, col, s, tier, flash){
   // every gun is built from a dark body, metal barrels, glowing rarity-coloured trim and a muzzle; flash draws the muzzle burst
   const c = Math.cos(yaw), sn = Math.sin(yaw), at = (f,sd) => [x + (f*c - sd*sn)*s, z + (f*sn + sd*c)*s];
-  const T = tier || 1, L = 12 + T*1.6, dk = '#262a33', mt = '#a9b2c2', mt2 = '#6c7585', gl = col;
-  const bx = (f,sd,hh,lx,ly,lz,cl,md,pt) => { const [a,b] = at(f,sd); box(bt, a, b, h+(hh-ly/2)*s, lx*s, ly*s, lz*s, yaw, cl, md, pt); };
-  const bl = (f,sd,hh,len,r,cl,md) => { const [a,b] = at(f,sd); barrel(bt, a, b, h+hh*s, yaw, len*s, r*s, cl, md); };
+  const T = tier || 1, L = 12 + T*1.6, dk = '#262a33', mt = '#7d8696', mt2 = '#555d6c', gl = col;
+  const bx = (f,sd,hh,lx,ly,lz,cl,md,pt) => { const [a,b] = at(f,sd); box(bt, a, b, h+(hh-ly/2)*s, lx*s, ly*s, lz*s, yaw, cl, md || 6, pt); };   // 6: armour shading
+  const bl = (f,sd,hh,len,r,cl,md) => { const [a,b] = at(f,sd); barrel(bt, a, b, h+hh*s, yaw, len*s, r*s, cl, md || 6); };
   const ring = (f,sd,hh,r,w,cl,md) => { const [a,b] = at(f,sd); cyl(bt, a, b, h+(hh-r)*s, w*s, r*2*s, r*2*s, yaw, cl, md); };
   const ball = (f,sd,hh,r,cl,md) => { const [a,b] = at(f,sd); sph(bt, a, b, h+(hh-r)*s, r*2*s, r*2*s, r*2*s, 0, cl, md); };
   let mz = L + 4, mh = 0, fr = 3;
@@ -3531,7 +3531,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 1){ part0(box,-0.4,hb+2.8,0,7.8,1.3,7.7,'#3a2e24'); for (const sd of [-1,1]){ part0(cyl,3.5,hb+2.6,sd*1.7,2.4,2,2.4,'#2a2018',0,Math.PI/2); part0(cyl,4.6,hb+2.8,sd*1.7,1.7,0.5,1.7,G_,1,Math.PI/2); } }   // welding goggles
       if (a === 2) for (let k=0;k<4;k++) part(box,-0.8-k*0.9,hb+4.4,(k-1.5)*1.3,1.3,5.6-k*0.4,0.5,k%2 ? '#4f9a35' : '#78c24a',0,-0.6-k*0.12);   // leaf crest
       if (a === 3) for (const sd of [-1,1]) for (let k=0;k<4;k++) part(box,-0.6-k*0.9,hb+4.2+k*0.9-(k>2?1.4:0),sd*(3+k*0.8),1.8,1.8,1.6,k%2 ? '#d8c6a0' : '#bfa57a',0,0.3+k*0.4,sd*0.3);   // ram horns
-      if (a === 4) for (let k=0;k<5;k++) part(box,-0.6+Math.cos(k*1.26)*2.2,hb+4.6,Math.sin(k*1.26)*2.6,1.2,3+(k%2)*2.4,1.2,'#7fdcff',1,-0.15+Math.cos(k*1.26)*0.25);   // ice crown (glowing ice)
+      if (a === 4) for (let k=0;k<5;k++) part(box,-0.6+Math.cos(k*1.26)*2.2,hb+4.6,Math.sin(k*1.26)*2.6,1.2,3+(k%2)*2.4,1.2,'#5fb6e0',0,-0.15+Math.cos(k*1.26)*0.25);   // ice crown
       if (a === 5) for (const sd of [-1,1]){ part(box,-1.6,hb+4.6,sd*2.2,4.6,0.5,0.6,'#262c3c',0,0.9); part(box,-3.4,hb+8,sd*2.2,0.6,1.4,0.7,G_,1,0.9); }   // antenna fins
       if (a === 6){ part(box,-0.4,hb+4.8,0,1.8,6,1.8,'#2a1915',0,-0.35); part(box,-2.1,hb+10,0,1.1,2.2,1.1,G_,1,-0.35); for (const sd of [-1,1]) part(box,-0.6,hb+4.6,sd*2.6,1.2,3.4,1.2,'#3a221c',0,-0.2,sd*0.5); }   // volcanic horn
       if (a === 7) for (let k=0;k<3;k++) part(box,-0.8,hb+4.4,(k-1)*2.2,1.3,4.8-Math.abs(k-1)*1.4,1.3,G_,1,-0.25,(k-1)*0.4);   // void crystal crown
@@ -3550,8 +3550,8 @@ function rig(bt, x, z, yaw, o){
     if (sl === 'Arms'){ const sy = q.sy + 2.2, lz = q.lz, ld = q.ld;   // grow out of the top of the shoulder
       if (a === 1){ part(cyl,-1.6,sy+0.4,lz+ld*1.4,1.4,5,1.4,'#4a3a2c'); part(box,1.2,sy+0.6,lz+ld*2.8,3,2.4,0.4,'#86684a',0,0.3); }   // pipe and welded patch
       if (a === 2) for (let k=0;k<2;k++) part(box,-1+k*1.6,sy+0.6,lz+ld*(2+k*0.8),1.4,6-k,0.5,k ? '#4f9a35' : '#78c24a',0,-0.3,ld*0.5);   // leaf fronds
-      if (a === 3){ part(box,0,sy+0.4,lz+ld*2.4,4.2,3.4,3.8,'#c8834a',0,0.3,0.5); part(box,0.6,sy+3.2,lz+ld*2.4,2.6,1.6,2.4,'#e6b984',0,0.3,0.5); }   // canyon rock
-      if (a === 4) for (let k=0;k<3;k++) part(box,-1.2+k*1.4,sy+0.6,lz+ld*(1.8+k*0.5),1.1,4.4-k*0.9,1.1,'#7fdcff',1,-0.3+k*0.2,ld*0.4);   // ice shards (glowing ice)
+      if (a === 3){ part0(box,0,sy+0.2,lz+ld*1.2,7.2,1.6,6.4,'#b8733e',0,0.12,0.3); part0(box,0.4,sy+1.8,lz+ld*1.4,5.6,1.4,5,'#d99a5c',0,0.12,0.45); part0(box,0.8,sy+3.2,lz+ld*1.6,3.6,1.2,3.4,'#b8733e',0,0.12,0.6); }   // sandstone strata on the shoulder
+      if (a === 4) for (let k=0;k<3;k++) part(box,-1.2+k*1.4,sy+0.6,lz+ld*(1.8+k*0.5),1.1,4.4-k*0.9,1.1,'#5fb6e0',0,-0.3+k*0.2,ld*0.4);   // ice shards
       if (a === 5){ part(box,0,sy+1.8,lz+ld*1.6,7.6,0.5,0.6,G_,1); part(box,-1,sy+1.6,lz+ld*2,4,3.2,0.5,'#262c3c',0,0.4); }   // neon edge and fin
       if (a === 6) for (let k=0;k<2;k++){ part(box,-0.8+k*1.8,sy+0.8,lz+ld*1.8,1.8,4.4-k,1.8,'#2a1915',0,-0.2,ld*0.4); part(box,-1.6+k*1.8,sy+5,lz+ld*(1.8+ld*0),1,1.4,1,G_,1,-0.2,ld*0.4); }   // volcanic spikes
       if (a === 7) for (let k=0;k<2;k++) part(box,-0.6+k*1.6,sy+0.6,lz+ld*(1.8+k*0.6),1.3,4.6-k,1.3,G_,1,-0.25,ld*0.5);   // void crystals
@@ -3581,6 +3581,9 @@ function rig(bt, x, z, yaw, o){
     else { part(cyl,lx,ly+0.4*k,lz,4.6*k,0.4*k,4.6*k,'#ffd23f',1); for (let i=0;i<3;i++){ const an = -ph2 + i*2.09; part(sph,lx+Math.cos(an)*2.6*k,ly+0.9*k,lz+Math.sin(an)*2.6*k,0.9*k,0.9*k,0.9*k,i?'#ffffff':'#ff9df5',1); } }
   };
   if (!o.noShadow) shadow(x, z, 24*s);
+  // wearing 3 or more Secret parts: a slowly turning rainbow ring of light under your feet
+  if (!o.enemyLook && !o.ghost && !o.pilot && o.tiers && Object.values(o.tiers).filter(t => t === 8).length >= 3)
+    for (let k=0;k<18;k++){ const an = k/18*6.283 + clock*0.6, r = 21*s; box(bt, x + Math.cos(an)*r, z + Math.sin(an)*r, 0.15, 3.2*s, 0.25*s, 1*s, -an, prism(k*1.333 + clock*4), 1); }
   // ----- mechs: long legs with real knees (the lower foot always touches the ground), tall chest, small head -----
   const mech = !o.pilot, biped = mech && sh.Legs && !hover && K.Legs !== 'Tank Treads' && K.Legs !== 'Spider Legs';
   const G = o.glow || o.light || '#ff7a2a', dk = o.dark;
