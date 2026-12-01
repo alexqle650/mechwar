@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // a test-only hook so the test can read and nudge game state (never shipped: added to the page in memory)
-const HOOK = `window.__mw = {P, S, NET, get R(){ return NET.RS.get(0) || NET.RS.values().next().value; }, rk:()=>rk(window.__mw.R), slots:()=>[...NET.RS.keys()].sort(), names:()=>[...NET.RS.values()].map(r => r.name).sort(), links:()=>[...PLOT_LINKS].sort((a,b)=>a-b), plots:()=>FRIEND_SIDES.slice().sort((a,b)=>a-b), title:k=>plotName(k), notes:()=>notes, tp:(x,y)=>{P.x=x;P.y=y;},
+const HOOK = `window.__mw = {P, S, NET, get R(){ return NET.RS.get(0) || NET.RS.values().next().value; }, rk:()=>rk(window.__mw.R), slots:()=>[...NET.RS.keys()].sort(), names:()=>[...NET.RS.values()].map(r => r.name).sort(), links:()=>[...PLOT_LINKS].sort((a,b)=>a-b), plots:()=>FRIEND_SIDES.slice().sort((a,b)=>a-b), title:k=>plotName(k), notes:()=>notes, pings:()=>PINGS.map(g => g.name), squad:()=>squadCount(), tp:(x,y)=>{P.x=x;P.y=y;},
   build:(tier,area)=>{ S.parts.length = 0; for (const sl of SLOTS){ const p = newPart(tier, sl, area, 1); if (sl === 'Weapon'){ const it = ITEMS.find(i => i.slot === 'Weapon' && i.k === 'Blaster'); p.name = it.name; p.area = it.area; } S.parts.push(p); S.eq[sl] = p.id; }   // a gun, not a random melee weapon
     S.mechBuilt = true; ST = stats(); MECH.state='parked'; MECH.x=P.x; MECH.y=P.y; enterMech(); MECH.hp = ST.maxhp; },
   fire:()=>{ const R = window.__mw.R; P.aim = Math.atan2(R.y - P.y, R.x - P.x); fire(); }, live:()=>pvpLive(window.__mw.R), emo:()=>{ const R = window.__mw.R; return R && R.emo && EMOTES[R.emo.i]; }, PADS, LOCK, pad:(i)=>{ const q = newPart(4, 'Head', 1, 1); S.parts.push(q); S.pads[i] = q.id; NET.baseT = 0; return q.name; }};
@@ -91,6 +91,13 @@ try {
   check(await E.evaluate(() => !!window.__mw.P.carry && window.__mw.P.carry.from === 3) && await D.evaluate(() => window.__mw.S.pads[0] === null), 'one guest can steal from another guest');
   await B.bringToFront(); await B.evaluate(() => { window.__mw.tp(1300, 650); }); await B.waitForTimeout(1500);
   await B.screenshot({ path: path.join(ROOT, 'tests/out-plots.png') });
+  // pings (Y) reach everyone; fighting near each other gives the squad bonus
+  await D.bringToFront(); await D.keyboard.press('KeyY'); await B.waitForTimeout(1500);
+  check(await B.evaluate(() => window.__mw.pings().includes('PILOT D')) && await E.evaluate(() => window.__mw.pings().includes('PILOT D')), 'a ping reaches the other players');
+  await D.evaluate(() => window.__mw.tp(-100, -1500)); await E.bringToFront(); await E.evaluate(() => { window.__mw.P.carry = null; window.__mw.tp(-60, -1500); }); await D.bringToFront(); await D.waitForTimeout(1500); await E.bringToFront(); await E.waitForTimeout(1500);
+  check(await E.evaluate(() => window.__mw.squad()) >= 1, 'players fighting together get the squad bonus');
+  await B.bringToFront(); await B.evaluate(() => window.__mw.tp(0, 300)); await B.keyboard.down('Tab'); await B.waitForTimeout(1200);
+  await B.screenshot({ path: path.join(ROOT, 'tests/out-board.png') }); await B.keyboard.up('Tab');
   const F = await open('F');
   await F.keyboard.press('KeyP'); await F.fill('#netCode', code); await F.click('#netJoinBtn'); await F.waitForTimeout(2000);
   check(await F.evaluate(() => window.__mw.NET.status === 'offline' && /full/.test(window.__mw.NET.msg)), 'a 6th player is told the room is full');
