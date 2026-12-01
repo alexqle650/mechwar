@@ -4108,6 +4108,9 @@ function drawPlayerDyn(bt){
       walk:P.fly ? 0 : P.walk, amp:P.fly ? 0 : P.amp, lift:P.lift||0, flying:P.fly, hit, dashing: P.dashT > 0 || P.fly, swing: P.swingT > 0 ? P.swingT/P.swingMax : 0, shield: (P.shieldHitT > 0 || P.odT > 0) && P.shield > 0,
       lean:leanP, recoil:P.recoilK||0});
     mechDamageFx(P.x, P.y, (P.lift||0) + (P.jh||0), mS(), P.hp/(ST.maxhp||1));
+    { const top = Math.max(...SLOTS.map(sl => L.T[sl] || 0));   // Legendary and up: a faint stream of motes in the mech's light colour
+      if (top >= 5 && !paused() && !GFX.fast && R() < (top - 4)*0.07){ const sc = mS()/1.45, an = R()*6.283, rr2 = rr(8, 18)*sc;
+        parts.push({x:P.x + Math.cos(an)*rr2, y:P.y + Math.sin(an)*rr2, h:(P.lift||0) + rr(4, 30)*sc, vh:rr(18, 34), vx:0, vy:0, life:1.4, max:1.4, col:top === 8 ? prism(clock*6) : GL, s:0.8*sc}); } }
     if (P.powerT > 0){ P.powerT = Math.max(0, P.powerT - 1/60); const k = 1 - P.powerT/0.9, sc = mS()/1.45, hh = (P.lift||0) + k*58*sc, r = (15 - Math.sin(k*3.14)*3)*sc;
       for (let i=0;i<20;i++){ const an = i/20*6.283 + clock*2; box(bt, P.x + Math.cos(an)*r, P.y + Math.sin(an)*r, hh, 3.4*sc, 0.7*sc, 1.2*sc, -an, GL, 1); } }
   } else {
