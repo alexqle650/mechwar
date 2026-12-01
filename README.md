@@ -9,7 +9,7 @@ Open `index.html` in a browser to play. Progress saves in the browser's localSto
 - Q pulse blast, Space jump, X dodge or leg ability (dash, slam, web, fly), E open crate / buy off the belt
 - R get in or out of your mech, B workshop, I index, K skins, U upgrades, M sound
 - F / G / H fight, flee or send a crate to the yard
-- P multiplayer menu, N world map (then 1-8 to warp to a visited zone, 0 to warp home), Esc settings, J pets, Tab missions (Tab + 1-3 swaps a mission), hold V + 1-6 for quick chat, Y ping a spot
+- P multiplayer menu, N world map (then 1-8 to warp to a visited zone, 0 to warp home), Esc settings, J pets, Tab missions (Tab + 1-3 swaps a mission), hold V + 1-6 for quick chat, Y ping a spot, H (or the Home button) teleports home when nothing is chasing you
 - In multiplayer: E at another player's display pad steals the part, L locks your own base for 60 seconds
 
 ## What's in it
