@@ -187,6 +187,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
               <button class="btn primary" id="upBtn">Upgrade core</button>
               <button class="btn" id="autoBtn">Equip best</button>
               <button class="btn" id="sellLowBtn">Scrap all Common + Uncommon</button>
+              <button class="btn" id="sellWeakBtn">Scrap weaker parts (up to Epic)</button>
             </div>
           </div>
           <div>
@@ -1792,7 +1793,7 @@ ensureSave(); ensureMissions();
   if (S.streak % 5 === 0) setTimeout(() => hatch(Math.min(NR, 2 + Math.floor(S.streak/5)), 'Day '+S.streak+' streak gift! Hatched'), 5000);   // every 5th day in a row: a free pet
 })();
 // what's new: shown once after an update
-const NEWS_VER = 3, NEWS = 'NEW: Daily challenge in your missions, Y to ping a spot for friends, squad bonus for fighting together online, hold Tab online to see the room, FPS counter in Settings.';
+const NEWS_VER = 3, NEWS = 'NEW: daily challenge, swap missions (hold Tab + 1-3), scrap cache events, base decorations (U), scrap weaker parts in the Workshop, Y to ping a spot, squad bonus online, FPS counter in Settings.';
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) setTimeout(() => note(NEWS, '#5fe0ff'), 4500); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
@@ -2422,6 +2423,19 @@ $('sellLowBtn').addEventListener('click', () => {
   S.parts = S.parts.filter(q => { if (q.tier <= 2 && !eqs.has(q.id) && !pads.has(q.id) && !S.locks[q.id]){ n++; got += scrapValue(q); return false; } return true; });
   S.scrap += got; if (n){ sfx('coin'); note('Scrapped '+n+' Common and Uncommon parts for '+got+' scrap. Locked parts were kept.', '#c9d2e3'); } else note('Nothing to scrap. Locked and equipped parts are always kept.', '#9aa6bd');
   save(); renderBay();
+});
+// scrap every Rare or Epic part (and lower) that is weaker than the part you wear in that slot; asks for a second click first
+let weakArm = 0;
+function weakList(){ const keep = new Set([...Object.values(S.eq), ...S.pads.filter(Boolean)]);
+  return S.parts.filter(q => { const w = partById(S.eq[q.slot]); return w && q.tier <= 4 && q.power < w.power && !keep.has(q.id) && !S.locks[q.id]; }); }
+$('sellWeakBtn').addEventListener('click', () => {
+  const list = weakList(), got = list.reduce((a, q) => a + scrapValue(q), 0), b = $('sellWeakBtn');
+  if (!list.length){ note('Nothing to scrap: no Epic-or-lower part is weaker than what you wear.', '#9aa6bd'); return; }
+  if (performance.now() > weakArm){ weakArm = performance.now() + 4000; b.textContent = 'Click again: scrap ' + list.length + ' parts for ' + got + ' scrap';
+    setTimeout(() => { if (performance.now() > weakArm) b.textContent = 'Scrap weaker parts (up to Epic)'; }, 4100); return; }
+  weakArm = 0; const ids = new Set(list.map(q => q.id)); S.parts = S.parts.filter(q => !ids.has(q.id)); S.scrap += got; sfx('coin');
+  note('Scrapped ' + list.length + ' weaker parts for ' + got + ' scrap. Locked, equipped and displayed parts were kept.', '#c9d2e3');
+  b.textContent = 'Scrap weaker parts (up to Epic)'; save(); renderBay();
 });
 $('buildBtn').addEventListener('click', () => {
   if (S.mechBuilt || !SLOTS.every(sl => partById(S.eq[sl]))) return;
