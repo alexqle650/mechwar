@@ -898,7 +898,7 @@ function mission(t, n){
   const D = S.daily;
   if (D && !D.done && D.t === t){
     D.have = Math.min(D.need, D.have + (n||1)); missionSeenT = clock + 5;
-    if (D.have >= D.need){ D.done = true; S.scrap += D.reward; addXp(50*(S.maxArea||1)); sfx('fanfare'); flash('#ffd23f', 0.35);
+    if (D.have >= D.need){ D.done = true; S.dailyDone = (S.dailyDone||0) + 1; S.scrap += D.reward; addXp(50*(S.maxArea||1)); sfx('fanfare'); flash('#ffd23f', 0.35);
       note('DAILY CHALLENGE COMPLETE: '+D.text+'! +'+D.reward+' scrap. A new one comes tomorrow.', '#ffd23f'); missionFlash = 2; }
   }
   S.missions.forEach((m, i) => {
@@ -1212,7 +1212,7 @@ function killEnemy(e){
   sfx('kill'); if (e.r > 14) sfx('boom');
   mission('kill'); if (isNight) mission('night');
   burst(e.x,e.y,'#ffb347',26,180); burst(e.x,e.y,'#555',10,90); ring(e.x,e.y,'#ffdd88',30*e.sc); spillDebris(e);
-  const sqm = 1 + 0.1*squadCount();   // +10% for each other player fighting nearby
+  const sqn = squadCount(), sqm = 1 + 0.1*sqn; if (sqn > (S.squadMax||0)) S.squadMax = sqn;   // +10% for each other player fighting nearby
   const reward = Math.round(3*e.tier*e.tier*ESIZE[e.size||1].rw * (P.inMech ? ST.scrapMul : 1) * sqm);
   S.scrap += reward; S.kills++; killStreak(e); petKill(); addXp(Math.round((4 + 3*e.tier) * ESIZE[e.size||1].rw * sqm)); if ((e.size||1) >= 3) hitStop = Math.max(hitStop, 0.08);
   floater(e.x, e.y, '+'+reward+' scrap', '#ffcf3a', 46*e.sc); spillCoins(e.x, e.y, Math.min(12, 3 + (e.size||1)*2 + (e.elite ? 4 : 0)));
@@ -2037,14 +2037,19 @@ const ACH = [
   ['set3', 'Matching Outfit', 'Get a set bonus', () => (ST && ST.setN >= 3), 800],
   ['set6', 'Full Set', 'Wear 6 parts of the same rarity', () => (ST && ST.setN >= 6), 6000],
   ['leg', 'Shiny!', 'Own a Legendary or better part', () => S.parts.some(p => p.tier >= 5), 2500],
-  ['cel', 'Heavenly', 'Own a Celestial part', () => S.parts.some(p => p.tier >= 8), 50000],
+  ['cel', 'Heavenly', 'Own a Secret part', () => S.parts.some(p => p.tier >= 8), 50000],
   ['idx50', 'Collector', 'Find 50 different parts', () => Object.keys(S.found||{}).length >= 50, 5000],
   ['core20', 'Overcharged', 'Core level 20', () => (S.core||0) >= 20, 4000],
   ['rb1', 'Born Again', 'Rebirth once', () => (S.rb||0) >= 1, 0],
   ['pvp', 'Ambush!', 'Knock out a friend in PvP', () => (S.pvpKills||0) >= 1, 1000],
   ['steal', 'Sticky Fingers', 'Steal a part from a friend', () => (S.steals||0) >= 1, 1000],
   ['pet1', 'Best Friend', 'Get a pet', () => (S.pets||[]).length >= 1, 500],
-  ['pet8', 'Zookeeper', 'Own all 8 kinds of pet', () => new Set((S.pets||[]).map(p => p.k)).size >= 8, 20000]];
+  ['pet8', 'Zookeeper', 'Own all 8 kinds of pet', () => new Set((S.pets||[]).map(p => p.k)).size >= 8, 20000],
+  ['cache', 'Treasure Hunter', 'Open a scrap cache', () => (S.caches||0) >= 1, 1500],
+  ['daily', 'Daily Grind', 'Finish a daily challenge', () => (S.dailyDone||0) >= 1, 2000],
+  ['daily7', 'Habit Forming', 'Finish 7 daily challenges', () => (S.dailyDone||0) >= 7, 15000],
+  ['squad', 'Squad Up', 'Get a squad bonus with a friend', () => (S.squadMax||0) >= 1, 800],
+  ['full', 'Full House', 'Play in a full room of 5', () => (S.roomMax||0) >= 5, 3000]];
 let achT = 0, achShow = [];
 function achTick(dt){
   achT -= dt; if (achT > 0) return; achT = 1; if (!S.ach) S.ach = {};
@@ -4845,7 +4850,7 @@ function getR(slot){
   if (!R){
     R = {slot, name:'FRIEND', x:0, y:0, tx:0, ty:0, face:0, aim:0, walk:0, amp:0, seen:false, look:null, base:null, lockUntil:0, emo:null, pet:null, lastHitT:-1e9,
       foe:{pvp:true, x:0, y:0, r:14, dead:true, size:4, sc:1, hitT:0}};
-    R.foe.R = R; NET.RS.set(slot, R);
+    R.foe.R = R; NET.RS.set(slot, R); if (NET.RS.size + 1 > (S.roomMax||0)) S.roomMax = NET.RS.size + 1;
     ensureFriendBase(rk(R)); friendTitle();
   }
   return R;
