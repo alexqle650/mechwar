@@ -282,7 +282,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         </div>
         <div class="setgrid">
           <p class="label">Graphics</p><div class="btns"><button class="btn" id="gfxFancy">Fancy</button><button class="btn" id="gfxFast">Fast</button></div>
-          <p class="label">Glow</p><div class="btns"><button class="btn" id="glowBtn">Glow: On</button></div>
+          <p class="label">Glow</p><div class="btns"><button class="btn" id="glowBtn">Glow: On</button><button class="btn" id="fpsBtn">FPS counter: Off</button></div>
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
           <p class="label">Camera speed</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
@@ -862,7 +862,7 @@ const MISSIONS = [
   {t:'night', text:'Defeat bots at night',      need:z => 4+z*2},
   {t:'streak', text:'Get a triple kill',         need:z => 1},
   {t:'elite', text:'Defeat special bots', need:z => 2+Math.floor(z/2)},
-  {t:'event', text:'Win a meteor or golden bot event', need:z => 1},
+  {t:'event', text:'Win a world event', need:z => 1},
   {t:'airkill', text:'Defeat bots while in the air', need:z => 3}];
 function newMission(skip){
   const z = S.maxArea || 1;
@@ -870,14 +870,27 @@ function newMission(skip){
   const m = pool[ri(0, pool.length-1)], need = m.need(z);
   return {t:m.t, text:m.text, need, have:0, reward: Math.round((50 + need*10) * z * z * (m.t === 'boss' ? 2.5 : 1))};
 }
+// daily challenge: one bigger mission a day, the same for everyone on that date, worth 3x a normal one
+function makeDaily(day){
+  const z = S.maxArea || 1, pool = MISSIONS.filter(m => m.t !== 'event' && m.t !== 'yard' && m.t !== 'buy');
+  const n = Math.floor(day/86400000), m = pool[((n*7919) % pool.length + pool.length) % pool.length], need = Math.max(2, Math.round(m.need(z)*2));
+  return {day, t:m.t, text:m.text, need, have:0, done:false, reward:Math.round((50 + need*10) * z * z * 3 * (m.t === 'boss' ? 2 : 1))};
+}
 function ensureMissions(){
   if (!Array.isArray(S.missions)) S.missions = [];
+  const today = new Date(); today.setHours(0,0,0,0); if (!S.daily || S.daily.day !== today.getTime()) S.daily = makeDaily(today.getTime());
   while (S.missions.length < 3) S.missions.push(newMission(S.missions.map(m => m.t)));
 }
 let missionSeenT = 0;   // not saved: the clock restarts each session
 function mission(t, n){
   tutEvent(t);
   ensureMissions();
+  const D = S.daily;
+  if (D && !D.done && D.t === t){
+    D.have = Math.min(D.need, D.have + (n||1)); missionSeenT = clock + 5;
+    if (D.have >= D.need){ D.done = true; S.scrap += D.reward; addXp(50*(S.maxArea||1)); sfx('fanfare'); flash('#ffd23f', 0.35);
+      note('DAILY CHALLENGE COMPLETE: '+D.text+'! +'+D.reward+' scrap. A new one comes tomorrow.', '#ffd23f'); missionFlash = 2; }
+  }
   S.missions.forEach((m, i) => {
     if (m.t !== t || m.have >= m.need) return;
     m.have = Math.min(m.need, m.have + (n||1)); missionSeenT = clock + 5;
@@ -1739,6 +1752,9 @@ ensureSave(); ensureMissions();
   setTimeout(() => note('DAILY REWARD! Day '+S.streak+' login streak: +'+cash+' scrap'+(i >= 0 ? ' and a free '+TIERS[tier].r+' crate in your yard' : '')+'. Come back tomorrow for more!', '#ffd23f'), 2500);
   if (S.streak % 5 === 0) setTimeout(() => hatch(Math.min(NR, 2 + Math.floor(S.streak/5)), 'Day '+S.streak+' streak gift! Hatched'), 5000);   // every 5th day in a row: a free pet
 })();
+// what's new: shown once after an update
+const NEWS_VER = 3, NEWS = 'NEW: Daily challenge in your missions, Y to ping a spot for friends, squad bonus for fighting together online, hold Tab online to see the room, FPS counter in Settings.';
+if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) setTimeout(() => note(NEWS, '#5fe0ff'), 4500); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
 const padRate = () => S.pads.reduce((a,id) => { const p = partById(id); return a + (p ? p.power/20 : 0); }, 0);
@@ -4472,7 +4488,7 @@ let VIGK = 0, HUDK = 1;
 function drawHUD(){
   const k = S.bigText ? 1.25 : 1; W = 640/k; H = 360/k; HUDK = k;
   if (VIGK !== k){ VIGNETTE = null; VIGK = k; }
-  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); } } finally { W = 640; H = 360; }
+  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); fpsHUD(); } } finally { W = 640; H = 360; }
 }
 function drawHUDInner(){
   const hk = hud.width/640*HUDK; ctx.setTransform(hk,0,0,hk,0,0); ctx.imageSmoothingEnabled = true;
@@ -4539,11 +4555,16 @@ function drawHUDInner(){
   if (P.odT > 0 && P.inMech) text('OVERDRIVE '+Math.ceil(P.odT), W/2, 56, '#ff9a2e', 8, 'center');
   let ny = 74;
   ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
+  const maxW = Math.min(380, W - 200);   // long messages wrap instead of running under the minimap
   for (const n of notes.slice(-3)){
     ctx.globalAlpha = Math.min(1, n.t);
-    const w = Math.min(330, ctx.measureText(n.text).width + 8);
-    px(6, ny, w, 12, 'rgba(8,12,24,.5)'); text(n.text, 10, ny+2, n.col);
-    ctx.globalAlpha = 1; ny += 14;
+    if (!n.lines || n.lw !== maxW){ n.lw = maxW; n.lines = []; let line = '';
+      for (const word of n.text.split(' ')){ const t = line ? line + ' ' + word : word; if (line && ctx.measureText(t).width > maxW - 8){ n.lines.push(line); line = word; } else line = t; }
+      if (line) n.lines.push(line); n.lines = n.lines.slice(0, 3); }
+    const w = Math.min(maxW, Math.max(...n.lines.map(l => ctx.measureText(l).width)) + 8);
+    px(6, ny, w, 12*n.lines.length, 'rgba(8,12,24,.5)');
+    n.lines.forEach((l, i) => text(l, 10, ny + 2 + i*12, n.col));
+    ctx.globalAlpha = 1; ny += 12*n.lines.length + 2;
   }
   let prompt = null;
   if (P.nearCrate && !P.nearCrate.busy && P.nearCrate.guardsSpawned && !guardsAlive(P.nearCrate) && !wave) prompt = isTouch ? 'HOLD OPEN' : 'HOLD E TO OPEN';
@@ -4585,14 +4606,18 @@ function drawHUDInner(){
   // missions under the minimap
   // compact one-line summary unless you hold Tab or a mission just moved; it used to cover the base's labels
   const missFull = keys.Tab || missionFlash > 0 || clock < missionSeenT;
-  if (!missFull && !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150){ const mx = W-150, my = 148, done = S.missions.filter(m => m.have >= m.need).length;
-    px(mx-4, my-4, 148, 14, 'rgba(8,12,24,.58)'); text('MISSIONS ' + done + '/' + S.missions.length + '  (HOLD TAB)', mx, my-1, '#ffcf3a'); }
-  else if (!zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-150, my = 148; px(mx-4, my-4, 148, 14 + S.missions.length*22, 'rgba(8,12,24,.58)');
+  if (!missFull && !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150){ const mx = W-178, my = 148, done = S.missions.filter(m => m.have >= m.need).length;
+    const D = S.daily, dl = D ? (D.done ? '  DAILY DONE' : '  DAILY ' + D.have + '/' + D.need) : '';
+    px(mx-4, my-4, 176, 14, 'rgba(8,12,24,.58)'); text('MISSIONS ' + done + '/' + S.missions.length + dl + '  (TAB)', mx, my-1, '#ffcf3a'); }
+  else if (!zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-178, my = 148, D = S.daily, dy = D ? 22 : 0;
+    px(mx-4, my-4, 176, 14 + S.missions.length*22 + dy, 'rgba(8,12,24,.58)');
     text('MISSIONS', mx, my-1, missionFlash > 0 ? '#7ee08a' : '#ffcf3a');
-    S.missions.forEach((m, i) => { const y = my + 11 + i*22;
+    if (D){ const y = my + 11; text(D.done ? 'DAILY: DONE! NEW ONE TOMORROW' : 'DAILY: ' + D.text.toUpperCase(), mx, y, '#ffd23f');
+      if (!D.done){ px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*D.have/D.need, 4, '#ffd23f'); text(D.have+'/'+D.need, mx+66, y+9, '#9aa6bd'); text('+'+D.reward, mx+168, y+9, '#ffd23f', 8, 'right'); } }
+    S.missions.forEach((m, i) => { const y = my + 11 + dy + i*22;
       text(m.text.toUpperCase(), mx, y, '#c9d2e3');
       px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*m.have/m.need, 4, '#7ee08a');
-      text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); text('+'+m.reward+' SCRAP', mx+140, y+9, '#ffcf3a', 8, 'right'); }); }
+      text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); text('+'+m.reward+' SCRAP', mx+168, y+9, '#ffcf3a', 8, 'right'); }); }
   // boss health bar
   if (bossFocus){ const e = bossFocus, bw = 260, bx = W/2 - bw/2, by = wave ? 56 : 28;
     px(bx-3, by-3, bw+6, 24, 'rgba(40,8,8,.88)');
@@ -4665,6 +4690,10 @@ function emoteHUD(dt){
   if (keys.KeyV && !BIGMAP){ const w = 330, x0 = W/2 - w/2, y0 = H - 92; px(x0, y0, w, 24, 'rgba(10,14,26,.9)');
     EMOTES.forEach((t, i) => text((i+1) + ' ' + t, x0 + 8 + (i%3)*108, y0 + 3 + Math.floor(i/3)*11, '#c9d2e3')); }
 }
+// frames per second, smoothed (Settings: FPS counter)
+let fpsLast = 0, fpsVal = 60;
+function fpsHUD(){ const now = performance.now(); if (fpsLast){ const d = now - fpsLast; if (d > 0 && d < 1000) fpsVal += (1000/d - fpsVal)*0.05; } fpsLast = now;
+  if (S.fps) text(Math.round(fpsVal) + ' FPS' + (GFX.fast ? ' (FAST)' : ''), 8, H - 12, fpsVal < 30 ? '#ff6b6b' : fpsVal < 50 ? '#ffcf3a' : '#7ee08a'); }
 // pings: Y marks the spot under your crosshair for everyone in the room (and for you, offline)
 const PINGS = [];
 let pingCd = 0;
@@ -5043,6 +5072,7 @@ $('admBox').addEventListener('click', e => {
 function renderSet(){
   $('gfxFancy').classList.toggle('primary', !GFX.fast); $('gfxFast').classList.toggle('primary', GFX.fast);
   $('glowBtn').textContent = 'Glow: ' + (S.glow === false ? 'Off' : 'On') + (GFX.fast ? ' (off in Fast)' : '');
+  $('fpsBtn').textContent = 'FPS counter: ' + (S.fps ? 'On' : 'Off');
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
   $('volSfx').value = Math.round((S.vol ?? 1)*100); $('volMus').value = Math.round((S.mvol ?? 0.6)*100);
@@ -5054,6 +5084,7 @@ $('gfxFancy').addEventListener('click', () => { S.gfx = 'fancy'; S.gfxSet = true
 $('gfxFast').addEventListener('click', () => { S.gfx = 'fast'; S.gfxSet = true; applyGfx(); save(); renderSet(); });
 $('glowBtn').addEventListener('click', () => { S.glow = S.glow === false; applyGfx(); save(); renderSet(); });
 $('txtBtn').addEventListener('click', () => { S.bigText = !S.bigText; save(); renderSet(); });
+$('fpsBtn').addEventListener('click', () => { S.fps = !S.fps; save(); renderSet(); });
 $('hintBtn').addEventListener('click', () => { S.hints = S.hints === false; save(); renderSet(); });
 $('tutBtn').addEventListener('click', () => { S.tut = 0; S.tutK = 0; save(); toggleSet(false); note('Guide restarted. Follow NEXT at the top of the screen.', '#ffcf3a'); });
 $('volSfx').addEventListener('input', () => { S.vol = $('volSfx').value/100; if (MASTER) MASTER.gain.value = 0.55*S.vol; save(); });
