@@ -60,6 +60,18 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 32px}
 .continue{display:flex;justify-content:center;margin-top:16px}
 .continue a{color:#0b0f1e;background:#ffcf3a;text-decoration:none;font-weight:700;border-radius:12px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
 .empty{color:var(--dim);text-align:center;padding:40px 0}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
+.prog div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;padding:4px 6px;text-align:center}
+.prog b{display:block;font-size:15px;color:var(--c)}
+.prog span{font-size:11px;color:var(--dim)}
+.cardfoot{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.copy{font:600 13px "Space Grotesk",sans-serif;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.copy:hover{color:var(--ink);border-color:var(--c)}
+.news{max-width:1100px;margin:-8px auto 22px;padding:0 20px}
+.news details{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.news summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center;gap:8px}
+.news ul{margin:8px 0 2px;padding-left:20px;color:var(--dim);font-size:14px;line-height:1.55}
+.news li b{color:var(--ink)}
 details.how{margin-top:4px;font-size:14px;color:var(--dim)}
 details.how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px;display:flex;align-items:center}
 details.how ul{margin:6px 0 0;padding-left:18px}
@@ -72,6 +84,9 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   <p class="sub">Every game in one place. Pick a cabinet and press play.</p>
   <div class="continue" id="continue" hidden></div>
 </header>
+<section class="news" aria-label="What's new">
+  <details id="news"><summary>📰 What's new <span class="badge" id="newsBadge"></span></summary><ul id="newsList"></ul></details>
+</section>
 <main>
   <div class="bar">
     <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
@@ -89,6 +104,14 @@ details.how ul{margin:6px 0 0;padding-left:18px}
 <script>
 {
   // To add a game: add an entry here. "art" is the scene drawn on its cabinet screen.
+  // newest first; date is when it went live
+  const NEWS = [
+    {d:'2026-11-30', g:'Mech Wars', t:'Home button (H), stronger Secret parts, every melee weapon rebalanced'},
+    {d:'2026-11-30', g:'Mech Wars', t:'Daily challenge, swap missions (Tab + 1-3), scrap cache events, base decorations your friends can see, zone weather'},
+    {d:'2026-11-30', g:'Mech Wars', t:'Ping a spot (Y), squad bonus, room list (Tab) and arrows to your friends when you play online'},
+    {d:'2026-11-28', g:'Mech Wars', t:'Online rooms for up to 5 players, each with their own base plot'},
+    {d:'2026-11-28', g:'Mech Wars', t:'Easier speed training, speed shown as a number, 9 weapons per zone, clearer numbers'},
+    {d:'2026-11-28', g:'The Index', t:'Search, filters, favorites, Continue and Surprise me'}];
   const GAMES = [
     {id:'mech', name:'Mech Wars: Crate Clash', blurb:'Build a mech from crates, fight bots and bosses, collect pets, and play online with up to 4 friends, each with their own base plot.', url:'/mechwar', col:'#ffb347', multi:true, players:'1–5 players', art:'mech',
       how:['WASD to move, mouse to aim and shoot', 'E to open crates and buy parts, B for the Workshop, R to climb in', 'Space to jump, P for multiplayer, Y to ping a spot, Esc for settings']},
@@ -122,6 +145,14 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   const $ = id => document.getElementById(id), grid = $('grid'), q = $('q');
   const ext = g => /^https?:/.test(g.url);
   const ago = t => { const m = Math.round((Date.now() - t)/60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m/60) + ' h ago' : Math.round(m/1440) + ' d ago'; };
+  // Mech Wars keeps its save on this site, so the Index can show your progress (read only)
+  function mechProgress(){
+    try { const s = JSON.parse(localStorage.getItem('mechwars-v2')); if (!s || !Array.isArray(s.parts)) return null;
+      const RAR = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Cosmic', 'Secret'];
+      const best = s.parts.reduce((a, q) => Math.max(a, q.tier|0), 0);
+      return [[s.lvl || 1, 'Level'], ['Zone ' + (s.maxArea || 1), 'Furthest'], [RAR[best] || 'None', 'Best part'], [(s.kills || 0).toLocaleString(), 'Bots'], [(s.pets || []).length, 'Pets'], [s.rb || 0, 'Rebirths']]; }
+    catch(e){ return null; }
+  }
   function played(g){ const p = store.get('played', {}); p[g.id] = Date.now(); store.set('played', p); }
   function render(){
     const term = q.value.trim().toLowerCase(), plays = store.get('played', {});
@@ -134,14 +165,15 @@ details.how ul{margin:6px 0 0;padding-left:18px}
         <div class="screen">${ART[g.art](g.col)}</div>
         <div class="body"><div class="badges"><span class="badge${g.multi ? ' hot' : ''}">${esc(g.players)}</span>${last ? `<span class="badge">Played ${ago(last)}</span>` : ''}</div>
         <h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p>
+        ${g.id === 'mech' && mechProgress() ? '<div class="prog">' + mechProgress().map(([v, l]) => `<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('') + '</div>' : ''}
         <span class="where">${ext(g) ? 'Opens on claude.ai in a new tab' : 'Plays right here'}</span>
-        <span class="play">Play ▶</span></div></a>
+        <div class="cardfoot"><span class="play">Play ▶</span><button class="copy" data-copy="${g.id}" aria-label="Copy the link to ${esc(g.name)}">🔗 Copy link</button></div></div></a>
         <button class="fav" data-fav="${g.id}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? 'Remove from' : 'Add to'} favorites: ${esc(g.name)}">${favs.has(g.id) ? '★' : '☆'}</button></div>`;
     }).join('') : `<p class="empty">${filter === 'fav' && !favs.size ? 'No favorites yet. Tap ☆ on a game to add it.' : 'No games match that.'}</p>`;
     // a short "how to play" under games that have one
     for (const g of list) if (g.how){ const body = grid.querySelector(`[data-id="${g.id}"] .body`), d = document.createElement('details');
       d.className = 'how'; d.innerHTML = '<summary>How to play</summary><ul>' + g.how.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>';
-      d.addEventListener('click', e => e.stopPropagation()); body.insertBefore(d, body.querySelector('.play')); }
+      d.addEventListener('click', e => e.stopPropagation()); body.insertBefore(d, body.querySelector('.cardfoot')); }
     // continue where you left off
     const lastG = GAMES.filter(g => plays[g.id]).sort((a, b) => plays[b.id] - plays[a.id])[0], c = $('continue');
     c.hidden = !lastG;
@@ -150,6 +182,10 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   // details inside a link: open the details instead of following the link
   grid.addEventListener('click', e => {
     if (e.target.closest('details')){ e.preventDefault(); const d = e.target.closest('details'); if (e.target.closest('summary')) d.open = !d.open; return; }
+    const cp = e.target.closest('[data-copy]');
+    if (cp){ e.preventDefault(); const g = GAMES.find(x => x.id === cp.dataset.copy), url = new URL(g.url, location.href).href;
+      const done = ok => { cp.textContent = ok ? '✓ Copied' : url; setTimeout(() => cp.textContent = '🔗 Copy link', 2500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done(true), () => done(false)); else done(false); return; }
     const f = e.target.closest('[data-fav]');
     if (f){ e.preventDefault(); const id = f.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); store.set('favs', [...favs]); render(); return; }
     const a = e.target.closest('a[data-id]'); if (a){ played(GAMES.find(g => g.id === a.dataset.id)); setTimeout(render, 300); }
@@ -163,6 +199,11 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q){ e.preventDefault(); q.focus(); } else if (e.key === 'Escape' && document.activeElement === q){ q.value = ''; render(); q.blur(); } });
   addEventListener('pageshow', render);
   render();
+  // what's new: newest first, with a badge for updates since your last visit
+  const seen = store.get('newsSeen', ''), fresh = NEWS.filter(n => n.d > seen).length;
+  $('newsList').innerHTML = NEWS.map(n => `<li><b>${esc(n.g)}</b> (${esc(new Date(n.d + 'T12:00').toLocaleDateString(undefined, {month:'short', day:'numeric'}))}): ${esc(n.t)}</li>`).join('');
+  $('newsBadge').textContent = fresh && seen ? fresh + ' new' : ''; if (!fresh || !seen) $('newsBadge').hidden = true;
+  $('news').addEventListener('toggle', () => { if ($('news').open){ store.set('newsSeen', NEWS[0].d); $('newsBadge').hidden = true; } });
 }
 </script>
 </body>
