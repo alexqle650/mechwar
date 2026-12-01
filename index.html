@@ -3596,7 +3596,9 @@ function rig(bt, x, z, yaw, o){
     for (let k=0;k<18;k++){ const an = k/18*6.283 + clock*0.6, r = 21*s; box(bt, x + Math.cos(an)*r, z + Math.sin(an)*r, 0.15, 3.2*s, 0.25*s, 1*s, -an, prism(k*1.333 + clock*4), 1); }
   // ----- mechs: long legs with real knees (the lower foot always touches the ground), tall chest, small head -----
   const mech = !o.pilot, biped = mech && sh.Legs && !hover && K.Legs !== 'Tank Treads' && K.Legs !== 'Spider Legs';
-  const G = o.glow || o.light || '#ff7a2a', dk = o.dark;
+  const G = o.glow || o.light || '#ff7a2a';
+  // joints and frame pick up a little of the torso's area colour, so the dark bits match the armour instead of being plain black
+  const dk = !o.enemyLook && !o.pilot && o.dark && ZN.Torso && AREA_SKIN[ZN.Torso] ? mix(o.dark, shade(AREA_SKIN[ZN.Torso].pl, 0.45), 0.4) : o.dark;
   const TT = o.tiers || {}, tr = sl => Math.max(1, Math.min(8, TT[sl] || 3));
   const DS = sl => { const d = tr(sl), q = DSG[d];
     if (o.enemyLook) return {d, pl:o.body, hi:shade(o.body,1.16), lo:shade(o.body,0.74), tr:shade(o.body,1.4), gl:G};
