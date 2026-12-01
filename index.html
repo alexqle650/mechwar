@@ -313,7 +313,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           </div>
         </div>
         <p class="label" style="margin-top:12px">Controls</p>
-        <p class="body" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · Y ping a spot · H teleport home · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause</p>
+        <p class="body" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · Y ping a spot · H teleport home · O photo mode · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause</p>
         <div class="btns" style="margin-top:10px"><button class="btn" id="quitBtn">Back to title</button></div>
       </div>
     </div>
@@ -371,7 +371,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> shift lock</span><span><kbd>Mouse</kbd> aim, click or hold to shoot</span><span><kbd>Right-drag</kbd> or <kbd>Z</kbd>/<kbd>C</kbd> turn camera</span><span><kbd>Wheel</kbd> zoom</span>
     <span><kbd>Q</kbd> pulse blast</span><span><kbd>Space</kbd> jump</span><span><kbd>X</kbd> dodge or leg ability (dash, slam, web, fly)</span><span><kbd>T</kbd> equip a better drop right away</span><span><kbd>E</kbd> hold to open crate, press to buy off the belt</span>
     <span><kbd>R</kbd> get in or out of your mech</span><span><kbd>I</kbd> index</span><span><kbd>K</kbd> skins</span><span><kbd>U</kbd> upgrades</span><span><kbd>M</kbd> sound on/off</span><span><kbd>H</kbd> send crate to yard</span><span><kbd>B</kbd> workshop</span><span><kbd>F</kbd>/<kbd>G</kbd> fight or flee</span>
-    <span><kbd>H</kbd> teleport home</span><span><kbd>N</kbd> world map</span><span><kbd>J</kbd> pets</span><span><kbd>Tab</kbd> missions</span><span><kbd>P</kbd> multiplayer</span><span><kbd>Y</kbd> ping a spot</span><span><kbd>V</kbd>+<kbd>1</kbd>-<kbd>6</kbd> quick chat</span>
+    <span><kbd>H</kbd> teleport home</span><span><kbd>O</kbd> photo mode</span><span><kbd>N</kbd> world map</span><span><kbd>J</kbd> pets</span><span><kbd>Tab</kbd> missions</span><span><kbd>P</kbd> multiplayer</span><span><kbd>Y</kbd> ping a spot</span><span><kbd>V</kbd>+<kbd>1</kbd>-<kbd>6</kbd> quick chat</span>
   </div>
   <div class="touch">
     <p>Drag the left half of the screen to move, drag the right half to look around. Hold Fire to shoot.</p>
@@ -1818,7 +1818,7 @@ ensureSave(); ensureMissions();
 // Secret parts got stronger (now about 2.3x Cosmic): bring parts found before that up to the new range, once
 if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8) q.power = Math.round(q.power*1.42); ST = stats(); }
 // what's new: shown once after an update
-const NEWS_VER = 4, NEWS = 'NEW: Home button (H), stronger Secret parts, rebalanced melee weapons, daily challenge, swap missions (hold Tab + 1-3), scrap cache events, base decorations (U), scrap weaker parts in the Workshop, Y to ping a spot, squad bonus online, FPS counter in Settings.';
+const NEWS_VER = 5, NEWS = 'NEW: mechs got a makeover (no more white, armour seams, glowing seams on rare parts), photo mode (O), Home button (H), stronger Secret parts, rebalanced melee weapons, daily challenge, swap missions (hold Tab + 1-3), scrap cache events, base decorations (U), scrap weaker parts in the Workshop, Y to ping a spot, squad bonus online, FPS counter in Settings.';
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) setTimeout(() => note(NEWS, '#5fe0ff'), 4500); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
@@ -1922,6 +1922,7 @@ addEventListener('keydown', e => {
   if (e.code==='KeyE' && !tryStealOrBuy()) tryBuy();
   if (e.code==='KeyL') toggleLock();
   if (e.code==='KeyY') placePing();
+  if (e.code==='KeyO') PHOTO = !PHOTO;
   if (e.code==='KeyT') quickEquip();
   if (e.code==='KeyR') enterMech();
   if (e.code==='Space') jump();
@@ -4673,7 +4674,11 @@ function drawMotes(bt){
   }
 }
 let VIGK = 0, HUDK = 1;
+// photo mode (O): the HUD hides and the camera slowly circles your mech, so you can admire (or screenshot) it
+let PHOTO = false;
 function drawHUD(){
+  if (PHOTO && !BIGMAP){ const hk = hud.width/640; ctx.setTransform(hk,0,0,hk,0,0); ctx.clearRect(0,0,640,360); W = 640; H = 360;
+    ctx.globalAlpha = 0.7; text('PHOTO MODE  ·  O TO EXIT  ·  WHEEL TO ZOOM', 320, 346, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
   const k = S.bigText ? 1.25 : 1; W = 640/k; H = 360/k; HUDK = k;
   if (VIGK !== k){ VIGNETTE = null; VIGK = k; }
   try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); } } finally { W = 640; H = 360; }
@@ -5579,6 +5584,7 @@ function frame(now){
   hitMark = hitMark > 0 ? Math.max(0, hitMark - dt) : hitMark < 0 ? Math.min(0, hitMark + dt) : 0;
   dmgFlash = Math.max(0, dmgFlash - dt*1.5); missionFlash = Math.max(0, missionFlash - dt);
   netTick(dt); musicTick(); if (!paused()){ animTick(dt); gfxWatch(dt); tutTick(); }
+  if (PHOTO){ camYaw += dt*0.35; camManualT = clock + 3; }
   render3D();
   drawHUD();
   chipT -= dt;
