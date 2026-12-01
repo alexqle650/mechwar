@@ -3632,6 +3632,7 @@ function rig(bt, x, z, yaw, o){
   const mechLeg = L => {
     const lz = L.lz, a1 = L.a1, a2 = L.a2, sd = lz > 0 ? 1 : -1, D = DS('Legs'), d = D.d, pl = D.pl, gl = D.gl; setSeam(D);
     const kx = Math.sin(a1)*LEG1, ky = hipY - Math.cos(a1)*LEG1, fx = kx + Math.sin(a2)*LEG2, fy = ky - Math.cos(a2)*LEG2, gy = Math.max(0, fy - FOOT);
+    if (!o.noShadow && !o.ghost && L0 < 2 && gy < 3){ const [sx2, sz2] = at(fx + 1.5, lz); cyl(ALPHA, sx2, sz2, 0.14, 9*s*(1 - gy/4), 0.1, 6*s*(1 - gy/4), yaw, '#000000', 3); }   // a dark contact shadow under each planted foot
     part(sph,0,hipY-2.3,lz,4.6,4.6,4.6,dk);                                  // hip joint
     segAt(cyl,0,hipY,a1,0,0,LEG1,3.2,3.2,lz,dk);                             // thigh frame
     segAt(box,0,hipY,a1,1.2,0,LEG1-2.8,4.4,4.6,lz,D.lo);                     // thigh armour (every design: no bare stick thighs)
