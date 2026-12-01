@@ -1702,7 +1702,7 @@ const SKINS = [
   {train:1, n:'Default',  cost:0,    p:['#3d444e','#1c2026','#59616c','#2a2e36','#ff8a3a','#ff7a2a'], m:['#4b525c','#1f2329','#59616c']},
   {train:1.2, n:'Crimson',  cost:300,  p:['#b0303a','#2a1d22','#f0e6e6','#2a2e36','#ffcf3a','#ffffff'], m:['#8a2f36','#2a1d22','#a8454c']},
   {train:1.2, n:'Jungle',   cost:300,  p:['#3f7a3a','#1f2a1c','#e8eedd','#8a6a3a','#9cff6a','#ffd23f'], m:['#556b3a','#2c3324','#6f8450']},
-  {train:1.4, n:'Arctic',   cost:500,  p:['#dfe8f2','#5a6a80','#ffffff','#5aaeff','#5fe0ff','#9be7ff'], m:['#c9d6e4','#4a5a70','#e6eef7']},
+  {train:1.4, n:'Arctic',   cost:500,  p:['#dfe8f2','#5a6a80','#ffffff','#5aaeff','#5fe0ff','#9be7ff'], m:['#6f9cc6','#33445e','#8fb6dc']},
   {train:1.6, n:'Candy',    cost:800,  p:['#ff8fc8','#7a3a6a','#fff0fa','#7ee0ff','#ffffff','#ffd23f'], m:['#f08cc0','#6a3a5c','#ffb3dc']},
   {train:2, n:'Shadow',   cost:1200, p:['#24262e','#0c0d12','#3a3d48','#4b2d6b','#b46cff','#b46cff'], m:['#26282f','#101116','#33363f']},
   {train:2.5, n:'Gold Rush',cost:1500, p:['#d9a520','#3a2c10','#fff3c9','#7a5a10','#ff4f93','#fff3c9'], m:['#c8961c','#4a3610','#e6b83a']},
@@ -2965,11 +2965,21 @@ void main(){
   }
   vec3 n = normalize(vN); vec3 V = normalize(uCam - vW);
   if (vM < 1.5 || vM > 4.5) n = roundN(n);
-  if (vM > 4.5){
+  if (vM > 4.5 && vM < 5.5){
     float fr = pow(1.0 - abs(dot(n, V)), 2.0);
     o = vec4(grade(vC * (0.5 + fr*1.5)), 0.08 + fr*0.55); oE = vec4(vC * (0.4 + fr*0.8), 0.08 + fr*0.55); return;
   }
   vec3 col = vC; float spec = 0.62, gloss = 70.0;   // machined metal
+  if (vM > 5.5){   // mech armour: dark seams along every plate edge, a soft top-lit gradient, and a painted clear-coat shine
+    vec3 q = (vL - vec3(0.0, 0.5, 0.0)) * vS, h = vS * 0.5;
+    float edge = 1e3;
+    if (uKind == 0){ vec3 d = h - abs(q); float m1 = min(d.x, min(d.y, d.z)), m3 = max(d.x, max(d.y, d.z)); edge = d.x + d.y + d.z - m1 - m3; }
+    else if (uKind == 1){ edge = abs(q.y) > h.y - 0.02 ? (0.5 - length(vL.xz)) * 2.0 * min(h.x, h.z) : h.y - abs(q.y); }
+    float w = clamp(min(min(vS.x, vS.y), vS.z) * 0.07, 0.14, 0.55);
+    col *= mix(0.55, 1.0, smoothstep(w*0.5, w*1.5, edge));
+    col *= mix(0.84, 1.08, clamp(vL.y, 0.0, 1.0));
+    spec = 0.85; gloss = 44.0;
+  }
   if (vM > 1.5 && vM < 2.5){
     float nz = vn(vW.xz/48.0)*0.55 + vn(vW.xz/11.0)*0.3 + vn(vW.xz/3.0)*0.15;
     col *= 0.82 + nz*0.3;
@@ -3411,9 +3421,9 @@ function gunModel(bt, x, z, h, yaw, kind, col, s, tier, flash){
     ball(-2,-4.4,-1,3,'#4a5060'); bx(-2,-4.4,-1,1,0.6,6.6,gl,1); // ammo drum
     mz = L + 6; fr = 4;
   } else if (kind === 'Laser'){
-    bx(1,0,0,15,4.6,4.4,'#e8eef7'); bx(1,0,2.6,13,0.9,2.6,gl,1);
-    for (const sd of [-2.6,2.6]) bx(-1,sd,0,6,3.6,0.6,'#c9d2e3');
-    bl(8,0,0,L-2,1.3,mt2); ring(L+5,0,0,2.4,1,'#e8eef7'); ball(L+6,0,0,1.6,gl,1);
+    bx(1,0,0,15,4.6,4.4,'#8f99ad'); bx(1,0,2.6,13,0.9,2.6,gl,1);
+    for (const sd of [-2.6,2.6]) bx(-1,sd,0,6,3.6,0.6,'#6e7789');
+    bl(8,0,0,L-2,1.3,mt2); ring(L+5,0,0,2.4,1,'#8f99ad'); ball(L+6,0,0,1.6,gl,1);
     mz = L + 7; fr = 3;
   } else if (kind === 'Mortar'){
     bx(0,0,-1,9,5,9,'#3a404c'); bx(0,0,1.6,9.4,0.8,9.4,gl,1);
@@ -3432,12 +3442,12 @@ function gunModel(bt, x, z, h, yaw, kind, col, s, tier, flash){
       const r = clock*9; for (let k=0;k<3;k++){ const an = r + k*2.09; sph(bt, a + Math.cos(an)*3.4*s, b + Math.sin(an)*3.4*s, h+11.4*s, 1*s, 1*s, 1*s, 0, '#ffffff', 1); } }
     bl(5,0,0,6,1.2,'#3a404c'); mz = 11; fr = 3;
   } else if (kind === 'Flamethrower'){
-    bx(-1,0,0,9,6,6,dk); { const [a,b] = at(-3,-4.6); cyl(bt, a, b, h-5*s, 4.4*s, 10*s, 4.4*s, yaw, '#c0392b'); sph(bt, a, b, h+4*s, 4*s, 3*s, 4*s, 0, '#e8eef7'); }
+    bx(-1,0,0,9,6,6,dk); { const [a,b] = at(-3,-4.6); cyl(bt, a, b, h-5*s, 4.4*s, 10*s, 4.4*s, yaw, '#c0392b'); sph(bt, a, b, h+4*s, 4*s, 3*s, 4*s, 0, '#8f99ad'); }
     bl(3,0,0,L-2,1.6,'#3a404c'); ring(L,0,0,2.6,3,mt2); ring(L+2.4,0,0,1.8,0.8,gl,1);
     ball(L+3.4,0,-0.5,1.1,flash ? '#fff3b0' : '#5fb6ff',1); mz = L + 5; fr = 4;
   } else if (kind === 'Boomerang'){
     bx(0,0,0,8,5,4,dk); bx(0,0,2.8,7,0.8,4.4,gl,1);
-    if (!flash){ const [a,b] = at(5,0); for (const o of [-0.7,0.7]) box(bt, a+Math.cos(yaw+o)*4*s, b+Math.sin(yaw+o)*4*s, h+1*s, 9*s, 1.6*s, 2.6*s, yaw+o, '#dfe6f1'); sph(bt, a, b, h+0.4*s, 3*s, 3*s, 3*s, 0, gl, 1); }
+    if (!flash){ const [a,b] = at(5,0); for (const o of [-0.7,0.7]) box(bt, a+Math.cos(yaw+o)*4*s, b+Math.sin(yaw+o)*4*s, h+1*s, 9*s, 1.6*s, 2.6*s, yaw+o, '#8f99ad'); sph(bt, a, b, h+0.4*s, 3*s, 3*s, 3*s, 0, gl, 1); }
     mz = 8; fr = 2.5;
   } else if (kind === 'Grenade Launcher'){
     bx(-1,0,0,8,6,6,dk); ring(1,0,0,4.4,5,'#4a5060'); for (let k=0;k<6;k++){ const an = clock*0.5 + k*1.047; ball(1,Math.cos(an)*2.8,Math.sin(an)*2.8,1.1,k%2?gl:'#5a6a4a',k%2?1:0); }
@@ -3465,21 +3475,25 @@ const DSG = [null,
   {n:'Scrap',     pl:'#7c6d5c', gl:'#ffd24a', tr:'#a0522d'},
   {n:'Worker',    pl:'#4f7a3a', gl:'#c8ff5a', tr:'#f2c230'},
   {n:'Tactical',  pl:'#4a5a70', gl:'#5fd0ff', tr:'#8a9bb0'},
-  {n:'Knight',    pl:'#5b4a7a', gl:'#c58aff', tr:'#d9d2e8'},
+  {n:'Knight',    pl:'#5b4a7a', gl:'#c58aff', tr:'#9f8bd0'},
   {n:'Samurai',   pl:'#2b2326', gl:'#ff9a2e', tr:'#e0b040'},
   {n:'Stealth',   pl:'#26282e', gl:'#ff3434', tr:'#43464f'},
   {n:'Cosmic',    pl:'#3a2350', gl:'#ff5cf0', tr:'#5fe0ff'},
-  {n:'Celestial', pl:'#eef0f4', gl:'#ffe08a', tr:'#e0b040'}];
+  {n:'Secret',    pl:'#0f3b36', gl:'#ffe08a', tr:'#f0b429'}];   // deep emerald and gold, with prismatic lights (no white)
 // area themes: parts from each area take on that area's colours, so a Frost Peaks mech looks icy and a Magma Works mech looks volcanic
 const AREA_SKIN = [null,
   {pl:'#86684a', tr:'#c4622a', gl:'#ffb347', k:0.5},   // Scrapyard: rusty brown, rust-orange trim
   {pl:'#46703a', tr:'#a8d06a', gl:'#7ee08a', k:0.55},  // Jungle Ruins: moss green, leaf trim
   {pl:'#b06a3a', tr:'#f0c08a', gl:'#ff9a4a', k:0.55},  // Rust Canyon: red sandstone, sand trim
-  {pl:'#cfe3f2', tr:'#ffffff', gl:'#6ccfff', k:0.6},   // Frost Peaks: ice white-blue
+  {pl:'#4d7fa8', tr:'#8fdcff', gl:'#6ccfff', k:0.6},   // Frost Peaks: glacier blue, ice-cyan trim
   {pl:'#262c3c', tr:'#5fe0ff', gl:'#5fe0ff', k:0.6},   // Neon Foundry: dark steel, neon cyan trim
   {pl:'#2a1915', tr:'#ff5a1a', gl:'#ff6a2a', k:0.65},  // Magma Works: obsidian, lava trim
   {pl:'#33244f', tr:'#d07bff', gl:'#d07bff', k:0.6},   // Void Rift: deep violet
   {pl:'#1c2550', tr:'#ff5cf0', gl:'#7fe8ff', k:0.6}];  // Cosmic Station: deep space navy, pink and cyan lights
+// 24 bright hues for the prismatic lights on Secret parts (hex, so the colour cache stays small)
+const PRISM = Array.from({length:24}, (_, i) => { const h = i/24*6, f = h - Math.floor(h), q = 1 - f, v = [[1,f,0],[q,1,0],[0,1,f],[0,q,1],[f,0,1],[1,0,q]][Math.floor(h)];
+  return '#' + v.map(c => Math.round(110 + c*145).toString(16).padStart(2, '0')).join(''); });
+const prism = t => PRISM[Math.floor(((t % 24) + 24) % 24)];
 function rig(bt, x, z, yaw, o){
   const c = Math.cos(yaw), sn = Math.sin(yaw), s = o.s, sh = o.show || ALLSHOW, A = o.armor || {}, K = o.kinds || {};
   const amp = o.amp || 0, ph = o.walk || 0, hover = sh.Legs && K.Legs === 'Hover Legs';
@@ -3491,7 +3505,7 @@ function rig(bt, x, z, yaw, o){
   const lean = o.lean || 0, swayZ = Math.sin(ph)*0.55*amp*(o.pilot ? 0.5 : 1);
   let pn = 0;   // each part is a tiny bit bigger or smaller than the last, so overlapping faces never sit exactly on top of each other (that flickers)
   const part = (fn,lx,ly,lz,sx,sy,sz,col,mode,pitch,dyaw) => {
-    if (o.ghost){ col = o.ghost; mode = 5; }
+    if (o.ghost){ col = o.ghost; mode = 5; } else if (!mode) mode = 6;   // 6: painted mech armour (seams and clear-coat in the shader)
     const k = ly > HIP ? ly - HIP : 0, [a,b] = at(lx + lean*k*0.09, lz + swayZ*k*0.05), j = 1 + ((pn++ % 7) - 3)*0.004;
     fn(bt,a,b,(ly+L0)*s - (j - 1)*sy*s*0.5,sx*s*j,sy*s*j,sz*s*j,yaw+(dyaw||0),col,mode,pitch); };
   const ZN = o.zones || {};
@@ -3505,17 +3519,17 @@ function rig(bt, x, z, yaw, o){
       if (a === 1){ part0(box,-0.4,hb+2.8,0,7.8,1.3,7.7,'#3a2e24'); for (const sd of [-1,1]){ part0(cyl,3.5,hb+2.6,sd*1.7,2.4,2,2.4,'#2a2018',0,Math.PI/2); part0(cyl,4.6,hb+2.8,sd*1.7,1.7,0.5,1.7,G_,1,Math.PI/2); } }   // welding goggles
       if (a === 2) for (let k=0;k<4;k++) part(box,-0.8-k*0.9,hb+4.4,(k-1.5)*1.3,1.3,5.6-k*0.4,0.5,k%2 ? '#4f9a35' : '#78c24a',0,-0.6-k*0.12);   // leaf crest
       if (a === 3) for (const sd of [-1,1]) for (let k=0;k<4;k++) part(box,-0.6-k*0.9,hb+4.2+k*0.9-(k>2?1.4:0),sd*(3+k*0.8),1.8,1.8,1.6,k%2 ? '#d8c6a0' : '#bfa57a',0,0.3+k*0.4,sd*0.3);   // ram horns
-      if (a === 4) for (let k=0;k<5;k++) part(box,-0.6+Math.cos(k*1.26)*2.2,hb+4.6,Math.sin(k*1.26)*2.6,1.2,3+(k%2)*2.4,1.2,'#bfe8ff',0,-0.15+Math.cos(k*1.26)*0.25);   // ice crown
+      if (a === 4) for (let k=0;k<5;k++) part(box,-0.6+Math.cos(k*1.26)*2.2,hb+4.6,Math.sin(k*1.26)*2.6,1.2,3+(k%2)*2.4,1.2,'#7fdcff',1,-0.15+Math.cos(k*1.26)*0.25);   // ice crown (glowing ice)
       if (a === 5) for (const sd of [-1,1]){ part(box,-1.6,hb+4.6,sd*2.2,4.6,0.5,0.6,'#262c3c',0,0.9); part(box,-3.4,hb+8,sd*2.2,0.6,1.4,0.7,G_,1,0.9); }   // antenna fins
       if (a === 6){ part(box,-0.4,hb+4.8,0,1.8,6,1.8,'#2a1915',0,-0.35); part(box,-2.1,hb+10,0,1.1,2.2,1.1,G_,1,-0.35); for (const sd of [-1,1]) part(box,-0.6,hb+4.6,sd*2.6,1.2,3.4,1.2,'#3a221c',0,-0.2,sd*0.5); }   // volcanic horn
       if (a === 7) for (let k=0;k<3;k++) part(box,-0.8,hb+4.4,(k-1)*2.2,1.3,4.8-Math.abs(k-1)*1.4,1.3,G_,1,-0.25,(k-1)*0.4);   // void crystal crown
-      if (a === 8){ part(cyl,-0.6,hb+3.6,3.6,1.2,2.4,1.2,'#9aa3b8'); part(cyl,-0.6,hb+5.6,4.4,4,0.6,4,'#d8dcef',0,0.5); part(cyl,-1,hb+4.6,-3.4,0.5,6,0.5,'#9aa3b8'); part(sph,-1,hb+10.4,-3.4,1,1,1,G_,1); }   // dish and antenna
+      if (a === 8){ part(cyl,-0.6,hb+3.6,3.6,1.2,2.4,1.2,'#9aa3b8'); part(cyl,-0.6,hb+5.6,4.4,4,0.6,4,'#8790b0',0,0.5); part(cyl,-1,hb+4.6,-3.4,0.5,6,0.5,'#9aa3b8'); part(sph,-1,hb+10.4,-3.4,1,1,1,G_,1); }   // dish and antenna
     }
     if (sl === 'Torso'){ const ty_ = q.ty;
       if (a === 1) for (const sd of [-1,1]){ part(cyl,-5,ty_+9,sd*3.2,2,8.6,2,'#4a3a2c'); part(cyl,-5,ty_+17.2,sd*3.2,2.6,1,2.6,'#2a2018'); }   // exhaust stacks
       if (a === 2) for (let k=0;k<5;k++) part(box,5.2,ty_+4+k*1.9,-4+k*2,0.6,1.1,2.6,k%2 ? '#4f9a35' : '#78c24a',0,0,0.6);   // vine across the chest
       if (a === 3){ for (let k=0;k<6;k++) part(box,5.1,ty_+3.6+k*1.6,-4.6+k*1.9,0.7,1.2,2,'#5a3a22',0,0,-0.7); for (let k=0;k<5;k++) part(box,5.5,ty_+4.4+k*1.6,-3.8+k*1.9,0.6,1.4,0.6,'#e0b040'); }   // bandolier
-      if (a === 4) for (let k=0;k<8;k++){ const an = k/8*6.283; part(box,Math.cos(an)*4.6,ty_+12.6,Math.sin(an)*5.6,3.4,2.8,3,k%2 ? '#f4f8fc' : '#dfe8f2',0,0,-an); }   // fur collar
+      if (a === 4) for (let k=0;k<8;k++){ const an = k/8*6.283; part(box,Math.cos(an)*4.6,ty_+12.6,Math.sin(an)*5.6,3.4,2.8,3,k%2 ? '#6f9fc4' : '#88b6d8',0,0,-an); }   // fur collar (frosty blue)
       if (a === 5){ for (const sd of [-1,1]) part(box,-5.4,ty_+3,sd*2.6,0.6,10,0.7,G_,1); part(cyl,-6,ty_+6,0,3,6,3,'#262c3c'); part(cyl,-6.2,ty_+7,0,3.3,0.6,3.3,G_,1); }   // neon tubes and coil
       if (a === 6){ for (let k=0;k<4;k++) part(box,5.3,ty_+3.4+k*2.2,(k%2 ? 1 : -1)*1.6,0.4,2.6,0.5,G_,1,0,(k%2 ? 0.6 : -0.6)); for (const sd of [-1,1]) part(box,-5,ty_+9,sd*3,2.4,6,2.4,'#2a1915',0,0.25); }   // lava cracks, vents
       if (a === 7) for (let k=0;k<3;k++) part(box,-5,ty_+7+k*0.8,(k-1)*3,1.6,7-Math.abs(k-1)*2,1.6,G_,1,0.5,(k-1)*0.3);   // void crystals on the back
@@ -3525,17 +3539,17 @@ function rig(bt, x, z, yaw, o){
       if (a === 1){ part(cyl,-1.6,sy+0.4,lz+ld*1.4,1.4,5,1.4,'#4a3a2c'); part(box,1.2,sy+0.6,lz+ld*2.8,3,2.4,0.4,'#86684a',0,0.3); }   // pipe and welded patch
       if (a === 2) for (let k=0;k<2;k++) part(box,-1+k*1.6,sy+0.6,lz+ld*(2+k*0.8),1.4,6-k,0.5,k ? '#4f9a35' : '#78c24a',0,-0.3,ld*0.5);   // leaf fronds
       if (a === 3){ part(box,0,sy+0.4,lz+ld*2.4,4.2,3.4,3.8,'#c8834a',0,0.3,0.5); part(box,0.6,sy+3.2,lz+ld*2.4,2.6,1.6,2.4,'#e6b984',0,0.3,0.5); }   // canyon rock
-      if (a === 4) for (let k=0;k<3;k++) part(box,-1.2+k*1.4,sy+0.6,lz+ld*(1.8+k*0.5),1.1,4.4-k*0.9,1.1,'#bfe8ff',0,-0.3+k*0.2,ld*0.4);   // ice shards
+      if (a === 4) for (let k=0;k<3;k++) part(box,-1.2+k*1.4,sy+0.6,lz+ld*(1.8+k*0.5),1.1,4.4-k*0.9,1.1,'#7fdcff',1,-0.3+k*0.2,ld*0.4);   // ice shards (glowing ice)
       if (a === 5){ part(box,0,sy+1.8,lz+ld*1.6,7.6,0.5,0.6,G_,1); part(box,-1,sy+1.6,lz+ld*2,4,3.2,0.5,'#262c3c',0,0.4); }   // neon edge and fin
       if (a === 6) for (let k=0;k<2;k++){ part(box,-0.8+k*1.8,sy+0.8,lz+ld*1.8,1.8,4.4-k,1.8,'#2a1915',0,-0.2,ld*0.4); part(box,-1.6+k*1.8,sy+5,lz+ld*(1.8+ld*0),1,1.4,1,G_,1,-0.2,ld*0.4); }   // volcanic spikes
       if (a === 7) for (let k=0;k<2;k++) part(box,-0.6+k*1.6,sy+0.6,lz+ld*(1.8+k*0.6),1.3,4.6-k,1.3,G_,1,-0.25,ld*0.5);   // void crystals
-      if (a === 8){ if (ld < 0){ part(cyl,-1,sy+0.6,lz+ld*1.6,1,3,1,'#9aa3b8'); part(cyl,-1,sy+3.2,lz+ld*1.6,4.4,0.6,4.4,'#d8dcef',0,0.6); } else part(box,-2,sy+0.6,lz+ld*2.6,5,0.4,4,'#2a4a9a',0,0.4); }   // dish or solar panel
+      if (a === 8){ if (ld < 0){ part(cyl,-1,sy+0.6,lz+ld*1.6,1,3,1,'#9aa3b8'); part(cyl,-1,sy+3.2,lz+ld*1.6,4.4,0.6,4.4,'#8790b0',0,0.6); } else part(box,-2,sy+0.6,lz+ld*2.6,5,0.4,4,'#2a4a9a',0,0.4); }   // dish or solar panel
     }
     if (sl === 'Legs'){ const kx = q.kx, ky = q.ky, a2 = q.a2, lz = q.lz;
-      if (a === 1){ segAt(box,kx,ky,a2,2.4,2.2,3,0.5,3.6,lz,'#86684a'); segAt(sph,kx,ky,a2,3,2.6,0.6,0.6,0.6,lz,'#c9d2e3'); }   // welded patch
+      if (a === 1){ segAt(box,kx,ky,a2,2.4,2.2,3,0.5,3.6,lz,'#86684a'); segAt(sph,kx,ky,a2,3,2.6,0.6,0.6,0.6,lz,'#8a8f99'); }   // welded patch
       if (a === 2) for (const t of [2,4.6]) segAt(box,kx,ky,a2,t,0,0.8,4.8,5,lz,'#4f9a35');   // vines wrapped round the shin
       if (a === 3) part0(box,kx+0.8,ky-2.8,lz,4.6,3.6,5.2,'#c8834a',0,0.3);   // sandstone knee guard
-      if (a === 4) segAt(box,kx,ky,a2,5.4,0,1.8,5.4,5.6,lz,'#f4f8fc');   // fur boot top
+      if (a === 4) segAt(box,kx,ky,a2,5.4,0,1.8,5.4,5.6,lz,'#6f9fc4');   // fur boot top
       if (a === 5) segAt(box,kx,ky,a2,1,2.5,5.6,0.35,0.5,lz,G_,1);   // neon strip
       if (a === 6) for (const t of [1.4,3.6]) segAt(box,kx,ky,a2,t,2.5,1.6,0.35,0.5,lz,G_,1,);   // lava cracks
       if (a === 7) part0(box,kx+1.4,ky-1.2,lz,1.3,4,1.3,G_,1,-0.6);   // knee crystal
@@ -3562,9 +3576,10 @@ function rig(bt, x, z, yaw, o){
   const DS = sl => { const d = tr(sl), q = DSG[d];
     if (o.enemyLook) return {d, pl:o.body, hi:shade(o.body,1.16), lo:shade(o.body,0.74), tr:shade(o.body,1.4), gl:G};
     const ar = AREA_SKIN[ZN[sl]];   // the area this part came from sets most of its colour; rarity sets its shape
-    const ak = ar ? ar.k*(1 - (d-1)*0.07) : 0;   // rarer designs keep more of their own colours (Celestial stays mostly white and gold)
+    const ak = ar ? ar.k*(1 - (d-1)*0.07) : 0;   // rarer designs keep more of their own colours (Secret stays mostly emerald and gold)
     const pl = ar ? mix(q.pl, ar.pl, ak) : mix(q.pl, o.body, 0.12), trc = ar ? mix(q.tr, ar.tr, 0.7 - (d-1)*0.05) : q.tr;
-    return {d, pl, hi:shade(pl,1.16), lo:shade(pl,0.74), tr:trc, gl:o.glow || (ar ? ar.gl : q.gl)}; };
+    const gl = d === 8 && !o.ghost ? prism(clock*6 + SLOTS.indexOf(sl)*4) : o.glow || (ar ? ar.gl : q.gl);   // Secret parts shimmer through the rainbow
+    return {d, pl, hi:shade(pl,1.16), lo:shade(pl,0.74), tr:trc, gl}; };
   const plate = sl => DS(sl).pl;
   const LEG1 = 8.2, LEG2 = 8.8, FOOT = 1.7, LEGS = [];
   if (biped) for (const [lz, pp, phl] of [[-3.9, sw, ph], [3.9, -sw, ph + Math.PI]]){
@@ -3639,7 +3654,7 @@ function rig(bt, x, z, yaw, o){
     if (A.Legs && biped) kit('Legs', {kx, ky, a2, lz});
   };
   if (jet && sh.Torso){ // flying mech: swept wings and twin jet engines on the back
-    const wc = A.Legs || '#c9d2e3', fl = o.flying ? Math.sin(clock*10)*0.08 : 0;
+    const wc = A.Legs || '#8a93a3', fl = o.flying ? Math.sin(clock*10)*0.08 : 0;
     for (const sd of [-1,1]){
       part(box,-4.6,ty+4,sd*7,5,2.4,3,'#2a2e36');
       for (const [ln,dx,th] of [[16,-5,1.4],[12,-9,1],[8,-12.5,0.8]]){ const [a2,b2] = at(dx, sd*(7+ln/2)); box(bt, a2, b2, (ty+7.5+L0 - (ln-8)*0.12 + fl*ln*sd*0)*s, 7*s, th*s, ln*s, yaw - sd*(0.35+fl), dx===-5 ? wc : shade(wc,0.8)); }
@@ -3750,7 +3765,7 @@ function rig(bt, x, z, yaw, o){
     if (A.Torso){
       const pc0 = () => plate('Torso');
       kit('Torso', {ty, wings: tr('Torso') === 8 || jet});
-      if (K.Torso === 'Drone Bay'){ part(box,-8,ty+9,0,2.4,6,8,shade(dk,1.3)); part(sph,-9.4,ty+15,0,4,3,4,'#e8eef7'); }
+      if (K.Torso === 'Drone Bay'){ part(box,-8,ty+9,0,2.4,6,8,shade(dk,1.3)); part(sph,-9.4,ty+15,0,4,3,4,'#7d879c'); }
       if (K.Torso === 'Vampire Frame') for (const b of [-4,0,4]) part(box,5.4,ty+12.4,b,0.8,3,0.8,'#ff3b3b',1,-0.3);
       if (K.Torso === 'Reactive Plate') for (const [a,b] of [[-1,-3.5],[1,-3.5],[-1,3.5],[1,3.5]]) part(box,5.8,ty+9.6+a*1.4,b,0.6,1,2.2,'#ff6a2a',1);
       if (K.Torso === 'Hull Plate') for (const sd of [-1,1]) part(box,0,ty+13.2,sd*6.6,9.6,1.6,2,shade(pc0(),1.1));
@@ -3844,7 +3859,7 @@ function rig(bt, x, z, yaw, o){
           const ba = pp + 1.25;
           part(box,hx,hy-1.6,lz,3.2,3.2,3.2,'#2a2e36',0,pp);
           rod(box, ba, 0, 3, 1.6, 9, gc, 1);                 // cross guard
-          rod(box, ba, 3, L, 1.1, 4.2, '#dfe6f1', 0);        // steel
+          rod(box, ba, 3, L, 1.1, 4.2, '#8f99ad', 0);        // steel
           rod(box, ba, 3.5, L-1, 0.5, 5, gc, 1);             // glowing edge
           rod(box, ba, 3, L*0.6, 1.3, 1.2, '#9aa3b2', 0);    // fuller
           const [tx2,ty2] = from(ba, L+3); part(sph,tx2,ty2-1.8,lz,2.6,3.6,2.6,gc,1);
@@ -3861,7 +3876,7 @@ function rig(bt, x, z, yaw, o){
           const ca2 = pp + 1.0;
           part(box,hx,hy-2.4,lz,4.6,4,6.6,'#2a2e36',0,pp); part(box,hx,hy-0.6,lz,4.8,1,6.8,gc,1,pp);
           for (const dz of [-2.2,0,2.2]){
-            const [a2,b2] = from(ca2, 2); part(box,a2,b2-10,lz+dz,1,10,0.8,'#dfe6f1',0,ca2+0.3); part(box,a2,b2-9.6,lz+dz,0.5,9.4,1.1,gc,1,ca2+0.3);
+            const [a2,b2] = from(ca2, 2); part(box,a2,b2-10,lz+dz,1,10,0.8,'#8f99ad',0,ca2+0.3); part(box,a2,b2-9.6,lz+dz,0.5,9.4,1.1,gc,1,ca2+0.3);
             const [c2,d2] = [a2+Math.sin(ca2+0.3)*10, b2-Math.cos(ca2+0.3)*10]; part(sph,c2,d2-1,lz+dz,1.4,2,1.4,gc,1); }
         } else if (k === 'Drill'){ // spinning cone
           const da = pp + 1.3, spin = clock*30;
@@ -4049,11 +4064,11 @@ const CREATURE = [null,
   {n:'Junk Bot'},
   {n:'Gorilla Bot', body:'#58733f', dark:'#2f3a2a', glow:'#a6f25d'},
   {n:'Scorpion Bot', body:'#a8673c', dark:'#4a3426', glow:'#ffb347'},
-  {n:'Frost Wolf', body:'#d3e4f0', dark:'#5a7186', glow:'#7fe3ff'},
+  {n:'Frost Wolf', body:'#6f9cc6', dark:'#5a7186', glow:'#7fe3ff'},
   {n:'Neon Sentry', body:'#3a3f5a', dark:'#1e2133', glow:'#5fe0ff'},
   {n:'Magma Dragon', body:'#6a2c22', dark:'#2a1714', glow:'#ff7a1a'},
   {n:'Void Wraith', body:'#33264c', dark:'#150f22', glow:'#c77dff'},
-  {n:'Star Walker', body:'#dfe2f2', dark:'#4a4f78', glow:'#ff9df5'}];
+  {n:'Star Walker', body:'#5a5f9a', dark:'#2a2d4e', glow:'#ff9df5'}];
 function drawEnemyDyn(bt, e){
   if (Math.abs(e.x-P.x) > 1000 || Math.abs(e.y-P.y) > 1000) return;
   // warp in over 0.4s (a little overshoot), and pop slightly when hit
@@ -4085,11 +4100,11 @@ const BOSS_MECH = [null,
   {d:1, k:{Head:'Crown Visor', Torso:'Hull Plate', Arms:'Hydraulic Arms', Legs:'Piston Legs', Core:'Reactor'}, w:'Hammer', glow:'#ffb347', body:'#8a6a3c'},        // Scrap King
   {d:2, k:{Head:'Sensor Dome', Torso:'Vampire Frame', Arms:'Grip Arms', Legs:'Spider Legs', Core:'Drone Core'}, w:'Whip', glow:'#7ee08a', body:'#3f7a34'},          // Vine Colossus
   {d:3, k:{Head:'Battle Helm', Torso:'Reactive Plate', Arms:'Hydraulic Arms', Legs:'Tank Treads', Core:'Power Cell'}, w:'Drill', glow:'#ff9a2e', body:'#a0602e'}, // Canyon Crusher
-  {d:4, k:{Head:'Crown Visor', Torso:'Shield Frame', Arms:'Servo Arms', Legs:'Strider Legs', Core:'Freeze Core'}, w:'Spear', glow:'#7fe8ff', body:'#9fc6e0'},     // Frost Giant
+  {d:4, k:{Head:'Crown Visor', Torso:'Shield Frame', Arms:'Servo Arms', Legs:'Strider Legs', Core:'Freeze Core'}, w:'Spear', glow:'#7fe8ff', body:'#4d7fa8'},     // Frost Giant
   {d:6, k:{Head:'Visor Unit', Torso:'Drone Bay', Arms:'Drone Arms', Legs:'Hover Legs', Core:'Fusion Core'}, w:'Laser', glow:'#ff4fd0', body:'#3a2f5a'},            // Neon Overlord
   {d:5, k:{Head:'Battle Helm', Torso:'Reactive Plate', Arms:'Rage Arms', Legs:'Thruster Legs', Core:'Fusion Core'}, w:'Flamethrower', glow:'#ff5a1a', body:'#8a2a14'}, // Magma Titan
   {d:7, k:{Head:'Crown Visor', Torso:'Vampire Frame', Arms:'Rage Arms', Legs:'Jet Wings', Core:'Singularity Core'}, w:'Tesla Coil', glow:'#b46bff', body:'#2a1a44'}, // Void Emperor
-  {d:8, k:{Head:'Lucky Helm', Torso:'Shield Frame', Arms:'Drone Arms', Legs:'Hover Legs', Core:'Singularity Core'}, w:'Rocket Pod', glow:'#ffe9a8', body:'#e9e4f5'}]; // Star Devourer
+  {d:8, k:{Head:'Lucky Helm', Torso:'Shield Frame', Arms:'Drone Arms', Legs:'Hover Legs', Core:'Singularity Core'}, w:'Rocket Pod', glow:'#ffd23f', body:'#0f3b36'}]; // Star Devourer
 function drawBossMech(bt, e, zone){
   const B = BOSS_MECH[zone] || BOSS_MECH[1], rage = e.hp < e.max/2, fin = e.hp < e.max*0.2;
   const gl = fin ? '#ff3b3b' : rage ? mix(B.glow, '#ff3b3b', 0.4) : B.glow, d = B.d;
