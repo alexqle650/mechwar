@@ -381,6 +381,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <button class="btn" id="tSkill">Skill</button>
     <button class="btn primary" id="tOpen">Open</button>
     <button class="btn" id="tBay">Bay</button>
+    <button class="btn" id="tPing">Ping</button>
   </div>
 </div>
 
@@ -1976,6 +1977,7 @@ const holdBtn = (id, on, off) => { const b = $(id);
 holdBtn('tFire', () => { touchFire = true; }, () => { touchFire = false; });
 holdBtn('tOpen', () => { touchOpen = true; tryBuy(); }, () => { touchOpen = false; });
 $('tPulse').addEventListener('click', () => pulse());
+$('tPing').addEventListener('click', () => placePing());
 $('tMech').addEventListener('click', () => enterMech());
 $('tSkill').addEventListener('click', () => ability());
 $('tJump').addEventListener('click', () => jump());
@@ -4614,7 +4616,7 @@ let VIGK = 0, HUDK = 1;
 function drawHUD(){
   const k = S.bigText ? 1.25 : 1; W = 640/k; H = 360/k; HUDK = k;
   if (VIGK !== k){ VIGNETTE = null; VIGK = k; }
-  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); fpsHUD(); } } finally { W = 640; H = 360; }
+  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); } } finally { W = 640; H = 360; }
 }
 function drawHUDInner(){
   const hk = hud.width/640*HUDK; ctx.setTransform(hk,0,0,hk,0,0); ctx.imageSmoothingEnabled = true;
@@ -4848,6 +4850,17 @@ function squadCount(){
   return n;
 }
 // arrows at the edge of the screen toward players you can't see
+// walking into another player's plot shows a welcome banner once per visit
+let plotIn = 0, plotBanner = null;
+function plotWelcome(){
+  const k = P.y > -24 && NET.status === 'online' ? Math.round(P.x/DX) : 0;
+  if (k !== plotIn){ plotIn = k; if (k){ let R = null; for (const r of remotes()) if (rk(r) === k) R = r;
+    plotBanner = {t:3, text: R ? 'WELCOME TO ' + R.name + "'S BASE" : 'EMPTY PLOT', sub: R ? ((R.base && R.base.decor.length) ? R.base.decor.length + ' DECORATION' + (R.base.decor.length > 1 ? 'S' : '') + '  ·  ' : '') + 'POWER ' + (R.look ? R.look.pw : 0) : 'NOBODY HAS THIS PLOT YET'}; } }
+  if (!plotBanner) return; plotBanner.t -= 1/60; if (plotBanner.t <= 0){ plotBanner = null; return; }
+  const a = Math.min(1, plotBanner.t*2, (3 - plotBanner.t)*4); ctx.globalAlpha = a;
+  px(W/2 - 130, 24, 260, 30, 'rgba(8,12,24,.8)'); px(W/2 - 130, 24, 260, 2, '#7ee08a');
+  text(plotBanner.text, W/2, 29, '#7ee08a', 12, 'center'); text(plotBanner.sub, W/2, 43, '#9aa6bd', 8, 'center'); ctx.globalAlpha = 1;
+}
 function friendArrows(){
   if (NET.status !== 'online' || P.dead) return;
   for (const R of remotes()){
