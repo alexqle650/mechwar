@@ -3954,7 +3954,9 @@ function rig(bt, x, z, yaw, o){
     } else {
       const D = DS('Head'), d = D.d, hc = D.pl, gl = D.gl, vis = o.enemyLook ? o.visor : gl, hk = K.Head, hb = ty + 15.4; setSeam(D);
       part(cyl,0,ty+14.4,0,3.4,1.6,3.4,dk);                                   // neck (stays put)
-      HY = o.gun && Number.isFinite(o.gun.aim) && !o.pilot ? clamp(angDiff(o.gun.aim, yaw), -0.7, 0.7) : 0; hcs = Math.cos(HY); hsn = Math.sin(HY);
+      HY = o.gun && Number.isFinite(o.gun.aim) && !o.pilot ? clamp(angDiff(o.gun.aim, yaw), -0.7, 0.7) : 0;
+      if (!o.pilot && !o.ghost && amp < 0.15 && !(o.gun && o.gun.flash)) HY += (Math.sin(clock*0.45 + x*0.003)*0.35 + Math.sin(clock*1.1 + z*0.002)*0.08) * (1 - amp/0.15);   // standing still: the head slowly looks around
+      hcs = Math.cos(HY); hsn = Math.sin(HY);
       if (d === 1){        // Scrap: tin-can head, one big round eye, lid and grille
         part(cyl,0,hb-0.8,0,6.4,6.6,6.4,hc); part(cyl,-0.4,hb+5.8,0,6.8,1,6.8,D.tr); part(sph,3.2,hb+2.4,-0.6,2.4,2.4,2.4,vis,1);
         for (let k=0;k<3;k++) part(box,3.1,hb-0.2+k*0.7,1.6,0.3,0.3,1.8,'#2a2e36');
