@@ -305,10 +305,11 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button>
+            <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
           </div>
         </div>
         <p class="label" style="margin-top:12px">Controls</p>
-        <p class="body" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause</p>
+        <p class="body" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · Y ping a spot · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause</p>
         <div class="btns" style="margin-top:10px"><button class="btn" id="quitBtn">Back to title</button></div>
       </div>
     </div>
@@ -366,6 +367,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <span><kbd>WASD</kbd> move</span><span><kbd>Shift</kbd> shift lock</span><span><kbd>Mouse</kbd> aim, click or hold to shoot</span><span><kbd>Right-drag</kbd> or <kbd>Z</kbd>/<kbd>C</kbd> turn camera</span><span><kbd>Wheel</kbd> zoom</span>
     <span><kbd>Q</kbd> pulse blast</span><span><kbd>Space</kbd> jump</span><span><kbd>X</kbd> dodge or leg ability (dash, slam, web, fly)</span><span><kbd>T</kbd> equip a better drop right away</span><span><kbd>E</kbd> hold to open crate, press to buy off the belt</span>
     <span><kbd>R</kbd> get in or out of your mech</span><span><kbd>I</kbd> index</span><span><kbd>K</kbd> skins</span><span><kbd>U</kbd> upgrades</span><span><kbd>M</kbd> sound on/off</span><span><kbd>H</kbd> send crate to yard</span><span><kbd>B</kbd> workshop</span><span><kbd>F</kbd>/<kbd>G</kbd> fight or flee</span>
+    <span><kbd>N</kbd> world map</span><span><kbd>J</kbd> pets</span><span><kbd>Tab</kbd> missions</span><span><kbd>P</kbd> multiplayer</span><span><kbd>Y</kbd> ping a spot</span><span><kbd>V</kbd>+<kbd>1</kbd>-<kbd>6</kbd> quick chat</span>
   </div>
   <div class="touch">
     <p>Drag the left half of the screen to move, drag the right half to look around. Hold Fire to shoot.</p>
@@ -1264,6 +1266,15 @@ function eventTick(dt){
       const g = E.bot; if (!g || g.dead){ endEvent(null); return; }
       if (E.t > 40){ despawn(g); endEvent('The golden bot got away!'); return; }
       if (R() < dt*8) parts.push({x:g.x + rr(-g.r, g.r), y:g.y + rr(-g.r, g.r), h:rr(4, 30), vh:30, vx:0, vy:0, life:0.6, max:0.6, col:'#ffcf3a'});
+    } else if (E.kind === 'cache'){
+      const left = E.guards.filter(g => !g.dead).length;
+      if (E.t > 75){ for (const g of E.guards) if (!g.dead) despawn(g); endEvent('The scrap cache sank back underground.'); return; }
+      if (!P.dead && Math.hypot(P.x - E.x, P.y - E.y) < 46){
+        if (left){ if (!E.warned){ E.warned = true; note('Beat the ' + left + ' guard' + (left > 1 ? 's' : '') + ' first, then touch the cache!', '#ff8c7a'); } }
+        else { const z = E.z; EV.cur = null; S.caches = (S.caches||0) + 1; mission('event'); flash('#5fe0ff', 0.4); spillCoins(E.x, E.y, 20); sfx('fanfare');
+          burst(E.x, E.y, '#5fe0ff', 40, 240); ring(E.x, E.y, '#5fe0ff', 80);
+          giveLoot([newPart(Math.min(NR, rollRarity(z) + 1), null, z)], Math.round(90*z*z*rbScrap()), 'SCRAP CACHE OPENED:'); return; }
+      }
     }
     if (zoneAt(P.x, P.y) !== E.z && E.kind === 'meteor'){ E.left = 0; }
     return;
@@ -1271,9 +1282,10 @@ function eventTick(dt){
   const z = zoneAt(P.x, P.y);
   if (!z || arenaAt(P.x, P.y) || P.dead || BIGMAP || S.tut < 6) return;
   EV.next -= dt; if (EV.next > 0) return;
-  EV.next = rr(150, 240); startEvent(R() < 0.5 ? 'meteor' : 'golden', z);
+  EV.next = rr(150, 240); const r = R(); startEvent(r < 0.36 ? 'meteor' : r < 0.7 ? 'golden' : 'cache', z);
 }
 function startEvent(kind, z){
+  if (kind === 'cache') return startCache(z);
   if (kind === 'meteor'){ EV.cur = {kind, z, t:0, left:8, nextAt:2, rocks:[]}; flash('#ff9a2e', 0.3);
     note('METEOR SHOWER! Scrap meteors are falling. Stand clear of the red circles, then grab the loot.', '#ff9a2e'); sfx('roar'); }
   else { const a = R()*6.283; let x = P.x + Math.cos(a)*320, y = P.y + Math.sin(a)*320; if (zoneAt(x, y) !== z){ x = P.x; y = P.y - 300; }
@@ -1281,6 +1293,15 @@ function startEvent(kind, z){
     g.golden = true; g.spd *= 1.7; g.name = 'Golden Bot'; g.fireT = 99; g.aggro = 99;
     EV.cur = {kind, z, t:0, bot:g}; sfx('chime'); flash('#ffcf3a', 0.3);
     note('A GOLDEN BOT appeared! It runs away and vanishes in 40 seconds. Catch it for a jackpot!', '#ffcf3a'); }
+}
+function startCache(z){
+  let spot = null;
+  for (let k=0;k<12 && !spot;k++){ const q = findSpot(z, 100, 60); if (q && Math.hypot(q.x - P.x, q.y - P.y) > 300 && Math.hypot(q.x - P.x, q.y - P.y) < 950) spot = q; }
+  if (!spot){ const a = R()*6.283; spot = {x:P.x + Math.cos(a)*400, y:P.y + Math.sin(a)*400}; if (zoneAt(spot.x, spot.y) !== z) spot = {x:P.x, y:P.y - 400}; }
+  const guards = [];
+  for (let k=0;k<3;k++){ const a = k*2.094; guards.push(makeEnemy('guard', z, spot.x + Math.cos(a)*70, spot.y + Math.sin(a)*70, {zone:z, noElite:true})); }
+  EV.cur = {kind:'cache', z, t:0, x:spot.x, y:spot.y, guards}; sfx('chime'); flash('#5fe0ff', 0.3);
+  note('SCRAP CACHE! Follow the blue beam, beat its 3 guards and touch it within 75 seconds.', '#5fe0ff');
 }
 function endEvent(msg){ EV.cur = null; if (msg) note(msg, '#c9d2e3'); }
 function meteorHit(m, z){
@@ -1302,6 +1323,9 @@ function drawEvent(bt){
     cyl(ALPHA, m.x, m.y, 0.6, 92*k, 1, 92*k, 0, '#ff3b3b', 5); if (on) cyl(bt, m.x, m.y, 0.4, 8, 1, 8, 0, '#ff3b3b', 1);
     const hh = (1 - k)*520 + 10; sph(bt, m.x + (1-k)*120, m.y, hh, 16, 16, 16, 0, '#3a2a22'); sph(bt, m.x + (1-k)*120 + 6, m.y, hh + 4, 12, 12, 12, 0, '#ff7a1a', 1);
     for (let j=1;j<5;j++) sph(bt, m.x + (1-k)*120 + j*9, m.y, hh + j*26, 10 - j*1.8, 10 - j*1.8, 10 - j*1.8, 0, j < 3 ? '#ffb347' : '#ff7a1a', 1); }
+  if (E.kind === 'cache'){ const f = 0.6 + 0.4*Math.sin(clock*5);
+    box(bt, E.x, E.y, 0, 4, 220, 4, 0, '#5fe0ff', 1); cyl(ALPHA, E.x, E.y, 0.5, 46, 1, 46, 0, '#5fe0ff', 5);
+    box(bt, E.x, E.y, 10 + f*3, 22, 14, 18, clock*0.6, '#3a4260'); box(bt, E.x, E.y, 18 + f*3, 23, 3, 19, clock*0.6, '#5fe0ff', 1); }
   if (E.kind === 'golden' && E.bot && !E.bot.dead){ const g = E.bot; cyl(ALPHA, g.x, g.y, 0.5, g.r*4, 1, g.r*4, 0, '#ffcf3a', 5);
     box(bt, g.x, g.y, 0, 3, 140, 3, 0, '#ffcf3a', 1); }
 }
@@ -1309,6 +1333,11 @@ function eventHUD(){
   const E = EV.cur; if (!E) return;
   if (E.kind === 'golden' && E.bot) text('GOLDEN BOT  ' + Math.max(0, Math.ceil(40 - E.t)) + 'S  ' + Math.round(dist(E.bot, P)/10) + 'M', W/2, 52, '#ffcf3a', 8, 'center');
   if (E.kind === 'meteor') text('METEOR SHOWER: ' + (E.left + E.rocks.length) + ' LEFT', W/2, 52, '#ff9a2e', 8, 'center');
+  if (E.kind === 'cache'){ const left = E.guards.filter(g => !g.dead).length;
+    text('SCRAP CACHE  ' + Math.max(0, Math.ceil(75 - E.t)) + 'S  ' + Math.round(Math.hypot(E.x - P.x, E.y - P.y)/9) + 'M  ' + (left ? left + ' GUARDS LEFT' : 'TOUCH IT!'), W/2, 52, '#5fe0ff', 8, 'center');
+    const pr = proj(E.x, 40, E.y);
+    if (!pr || pr.x < 20 || pr.x > W-20 || pr.y < 30 || pr.y > H-30){ const a = Math.atan2(E.y-P.y, E.x-P.x) - camYaw, ax = W/2 + Math.sin(a)*120, ay = H/2 - 6 - Math.cos(a)*80;
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.fillStyle = '#5fe0ff'; ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(7,5); ctx.lineTo(-7,5); ctx.closePath(); ctx.fill(); ctx.restore(); } }
 }
 // kill streaks: kills close together build up a streak with a bonus and a big callout
 let streak = 0, streakT = 0, streakShow = null;
@@ -4417,6 +4446,8 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
   if (MECH.state === 'parked' || MECH.state === 'repair') dot(MECH.state === 'repair' ? HANGAR.x : MECH.x, MECH.state === 'repair' ? HANGAR.y : MECH.y, 2.6, '#9be7ff', true);
   for (const R of NET.RS.values()) if (R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive(R) ? '#ff6b6b' : '#7ee08a');
   for (const g of PINGS) if (Math.floor(clock*4)%2) dot(g.x, g.y, 3.4, g.col, true);
+  if (EV.cur && EV.cur.kind === 'cache') dot(EV.cur.x, EV.cur.y, 3.6, Math.floor(clock*3)%2 ? '#5fe0ff' : '#ffffff', true);
+  if (EV.cur && EV.cur.kind === 'golden' && EV.cur.bot && !EV.cur.bot.dead) dot(EV.cur.bot.x, EV.cur.bot.y, 3.4, '#ffcf3a');
 }
 function drawMinimap(){
   if (BIGMAP) return drawBigMap();
@@ -4693,7 +4724,7 @@ function emoteHUD(dt){
 // frames per second, smoothed (Settings: FPS counter)
 let fpsLast = 0, fpsVal = 60;
 function fpsHUD(){ const now = performance.now(); if (fpsLast){ const d = now - fpsLast; if (d > 0 && d < 1000) fpsVal += (1000/d - fpsVal)*0.05; } fpsLast = now;
-  if (S.fps) text(Math.round(fpsVal) + ' FPS' + (GFX.fast ? ' (FAST)' : ''), 8, H - 12, fpsVal < 30 ? '#ff6b6b' : fpsVal < 50 ? '#ffcf3a' : '#7ee08a'); }
+  if (S.fps) text(Math.round(fpsVal) + ' FPS' + (GFX.fast ? ' (FAST)' : ''), W/2 + 128, 8, fpsVal < 30 ? '#ff6b6b' : fpsVal < 50 ? '#ffcf3a' : '#7ee08a'); }
 // pings: Y marks the spot under your crosshair for everyone in the room (and for you, offline)
 const PINGS = [];
 let pingCd = 0;
@@ -5066,6 +5097,7 @@ $('admBox').addEventListener('click', e => {
   if (k === 'inst') A.inst = !A.inst;
   if (k === 'yard') for (const y of S.yard) if (y) y.start = Date.now() - y.dur - 1;
   if (k === 'night') phaseLeft = 1;
+  if (k === 'ev'){ const z = zoneAt(P.x, P.y); if (!z) setTimeout(() => note('Go into a zone first, then start an event.', '#ff8c7a'), 50); else { if (EV.cur) endEvent(null); const ks = ['meteor', 'golden', 'cache']; EV.adm = ((EV.adm ?? -1) + 1) % 3; setTimeout(() => startEvent(ks[EV.adm], z), 50); } }
   if (k === 'kill') for (const en of enemies) if (en.kind !== 'boss') despawn(en);
   notes.length = 0; sfx('click'); afterGearChange(); save(); renderAdm();
 });
