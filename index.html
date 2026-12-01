@@ -252,6 +252,8 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         </div>
         <p class="body" id="upInfo" style="margin:0"></p>
         <div id="upGrid" class="sgrid"></div>
+        <p class="label" style="margin-top:10px">Base decorations (friends see them on your plot)</p>
+        <div id="decoGrid" class="sgrid"></div>
         <p class="label" style="margin-top:10px">Rebirth</p>
         <div id="rbBox"></div>
       </div>
@@ -1992,7 +1994,7 @@ function renderUp(){
   $('upGrid').innerHTML = UPGRADES.map(u => { const l = S.up[u.id]||0, max = l >= u.max, c = u.cost(l);
     return '<div class="scard"><b>'+u.n+' <span style="color:var(--hazard)">Lv '+l+'/'+u.max+'</span></b><span style="font-size:.85rem">'+u.d(l)+(max ? '' : '<br>Next: '+u.d(l+1))+'</span>'+
       (max ? '<span class="label">Maxed</span>' : '<button class="btn" data-up="'+u.id+'"'+(S.scrap < c ? ' disabled' : '')+'>Upgrade '+c+'</button>')+'</div>'; }).join('');
-  renderRb();
+  renderRb(); renderDeco();
 }
 const RB_PERKS = [['dmg','Damage','+10% damage'],['scrap','Scrap','+10% scrap'],['luck','Luck','+3% chance for a rarer part'],['speed','Speed','+3% move speed']];
 const rbNeed = () => ({lvl: 10 + 8*(S.rb||0), scrap: Math.round(5000*Math.pow(2.2, S.rb||0))});
@@ -2020,6 +2022,56 @@ function toggleUp(force){
   const on = force === undefined ? $('ovUp').hidden : force;
   if (on){ showOv('ovBay', false); showOv('ovIndex', false); showOv('ovSkins', false); }
   showOv('ovUp', on); if (on) renderUp();
+}
+
+// ---------- base decorations: bought once, kept forever (even through rebirth), shown on your plot to friends ----------
+const DECOR = [
+  {id:'flag',    n:'Team Flag',        d:'A tall flag in your mech colours',        cost:600,    x:-640, y:1320},
+  {id:'palms',   n:'Palm Trees',       d:'Two swaying palm trees',                   cost:1500,   x:-470, y:1320},
+  {id:'neon',    n:'Neon Arch',        d:'A glowing archway that changes colour',    cost:3000,   x:-300, y:1320},
+  {id:'disco',   n:'Disco Floor',      d:'Flashing dance floor tiles',               cost:8000,   x:-640, y:1450},
+  {id:'statue',  n:'Golden Mech Statue', d:'A gold statue of a mech on a plinth',    cost:20000,  x:-470, y:1450},
+  {id:'fireworks', n:'Fireworks Tower', d:'Shoots fireworks every few seconds',      cost:40000,  x:-300, y:1450},
+  {id:'trophy',  n:'Giant Trophy',     d:'A huge spinning gold trophy',              cost:80000,  x:-450, y:140},
+  {id:'rocket',  n:'Rocket',           d:'A rocket on its launch pad, steaming',     cost:150000, x:450,  y:140}];
+const DECOR_IDS = new Set(DECOR.map(d => d.id));
+function renderDeco(){
+  const own = S.decor || {};
+  $('decoGrid').innerHTML = DECOR.map(d => '<div class="scard"><b>' + d.n + '</b><span style="font-size:.85rem">' + d.d + '</span>' +
+    (own[d.id] ? '<button class="btn" data-deco="' + d.id + '">' + (own[d.id] === 2 ? 'Hidden: show it' : 'Shown: hide it') + '</button>'
+      : '<button class="btn" data-deco="' + d.id + '"' + (S.scrap < d.cost ? ' disabled' : '') + '>Buy ' + d.cost.toLocaleString() + '</button>') + '</div>').join('');
+}
+$('decoGrid').addEventListener('click', e => { const b = e.target.closest('button[data-deco]'); if (!b || b.disabled) return;
+  const d = DECOR.find(x => x.id === b.dataset.deco); if (!d) return; if (!S.decor) S.decor = {};
+  if (S.decor[d.id]) S.decor[d.id] = S.decor[d.id] === 2 ? 1 : 2;
+  else { if (S.scrap < d.cost) return; S.scrap -= d.cost; S.decor[d.id] = 1; sfx('coin'); note(d.n + ' added to your base! It is ' + (d.y < 300 ? 'by the north wall, near the bridge.' : 'in the corner behind the workshop, by the south wall.'), '#7ee08a'); }
+  if (typeof NET !== 'undefined') NET.baseT = 0; save(); renderUp(); });
+const myDecor = () => DECOR.filter(d => S.decor && S.decor[d.id] === 1).map(d => d.id);
+// draw one set of decorations on the plot at ox; col is the owner's main colour
+function drawDecor(bt, ox, list, col, seed){
+  if (!list || !list.length || Math.abs(P.x - ox) > 1500 || P.y < -400) return;
+  for (const id of list){ const d = DECOR.find(x => x.id === id); if (!d) continue; const x = d.x + ox, y = d.y, t = clock + seed;
+    if (id === 'flag'){ cyl(bt, x, y, 0, 3, 110, 3, 0, '#e8eef7'); sph(bt, x, y, 112, 4, 4, 4, 0, '#ffcf3a', 1);
+      for (let k=0;k<6;k++) box(bt, x + 6 + k*8, y + Math.sin(t*4 + k*0.7)*3, 84, 8, 30, 1.5, 0, k%2 ? col : shade(col, 0.8)); }
+    if (id === 'palms') for (const dx of [-26, 26]){ const lean = Math.sin(t*1.2 + dx)*0.05;
+      for (let k=0;k<7;k++) cyl(bt, x + dx + k*k*0.25, y, k*12, 6 - k*0.4, 12, 6 - k*0.4, 0, k%2 ? '#8a5a32' : '#a0703c');
+      for (let k=0;k<6;k++) box(bt, x + dx + 12 + Math.cos(k*1.05)*18, y + Math.sin(k*1.05)*18, 82, 36, 2, 9, k*1.05, '#3fa34d', 0, -0.35 + lean); sph(bt, x + dx + 12, y, 84, 5, 5, 5, 0, '#6b4a2a'); }
+    if (id === 'neon'){ const c = ['#ff5cf0', '#5fe0ff', '#7ee08a', '#ffcf3a'][Math.floor(t*1.5)%4];
+      box(bt, x - 40, y, 0, 6, 80, 6, 0, c, 1); box(bt, x + 40, y, 0, 6, 80, 6, 0, c, 1); box(bt, x, y, 80, 86, 6, 6, 0, c, 1); box(bt, x, y, 66, 60, 10, 3, 0, '#14182a'); }
+    if (id === 'disco') for (let i=0;i<4;i++) for (let j=0;j<4;j++){ const c = ['#ff5cf0', '#5fe0ff', '#ffcf3a', '#7ee08a', '#ff6b6b'][(i*3 + j*5 + Math.floor(t*3))%5];
+      box(bt, x - 45 + i*30, y - 45 + j*30, 0.2, 28, 1.2, 28, 0, c, (i + j + Math.floor(t*3))%2); }
+    if (id === 'statue'){ box(bt, x, y, 0, 46, 20, 46, 0, '#e8eef7'); box(bt, x, y, 20, 40, 3, 40, 0, '#ffcf3a', 1);
+      rig(bt, x, y, Math.PI/2 + Math.sin(t*0.3)*0.4, {s:1.5, lift:23, body:'#ffcf3a', dark:'#c9962a', head:'#ffe27a', visor:'#fff3b0', show:ALLSHOW, gun:{kind:'Blaster', col:'#ffcf3a'}}); }
+    if (id === 'fireworks'){ box(bt, x, y, 0, 26, 70, 26, 0, '#3a4260'); box(bt, x, y, 70, 30, 6, 30, 0, '#ff5cf0', 1); cyl(bt, x, y, 76, 6, 14, 6, 0, '#ffcf3a');
+      const ph = (t % 4)/4; if (ph < 0.25) sph(bt, x, y, 90 + ph*4*160, 4, 4, 4, 0, '#ffcf3a', 1);
+      else if (ph < 0.6){ const r = (ph - 0.25)*260, c = ['#ff5cf0', '#5fe0ff', '#7ee08a'][Math.floor(t/4)%3]; for (let k=0;k<12;k++){ const a = k*0.5236; sph(bt, x + Math.cos(a)*r, y + Math.sin(a)*r*0.4, 250 + Math.sin(a)*r*0.8 - (ph-0.25)*80, 4, 4, 4, 0, c, 1); } } }
+    if (id === 'trophy'){ box(bt, x, y, 0, 60, 24, 60, 0, '#3a4260'); cyl(bt, x, y, 24, 18, 30, 18, 0, '#ffcf3a', 1, 0); cyl(bt, x, y, 54, 34, 50, 34, t*0.8, '#ffcf3a', 1);
+      for (const s2 of [-1, 1]) box(bt, x + s2*24*Math.cos(t*0.8), y + s2*24*Math.sin(t*0.8), 84, 8, 22, 8, t*0.8, '#ffcf3a', 1); sph(bt, x, y, 108, 10, 10, 10, 0, '#ffffff', 1); }
+    if (id === 'rocket'){ box(bt, x, y, 0, 80, 8, 80, 0, '#3a404d'); for (const [a2, b2] of [[-30,-30],[30,-30],[-30,30],[30,30]]) box(bt, x + a2, y + b2, 8, 6, 60, 6, 0, '#ffcf3a');
+      cyl(bt, x, y, 8, 22, 120, 22, 0, '#e8eef7'); cyl(bt, x, y, 128, 16, 26, 16, 0, '#ff5d4a'); sph(bt, x, y, 152, 10, 14, 10, 0, '#ff5d4a');
+      for (let k=0;k<3;k++) box(bt, x, y, 40 + k*30, 23, 3, 23, 0, k%2 ? '#5fe0ff' : '#3a4260', k%2);
+      if (Math.floor(t*10)%3 === 0) parts.push({x:x + rr(-20, 20), y:y + rr(-20, 20), h:10, vh:rr(20, 50), vx:rr(-30, 30), vy:rr(-30, 30), life:1.2, max:1.2, col:'#e8eef7'}); }
+  }
 }
 let idxTier = 1;
 // ---------- achievements: goals with a scrap reward and a toast ----------
@@ -4215,7 +4267,7 @@ function buildDynamic(){
   for (const c of crates) if (Math.abs(c.x-P.x) < 1100 && Math.abs(c.y-P.y) < 1100) drawCrateDyn(bt, c);
   for (const e of enemies) drawEnemyDyn(bt, e);
   drawPlayerDyn(bt);
-  drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); lockDyn(bt); drawPings(bt); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
+  drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); lockDyn(bt); drawPings(bt); drawDecor(bt, 0, myDecor(), skin().m[0], 0); for (const R of NET.RS.values()) if (R.base) drawDecor(bt, rk(R)*DX, R.base.decor, R.look ? R.look.m[0] : '#8b95a6', R.slot); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
   // treadmill belts
   if (P.y > 900) for (const t of TREADS) for (let k=0;k<6;k++){ const zz = t.y - 48 + ((k*16 + clock*70) % 96); box(bt, t.x, zz, 6.1, 40, 0.4, 3, 0, '#1a1c22'); }
   // portals (zone side and arena exits)
@@ -4825,7 +4877,7 @@ function myBase(){
   const now = Date.now(), part = id => { const p = partById(id); return p ? {slot:p.slot, tier:p.tier, name:p.name, area:p.area||1} : null; };
   const parked = MECH.state === 'parked' || MECH.state === 'repair', atHangar = MECH.state === 'repair';
   return {t:'base', pads:S.pads.map(part), yard:S.yard.map(y => y ? {tier:y.tier, supply:!!y.supply, prog:+Math.min(1, (now-y.start)/y.dur).toFixed(3)} : null),
-    lock: myLocked() ? +(LOCK.until - clock).toFixed(0) : 0,
+    lock: myLocked() ? +(LOCK.until - clock).toFixed(0) : 0, decor: myDecor(),
     mech: parked ? {st:MECH.state, x:Math.round(atHangar ? HANGAR.x : MECH.x), y:Math.round(atHangar ? HANGAR.y : MECH.y), f:+(MECH.face||0).toFixed(2)} : null};
 }
 function cleanBase(m, R){
@@ -4837,7 +4889,8 @@ function cleanBase(m, R){
   let mech = null;
   if (m.mech && typeof m.mech === 'object'){ const y = num(m.mech.y,-1e5,1e5,0); mech = {st:m.mech.st === 'repair' ? 'repair' : 'parked', x:mapIn(num(m.mech.x,-1e5,1e5,0), y, R), y, f:num(m.mech.f,-50,50,0)}; }
   if (m.lock > 0) R.lockUntil = Math.max(R.lockUntil || 0, clock + num(m.lock, 0, LOCK_S, 0));
-  return {pads, yard, mech};
+  const decor = Array.isArray(m.decor) ? m.decor.filter(d => typeof d === 'string' && DECOR_IDS.has(d)).slice(0, DECOR.length) : [];
+  return {pads, yard, mech, decor};
 }
 function sendState(){
   netSend({t:'s', x:Math.round(P.x), y:Math.round(P.y), f:+(P.face||0).toFixed(2), a:+(P.aim||0).toFixed(2), m:P.inMech?1:0, d:P.dead?1:0,
