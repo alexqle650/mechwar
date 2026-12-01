@@ -878,6 +878,14 @@ function makeDaily(day){
   const n = Math.floor(day/86400000), m = pool[((n*7919) % pool.length + pool.length) % pool.length], need = Math.max(2, Math.round(m.need(z)*2));
   return {day, t:m.t, text:m.text, need, have:0, done:false, reward:Math.round((50 + need*10) * z * z * 3 * (m.t === 'boss' ? 2 : 1))};
 }
+// hold Tab and press 1-3 to swap a mission you don't like, for a bit of scrap
+const swapCost = m => Math.max(10, Math.round(m.reward*0.25));
+function swapMission(i){
+  ensureMissions(); const m = S.missions[i]; if (!m) return;
+  const c = swapCost(m); if (S.scrap < c){ note('Swapping that mission costs ' + c + ' scrap.', '#ff8c7a'); return; }
+  S.scrap -= c; S.missions[i] = newMission(S.missions.map(x => x.t)); missionFlash = 1.2; sfx('click');
+  note('Mission swapped for ' + c + ' scrap: ' + S.missions[i].text + '.', '#ffcf3a'); save();
+}
 function ensureMissions(){
   if (!Array.isArray(S.missions)) S.missions = [];
   const today = new Date(); today.setHours(0,0,0,0); if (!S.daily || S.daily.day !== today.getTime()) S.daily = makeDaily(today.getTime());
@@ -1877,6 +1885,7 @@ addEventListener('keydown', e => {
   if (e.code==='KeyN') BIGMAP = !BIGMAP;
   if (BIGMAP && /^Digit[0-8]$/.test(e.code)) warpTo(+e.code.slice(5));
   else if (keys.KeyV && /^Digit[1-6]$/.test(e.code)) emote(+e.code.slice(5) - 1);
+  else if (keys.Tab && /^Digit[1-3]$/.test(e.code)) swapMission(+e.code.slice(5) - 1);
   if (e.code==='KeyP') toggleNet();
   if (e.code==='KeyF') choose(true);
   if (e.code==='KeyG') choose(false);
@@ -4640,15 +4649,16 @@ function drawHUDInner(){
   if (!missFull && !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150){ const mx = W-178, my = 148, done = S.missions.filter(m => m.have >= m.need).length;
     const D = S.daily, dl = D ? (D.done ? '  DAILY DONE' : '  DAILY ' + D.have + '/' + D.need) : '';
     px(mx-4, my-4, 176, 14, 'rgba(8,12,24,.58)'); text('MISSIONS ' + done + '/' + S.missions.length + dl + '  (TAB)', mx, my-1, '#ffcf3a'); }
-  else if (!zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-178, my = 148, D = S.daily, dy = D ? 22 : 0;
+  else if (keys.Tab || !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-178, my = 148, D = S.daily, dy = D ? 22 : 0;
     px(mx-4, my-4, 176, 14 + S.missions.length*22 + dy, 'rgba(8,12,24,.58)');
     text('MISSIONS', mx, my-1, missionFlash > 0 ? '#7ee08a' : '#ffcf3a');
     if (D){ const y = my + 11; text(D.done ? 'DAILY: DONE! NEW ONE TOMORROW' : 'DAILY: ' + D.text.toUpperCase(), mx, y, '#ffd23f');
       if (!D.done){ px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*D.have/D.need, 4, '#ffd23f'); text(D.have+'/'+D.need, mx+66, y+9, '#9aa6bd'); text('+'+D.reward, mx+168, y+9, '#ffd23f', 8, 'right'); } }
+    if (keys.Tab) text('PRESS 1-3 TO SWAP', mx+168, my-1, '#9aa6bd', 8, 'right');
     S.missions.forEach((m, i) => { const y = my + 11 + dy + i*22;
-      text(m.text.toUpperCase(), mx, y, '#c9d2e3');
+      text((keys.Tab ? (i+1) + ' ' : '') + m.text.toUpperCase(), mx, y, '#c9d2e3');
       px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*m.have/m.need, 4, '#7ee08a');
-      text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); text('+'+m.reward+' SCRAP', mx+168, y+9, '#ffcf3a', 8, 'right'); }); }
+      text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); text(keys.Tab ? 'SWAP: ' + swapCost(m) + ' SCRAP' : '+'+m.reward+' SCRAP', mx+168, y+9, keys.Tab ? '#9aa6bd' : '#ffcf3a', 8, 'right'); }); }
   // boss health bar
   if (bossFocus){ const e = bossFocus, bw = 260, bx = W/2 - bw/2, by = wave ? 56 : 28;
     px(bx-3, by-3, bw+6, 24, 'rgba(40,8,8,.88)');
