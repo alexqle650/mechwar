@@ -2985,6 +2985,13 @@ void main(){
     } else col *= mix(0.55, 1.0, 1.0 - line);
     col *= mix(0.84, 1.04, clamp(vL.y, 0.0, 1.0));
     spec = 0.6; gloss = 44.0;
+    if (vM < 6.5){   // 6.f: the fraction is the finish, from 0 (Scrap: matte and grimy) up to 0.8 (Legendary+: polished)
+      float fin = clamp(fract(vM) * 1.25, 0.0, 1.0);
+      spec = mix(0.18, 0.95, fin); gloss = mix(14.0, 90.0, fin);
+      vec3 lq = vL * vS * 0.35;
+      float gr = vn(lq.xy + lq.zy*1.7) * 0.6 + vn(lq.xz*2.3 + 11.0) * 0.4;
+      col *= mix(1.0, 0.8 + gr*0.32, (1.0 - fin) * 0.85);   // grime and dents on low-rarity plates
+    }
   }
   if (vM > 1.5 && vM < 2.5){
     float nz = vn(vW.xz/48.0)*0.55 + vn(vW.xz/11.0)*0.3 + vn(vW.xz/3.0)*0.15;
@@ -3521,14 +3528,14 @@ function rig(bt, x, z, yaw, o){
   const L0 = (o.lift||0)/s; let HIP = 10;
   // the upper body leans into movement (and back from recoil) and sways side to side with each step
   const lean = o.lean || 0, swayZ = Math.sin(ph)*0.55*amp*(o.pilot ? 0.5 : 1);
-  let seam = 0;   // Mythic, Cosmic and Secret parts get glowing seams in their light colour (set per body part below)
-  const setSeam = D => { seam = 0; if (D.d < 6 || o.enemyLook || o.ghost) return; const n = parseInt(D.gl.slice(1), 16), r = (n>>16)/255, g = (n>>8&255)/255, b = (n&255)/255;
+  let seam = 0, fin = 6.3;   // fin: 6 + finish (matte to polished by rarity); Mythic, Cosmic and Secret parts get glowing seams in their light colour (set per body part below)
+  const setSeam = D => { seam = 0; fin = 6 + Math.min(0.79, (D.d - 1)*0.12); if (D.d < 6 || o.enemyLook || o.ghost) return; const n = parseInt(D.gl.slice(1), 16), r = (n>>16)/255, g = (n>>8&255)/255, b = (n&255)/255;
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dd = mx - mn; let h = 0;
     if (dd > 0.001) h = mx === r ? ((g - b)/dd + 6) % 6 : mx === g ? (b - r)/dd + 2 : (r - g)/dd + 4;
     seam = 7 + Math.min(0.999, h/6); };
   let pn = 0;   // each part is a tiny bit bigger or smaller than the last, so overlapping faces never sit exactly on top of each other (that flickers)
   const part = (fn,lx,ly,lz,sx,sy,sz,col,mode,pitch,dyaw) => {
-    if (o.ghost){ col = o.ghost; mode = 5; } else if (!mode) mode = seam || 6;   // 6: painted mech armour (seams and clear-coat in the shader); 7.xx: glowing seams
+    if (o.ghost){ col = o.ghost; mode = 5; } else if (!mode) mode = seam || fin;   // 6: painted mech armour (seams and clear-coat in the shader); 7.xx: glowing seams
     const k = ly > HIP ? ly - HIP : 0, [a,b] = at(lx + lean*k*0.09, lz + swayZ*k*0.05), j = 1 + ((pn++ % 7) - 3)*0.004;
     fn(bt,a,b,(ly+L0)*s - (j - 1)*sy*s*0.5,sx*s*j,sy*s*j,sz*s*j,yaw+(dyaw||0),col,mode,pitch); };
   const ZN = o.zones || {};
