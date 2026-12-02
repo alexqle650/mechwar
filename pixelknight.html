@@ -1,5 +1,4 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-
 <meta charset="utf-8">
 <title>Pixel Knight: Jester&#39;s Heist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37142,6 +37141,97 @@ HKGDX[22]={w:132,h:100,f:function(k){var i,g=k.g;g.save();g.translate(10,14);
     if(pool.length<2){if(own.length>1&&typeof window.pkSpellList==='function')window.pkSpellList();return;}
     var P=hkProg(),i=pool.findIndex(function(s){return s.id===P.spe;});P.spe=pool[(i+1)%pool.length].id;hkSave();var d=hkSpDef(P.spe);
     if(G.P)txt(G.P.x+5,G.P.y-12,d.n+(d.rt?' '+['I','II','III','IV','V'][d.rt-1]:''),d.c);try{beep(700,.05,'square',.03);}catch(e){}};})();
+/* ===== qzp: online play inside Claude. Claude pages block WebRTC, so PeerJS cannot connect there. Inside Claude the game
+   uses Claude's live room instead (capability "room", topic "mp"), through a small stand-in for the PeerJS Peer and
+   DataConnection objects, so all of mp.js (host authority, checks, lobby, snapshots) stays the same.
+   - Every game gets its own named room "pk-<host id>"; the host's Peer ID is still what friends paste to join.
+   - Messages go out as room moments {k,f,to,...}. Big ones (snapshots) are split into pieces of at most ~3.3 KB.
+   - Moments can drop, so one-off messages (hello, welcome, lobby, area, ...) are numbered and resent until the other
+     side acknowledges them; the 10-a-second state updates (st, snap) are not, a newer one always follows.
+   - Who can join: people signed in to Claude whom the owner invited to the game (members or guests); public-link
+     visitors cannot connect to rooms. Sending needs the "mp" topic opened to the interact level at publish. ===== */
+(function(){
+  if(typeof mpStartPeer!=='function')return;
+  var inClaude=function(){return !!(window.claude&&typeof window.claude.use==='function');};
+  var ROOM=null,roomP=null;
+  function getRoom(){if(ROOM)return Promise.resolve(ROOM);if(!roomP)roomP=window.claude.use('room').then(function(r){ROOM=r;return r;},function(){return null;});return roomP;}
+  var STREAM={st:1,snap:1},MAXP=3300;
+  function Ev(){this._h={};}
+  Ev.prototype.on=function(n,f){(this._h[n]=this._h[n]||[]).push(f);return this;};
+  Ev.prototype.emit=function(n,a){(this._h[n]||[]).slice().forEach(function(f){try{f(a);}catch(e){try{console.error(e);}catch(_){}}});};
+  /* one link between two players over the room */
+  function Conn(peer,remote){Ev.call(this);this.peer=remote;this._p=peer;this.open=false;this._seq=0;this._out={};this._got={};this._rx=0;this._parts={};}
+  Conn.prototype=Object.create(Ev.prototype);
+  Conn.prototype.send=function(m){if(!this.open)return;var rel=!(m&&STREAM[m.t]);var s=rel?++this._seq:0;var pk={k:'d',to:this.peer,d:m};if(s){pk.s=s;this._out[s]={pk:pk,t:Date.now()};}this._p._tx(pk);};
+  Conn.prototype.close=function(){if(this._closed)return;this._closed=true;var was=this.open;this.open=false;try{this._p._tx({k:'fin',to:this.peer});}catch(e){}delete this._p._conns[this.peer];if(was||true)this.emit('close');};
+  Conn.prototype._recv=function(pk){
+    if(pk.s){/* numbered: acknowledge, drop repeats */this._p._tx({k:'ack',to:this.peer,s:pk.s});if(this._got[pk.s])return;this._got[pk.s]=1;}
+    this._rx=Date.now();this.emit('data',pk.d);};
+  /* stand-in for PeerJS's Peer */
+  function RPeer(id){Ev.call(this);var me=this;this.id=id;this.destroyed=false;this.disconnected=false;this._conns={};this._room=null;this._parts={};this._pend={};
+    getRoom().then(function(r){if(me.destroyed)return;if(!r){me.emit('error',{type:'room-unavailable'});return;}
+      me._lobby=r;me._join(id);});}
+  RPeer.prototype=Object.create(Ev.prototype);
+  RPeer.prototype._join=function(name,then){var me=this;
+    this._lobby.join('pk-'+name).then(function(rm){if(me.destroyed){try{rm.leave();}catch(e){}return;}me._room=rm;me._rname=name;
+      rm.on('mp',function(msg){me._onMsg(msg);},function(e){me.emit('error',{type:'room-'+(e&&e.code||'error')});});
+      rm.onPeers(function(ch){(ch.left||[]).forEach(function(p){for(var k in me._conns){var c=me._conns[k];if(c._label===p.peer&&c.open){c.open=false;delete me._conns[k];c.emit('close');}}});});
+      me._tick=setInterval(function(){me._resend();},450);
+      if(then)then();else me.emit('open',me.id);},
+      function(e){me.emit('error',{type:'room-'+(e&&e.code||'error')});});};
+  RPeer.prototype._tx=function(pk){var rm=this._room;if(!rm)return;pk.f=this.id;var s=JSON.stringify(pk);
+    if(s.length<=MAXP){rm.emit('mp',pk).catch(function(){});return;}
+    /* split a big message into pieces */
+    var id=Math.random().toString(36).slice(2,8),n=Math.ceil(s.length/MAXP);
+    for(var i=0;i<n;i++)rm.emit('mp',{k:'p',f:this.id,to:pk.to,i:id,n:n,j:i,s:s.slice(i*MAXP,(i+1)*MAXP)}).catch(function(){});};
+  RPeer.prototype._onMsg=function(msg){var pk=msg&&msg.data;if(!pk||typeof pk!=='object'||msg.sameTab)return;var f=String(pk.f||'');if(!f||f===this.id)return;
+    if(pk.to&&pk.to!==this.id)return;
+    if(pk.k==='p'){var key=f+':'+pk.i,b=this._parts[key]||(this._parts[key]={n:+pk.n|0,got:{},c:0,t:Date.now()});if(b.got[pk.j]==null){b.got[pk.j]=String(pk.s||'');b.c++;}
+      for(var k2 in this._parts){if(Date.now()-this._parts[k2].t>4000)delete this._parts[k2];}
+      if(b.c>=b.n&&b.n>0&&b.n<40){delete this._parts[key];var all='';for(var j=0;j<b.n;j++)all+=b.got[j];try{pk=JSON.parse(all);}catch(e){return;}pk.f=f;}else return;}
+    var c=this._conns[f];
+    if(pk.k==='syn'){/* a friend wants to connect to me (I am the host) */
+      if(!c){c=new Conn(this,f);c._label=msg.peer;this._conns[f]=c;c.open=true;this.emit('connection',c);setTimeout(function(){c.emit('open');},0);}
+      this._tx({k:'syna',to:f});return;}
+    if(!c)return;
+    if(pk.k==='syna'){if(!c.open){c.open=true;c._label=msg.peer;c.emit('open');}return;}
+    if(pk.k==='ack'){delete c._out[pk.s];return;}
+    if(pk.k==='fin'){if(c.open){c.open=false;delete this._conns[f];c.emit('close');}return;}
+    if(pk.k==='d')c._recv(pk);};
+  RPeer.prototype._resend=function(){var now=Date.now();for(var k in this._conns){var c=this._conns[k];if(!c.open)continue;
+      for(var s in c._out){var o=c._out[s];if(now-o.t>600){o.t=now;o.n=(o.n|0)+1;if(o.n>20){delete c._out[s];continue;}this._tx(o.pk);}}}
+    for(var k3 in this._pend){var pc=this._pend[k3];if(pc.open||pc._closed){delete this._pend[k3];continue;}if(now-pc._synT>900){pc._synT=now;this._tx({k:'syn',to:pc.peer});}}};
+  RPeer.prototype.connect=function(hostId){var me=this,c=new Conn(this,String(hostId));this._conns[c.peer]=c;
+    /* a guest talks in the host's room */
+    var go=function(){c._synT=Date.now();me._pend[c.peer]=c;me._tx({k:'syn',to:c.peer});};
+    if(this._room&&this._rname===hostId)go();else if(this._lobby){if(this._room){try{this._room.leave();}catch(e){}this._room=null;clearInterval(this._tick);}this._join(hostId,go);}
+    return c;};
+  RPeer.prototype.destroy=function(){if(this.destroyed)return;this.destroyed=true;for(var k in this._conns){try{this._conns[k].close();}catch(e){}}clearInterval(this._tick);var rm=this._room;this._room=null;if(rm){setTimeout(function(){try{rm.leave();}catch(e){}},200);}};
+  RPeer.prototype.reconnect=function(){};
+  /* use it inside Claude; normal websites keep PeerJS */
+  var _sp=mpStartPeer;
+  mpStartPeer=function(id,cb){
+    if(!inClaude())return _sp.apply(this,arguments);
+    mpSay('Connecting to the Claude game room...');
+    getRoom().then(function(r){
+      if(!r){MP.role=null;MP.view='home';mpSay('Online play inside Claude needs you to be signed in to Claude, with the game shared to you by invite (not just a public link). Ask the owner to invite you from the Share menu.');return;}
+      var pr=new RPeer(id||mpNewId()),opened=false;MP.peer=pr;
+      pr.on('open',function(myId){opened=true;clearTimeout(pr._t);MP.myId=myId;cb(pr,myId);});
+      pr.on('error',function(err){var t=err&&err.type||'';
+        var msg=t==='room-not_permitted'?'You can\'t send moves in this game\'s room yet. Ask the owner to invite you with a role that can use the game (not just View).':
+          t==='room-not_granted'||t==='room-unavailable'?'Online play inside Claude needs you to be signed in, with the game shared to you by invite (not a public link).':
+          'The Claude game room had a problem ('+t+'). Try again in a moment.';
+        if(!opened)mpCleanup(msg);else{MP.status=msg;mpRender();}});
+      pr._t=setTimeout(function(){if(!opened&&MP.peer===pr)mpCleanup('Could not open the Claude game room. Check your internet and try again.');},15000);
+    });
+  };
+  window.__pkRoomMP={RPeer:RPeer,inClaude:inClaude};
+})();
+/* in the Multiplayer window inside Claude, say who can join */
+(function(){if(typeof mpRender!=='function'||!window.__pkRoomMP)return;var _r=mpRender;
+  mpRender=function(){var r=_r.apply(this,arguments);try{if(!window.__pkRoomMP.inClaude())return r;var ov=document.getElementById('mpOv');if(!ov||ov.style.display!=='flex'||document.getElementById('mpClaudeNote'))return r;
+    var st=document.getElementById('mpStat');if(!st)return r;var p=document.createElement('p');p.id='mpClaudeNote';p.className='label';p.style.cssText='color:#c8b0ff;margin:0';
+    p.textContent='Playing inside Claude: everyone must be signed in to Claude, and friends must be invited to this game from its Share menu (a public link is not enough).';st.parentNode.insertBefore(p,st);}catch(e){}return r;};})();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
 try{window.__pkq.mp=function(){return {MP:MP,L:L,G:G,S:S,MV:MV,lair:function(){mvStartLair();},arena:function(hi){var nl=hkArena(hi);L=G.L=nl;var P=G.P;P.x=nl.spawn.x;P.y=nl.spawn.y;return nl;},sc:function(lv){startCustom(lv);},W:WEAPONS,HKT:HKT,icon:function(w){return iconSprite(w);},wsp:function(w){return weaponSprite(w);},mechIcon:function(){return mechIcon(mechAid());},MCX:MCX,mcApply:function(){try{mcApply();}catch(e){}mcFrameCache={};},sa:function(){return startArea.apply(null,arguments);},pvp:function(to,d){mpSendPvp(to,d,1);},ki:function(f,a){return knightImg(f,a);},AR:ARMOR,dE:function(e,c){var o=ctx;ctx=c;try{drawEnemy(e);}catch(er){}ctx=o;},eh:function(){hkEnterHouse();},ohp:function(){pkOpenHPaint();},ps:function(i){return petSprite(i);},PETS:PETS,thm:function(x){PKPAINT.th=x;},fu:function(n){hkFurnUse(n);},HP:function(){return hkHP();},nth:function(){return PKTHEMES.length;},ex:function(){return EXL;},exoOn:function(){return hkExoOn();},fspots:function(){return hkFishSpots();},give:function(id){hkGive(WEAPONS[id]);},mat:function(i,n){hkMatAdd(i,n);},hmat:function(i){return hkMat(i);},HKW:HKW,wlab:function(w){return weaponLabel(w);},wm:function(w){return wupMult(w);},ofv:function(n){openFromVillage(n);},adm:function(v){ADM.on=v;},admR:function(){pkAdmEditRender();},merch:function(){return hkMerchHTML();},ev:function(src){return eval(src);}};};}catch(e){}
