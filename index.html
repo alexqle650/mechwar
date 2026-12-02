@@ -334,7 +334,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         <p id="netCodeShow" style="font-family:var(--f-label);font-size:2rem;letter-spacing:.2em;color:var(--hazard);margin:12px 0 0"></p>
         <p class="body" id="netStatus" style="margin:6px 0 0;font-size:.9rem">Not connected.</p>
         <div class="btns"><button class="btn" id="netCopy" hidden>Copy code</button><button class="btn" id="netLeave" hidden>Leave</button></div>
-        <p class="body" style="margin:10px 0 0;font-size:.78rem;opacity:.8">Connects through the free PeerJS service, then directly between browsers (everyone links through the host). The host can see every player's IP address, and players can see the host's, so only play with people you know. School or work Wi-Fi sometimes blocks it.</p>
+        <p class="body" id="netNote" style="margin:10px 0 0;font-size:.78rem;opacity:.8">Connects through the free PeerJS service, then directly between browsers (everyone links through the host). The host can see every player's IP address, and players can see the host's, so only play with people you know. School or work Wi-Fi sometimes blocks it.</p>
       </div>
     </div>
 
@@ -387,6 +387,137 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   </div>
 </div>
 
+<script>
+/* Online play inside Claude. Claude pages block WebRTC, so PeerJS can't connect there. Inside Claude the game uses
+   Claude's live room instead (capability "room", topic "mp"), through a stand-in for PeerJS's Peer and DataConnection,
+   so the multiplayer code above stays the same. Normal websites keep PeerJS.
+   - Each game gets its own named room ("mw-" + the host's id). Friends still type the same 6-letter code.
+   - Everything one player sends in a 70 ms window goes out as ONE room message (the room allows about 40 a second per
+     player), and the same message to several friends is sent once. Big ones are split into pieces of about 3.3 KB.
+   - Room messages can drop. Position updates ('s', 'p', 'base') are not resent, a newer one always follows. Everything
+     else is numbered, acknowledged, resent until it arrives, and handed to the game in the order it was sent.
+   - Who can join: people signed in to Claude whom the owner invited to the game. Public-link visitors can't use rooms. */
+(function(){
+  'use strict';
+  var inClaude = function(){ return !!(window.claude && typeof window.claude.use === 'function'); };
+  var ROOMP = null;
+  function lobby(){ if (!ROOMP) ROOMP = window.claude.use('room').then(function(r){ return r; }, function(){ return null; }); return ROOMP; }
+  var STREAM = {s:1, p:1, base:1}, MAXP = 3300, FLUSH = 70;
+  var roomName = function(id){ return ('mw-' + String(id)).toLowerCase().replace(/[^a-z0-9_.-]/g, '-').slice(0, 48); };
+  function Ev(){ this._h = {}; }
+  Ev.prototype.on = function(n, f){ (this._h[n] = this._h[n] || []).push(f); return this; };
+  Ev.prototype.emit = function(n, a){ (this._h[n] || []).slice().forEach(function(f){ try { f(a); } catch(e){ try { console.error(e); } catch(_){} } }); };
+
+  /* one link between two players */
+  function Conn(peer, remote){ Ev.call(this); this.peer = remote; this._p = peer; this.open = false; this._seq = 0; this._out = {}; this._rx = 1; this._buf = {}; }
+  Conn.prototype = Object.create(Ev.prototype);
+  Conn.prototype.send = function(m){ if (this.open && !this._closed) this._p._queue(this, m); };
+  Conn.prototype.close = function(){ if (this._closed) return; this._closed = true; var was = this.open; this.open = false;
+    this._p._ctl('fin', this.peer); delete this._p._conns[this.peer]; if (was) this.emit('close'); };
+  Conn.prototype._got = function(s, d){            // numbered message: hand over in order
+    if (s < this._rx || this._buf[s] !== undefined) return;
+    this._buf[s] = d;
+    while (this._buf[this._rx] !== undefined){ var x = this._buf[this._rx]; delete this._buf[this._rx]; this._rx++; this.emit('data', x); }
+  };
+
+  /* stand-in for PeerJS's Peer */
+  function RoomPeer(id){
+    Ev.call(this); var me = this;
+    this.id = typeof id === 'string' && id ? id : 'g' + Math.random().toString(36).slice(2, 12);
+    this.destroyed = false; this.disconnected = false; this._conns = {}; this._room = null; this._parts = {}; this._q = []; this._acks = {}; this._pend = {};
+    lobby().then(function(L){ if (me.destroyed) return; if (!L){ me.emit('error', {type:'room-unavailable'}); return; } me._lobby = L; me._join(me.id, function(){ me.emit('open', me.id); }); });
+    this._tick = setInterval(function(){ me._flush(); }, FLUSH);
+  }
+  RoomPeer.prototype = Object.create(Ev.prototype);
+  RoomPeer.prototype._join = function(name, then){ var me = this;
+    this._lobby.join(roomName(name)).then(function(rm){
+      if (me.destroyed){ try { rm.leave(); } catch(e){} return; }
+      me._room = rm; me._rname = name;
+      rm.on('mp', function(msg){ me._onMsg(msg); }, function(e){ me.emit('error', {type:'room-' + (e && e.code || 'error')}); });
+      rm.onPeers(function(ch){ (ch.left || []).forEach(function(p){ for (var k in me._conns){ var c = me._conns[k]; if (c._label && c._label === p.peer && c.open){ c.open = false; delete me._conns[k]; c.emit('close'); } } }); });
+      then && then();
+    }, function(e){ me.emit('error', {type:'room-' + (e && e.code || 'error')}); });
+  };
+  RoomPeer.prototype._emit = function(pk){ var rm = this._room; if (!rm) return; pk.f = this.id;
+    var s = JSON.stringify(pk);
+    if (s.length <= MAXP){ rm.emit('mp', pk).catch(function(){}); return; }
+    var id = Math.random().toString(36).slice(2, 8), n = Math.ceil(s.length / MAXP);
+    for (var i = 0; i < n; i++) rm.emit('mp', {k:'p', f:this.id, i:id, n:n, j:i, s:s.slice(i*MAXP, (i+1)*MAXP)}).catch(function(){});
+  };
+  RoomPeer.prototype._ctl = function(k, to){ this._emit({k:k, to:to}); };
+  /* queue a message; the same object sent to several friends travels once */
+  RoomPeer.prototype._queue = function(c, m){
+    var rel = !(m && STREAM[m.t]), it = null;
+    for (var i = 0; i < this._q.length; i++) if (this._q[i].m === m){ it = this._q[i]; break; }
+    if (!it){ it = {m:m, to:[], r:[]}; this._q.push(it); }
+    if (rel){ var s = ++c._seq; it.r.push([c.peer, s]); c._out[s] = {m:m, t:Date.now(), n:0}; }
+    else it.to.push(c.peer);
+  };
+  RoomPeer.prototype._flush = function(){
+    if (!this._room) return;
+    var now = Date.now(), items = [], k, c, s, o;
+    for (k in this._conns){ c = this._conns[k]; if (!c.open) continue;        // resend what hasn't been acknowledged
+      for (s in c._out){ o = c._out[s]; if (now - o.t > 600 && !this._q.some(function(q){ return q.m === o.m; })){ o.t = now; o.n++; if (o.n > 60){ delete c._out[s]; continue; } items.push({d:o.m, r:[[c.peer, +s]]}); } } }
+    this._q.forEach(function(q){ var x = {d:q.m}; if (q.to.length) x.to = q.to; if (q.r.length) x.r = q.r; items.push(x); });
+    this._q = [];
+    var acks = this._acks, hasAck = Object.keys(acks).length > 0; this._acks = {};
+    for (k in this._pend){ c = this._pend[k]; if (c.open || c._closed){ delete this._pend[k]; continue; } if (now - c._synT > 900){ c._synT = now; this._ctl('syn', c.peer); } }
+    if (!items.length && !hasAck) return;
+    /* pack items into as few room messages as fit */
+    var pk = {k:'b', i:[], a:hasAck ? acks : undefined}, size = 40 + (hasAck ? JSON.stringify(acks).length : 0), me = this;
+    items.forEach(function(x){ var l = JSON.stringify(x).length + 1;
+      if (pk.i.length && size + l > MAXP){ me._emit(pk); pk = {k:'b', i:[]}; size = 40; }
+      pk.i.push(x); size += l; });
+    this._emit(pk);
+  };
+  RoomPeer.prototype._onMsg = function(msg){
+    var pk = msg && msg.data; if (!pk || typeof pk !== 'object' || msg.sameTab) return;
+    var f = String(pk.f || ''); if (!f || f === this.id) return;
+    if (pk.k === 'p'){                                                           // a piece of a big message
+      var key = f + ':' + pk.i, b = this._parts[key] || (this._parts[key] = {n:+pk.n|0, got:{}, c:0, t:Date.now()});
+      if (b.got[pk.j] == null){ b.got[pk.j] = String(pk.s || ''); b.c++; }
+      for (var k2 in this._parts) if (Date.now() - this._parts[k2].t > 5000) delete this._parts[k2];
+      if (!(b.c >= b.n && b.n > 0 && b.n < 60)) return;
+      delete this._parts[key]; var all = ''; for (var j = 0; j < b.n; j++) all += b.got[j];
+      try { pk = JSON.parse(all); } catch(e){ return; } pk.f = f;
+    }
+    var c = this._conns[f], me = this;
+    if (pk.k === 'syn'){ if (pk.to !== this.id) return;                       // a friend wants to join me (I'm the host)
+      if (!c){ c = new Conn(this, f); c._label = msg.peer; this._conns[f] = c; c.open = true; this.emit('connection', c); setTimeout(function(){ c.emit('open'); }, 0); }
+      this._ctl('syna', f); return; }
+    if (pk.k === 'syna'){ if (pk.to !== this.id || !c) return; if (!c.open && !c._closed){ c.open = true; c._label = msg.peer; c.emit('open'); } return; }
+    if (pk.k === 'fin'){ if (pk.to !== this.id || !c) return; if (c.open){ c.open = false; delete this._conns[f]; c.emit('close'); } return; }
+    if (pk.k !== 'b' || !c || !c.open) return;
+    var mine = pk.a && pk.a[this.id];
+    if (Array.isArray(mine)) mine.forEach(function(s){ delete c._out[s]; });
+    (Array.isArray(pk.i) ? pk.i : []).forEach(function(x){
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x.to) && x.to.indexOf(me.id) >= 0){ c.emit('data', x.d); return; }
+      if (Array.isArray(x.r)) for (var i = 0; i < x.r.length; i++){ var r = x.r[i];
+        if (Array.isArray(r) && r[0] === me.id){ var s = +r[1] | 0; if (s < 1) break; (me._acks[f] = me._acks[f] || []).push(s); c._got(s, x.d); break; } }
+    });
+  };
+  RoomPeer.prototype.connect = function(hostId){
+    var me = this, c = new Conn(this, String(hostId)); this._conns[c.peer] = c;
+    var go = function(){ c._synT = Date.now(); me._pend[c.peer] = c; me._ctl('syn', c.peer); };
+    if (this._room && this._rname === hostId) go();
+    else if (this._lobby){ if (this._room){ try { this._room.leave(); } catch(e){} this._room = null; } this._join(hostId, go); }
+    return c;
+  };
+  RoomPeer.prototype.destroy = function(){
+    if (this.destroyed) return; this._flush();
+    for (var k in this._conns){ try { this._conns[k].close(); } catch(e){} }
+    this._flush(); this.destroyed = true; clearInterval(this._tick);
+    var rm = this._room; this._room = null; if (rm) setTimeout(function(){ try { rm.leave(); } catch(e){} }, 250);
+  };
+  RoomPeer.prototype.reconnect = function(){};
+  window.MWRoom = {Peer:RoomPeer, inClaude:inClaude};
+  /* the Multiplayer window says who can join inside Claude */
+  function noteUI(){ var p = document.getElementById('netNote'); if (p && inClaude()) p.textContent = 'Playing inside Claude: this uses Claude\'s own game rooms. Everyone must be signed in to Claude, and friends must be invited to this game from its Share menu with more than View access (a public link is not enough).'; }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', noteUI); else noteUI();
+  setTimeout(noteUI, 1500);
+})();
+</script>
 <script>
 {
 'use strict';
@@ -4974,6 +5105,7 @@ function plotName(k){ if (!k) return 'BASE'; for (const R of remotes()) if (rk(R
 function nearestR(){ let b = null, bd = 1e9; for (const R of remotes()){ if (!R.seen) continue; const d = Math.hypot(R.x-P.x, R.y-P.y); if (d < bd){ bd = d; b = R; } } return b; }
 function loadPeer(i = 0){
   return new Promise((res, rej) => {
+    if (window.MWRoom && window.MWRoom.inClaude()){ window.Peer = window.MWRoom.Peer; return res(); }   // inside Claude: Claude's game rooms
     if (window.Peer) return res();
     if (i >= PEER_SRC.length) return rej(new Error('Could not download the multiplayer library'));
     const s = document.createElement('script'); s.src = PEER_SRC[i]; s.crossOrigin = 'anonymous';
@@ -5226,6 +5358,9 @@ function netError(peer, err){
   if (t === 'unavailable-id' && NET.role === 'host' && !NET.retried){ NET.retried = true; netLeave(); netHost(); return; }
   const msg = t === 'peer-unavailable' ? 'No game with that code. Check the code, and make sure your friend is still hosting.'
     : t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' ? 'Can\'t reach the PeerJS server. Check your internet; some school or work networks block it.'
+    : t === 'room-not_permitted' ? 'You can\'t play online in this game yet. Ask the owner to invite you from the Share menu with more than View access.'
+    : t === 'room-not_granted' || t === 'room-unavailable' ? 'Online play inside Claude needs you to be signed in, with the game shared to you by invite (a public link is not enough).'
+    : t === 'room-limit_reached' ? 'Too many game rooms open. Close other tabs of this game and try again.'
     : t === 'browser-incompatible' ? 'This browser can\'t make peer-to-peer connections. Try Chrome, Edge or Firefox.'
     : 'Connection problem (' + (t || 'unknown') + ').';
   if (NET.status === 'online' || (NET.role === 'host' && NET.status === 'waiting' && t === 'peer-unavailable')){ console.warn('peer', err); return; }   // the direct links can outlive a signaling hiccup
