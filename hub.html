@@ -72,6 +72,21 @@ footer{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 32px}
 .news summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center;gap:8px}
 .news ul{margin:8px 0 2px;padding-left:20px;color:var(--dim);font-size:14px;line-height:1.55}
 .news li b{color:var(--ink)}
+/* featured cabinet: the one big thing on the page (your last game, or Mech Wars) */
+.feature{max-width:1240px;margin:8px auto 30px;padding:0 max(5vw,16px)}
+.fcab{--c:#ffcf3a;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:var(--panel);border:3px solid var(--c);border-radius:20px;overflow:hidden;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 18px 50px -18px var(--c)}
+.fcab .screen{aspect-ratio:auto;min-height:300px;border-bottom:0;border-right:3px solid var(--line)}
+.fside{padding:26px 28px;display:flex;flex-direction:column;gap:12px}
+.fside .kick{font-size:14px;color:var(--dim);margin:0}
+.fside h2{margin:0;font:400 clamp(18px,2.2vw,24px)/1.35 "Press Start 2P",monospace;color:var(--c)}
+.fside p.blurb{margin:0;color:var(--ink);font-size:16px;max-width:46ch}
+.fside .acts{display:flex;gap:10px;align-items:center;margin-top:auto;flex-wrap:wrap}
+.bigplay{display:inline-flex;align-items:center;gap:10px;background:var(--c);color:#0b0f1e;text-decoration:none;font-weight:700;font-size:18px;border-radius:12px;padding:12px 22px;min-height:52px}
+.bigplay:hover,.bigplay:focus-visible{filter:brightness(1.1);outline:3px solid #fff;outline-offset:2px}
+.fside ul{margin:0;padding-left:18px;color:var(--dim);font-size:14px;line-height:1.6}
+@media (max-width:760px){.fcab{grid-template-columns:1fr}.fcab .screen{min-height:200px;aspect-ratio:16/10;border-right:0;border-bottom:3px solid var(--line)}}
+.where{display:none}
+.where.ext{display:block}
 details.how{margin-top:4px;font-size:14px;color:var(--dim)}
 details.how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px;display:flex;align-items:center}
 details.how ul{margin:6px 0 0;padding-left:18px}
@@ -84,9 +99,7 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   <p class="sub">Every game in one place. Pick a cabinet and press play.</p>
   <div class="continue" id="continue" hidden></div>
 </header>
-<section class="news" aria-label="What's new">
-  <details id="news"><summary>📰 What's new <span class="badge" id="newsBadge"></span></summary><ul id="newsList"></ul></details>
-</section>
+<section class="feature" id="feature" aria-label="Featured game"></section>
 <main>
   <div class="bar">
     <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
@@ -100,12 +113,17 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   <p class="count" id="count" aria-live="polite"></p>
   <div class="grid" id="grid"></div>
 </main>
+<section class="news" aria-label="What's new">
+  <details id="news"><summary>📰 What's new <span class="badge" id="newsBadge"></span></summary><ul id="newsList"></ul></details>
+</section>
 <footer>The Index · made with Claude</footer>
 <script>
 {
   // To add a game: add an entry here. "art" is the scene drawn on its cabinet screen.
   // newest first; date is when it went live
   const NEWS = [
+    {d:'2026-12-01', g:'Mech Wars', t:'Every area now has its own chest, arm and leg armour, and mechs take their area\'s colours'},
+    {d:'2026-12-01', g:'The Index', t:'New look: a big featured cabinet for the game you played last'},
     {d:'2026-11-30', g:'Mech Wars', t:'Mech makeover: no more white mechs, armour seams and shine, glowing seams on Mythic/Cosmic/Secret parts, cleaner area colours, photo mode (O)'},
     {d:'2026-11-30', g:'The Index', t:'Your Mech Wars progress shows on its card, Copy link buttons, and this What\'s new list'},
     {d:'2026-11-30', g:'Mech Wars', t:'Melee hits land harder: impact sparks, a short hit-pause and screen shake'},
@@ -169,18 +187,17 @@ details.how ul{margin:6px 0 0;padding-left:18px}
         <div class="body"><div class="badges"><span class="badge${g.multi ? ' hot' : ''}">${esc(g.players)}</span>${last ? `<span class="badge">Played ${ago(last)}</span>` : ''}</div>
         <h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p>
         ${g.id === 'mech' && mechProgress() ? '<div class="prog">' + mechProgress().map(([v, l]) => `<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('') + '</div>' : ''}
-        <span class="where">${ext(g) ? 'Opens on claude.ai in a new tab' : 'Plays right here'}</span>
+        <span class="where${ext(g) ? ' ext' : ''}">Opens on claude.ai in a new tab</span>
         <div class="cardfoot"><span class="play">Play ▶</span><button class="copy" data-copy="${g.id}" aria-label="Copy the link to ${esc(g.name)}">🔗 Copy link</button></div></div></a>
         <button class="fav" data-fav="${g.id}" aria-pressed="${favs.has(g.id)}" aria-label="${favs.has(g.id) ? 'Remove from' : 'Add to'} favorites: ${esc(g.name)}">${favs.has(g.id) ? '★' : '☆'}</button></div>`;
     }).join('') : `<p class="empty">${filter === 'fav' && !favs.size ? 'No favorites yet. Tap ☆ on a game to add it.' : 'No games match that.'}</p>`;
-    // a short "how to play" under games that have one
-    for (const g of list) if (g.how){ const body = grid.querySelector(`[data-id="${g.id}"] .body`), d = document.createElement('details');
-      d.className = 'how'; d.innerHTML = '<summary>How to play</summary><ul>' + g.how.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>';
-      d.addEventListener('click', e => e.stopPropagation()); body.insertBefore(d, body.querySelector('.cardfoot')); }
-    // continue where you left off
-    const lastG = GAMES.filter(g => plays[g.id]).sort((a, b) => plays[b.id] - plays[a.id])[0], c = $('continue');
-    c.hidden = !lastG;
-    if (lastG){ c.innerHTML = `<a href="${esc(lastG.url)}"${ext(lastG) ? ' target="_blank" rel="noopener"' : ''} data-id="${lastG.id}">▶ Continue: ${esc(lastG.name)}</a>`; }
+    // the featured cabinet: the game you played last, or Mech Wars the first time
+    const lastG = GAMES.filter(g => plays[g.id]).sort((a, b) => plays[b.id] - plays[a.id])[0], F = lastG || GAMES[0];
+    $('feature').innerHTML = `<div class="fcab" style="--c:${F.col}"><div class="screen">${ART[F.art](F.col)}</div><div class="fside">
+      <p class="kick">${lastG ? 'Pick up where you left off' : 'Start here'}</p><h2>${esc(F.name)}</h2><p class="blurb">${esc(F.blurb)}</p>
+      ${F.id === 'mech' && mechProgress() ? '<div class="prog">' + mechProgress().map(([v, l]) => `<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('') + '</div>' : ''}
+      ${F.how ? '<ul>' + F.how.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : ''}
+      <div class="acts"><a class="bigplay" href="${esc(F.url)}" data-id="${F.id}"${ext(F) ? ' target="_blank" rel="noopener"' : ''}>${lastG ? 'Continue' : 'Play'} ▶</a>${ext(F) ? '<span class="tag">Opens on claude.ai</span>' : ''}</div></div></div>`;
   }
   // details inside a link: open the details instead of following the link
   grid.addEventListener('click', e => {
@@ -193,6 +210,7 @@ details.how ul{margin:6px 0 0;padding-left:18px}
     if (f){ e.preventDefault(); const id = f.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); store.set('favs', [...favs]); render(); return; }
     const a = e.target.closest('a[data-id]'); if (a){ played(GAMES.find(g => g.id === a.dataset.id)); setTimeout(render, 300); }
   });
+  $('feature').addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (a) played(GAMES.find(g => g.id === a.dataset.id)); });
   $('continue').addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (a) played(GAMES.find(g => g.id === a.dataset.id)); });
   document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
     filter = b.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }));
