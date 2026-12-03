@@ -4925,7 +4925,7 @@ function drawHUD(){
     ctx.globalAlpha = 0.7; text('PHOTO MODE  ·  O TO EXIT  ·  WHEEL TO ZOOM', 320, 346, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
   const k = S.bigText ? 1.25 : 1; W = 640/k; H = 360/k; HUDK = k;
   if (VIGK !== k){ VIGNETTE = null; VIGK = k; }
-  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); } } finally { W = 640; H = 360; }
+  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); } drawNotes(); } finally { W = 640; H = 360; }
 }
 function drawHUDInner(){
   const hk = hud.width/640*HUDK; ctx.setTransform(hk,0,0,hk,0,0); ctx.imageSmoothingEnabled = true;
@@ -4965,7 +4965,7 @@ function drawHUDInner(){
   text(ai ? 'BOSS ARENA: '+BOSS_NAMES[ai-1].toUpperCase() : zi ? 'ZONE '+zi+' '+ZONES[zi-1].n.toUpperCase() : 'BASE', 10, 33, ai ? '#ff5d4a' : zi ? ZONES[zi-1].acc : '#5fe0ff');
   text('LV '+(S.lvl||1)+(S.rb ? '  REBIRTH '+S.rb : '')+'  SPEED LV '+(S.speedLvl||0)+' = X'+(trailMul()*trainMul()).toFixed(2)+(droneCount() ? '  DRONES '+droneCount() : ''), 10, 44, '#9aa6bd');
   px(10,65,142,3,'#0b1a22'); px(10,65,142*Math.min(1,(S.xp||0)/xpNeed(S.lvl||1)),3,'#ffd23f');
-  const ms = !S.mechBuilt ? 'NO MECH YET: GO TO WORKSHOP' : P.inMech ? 'IN MECH  (R TO HOP OUT)' : MECH.state === 'repair' ? 'MECH REPAIRING '+Math.ceil(MECH.repairT)+'S' : 'MECH PARKED '+Math.ceil(MECH.hp)+'/'+ST.maxhp;
+  const ms = !S.mechBuilt ? 'NO MECH YET: SEE NEXT STEP' : P.inMech ? 'IN MECH  (R TO HOP OUT)' : MECH.state === 'repair' ? 'MECH REPAIRING '+Math.ceil(MECH.repairT)+'S' : 'MECH PARKED '+Math.ceil(MECH.hp)+'/'+ST.maxhp;
   text(ms, 10, 55, P.inMech ? '#5fe0ff' : !S.mechBuilt ? '#ffcf3a' : '#c9d2e3');
   px(W/2-80,6,160,16,'rgba(8,12,24,.58)');
   if (isNight){ px(W/2-72,10,7,7,'#cfd6ff'); px(W/2-69,9,6,6,'#0b0e15'); } else px(W/2-73,10,7,7,'#ffcf3a');
@@ -4990,19 +4990,6 @@ function drawHUDInner(){
   if (P.inMech && ST.K.Legs === 'Jet Wings'){ px(100,H-30,90,8,'rgba(8,12,24,.58)'); px(102,H-28,86*(P.fuel??1),4, P.fly ? '#ffb347' : '#9be7ff'); text('FUEL', 100, H-40, '#9be7ff', 8); }
   if (P.inMech && ST.shield > 0){ px(10,19,142,3,'#0b1a22'); px(10,19,142*P.shield/ST.shield,3,'#5fe0ff'); }
   if (P.odT > 0 && P.inMech) text('OVERDRIVE '+Math.ceil(P.odT), W/2, 56, '#ff9a2e', 8, 'center');
-  let ny = 74;
-  ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
-  const maxW = Math.min(380, W - 200);   // long messages wrap instead of running under the minimap
-  for (const n of notes.slice(-3)){
-    ctx.globalAlpha = Math.min(1, n.t);
-    if (!n.lines || n.lw !== maxW){ n.lw = maxW; n.lines = []; let line = '';
-      for (const word of n.text.split(' ')){ const t = line ? line + ' ' + word : word; if (line && ctx.measureText(t).width > maxW - 8){ n.lines.push(line); line = word; } else line = t; }
-      if (line) n.lines.push(line); n.lines = n.lines.slice(0, 3); }
-    const w = Math.min(maxW, Math.max(...n.lines.map(l => ctx.measureText(l).width)) + 8);
-    px(6, ny, w, 12*n.lines.length, 'rgba(8,12,24,.5)');
-    n.lines.forEach((l, i) => text(l, 10, ny + 2 + i*12, n.col));
-    ctx.globalAlpha = 1; ny += 12*n.lines.length + 2;
-  }
   let prompt = null;
   if (P.nearCrate && !P.nearCrate.busy && P.nearCrate.guardsSpawned && !guardsAlive(P.nearCrate) && !wave) prompt = isTouch ? 'HOLD OPEN' : 'HOLD E TO OPEN';
   if (!P.inMech && S.mechBuilt && MECH.state === 'parked' && Math.hypot(MECH.x-P.x,MECH.y-P.y) < 46) prompt = isTouch ? 'TAP MECH TO GET IN' : 'PRESS R TO GET IN YOUR MECH';
@@ -5570,6 +5557,21 @@ function tutNext(){
   note('Guide step done! +' + st.pay + ' scrap' + (S.tut >= TUT.length ? '. You know the basics, pilot. Good luck out there!' : ''), '#ffcf3a'); save();
 }
 function tutTick(){ const st = TUT[S.tut ?? 0]; if (st && st.done && st.done()) tutNext(); }
+function drawNotes(){   // messages are drawn last so arrows and labels never print over them
+  let ny = 74;
+  ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
+  const maxW = Math.min(296, W - 200);   // long messages wrap; narrow enough to stay clear of the guide arrow ahead and the minimap
+  for (const n of notes.slice(-3)){
+    ctx.globalAlpha = Math.min(1, n.t);
+    if (!n.lines || n.lw !== maxW){ n.lw = maxW; n.lines = []; let line = '';
+      for (const word of n.text.split(' ')){ const t = line ? line + ' ' + word : word; if (line && ctx.measureText(t).width > maxW - 8){ n.lines.push(line); line = word; } else line = t; }
+      if (line) n.lines.push(line); n.lines = n.lines.slice(0, 3); }
+    const w = Math.min(maxW, Math.max(...n.lines.map(l => ctx.measureText(l).width)) + 8);
+    px(6, ny, w, 12*n.lines.length, 'rgba(8,12,24,.8)');
+    n.lines.forEach((l, i) => text(l, 10, ny + 2 + i*12, n.col));
+    ctx.globalAlpha = 1; ny += 12*n.lines.length + 2;
+  }
+}
 function tutHUD(){
   const st = TUT[S.tut ?? 0]; if (!st || P.dead) return;
   const msg = 'NEXT (' + ((S.tut ?? 0)+1) + '/' + TUT.length + '): ' + st.t + (st.need ? '  ' + (S.tutK||0) + '/' + st.need : '');
@@ -5827,7 +5829,7 @@ let glOk = false;
 try { glOk = initGL(); } catch(err){ console.error(err); glOk = false; }
 applyGfx(); applyStyle();
 for (let i=1;i<=NZ;i++) for (let k=0;k<3;k++) spawnCrate(i,false);
-note(S.mechBuilt ? 'Welcome back, pilot! Your mech is parked at the bench. Press R next to it.' : 'Welcome, pilot! Follow the cyan arrow to the Mech Workshop and press B to build your mech.', '#5fe0ff');
+note(S.mechBuilt ? 'Welcome back, pilot! Your mech is parked at the bench. Press R next to it.' : 'Welcome, pilot! Follow the yellow arrow and the NEXT step at the bottom of the screen to build your first mech.', '#5fe0ff');
 if (hadSave && S.savedAt){
   const away = Math.min(7200, (Date.now()-S.savedAt)/1000), earned = Math.floor(away*padRate()*0.5);
   if (earned > 0){ S.scrap += earned; note('Your display pads earned '+earned+' scrap while you were away!', '#ffcf3a'); }
