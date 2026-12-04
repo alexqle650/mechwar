@@ -536,6 +536,8 @@ const TIERS = [null,
   {n:'Common', r:'Common', c:'#b8c0cc'}, {n:'Uncommon', r:'Uncommon', c:'#5fd35f'}, {n:'Rare', r:'Rare', c:'#3f9dff'},
   {n:'Epic', r:'Epic', c:'#b25cff'}, {n:'Legendary', r:'Legendary', c:'#ffb300'}, {n:'Mythic', r:'Mythic', c:'#ff4646'},
   {n:'Cosmic', r:'Cosmic', c:'#ff5cf0'}, {n:'Secret', r:'Secret', c:'#fff4c2'}];
+// each area makes parts much stronger (x1.55 per area), so a Common from Cosmic Station beats a Legendary from the Scrapyard
+const areaMul = a => Math.pow(1.55, a-1), OLD_AREA_MUL = a => 1 + 0.35*(a-1);
 const PP = [null,[5,10],[12,20],[24,36],[45,65],[80,115],[140,190],[230,300],[520,680]];   // Secret is about 2.3x Cosmic: the rarest drop should feel it
 // part sizes: bigger parts are stronger and make your mech bigger
 const SIZES = [null, {n:'Normal', m:1, s:1, w:72}, {n:'Big', m:1.25, s:1.12, w:20}, {n:'Gigantic', m:1.6, s:1.26, w:7}, {n:'Colossal', m:2.2, s:1.45, w:1.5}];
@@ -620,7 +622,8 @@ function perkText(p){
 }
 const WCD = {'Blaster':1, 'Rail Cannon':2.2, 'Scatter Gun':1.6, 'Rocket Pod':2, 'Tesla Coil':1.4, 'Minigun':0.38, 'Laser':0.9, 'Mortar':2.6, 'Sniper':3,
   'Blade':1.6, 'Hammer':3.2, 'Spear':2, 'Claws':0.9, 'Drill':0.9, 'Whip':1.8, 'Flamethrower':0.22, 'Boomerang':1.5, 'Grenade Launcher':1.7, 'Pilot':1};
-const EN = [null,{hp:50,d:4},{hp:150,d:8},{hp:380,d:16},{hp:850,d:30},{hp:1900,d:55},{hp:4000,d:95},{hp:8000,d:160},{hp:15000,d:260}];
+// bots: tougher and hit harder (Dec 2026), and they keep up with the stronger parts of each area
+const EN = [null,{hp:165,d:15},{hp:280,d:24},{hp:780,d:60},{hp:2000,d:105},{hp:6000,d:270},{hp:17000,d:600},{hp:46000,d:1300},{hp:120000,d:2800}];
 // zones: each has its own look; softer, friendlier colours than before. Farther zones roll rarer crates.
 const ZONES = [
   {n:'Scrapyard',      f1:'#c7b48e', f2:'#bea983', acc:'#ffb347', wall:'#a8946c', deco:['pile','pile','car','tree','rock']},
@@ -674,7 +677,7 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':'
 /* ================= save ================= */
 const KEY = 'mechwars-v2';
 function newSave(){
-  const s = {scrap:50, core:0, parts:[], eq:{}, kills:0, nextId:1, mechBuilt:false, maxArea:1, speedLvl:0, speedXp:0,
+  const s = {scrap:50, core:0, parts:[], eq:{}, kills:0, nextId:1, mechBuilt:false, maxArea:1, speedLvl:0, speedXp:0, zBeat:0, areaV:1, secretV:1,
     up:{cspd:0, cluck:0, csize:0, php:0, pdmg:0, drones:0}};
   const start = {Head:'Junk Optic Helm', Torso:'Junk Chassis', Arms:'Junk Servo Arms', Legs:'Junk Strider Legs', Weapon:'Junk Blaster', Core:'Junk Reactor'};
   for (const sl of SLOTS) s.parts.push({id:s.nextId++, slot:sl, tier:1, area:1, size:1, power:4, name:start[sl]});
@@ -736,10 +739,11 @@ function newPart(tier, slot, area, size){
   slot = slot || SLOTS[ri(0,5)]; area = Math.max(1, Math.min(NZ, area || 1)); tier = Math.max(1, Math.min(NR, tier));
   size = size || rollSize(SIZES.slice(1).map(s => s.w));
   const pool = ITEMS.filter(it => it.area === area && it.slot === slot), it = pool[ri(0, pool.length-1)];
-  const power = Math.round(ri(PP[tier][0], PP[tier][1]) * (1 + 0.35*(area-1)) * SIZES[size].m);
+  const power = Math.round(ri(PP[tier][0], PP[tier][1]) * areaMul(area) * SIZES[size].m);
   return {id:S.nextId++, slot, tier, area, size, power, name:it.name};
 }
-function unlocked(i){ return true; }
+// an area opens once you beat the boss of the area before it (S.zBeat = highest boss beaten)
+function unlocked(i){ return i <= 1 || (S.zBeat||0) >= i-1; }
 const trainMul = () => 1 + 0.03*(S.speedLvl||0);
 // training needed for the next speed level: grows gently so higher levels stay reachable
 const speedNeed = () => Math.round(8*Math.pow(1.08, S.speedLvl||0));
@@ -840,6 +844,7 @@ function buildWorld(){
   // ---------- zones ----------
   for (let i=1;i<=NZ;i++){
     const zn = ZONES[i-1], bot = zBottom(i), top = zTop(i), wc = zn.wall;
+    if (i > 1) addObs({x:-LANE, y:bot, w:LANE*2, h:24, type:'gate', zone:i});   // boss gate: opens once the boss before it is beaten
     addObs({x:-LANE-12,y:bot,w:12,h:B,type:'rail',col:zn.acc}); addObs({x:LANE,y:bot,w:12,h:B,type:'rail',col:zn.acc});
     wall(-Z/2-24,top,24,Z,wc); wall(Z/2,top,24,Z,wc);
     wall(-Z/2-24,bot,Z/2+24-LANE,24,wc); wall(LANE,bot,Z/2+24-LANE,24,wc);
@@ -896,7 +901,7 @@ function circleHits(x,y,r, ignoreGateFor){
   return false;
 }
 // while flying you pass over everything except the big boundary walls
-function collideWalls(e){ for (const o of obsNear(e.x-e.r,e.y-e.r,e.x+e.r,e.y+e.r)){ if (o.type !== 'wall') continue; const cx = clamp(e.x,o.x,o.x+o.w), cy = clamp(e.y,o.y,o.y+o.h), dx = e.x-cx, dy = e.y-cy, d2 = dx*dx+dy*dy; if (d2 < e.r*e.r && d2 > 0.0001){ const d = Math.sqrt(d2), p = (e.r-d)/d; e.x += dx*p; e.y += dy*p; } } }
+function collideWalls(e){ for (const o of obsNear(e.x-e.r,e.y-e.r,e.x+e.r,e.y+e.r)){ if (o.type !== 'wall' && !(o.type === 'gate' && !unlocked(o.zone))) continue; const cx = clamp(e.x,o.x,o.x+o.w), cy = clamp(e.y,o.y,o.y+o.h), dx = e.x-cx, dy = e.y-cy, d2 = dx*dx+dy*dy; if (d2 < e.r*e.r && d2 > 0.0001){ const d = Math.sqrt(d2), p = (e.r-d)/d; e.x += dx*p; e.y += dy*p; } } }
 function collide(e, isPlayer){
   for (const o of obsNear(e.x-e.r,e.y-e.r,e.x+e.r,e.y+e.r)){
     if (o.type==='gate' && isPlayer && unlocked(o.zone)) continue;
@@ -1164,6 +1169,7 @@ function warpTo(z){
   if (arenaAt(P.x, P.y)){ note('Finish the boss fight first (or walk out of the arena).', '#ff8c7a'); return; }
   if (enemies.some(e => !e.dead && e.aggro > 0 && dist(e, P) < 500)){ note('Too dangerous to warp: bots are chasing you!', '#ff8c7a'); sfx('error'); return; }
   if (z === 0){ BIGMAP = false; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); note('Warped home.', '#7ee08a'); return; }
+  if (!unlocked(z)){ note(ZONES[z-1].n + ' is locked. Beat ' + BOSS_NAMES[z-2] + ' first.', '#ff8c7a'); sfx('error'); return; }
   if (!(S.visited||{})[z]){ note('Walk to ' + ZONES[z-1].n + ' once first, then you can warp there.', '#ff8c7a'); sfx('error'); return; }
   BIGMAP = false; teleport(0, zBottom(z) - 140, -Math.PI/2); note('Warped to ' + ZONES[z-1].n + '.', ZONES[z-1].acc);
 }
@@ -1205,7 +1211,7 @@ function updatePortals(){
 }
 function spawnBoss(i){
   const a = ARENA(i), B = bosses[i];
-  const e = makeEnemy('boss', i, a.x, a.y - 150, {home:{x:a.x, y:a.y}, hpm:40, zone:i});
+  const e = makeEnemy('boss', i, a.x, a.y - 150, {home:{x:a.x, y:a.y}, hpm:55, dm:1.25, zone:i});
   e.spd = 60; e.name = BOSS_NAMES[i-1]; e.zone = i; e.slamT = 5; e.sumT = 10; e.warn = 0; e.idle = 0;
   B.alive = true; B.e = e; B.away = 0;
   note('BOSS: '+e.name+' has entered the arena! It '+BOSS_ATK_TXT[i]+'. Watch for red circles.', '#ff5d4a'); sfx('roar'); shake = 4;
@@ -1215,6 +1221,7 @@ function bossDown(e){
   if (R() < 0.4) setTimeout(() => hatch(Math.min(NR, Math.max(1, (e.zone||1) - 1 + ri(0, 2))), 'The boss dropped a pet capsule. Hatched'), 1500);
   addXp(250*(e.zone||1)); hitStop = 0.3; flash('#ffffff', 0.6);
   const B = bosses[e.zone]; B.alive = false; B.at = clock + 300; B.e = null;
+  if (e.zone > (S.zBeat||0)){ S.zBeat = e.zone; if (e.zone < NZ) setTimeout(() => { note('GATE OPEN: ' + ZONES[e.zone].n + ' is unlocked! Head north over the next bridge.', '#7ee08a'); sfx('chime'); }, 2500); else setTimeout(() => note('You beat every area boss! The whole map is yours, pilot.', '#ffd23f'), 2500); save(); }
   sfx('bigboom'); sfx('fanfare'); shake = 6;
   for (let k=0;k<8;k++) burst(e.x+rr(-80,80), e.y+rr(-80,80), k%2 ? '#ffb347' : ZONES[e.zone-1].acc, 34, 320);
   ring(e.x, e.y, '#ffffff', 320);
@@ -1235,7 +1242,7 @@ function updateMinis(){
   if (clock < m.at) return;
   // spawn somewhere in the zone, away from you
   let x, y, tries = 0; do { const zz = zoneRect(zi); x = zz.x + rr(200, zz.w-200); y = zz.y + rr(200, zz.h-200); tries++; } while (Math.hypot(x-P.x, y-P.y) < 500 && tries < 20);
-  const e = makeEnemy('guard', zi, x, y, {size:4, hpm:3, dm:1.3, zone:zi, mini:true, quiet:true});
+  const e = makeEnemy('guard', zi, x, y, {size:4, hpm:4, dm:1.4, zone:zi, mini:true, quiet:true});
   e.mini = true; e.name = MINI_NAMES[zi]; e.spd *= 0.9; m.e = e; m.at = clock + 180;
   note('MINI-BOSS: '+e.name+' is roaming '+ZONES[zi-1].n+'! Follow the orange marker on your minimap.', '#ff9a2e'); sfx('roar');
 }
@@ -1946,10 +1953,17 @@ ensureSave(); ensureMissions();
   setTimeout(() => note('DAILY REWARD! Day '+S.streak+' login streak: +'+cash+' scrap'+(i >= 0 ? ' and a free '+TIERS[tier].r+' crate in your yard' : '')+'. Come back tomorrow for more!', '#ffd23f'), 2500);
   if (S.streak % 5 === 0) setTimeout(() => hatch(Math.min(NR, 2 + Math.floor(S.streak/5)), 'Day '+S.streak+' streak gift! Hatched'), 5000);   // every 5th day in a row: a free pet
 })();
+// Dec 2026 rebalance, once per save: parts from far areas get the new area strength, and areas you already reached stay open
+if (!S.areaV){ S.areaV = 1;
+  for (const q of S.parts || []) if ((q.area||1) > 1) q.power = Math.round(q.power * areaMul(q.area) / OLD_AREA_MUL(q.area));
+  let far = S.maxArea || 1; for (const z in (S.visited||{})) far = Math.max(far, +z);
+  if (S.zBeat === undefined) S.zBeat = far - 1;
+  ST = stats(); }
+if (S.zBeat === undefined) S.zBeat = 0;
 // Secret parts got stronger (now about 2.3x Cosmic): bring parts found before that up to the new range, once
 if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8) q.power = Math.round(q.power*1.42); ST = stats(); }
 // what's new: shown once after an update
-const NEWS_VER = 5, NEWS = 'NEW: mechs got a makeover (no more white, armour seams, glowing seams on rare parts), photo mode (O), Home button (H), stronger Secret parts, rebalanced melee weapons, daily challenge, swap missions (hold Tab + 1-3), scrap cache events, base decorations (U), scrap weaker parts in the Workshop, Y to ping a spot, squad bonus online, FPS counter in Settings.';
+const NEWS_VER = 6, NEWS = 'NEW: bots and bosses are much tougher and hit harder. Each area\'s boss now guards the gate to the next area: beat it to go on (areas you already reached stay open). Parts from farther areas are far stronger, so a Common from Cosmic Station beats a Scrapyard Legendary, and your far-area parts were boosted to match.';
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) setTimeout(() => note(NEWS, '#5fe0ff'), 4500); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
@@ -1985,7 +1999,7 @@ function updateBase(dt){
     beltT = 3.2*Math.pow(0.88, S.up.cspd);
     const l = S.up.csize, t = beltTier(), area = ri(1, S.maxArea||1), p = newPart(t, null, area, rollSize([72-6*l, 20+3*l, 7+2*l, 1.5+l]));
     const rare = t >= 5 || p.size >= 3;
-    belt.push({x:BELT_X0, p, price: Math.round(18*Math.pow(t,2.2)*(1+0.35*(area-1))*SIZES[p.size].m + p.power*2), rare, spin: R()*6});
+    belt.push({x:BELT_X0, p, price: Math.round(18*Math.pow(t,2.2)*areaMul(area)*SIZES[p.size].m + p.power*2), rare, spin: R()*6});
     dispFlash = 0.5;
     if (rare) note('RARE DROP! '+(p.size>1 ? SIZES[p.size].n.toUpperCase()+' ' : '')+TIERS[t].r.toUpperCase()+' '+p.name.toUpperCase()+' is on the conveyor!', TIERS[t].c);
   }
@@ -4766,7 +4780,7 @@ function labels(){
     text(s.text, p.x, p.y, s.col, s.size >= 16 ? 16 : 8, 'center');
     if (s.sub2) text(s.sub2, p.x, p.y+18, '#c9d2e3', 8, 'center');
     if (s.sub) text(s.sub, p.x, p.y+(s.size>=16?18:10), s.zone && unlocked(s.zone) ? '#7ee08a' : '#ffcf3a', 8, 'center'); }
-  for (const o of obs) if (o.type==='gate' && !unlocked(o.zone) && near(o.x+60,o.y,500)){ const p = proj(o.x+o.w/2, 58, o.y); if (p) text('LOCKED: NEEDS '+ZONES[o.zone-1].req+' POWER', p.x, p.y, '#ff8c7a', 8, 'center'); }
+  for (const o of obs) if (o.type==='gate' && !unlocked(o.zone) && near(o.x+60,o.y,500)){ const p = proj(o.x+o.w/2, 4, o.y+o.h+70); if (p){ const t = 'LOCKED: BEAT '+BOSS_NAMES[o.zone-2].toUpperCase()+' FIRST'; px(p.x - t.length*2.7 - 6, p.y - 3, t.length*5.4 + 12, 14, 'rgba(8,12,24,.82)'); text(t, p.x, p.y, '#ff8c7a', 8, 'center'); } }
   for (const c of crates){
     if (!near(c.x,c.y,320)) continue;
     const p = proj(c.x, c.r*2.3+22, c.y); if (!p) continue;
@@ -5546,7 +5560,8 @@ const TUT = [
   {t:'Climb into your mech: walk up to it and press R', done:() => P.inMech, at:() => MECH.state === 'parked' ? MECH : null, pay:40},
   {t:'Head north over the bridge and open a crate (hold E)', ev:'crate', at:() => P.y > -150 ? {x:0, y:-300} : null, pay:120},
   {t:"Send a crate to your yard (H), then open it when it's ready", ev:'yard', at:() => !zoneAt(P.x,P.y) && P.y > -150 ? YARD[0] : null, pay:120},
-  {t:'Defeat 5 bots', ev:'kill', need:5, pay:150}];
+  {t:'Defeat 5 bots', ev:'kill', need:5, pay:150},
+  {t:'Beat the Scrap King: step into the boss portal in the middle of the Scrapyard. Beating it opens the next area', done:() => (S.zBeat||0) >= 1, at:() => arenaAt(P.x,P.y) ? null : arenaC(1), pay:300}];
 function tutEvent(t){
   const st = TUT[S.tut ?? 0]; if (!st || st.ev !== t) return;
   S.tutK = (S.tutK||0) + 1; if (S.tutK >= (st.need||1)) tutNext();
