@@ -2084,7 +2084,7 @@ function atkTick(e,dt,pcx,pcy){
   e.at-=dt;
   if(e.at<=0){
     var na=e.atkL[e.am%e.atkL.length];
-    if(dist<=(e.boss?380:na.range)){e.act={a:na,t:0,fired:false};beep(260,.08,'triangle',.03,120);}else if(!e.boss&&e.atkL.length>1){e.am++;e.at=.25;}
+    if(dist<=(e.boss?380:na.range)){e.act={a:na,t:0,fired:false};if(typeof pkEnemyVoice==='function')pkEnemyVoice(e,'atk');else beep(260,.08,'triangle',.03,120);}else if(!e.boss&&e.atkL.length>1){e.am++;e.at=.25;}
   }
   return false;
 }
@@ -3429,7 +3429,7 @@ function upgRow(w,own){
   return tg+'<div class="eb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:16px;letter-spacing:2px" title="Upgrade level">'+st+'</span><span class="meta">'+(l>=7?'Max upgrade'+nm:eff+nm)+'</span>'+(l>=7?'':'<button class="btn" data-wup="'+w.id+'" type="button"'+(S.gold>=c?'':' disabled')+'>Upgrade '+c+' G</button>')+(l>=1&&!mech?'<button class="btn" data-shine="'+w.id+'" type="button" title="Turn the upgrade shine on or off for this weapon">Shine: '+(shineOff(w)?'OFF':'ON')+'</button>':'')+'</div>';
 }
 /* ================= STATE ================= */
-var S={owned:new Set([0]),equipped:0,gold:0,level:1,xp:0,cleared:[],ench:{},aOwn:new Set([0]),aEq:0,pOwn:new Set([0]),pEq:-1,slots:[0,-1,-1,-1,-1,-1,-1,-1],slot:0,mm:0,vq:null,mechOwn:false,mechC:null,mechUse:false,skin:null,petSkin:null,st:{kills:0,bosses:0,gold:0,obby:0},qd:[],inv:{hp:0,hp2:0,rage:0,swift:0,iron:0,phoenix:0,fortune:0},runes:{},up:{heart:0,might:0,boots:0,mag:0,ammo:0,belt:0},wup:{},mechT:{},house:{lv:0,wall:0,roof:0,it:{}},duel:{c:0},vf:{lv:0,p:0,ct:0}};
+var S={owned:new Set([0]),equipped:0,gold:0,level:1,xp:0,cleared:[],ench:{},aOwn:new Set([0]),aEq:0,pOwn:new Set([0]),pEq:-1,slots:[0,-1,-1,-1,-1,-1,-1,-1],slot:0,mm:0,vq:null,mechOwn:false,mechC:null,mechUse:false,skin:null,petSkin:null,st:{kills:0,bosses:0,gold:0,obby:0},qd:[],inv:{hp:50,hp2:0,rage:0,swift:0,iron:0,phoenix:0,fortune:0},runes:{},up:{heart:0,might:0,boots:0,mag:0,ammo:0,belt:0},wup:{},mechT:{},house:{lv:0,wall:0,roof:0,it:{}},duel:{c:0},vf:{lv:0,p:0,ct:0}};
 for(var ci=0;ci<NAREAS;ci++)S.cleared.push(false);
 function maxHp(){return 60+10*(S.level-1)+10*S.up.heart+(houseOn('bed')?10:0)+(vfOn(4)?10:0)+(vfOn(9)?10:0);}
 function dmgMult(){return 1+.03*(S.level-1)+.8*(.03*S.up.might+(houseOn('rack')?.03:0)+(vfOn(3)?.04:0)+(vfOn(7)?.05:0)+(vfOn(10)?.05:0));}
@@ -11399,7 +11399,7 @@ function hkInvOpen(){var paused=hkPause(),d=hkPanel('hkInv');d._p=paused;if(!d.c
         html+='<div class="hksec" style="color:'+HKT[hw].col+'">'+HKT[hw].n+' <span class="meta">'+ids.length+'/'+HKW[hw].reduce(function(a,r){return a+r.length;},0)+'</span></div><div class="hkgrid">';
         ids.forEach(function(id){var w=WEAPONS[id];html+=slot('w'+id,hkIconURL('w'+id,function(){return iconSprite(w);}),null,sel==='w'+id,' style="border-color:'+TIER_COL[w.tier]+'"');});html+='</div>';}try{var gbw=WEAPONS.filter(function(w){return w.pkAdm&&S.owned.has(w.id);});if(gbw.length){cnt+=gbw.length;html+='<div class="hksec" style="color:#ff9aff">Admin</div><div class="hkgrid">';gbw.forEach(function(w){html+=slot('w'+w.id,hkIconURL('w'+w.id,function(){return iconSprite(w);}),null,sel==='w'+w.id,' style="border-color:#ff5aff"');});html+='</div>';}}catch(er){}
       if(!cnt)html+='<p class="meta">No realm weapons yet.</p>';
-      if(sel&&sel[0]==='w'){var w=WEAPONS[+sel.slice(1)];detail=det(hkIconURL('w'+w.id,function(){return iconSprite(w);}),w.name,TIER_COL[w.tier],[(TIER_NAME[w.tier]||''),'Damage '+Math.round(w.dmg||0)+(w.kind?' · '+w.kind:'')],'<button class="btn" type="button" data-iv="hb'+w.id+'" style="margin-top:4px">Put on hotbar</button>');}}
+      if(sel&&sel[0]==='w'){var w=WEAPONS[+sel.slice(1)];detail=det(hkIconURL('w'+w.id,function(){return iconSprite(w);}),w.name,TIER_COL[w.tier],[(TIER_NAME[w.tier]||''),'Damage '+Math.round(w.dmg||0)+(w.kind?' · '+(w.clsName||w.kind):''),(typeof pkRoleTxt==='function'?'<span style="color:#ffe36a">'+pkRoleTxt(w)+'</span>':''),(typeof pkClsLine==='function'?pkClsLine(w):'')],'<button class="btn" type="button" data-iv="hb'+w.id+'" style="margin-top:4px">Put on hotbar</button>');}}
     else if(tab==='arm'){var ae=P.ae==null?0:P.ae;html+='<div class="hkgrid">';
       HKARM.forEach(function(a){if(!hkAOwned(a.id))return;html+='<button type="button" class="hkslot'+(sel==='a'+a.id?' sel':'')+'" data-iv="a'+a.id+'" style="width:auto;padding:0 6px;color:'+HKT[a.hi].col+'">'+(a.id===ae?'★ ':'')+a.name+'</button>';});html+='</div>';
       if(sel&&sel[0]==='a'){var a=HKARM[+sel.slice(1)];detail=det(hkIconURL('q',hkQIcon),a.name,HKT[a.hi].col,['+'+a.hp+' health · '+Math.round(a.def*100)+'% defense',a.effD],a.id===ae?'<div class="meta" style="margin-top:4px">Worn</div>':'<button class="btn" type="button" data-iv="eq'+a.id+'" style="margin-top:4px">Wear</button>');}}
@@ -13695,7 +13695,7 @@ var HKM=(function(){var M={on:false,timer:null,song:null,step:0,nextT:0,key:'',o
     var n=x.createBufferSource(),gn=x.createGain(),f=x.createBiquadFilter();n.buffer=M.noise;f.type=k===2?'bandpass':'highpass';f.frequency.value=k===2?1800:k===4?5000:7000;var d=k===2?.14:k===4?.5:.04;gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f);f.connect(gn);gn.connect(M.out);n.start(t,Math.random()*.5);n.stop(t+d+.02);}
   function deg(S,d){var sc=S.scale,n=sc.length,o=Math.floor(d/n),r=((d%n)+n)%n;return S.root+sc[r]+12*o;}
   function code(ch){if(ch>='0'&&ch<='9')return +ch;if(ch>='a'&&ch<='e')return 10+ch.charCodeAt(0)-97;if(ch==='z')return -1;if(ch==='y')return -2;return null;}
-  function compile(def,mood){var S={def:def,mood:mood,st:def.st,bpm:def.bpm,root:def.root,scale:HKSC[def.sc]||HKSC.maj,sw:def.sw||0,bars:[]};
+  function compile(def,mood){var S={def:def,mood:mood,st:def.st,bpm:def.bpm,root:def.root,scale:HKSC[def.sc]||HKSC.maj,sw:def.sw||0,bars:[]};if(S.st==='drop')S.st='pt';else if(S.st==='float'){S.st='ut';if(mood!=='boss')S.calm=1;}else if(S.st!=='ut'&&S.st!=='pt'&&S.st!=='dark'){S.st=def.bpm>=125?'pt':'ut';if(/Elevator/.test(def.n||'')&&mood!=='boss')S.calm=1;}if(mood==='boss'&&S.st==='ut')S.st='pt';
     if(mood==='boss'){S.bpm=Math.round(def.bpm*(def.st==='dark'?1.55:1.22));S.boss=1;if(def.st==='ut')S.st='pt';}
     if(mood==='village'){S.bpm=Math.round(def.bpm*.82);S.calm=1;}
     if(mood==='cave'){S.st='dark';S.bpm=Math.round(def.bpm*.8);}
@@ -13771,7 +13771,7 @@ function hkRollOk(){try{if(hkSk('roll'))return true;var P=hkProg();if(P.a&&P.a[0
   var cx=Math.round(P.x+P.w/2-G.cam),cy=Math.round(P.y+P.h/2+3);ctx.save();ctx.translate(cx,cy);ctx.rotate(P.rollSpin||0);ctx.scale(.85,.85);ctx.translate(-cx,-cy);try{_dp.apply(this,arguments);}finally{ctx.restore();}};})();
 
 /* ---- parry: L / C. Block right before a hit to take no damage, reflect shots and stagger the attacker ---- */
-function hkParryPress(){var P=G.P;if(!P||G.state!=='play'||G.village)return;if(P.parryCd>0||P.rollT>0)return;P.parryT=.2;P.parryCd=.55;P.parryShow=.2;beep(880,.04,'square',.02,200);}
+function hkParryPress(){var P=G.P;if(!P||G.state!=='play'||G.village)return;if(typeof hkParryOk==='function'&&!hkParryOk())return;if(P.parryCd>0||P.rollT>0)return;P.parryT=.2;P.parryCd=.55;P.parryShow=.2;beep(880,.04,'square',.02,200);}
 (function(){var _hp=hurtPlayer;hurtPlayer=function(dmg,dir){var P=G.P;
   if(P&&P.parryT>0&&P.inv<=0&&G.state==='play'){P.parryT=0;P.parryCd=0;P.inv=.4;G.hitstop=Math.max(G.hitstop||0,.13);G.shake=Math.max(G.shake||0,.2);
     var cx=P.x+P.w/2,cy=P.y+P.h/2,face=P.face||1;txt(cx,P.y-12,'PARRY!','#ffe36a');burst(cx+face*6,cy,14,'#ffe36a');beep(1320,.08,'square',.05,-300);beep(1760,.12,'sine',.04,-600);
@@ -13881,7 +13881,7 @@ window.addEventListener('keydown',function(e){var d=document.getElementById('hkB
   if(d){if(e.code==='Escape'||(typeof actOf==='function'&&actOf(e.code)==='book')){e.preventDefault();e.stopPropagation();d.remove();if(d._p)hkResume();}return;}
   if(typeof G!=='undefined'&&G.screen==='play'&&G.state==='play'&&!e.repeat&&actOf(e.code)==='book'&&!(typeof hkInHouse==='function'&&hkInHouse())){e.preventDefault();e.stopPropagation();hkBookOpen();}},true);
 if(window.__hkdbg){__hkdbg.book=hkBookOpen;__hkdbg.bk=hkBookData;}
-var HKCLSRESET=10000000;
+var HKCLSRESET=500000;
 /* ================= REALMS EDITION: the Tower of Arts — classes and subclasses, the magic school, potion brewing, the enchanter ================= */
 var HKCLS=[
  {id:'knight',n:'Knight',c:'#9fd8ff',d:'Sturdy and steady. +15% health, +6% defense, and a longer parry window.',e:{hpPct:.15,def:.06}},
@@ -13928,7 +13928,7 @@ function hkSpUsable(s){if(!s)return false;if(s.cls&&s.cls!==hkClassId())return f
 function hkSpHas(id){return !!hkSpLearned()[id]&&hkSpUsable(hkSpDef(id));}
 function hkSpEq(){var P=hkProg();if(!P.spe||!hkSpHas(P.spe)){P.spe=null;for(var i=0;i<HKSP.length;i++)if(hkSpHas(HKSP[i].id)){P.spe=HKSP[i].id;break;}}return P.spe;}
 function hkSpDef(id){return HKSP.filter(function(s){return s.id===id;})[0];}
-function hkManaMax(){return Math.round(100*(hkClassId()==='mage'?1.6:hkClassId()==='necro'?1.4:1)*(1+hkAE('mana')));}
+function hkManaMax(){return Math.round(150*(hkClassId()==='mage'?1.6:hkClassId()==='necro'?1.4:1)*(1+hkAE('mana')));}
 function hkManaGain(n){var P=G.P;if(!P)return;if(P.mana==null)P.mana=hkManaMax();P.mana=Math.min(hkManaMax(),P.mana+n);}
 function hkSpDmg(m){return playerDmg()*m*(hkClassId()==='mage'?1.5:1);}
 var HKSFXL=[];
@@ -13948,7 +13948,7 @@ function hkCast(){var P=G.P;if(!P||G.state!=='play'||G.village)return;var id=hkS
   if(L.hk)L.hk.casts=(L.hk.casts|0)+1;}
 function hkSpellNext(){var own=HKSP.filter(function(s){return hkSpHas(s.id);});if(own.length<2)return;var P=hkProg(),i=own.findIndex(function(s){return s.id===P.spe;});P.spe=own[(i+1)%own.length].id;hkSave();if(G.P)txt(G.P.x+5,G.P.y-12,hkSpDef(P.spe).n,hkSpDef(P.spe).c);beep(700,.05,'square',.03);}
 (function(){var _up=update;update=function(dt){_up(dt);var P=G.P;if(!P||G.state!=='play')return;if(P.mana==null)P.mana=hkManaMax();P.castCd=(P.castCd||0)-dt;
-  if(!G.village)P.mana=Math.min(hkManaMax(),P.mana+dt*(hkClassId()==='mage'?11:5.5));
+  if(!G.village)P.mana=Math.min(hkManaMax(),P.mana+dt*(hkClassId()==='mage'?16:8));
   HKSFXL.forEach(function(o){o.t-=dt;
     if(o.k==='ring')o.r=Math.min(o.max,o.r+dt*260);
     if(o.k==='meteor'&&o.t<=0&&!o.done){o.done=1;try{explode(o.x,o.y-6,62,hkSpDmg(4.2));}catch(e){hkFoesNear(o.x,o.y,62).forEach(function(e2){damageEnemy(e2,hkSpDmg(4.2),1,false);});}G.shake=.5;burst(o.x,o.y-6,30,'#ff9a3a');beep(55,.8,'sawtooth',.08,-20);}
@@ -13961,8 +13961,8 @@ function hkSpellNext(){var own=HKSP.filter(function(s){return hkSpHas(s.id);});i
         ctx.fillStyle='#ffb03a';ctx.beginPath();ctx.arc(mx,my,8,0,6.3);ctx.fill();ctx.fillStyle='#ffe36a';ctx.beginPath();ctx.arc(mx+2,my+2,4,0,6.3);ctx.fill();ctx.strokeStyle='#ff7a1a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx-22,my-30);ctx.stroke();}
       else if(o.k==='rift'){var a=Math.min(1,o.t/.4,(o.T-o.t)/.3),x=o.x-G.cam;ctx.globalAlpha=a;for(var i=0;i<3;i++){ctx.strokeStyle=['#5a2a8a','#c070ff','#ffffff'][i];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,o.y,18-i*5,26-i*7,t*2+i,0,6.3);ctx.stroke();}ctx.fillStyle='#05030a';ctx.beginPath();ctx.ellipse(x,o.y,6,10,0,0,6.3);ctx.fill();ctx.globalAlpha=1;}});return r;};
   var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments),P=G.P,id=hkSpEq();if(!P||!id||G.village)return r;var mx=hkManaMax(),m=P.mana==null?mx:P.mana,S0=hkSpDef(id),x=132,y=7;
-    ctx.fillStyle='#0b0814';ctx.fillRect(x-1,y-1,58,7);ctx.fillStyle='#1e1a40';ctx.fillRect(x,y,56,5);ctx.fillStyle='#6a7aff';ctx.fillRect(x,y,Math.round(56*m/mx),5);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x,y,Math.round(56*m/mx),1);
-    T(S0.n+(S0.rt?' '+['I','II','III','IV','V'][S0.rt-1]:'')+(m>=S0.mana?'':' ·'),x+60,y-2,m>=S0.mana?S0.c:'#6a6480','left',8);return r;};})();
+    ctx.fillStyle='#0b0814';ctx.fillRect(x-1,y-1,72,11);ctx.fillStyle='#1e1a40';ctx.fillRect(x,y,70,9);ctx.fillStyle=m>=S0.mana?'#5a6cff':'#4a3c8a';ctx.fillRect(x,y,Math.round(70*m/mx),9);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x,y,Math.round(70*m/mx),1);T('MP '+Math.floor(m)+'/'+mx,x+35,y+1,'#ffffff','center',8);
+    T(S0.n+(S0.rt?' '+['I','II','III','IV','V'][S0.rt-1]:'')+(m>=S0.mana?'':' ·'),x+75,y,m>=S0.mana?S0.c:'#6a6480','left',8);return r;};})();
 window.addEventListener('keydown',function(e){if(e.repeat||G.screen!=='play'||G.state!=='play'||typeof actOf!=='function')return;var a=actOf(e.code);if(a==='cast'){hkCast();e.preventDefault();}else if(a==='spell'){hkSpellNext();e.preventDefault();}});
 
 /* ---- potion brewing ---- */
@@ -13987,7 +13987,7 @@ function hkArtsOpen(tab){if(document.getElementById('hkArts'))return;var paused=
   function rend(){var P=hkProg(),tab=HKART.tab,html='<div class="hkhd"><h3 style="color:#c070ff">Tower of Arts</h3>'+money()+'<button class="btn" type="button" data-ar="x">Close (G)</button></div><div class="hktabs">';
     [['cls','Class'],['gear','Class Armor'],['mag','Magic School'],['pot','Potion Teacher'],['enc','Enchanter']].forEach(function(t){html+='<button class="btn'+(tab===t[0]?' on':'')+'" type="button" data-ar="t'+t[0]+'">'+t[1]+'</button>';});html+='</div>';
     if(tab==='cls'){var first=!P.cls,cost=first?0:HKCLSRESET;
-      html+='<p class="meta" style="margin:2px 0 6px">'+(first?'Choose a class. Your first pick is free. Each class has its own spell, its own armor and two subclasses.':'Resetting your class costs '+cost.toLocaleString()+' gold at the tower. You lose your subclass, then pick any class you like.')+'</p>'+(first?'':'<div style="margin:0 0 8px"><button class="btn" type="button" data-ar="zreset"'+(atTower&&S.gold>=cost?'':' disabled')+'>Reset class · '+cost.toLocaleString()+' G</button></div>');
+      html+='<p class="meta" style="margin:2px 0 6px">'+(first?'Choose a class. Your first pick is free. Each class has its own spell, its own armor and two subclasses.':'Changing class costs '+cost.toLocaleString()+' gold at the tower (500,000, plus 100,000 for every guardian you have beaten). You lose your subclass, then pick any class you like, with its 5 weapons.')+'</p>'+(first?'':'<div style="margin:0 0 8px"><button class="btn" type="button" data-ar="zreset"'+(atTower&&S.gold>=cost?'':' disabled')+'>Reset class · '+cost.toLocaleString()+' G</button></div>');
       html+='<div style="font-weight:bold;margin:4px 0">Class</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px">';
       HKCLS.forEach(function(c){var on=P.cls===c.id;html+='<button type="button" class="btn" data-ar="c'+c.id+'" style="text-align:left;white-space:normal;border-color:'+(on?c.c:'#3a3358')+'"'+(on||(!first&&(!atTower||S.gold<cost))?' disabled':'')+'><b style="color:'+c.c+'">'+c.n+(on?' ✓':'')+'</b><br><span class="meta">'+c.d+'</span></button>';});
       html+='</div>'+(typeof hkSubHTML==='function'?hkSubHTML(P,atTower):'');
@@ -15942,7 +15942,7 @@ function hkLeavePub(){startArea(HK0,null,true,'village',17*16+8);G.banner=0;}
     var sx=7*16-cam;R('#14121f',sx-2,44,124,16);R('#8a5a2a',sx-1,45,122,14);T('THE HUNGRY KNIGHT',sx+60,47,'#ffd36a','center',8);
     for(var sh=0;sh<2;sh++){var y=70+sh*18;R('#3a2212',sx,y+10,116,3);for(i=0;i<14;i++){var c=['#c83a3a','#3aa85a','#ffd36a','#6ec6ff','#c070ff','#e8e0c8'][(i*3+sh)%6];R('#14121f',sx+4+i*8,y,6,10);R(c,sx+5+i*8,y+3,4,7);R('#e8f0ff',sx+6+i*8,y+1,2,2);}}
     /* lanterns */
-    for(var lx=4;lx<L.W;lx+=6){var x=lx*16-cam;if(x<-20||x>VW+20)continue;R('#14121f',x+3,35,1,10);R('#14121f',x,45,8,10);var fl=.8+.2*Math.sin(t*6+lx);ctx.globalAlpha=.18*fl;ctx.fillStyle='#ffd36a';ctx.beginPath();ctx.arc(x+4,50,22,0,6.3);ctx.fill();ctx.globalAlpha=1;R('#ffb03a',x+1,46,6,8);R('#fff3b0',x+3,48,2,4);}
+    for(var lx=4;lx<L.W;lx+=6){var x=lx*16-cam;if(x<-20||x>VW+20)continue;if(lx*16>100&&lx*16<240)continue;R('#14121f',x+3,35,1,10);R('#14121f',x,45,8,10);var fl=.8+.2*Math.sin(t*6+lx);ctx.globalAlpha=.18*fl;ctx.fillStyle='#ffd36a';ctx.beginPath();ctx.arc(x+4,50,22,0,6.3);ctx.fill();ctx.globalAlpha=1;R('#ffb03a',x+1,46,6,8);R('#fff3b0',x+3,48,2,4);}
     /* a window with the village outside */
     var wx2=26*16+4-cam;R('#14121f',wx2-1,56,30,30);R('#7fc4f0',wx2,57,28,28);R('#78b66e',wx2,76,28,9);R('#6a4428',wx2+13,57,2,28);R('#6a4428',wx2,70,28,2);};
   var _dv=drawVillage;drawVillage=function(){if(!hkInPub())return _dv.apply(this,arguments);var cam=Math.round(G.cam),t=G.time,gy=160,i,K='#14121f';function R(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
@@ -17126,7 +17126,7 @@ function hkAdmSetBtn(b,on,label){b.textContent=label+': '+(on?'ON':'OFF');b.clas
       else{MCX.own=HKADM.mechs.own;if(!MCX.own[MCX.cur])MCX.cur=HKADM.mechs.cur;if(HKADM.mechs.addM!=null)S0.owned.delete(HKADM.mechs.addM);delete HKADM.mechs;}mcSave();mcApply();}catch(er){}hkAdmSetBtn(b,!!HKADM.mechs,'Every mech');}
     else if(k==='cgear'){P.ao=P.ao||{0:1};if(!HKADM.cg){HKADM.cg=[];for(var c in HKCARM)HKCARM[c].forEach(function(id){if(!P.ao[id]){P.ao[id]=1;HKADM.cg.push(id);}});}else{HKADM.cg.forEach(function(id){delete P.ao[id];});if(P.ae!=null&&!P.ao[P.ae])P.ae=0;delete HKADM.cg;}hkSave();hkAdmSetBtn(b,!!HKADM.cg,'All class armor');}
     else if(k==='skills'){if(!HKADM.sk){HKADM.sk={sk:JSON.parse(JSON.stringify(P.sk||{})),sp:JSON.parse(JSON.stringify(P.sp||{})),brew:P.brew|0,ab:(typeof MV!=='undefined'&&MV.st&&MV.st.ab)?JSON.parse(JSON.stringify(MV.st.ab)):null};
-        P.sk=P.sk||{};['roll','dash','jump3','jump4','wall','glide','pound'].forEach(function(x){P.sk[x]=1;});P.sp=P.sp||{};HKSP.forEach(function(q){P.sp[q.id]=1;});P.brew=5;try{['dash','wall','wings'].forEach(function(x){MV.st.ab[x]=1;});mvSave();}catch(er){}}
+        P.sk=P.sk||{};['roll','dash','jump3','jump4','wall','glide','pound','hook','parry'].forEach(function(x){P.sk[x]=1;});P.sp=P.sp||{};HKSP.forEach(function(q){P.sp[q.id]=1;});P.brew=5;try{['dash','wall','wings'].forEach(function(x){MV.st.ab[x]=1;});mvSave();}catch(er){}}
       else{var bk=HKADM.sk;P.sk=bk.sk;P.sp=bk.sp;P.brew=bk.brew;try{if(bk.ab){MV.st.ab=bk.ab;mvSave();}}catch(er){}delete HKADM.sk;}hkSave();hkAdmSetBtn(b,!!HKADM.sk,'All skills, spells & brewing');}
     else if(k==='xf'){P.xfParts=1;hkSave();hkToast('Exo Frame parts','Take them to the Exo Forge in the Asteroid Belt.','#3af0ff');}
     else if(k==='heal'){if(G.P){G.P.hp=maxHp();G.P.mana=hkManaMax();}}
@@ -20059,7 +20059,7 @@ function damageEnemy(e,dmg,dir,byWeapon,quiet){
   if(quiet){e.bt=(e.bt||0)+dmg;if(!(G.time-(e.btT||0)<.35)){txt(e.x+e.w/2,e.y-2,Math.round(e.bt),col);e.bt=0;e.btT=G.time;}}
   else{txt(e.x+e.w/2,e.y-2,Math.round(dmg)+(crit?'!':''),col);
   burst(e.x+e.w/2,e.y+e.h/2,3,en?en.def.col:'#ffffff');
-  beep(300,.05,'square',.025);}
+  if(typeof pkEnemyVoice==='function')pkEnemyVoice(e,'hurt');else beep(300,.05,'square',.025);}
   if(en)applyEnchant(en,e,dmg);
   if(e.hp<=0)killEnemy(e);
 }
@@ -25501,7 +25501,7 @@ function pkXSave(){try{localStorage.setItem('pk_adv',JSON.stringify(PKX));}catch
 
   /* ================= GRAPPLING HOOK ================= */
   var HOOK=null,HCD=0;
-  function fireHook(){var P=G.P;if(!P||HCD>0||HOOK)return;HCD=.9;var ox=P.x+P.w/2,oy=P.y+4,dx=P.face*.72,dy=-.7;for(var d=8;d<=150;d+=4){var x=ox+dx*d,y=oy+dy*d,t=tileAt(Math.floor(x/16),Math.floor(y/16));if(t===1||t===4){HOOK={x:x,y:y,t:.6};beep(900,.05,'square',.03,-300);return;}}
+  function fireHook(){var P=G.P;if(!P||HCD>0||HOOK)return;if(typeof hkHookOk==='function'&&!hkHookOk())return;HCD=.9;var ox=P.x+P.w/2,oy=P.y+4,dx=P.face*.72,dy=-.7;for(var d=8;d<=150;d+=4){var x=ox+dx*d,y=oy+dy*d,t=tileAt(Math.floor(x/16),Math.floor(y/16));if(t===1||t===4){HOOK={x:x,y:y,t:.6};beep(900,.05,'square',.03,-300);return;}}
     HOOK={x:ox+dx*150,y:oy+dy*150,t:.12,miss:1};beep(300,.05,'square',.02,-100);}
   window.addEventListener('keydown',function(e){if(e.repeat||!playing())return;if(act(e)==='hook'){e.preventDefault();fireHook();}},true);
   var _up2=update;update=function(dt){_up2.apply(this,arguments);try{HCD-=dt;if(!HOOK||!G.P)return;var P=G.P;HOOK.t-=dt;if(HOOK.miss){if(HOOK.t<=0)HOOK=null;return;}var dx=HOOK.x-(P.x+P.w/2),dy=HOOK.y-(P.y+4),d=Math.sqrt(dx*dx+dy*dy);
@@ -25881,8 +25881,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;};
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-04a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["WHAT GOT YOU: the Defeated screen lists what hit you in your last seconds, and reminds you if you still had healing potions. New Auto potion setting (Settings, Play) drinks one for you below 25% health.", "CLEAR TIMES: the Area cleared screen shows your time, damage taken or Flawless, and your best time; the realm map and pause screen show it too.", "PHONES: windows fill the screen, the tutorial explains the buttons, hints name the phone buttons, and new Map, Parry, Arrows and special potion buttons (shown when useful). Full screen no longer hides the buttons, and the practice tutorial no longer sticks on step 1.", "ARMORY: weapon cards compare damage with what you hold, an Equip best button, and a banner when you pick up a big upgrade. Aim throws with Up (lob) or Down (low).", "PIXEL GUARDIANS: guardians 26 to 43 are redrawn as chunky pixel art. Plus fairer late-game money, a speedier Light effects setting, Clear enemy shots, gold with commas and more."];
+  var VER='2026-12-04b',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["PICK A CLASS: each class starts with 5 matching weapons and uses only its own weapon types (Knight: sword, shield, bow, spear, hammer; Mage: wand, staff, tome; Ranger: three kinds of bow). New Neutral class: no perks, every weapon. Old saves get one free pick. Change class at the Tower of Arts.", "WEAPON JOBS: every weapon type is best at something (axes break armor, maces crush skeletons, bows hit flyers, wands burn ghosts...). The Bag shows it, and STRONG! pops up when it hits. New Tomes throw 3 bolts.", "SHRINES: the Grappling Hook is learned in Kraken Bay and Parry in Cherry Blossom (kept if you already beat those guardians).", "WALK-IN SHOPS: the Bank, Museum, Workshop, Pet Daycare, Garden, Gadget Shop, Bakery and Mercenary Camp have rooms inside. New games start with 50 health potions.", "MANA AND SOUND: a mana bar with numbers, more mana, all your spells to switch between, sounds for every kind of foe, and effects you can hear over the music."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;justify-content:center;padding:12px';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -26062,10 +26062,10 @@ var PKMORE=window.PKMORE=window.PKMORE||[];function pkMore(label,fn){PKMORE.push
 
   /* ---- 77: volume. Music and sound effects each get their own volume ---- */
   var BUS=null,INSFX=0;
-  function bus(c){if(!BUS||BUS.c!==c){var m=c.createGain(),s=c.createGain();CON.call(m,c.destination);CON.call(s,c.destination);BUS={c:c,m:m,s:s};applyVol();}return BUS;}
-  function applyVol(){if(!BUS)return;BUS.m.gain.value=Math.max(0,PKO.mv/100);BUS.s.gain.value=Math.max(0,PKO.sv/100);}
+  function bus(c){if(!BUS||BUS.c!==c){var m=c.createGain(),s=c.createGain();CON.call(m,c.destination);var cp=c.createDynamicsCompressor();try{cp.threshold.value=-16;cp.knee.value=10;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.18;}catch(e){}CON.call(s,cp);CON.call(cp,c.destination);window.__pkBus=function(){return BUS;};BUS={c:c,m:m,s:s};applyVol();}return BUS;}
+  function applyVol(){if(!BUS)return;BUS.m.gain.value=Math.max(0,PKO.mv/100)*.5;BUS.s.gain.value=Math.max(0,PKO.sv/100)*1.4;}
   var CON=AudioNode.prototype.connect;
-  AudioNode.prototype.connect=function(dest){try{if(dest&&typeof AudioDestinationNode!=='undefined'&&dest instanceof AudioDestinationNode&&this.context){var B=bus(this.context);var isM=(typeof Music!=='undefined'&&this===Music.master);if(this!==B.m&&this!==B.s)return CON.call(this,isM?B.m:B.s);}}catch(e){}return CON.apply(this,arguments);};
+  AudioNode.prototype.connect=function(dest){try{if(dest&&typeof AudioDestinationNode!=='undefined'&&dest instanceof AudioDestinationNode&&this.context){var B=bus(this.context);var isM=(typeof Music!=='undefined'&&this===Music.master)||(typeof HKM!=='undefined'&&HKM&&this===HKM.out);if(this!==B.m&&this!==B.s)return CON.call(this,isM?B.m:B.s);}}catch(e){}return CON.apply(this,arguments);};
   window.pkSetVol=function(m,s){if(m!=null)PKO.mv=m;if(s!=null)PKO.sv=s;applyVol();pkOSave();};
 
   /* ---- 72 bigger text, 73 colour-blind view, 74 phone layout ---- */
@@ -37102,7 +37102,7 @@ HKGDX[22]={w:132,h:100,f:function(k){var i,g=k.g;g.save();g.translate(10,14);
   var acc=0;
   var _up=update;update=function(dt){_up.apply(this,arguments);try{var P=G.P;if(!P||G.state!=='play')return;
       /* faster mana: as much again as the normal refill (Mages still get twice as much as others) */
-      if(!G.village&&P.mana!=null&&typeof hkManaMax==='function')P.mana=Math.min(hkManaMax(),P.mana+dt*(hkClassId()==='mage'?11:5.5));
+      if(!G.village&&P.mana!=null&&typeof hkManaMax==='function')P.mana=Math.min(hkManaMax(),P.mana+dt*(hkClassId()==='mage'?16:8));
       acc+=dt;if(acc>1){acc=0;if(!first)check(true);}}catch(e){}};
 
   /* ---- the spell list ---- */
@@ -37140,7 +37140,7 @@ HKGDX[22]={w:132,h:100,f:function(k){var i,g=k.g;g.save();g.translate(10,14);
   hkSpellNext=function(){var RS=window.__pkRealmSp,hi=(typeof L!=='undefined'&&L&&L.hk&&L.hk.hi!=null)?L.hk.hi:-1;
     var own=HKSP.filter(function(s){return hkSpHas(s.id);}),base=own.filter(function(s){return s.realm==null;}),here=own.filter(function(s){return s.realm===hi;}),pool;
     if(here.length)pool=base.concat(here);else{var best={};own.forEach(function(s){if(s.realm!=null&&(!best[s.realm]||best[s.realm].rt<s.rt))best[s.realm]=s;});pool=base.concat(Object.keys(best).map(function(k){return best[k];}));}
-    if(pool.length<2){if(own.length>1&&typeof window.pkSpellList==='function')window.pkSpellList();return;}
+    if(pool.length<2){if(own.length>1)pool=own;else{if(G.P)txt(G.P.x-10,G.P.y-14,'Only one spell so far','#c8b0ff');try{hkToast('One spell so far','Beat the minibosses and the guardian of this realm to learn more spells. Each new one is added to your list (V).','#9fb0ff');}catch(e){}return;}}
     var P=hkProg(),i=pool.findIndex(function(s){return s.id===P.spe;});P.spe=pool[(i+1)%pool.length].id;hkSave();var d=hkSpDef(P.spe);
     if(G.P)txt(G.P.x+5,G.P.y-12,d.n+(d.rt?' '+['I','II','III','IV','V'][d.rt-1]:''),d.c);try{beep(700,.05,'square',.03);}catch(e){}};})();
 /* ===== qzp: online play inside Claude. Claude pages block WebRTC, so PeerJS cannot connect there. Inside Claude the game
@@ -37759,6 +37759,345 @@ function pkCmpTag(w){
   var _u=update;update=function(dt){var r=_u.apply(this,arguments);
     try{if(btn&&(tick++%15===0)){var on=!G.village&&total()>0;if(btn.hidden===on)btn.hidden=!on;if(on){var l=label();if(btn.textContent!==l)btn.textContent=l;}}}catch(e){}
     return r;};
+})();
+
+/* ===== qzz21: "How to invite a friend" steps in the Multiplayer window, open on the first screen and folded once you host.
+   Inside Claude it explains the Share invite; on a normal website it says to send the page link. ===== */
+(function(){
+  if(typeof mpRender!=='function')return;
+  function inC(){return !!(window.claude&&typeof window.claude.use==='function');}
+  var _r=mpRender;mpRender=function(){var r=_r.apply(this,arguments);
+    try{var ov=document.getElementById('mpOv');if(!ov||ov.style.display!=='flex')return r;var box=ov.querySelector('[role=dialog]');if(!box||box.querySelector('.pkInv'))return r;
+      var role=MP.role,guest=role==='guest';if(guest)return r;
+      var d=document.createElement('details');d.className='pkInv';d.open=!role;d.style.cssText='background:#1f1a38;padding:8px 10px;border:2px solid #3a3358';
+      var steps=inC()?
+        ['Click <b>Share</b> at the top of this Claude page and invite your friend by email. Give them more than view-only access, or they can look but not join.',
+         'Your friend opens the game from the invite and signs in to Claude.',
+         'Here: press <b>Host game</b>, then <b>Copy Host ID</b> and send that ID to your friend (any chat app is fine).',
+         'Your friend: <b>Multiplayer</b> → <b>Join game</b> → paste the ID → <b>Connect</b>.',
+         'When your friend shows in the Players list, press <b>Start game</b>.']:
+        ['Send your friend the link to this page (copy it from your browser\'s address bar). No sign-in needed.',
+         'Here: press <b>Host game</b>, then <b>Copy Host ID</b> and send that ID to your friend.',
+         'Your friend opens the same page: <b>Multiplayer</b> → <b>Join game</b> → paste the ID → <b>Connect</b>.',
+         'When your friend shows in the Players list, press <b>Start game</b>.'];
+      d.innerHTML='<summary style="cursor:pointer;color:#ffd36a;font-weight:bold">How to invite a friend</summary><ol style="margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px">'+
+        steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol><p class="label" style="margin-top:6px">Up to 6 players. If it won\'t connect, a school or work network may be blocking it: try home Wi-Fi or a phone hotspot.</p>';
+      var stat=box.querySelector('#mpStat');box.insertBefore(d,stat||null);
+    }catch(e){}
+    return r;};
+})();
+
+/* ===== qzz22: villager chat bubbles (and the knight's own quips) vanished before you could read them: 2.2 to 5.5 seconds
+   whatever the length. Now each line stays at least 3 seconds plus about a second for every 12 letters (up to 12 s). ===== */
+(function(){
+  function need(s){s=String(s||'');return Math.min(12,3+s.length/12);}
+  if(typeof drawSpeech==='function'){var _ds=drawSpeech;drawSpeech=function(v){try{if(v&&v.say&&v._pkSay!==v.say){v._pkSay=v.say;var t=need(v.say);
+      if((v.sayT||0)<t){v.sayT=t;if(v.talking||v.pause>0)v.pause=Math.max(v.pause||0,t);}}}catch(e){}return _ds.apply(this,arguments);};}
+  var _u=update;update=function(dt){var r=_u.apply(this,arguments);
+    try{var q=G.P&&G.P.say;if(q&&q.s&&!q._pk){q._pk=1;q.t=Math.max(q.t||0,need(q.s)-.5);}}catch(e){}
+    return r;};
+})();
+
+/* ===== qzz23: The Hungry Knight pub.
+   - Hub villagers (Mabel, Hollis...) were added to the pub's level but never drawn there, so you could "talk" to people who
+     weren't in the room. Inside the pub that list is now emptied.
+   - An old nail (a plain little sword) hangs on two pegs on the wall above the piano, with a small plaque. ===== */
+(function(){
+  if(typeof hkInPub!=='function')return;
+  var _vu=villageUpdate;villageUpdate=function(){try{if(hkInPub()&&L&&L.vills&&L.vills.length){L.vills=[];G.vtalk=null;}}catch(e){}return _vu.apply(this,arguments);};
+  var _dv=drawVillage;drawVillage=function(){var r=_dv.apply(this,arguments);
+    try{if(!hkInPub())return r;var cam=Math.round(G.cam),x0=30*16+6-cam,y=70;if(x0<-60||x0>VW+20)return r;
+      function R(c,x,yy,w,h){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(yy),w,h);}
+      /* pegs */
+      R('#14121f',x0+8,y-3,3,7);R('#14121f',x0+26,y-3,3,7);R('#6a4a2a',x0+9,y-2,1,5);R('#6a4a2a',x0+27,y-2,1,5);
+      /* handle: wrapped grip and a ring pommel */
+      R('#14121f',x0-1,y-2,4,5);R('#e8e0c8',x0,y-1,2,3);
+      R('#14121f',x0+3,y-2,8,5);R('#5a4636',x0+4,y-1,6,3);R('#7a6250',x0+5,y-1,1,3);R('#7a6250',x0+8,y-1,1,3);
+      /* a plain flat blade, tapering to a blunt point */
+      R('#14121f',x0+11,y-2,30,5);R('#14121f',x0+41,y-1,3,3);
+      R('#c8ccd4',x0+11,y-1,30,2);R('#8a8f9a',x0+11,y+1,30,1);R('#eef2f8',x0+13,y-1,24,1);R('#c8ccd4',x0+41,y,2,1);
+      /* plaque */
+      R('#14121f',x0+13,y+8,16,5);R('#a8743a',x0+14,y+9,14,3);R('#6a4a2a',x0+16,y+10,10,1);
+      /* its name shows when you stand near it */
+      var px=G.P?G.P.x+G.P.w/2-cam:-999;if(Math.abs(px-(x0+21))<40)T('An old nail',x0+21,y-16,'#e8eef8','center',8);
+    }catch(e){}
+    return r;};
+})();
+
+/* ===== qzz24: enemy voices. Every enemy used the same two beeps (one when it attacked, one when hit) and nothing when it died.
+   Now the sound depends on what it is: slimes squelch, flyers chirp, bones rattle, machines clank, ghosts moan, beasts growl,
+   everything else grunts; bigger foes sound lower; bosses get a heavier roar and death. Quieter when off screen, and
+   rate-limited so a crowd doesn't turn into noise. ===== */
+(function(){
+  if(typeof hkSfxCtx!=='function'||typeof hkNz!=='function'||typeof hkTn!=='function')return;
+  var last=0,lastKill=0;
+  function kind(e){var n=String(e.name||e.t||'').toLowerCase();
+    if(/slime|blob|jelly|ooze|goo|bile|acid|sludge/.test(n))return 'slime';
+    if(/ghost|haunt|ghoul|wraith|spirit|phantom|spectre|specter|\bsoul|void/.test(n))return 'ghost';
+    if(/beetle|isopod|roach|\bants?\b|hive|scarab|mantis|centipede|tick|larva|grub|egg cluster/.test(n))return 'bug';
+    if(/\bbats?\b|bird|owl|wisp|\bbees?\b|wasp|\bflier|glowmoth|\bmoth|sprite|fairy|pixie|hornet|crow|raven|harpy|griffin|\bjet\b|archaeopteryx|vulture/.test(n))return 'fly';
+    if(/treant|bramble|cactus|flytrap|acorn|barkling|moss|mushroom|spore|vine|thorn|stump|clover/.test(n))return 'plant';
+    if(/skel|bone|lich|mummy|zombie|undead/.test(n))return 'bone';
+    if(/golem|robot|mech|drone|turret|zapper|stapler|printer|tank|bot|clock|gear|cog|scrap|cyborg|sentinel|automaton|android|ufo|airship|obelisk/.test(n))return 'metal';
+    if(/ghost|wraith|spirit|phantom|shade|spectre|specter|soul|void|nightmare/.test(n))return 'ghost';
+    if(/wolf|rat|dog|hound|dino|rex|raptor|ankylo|compy|ceratops|saur|ram\b|stallion|bear|lion|tiger|boar|beast|yeti|troll|ogre|croc|shark|serpent|snake|spider|scorp|crab|lizard|drake|dragon|wyrm/.test(n))return 'beast';
+    return 'grunt';}
+  window.__pkKind=kind;
+  function near(e){try{var sx=e.x-G.cam;return sx>-60&&sx<VW+60?1:.35;}catch(x){return 1;}}
+  window.pkEnemyVoice=function(e,what){var c=hokC();if(!c||!e)return;var now=performance.now();
+    if(what==='hurt'){if(now-last<45||(e._pkVo&&now-e._pkVo<90))return;}else if(now-last<25)return;last=now;e._pkVo=now;
+    var k=e._pkK||(e._pkK=kind(e)),sz=Math.max(.6,Math.min(2.2,((e.w||14)*(e.h||14))/220)),p=1/Math.sqrt(sz),v=near(e)*(e.boss?1.5:1)*1.9,b=e.boss;
+    try{
+      if(what==='atk'){
+        if(b){hkTn(c,'sawtooth',110*p,55*p,.5,.05*v);hkNz(c,'lowpass',700,160,.55,.09*v,0,.9);return;}
+        if(k==='slime'){hkTn(c,'sine',260*p,520*p,.14,.05*v);hkNz(c,'lowpass',900,300,.12,.04*v);}
+        else if(k==='fly'){hkTn(c,'sine',1500*p,2100*p,.07,.03*v);hkTn(c,'sine',1700*p,2300*p,.06,.02*v,.08);}
+        else if(k==='bone'){for(var i=0;i<3;i++)hkNz(c,'bandpass',2600*p,2200*p,.03,.05*v,i*.05,6);}
+        else if(k==='metal'){hkTn(c,'square',420*p,300*p,.08,.025*v);hkNz(c,'highpass',3000,4500,.06,.04*v,.02,2);}
+        else if(k==='ghost'){hkTn(c,'sine',330*p,250*p,.35,.035*v);hkTn(c,'sine',333*p,248*p,.35,.02*v);}
+        else if(k==='bug'){for(var q=0;q<4;q++)hkNz(c,'bandpass',3800*p,3400*p,.02,.05*v,q*.035,8);}
+        else if(k==='plant'){hkNz(c,'bandpass',500*p,320*p,.22,.06*v,0,3);hkTn(c,'triangle',140*p,110*p,.2,.03*v);}
+        else if(k==='beast'){hkTn(c,'sawtooth',130*p,95*p,.26,.035*v);hkNz(c,'lowpass',500,200,.26,.05*v,0,1.5);}
+        else{hkTn(c,'triangle',220*p,160*p,.12,.04*v);hkNz(c,'bandpass',900*p,600*p,.08,.03*v,0,2);}
+      }else if(what==='hurt'){
+        hkNz(c,'lowpass',1200,260,.07,.06*v,0,1);
+        if(k==='slime')hkTn(c,'sine',420*p,240*p,.08,.04*v);
+        else if(k==='fly')hkTn(c,'sine',1900*p,1300*p,.06,.03*v);
+        else if(k==='bone')hkNz(c,'bandpass',2800*p,2400*p,.05,.06*v,0,5);
+        else if(k==='metal')hkTn(c,'square',900*p,700*p,.04,.02*v);
+        else if(k==='ghost')hkTn(c,'sine',500*p,380*p,.1,.03*v);
+        else if(k==='bug')hkNz(c,'bandpass',4200*p,3600*p,.03,.06*v,0,8);
+        else if(k==='plant')hkNz(c,'bandpass',700*p,400*p,.08,.06*v,0,3);
+        else hkTn(c,'triangle',300*p,200*p,.07,.04*v);
+      }else if(what==='die'){
+        if(now-lastKill<35&&!b)return;lastKill=now;
+        if(b){hkTn(c,'sawtooth',160,40,1.1,.06*v);hkNz(c,'lowpass',1400,90,1.2,.14*v,0,.8);hkTn(c,'sine',80,30,1,.12*v,.1);return;}
+        if(k==='slime'){hkNz(c,'lowpass',1600,200,.22,.07*v);hkTn(c,'sine',600*p,120*p,.2,.04*v);}
+        else if(k==='fly'){hkTn(c,'sine',2000*p,700*p,.18,.035*v);hkNz(c,'highpass',2000,5000,.12,.03*v);}
+        else if(k==='bone'){for(var j=0;j<5;j++)hkNz(c,'bandpass',2400-j*250,1800-j*200,.04,.06*v,j*.04,5);}
+        else if(k==='metal'){hkNz(c,'bandpass',2200,500,.3,.08*v,0,1.2);hkTn(c,'square',300*p,60*p,.25,.025*v);}
+        else if(k==='ghost'){hkTn(c,'sine',600*p,150*p,.45,.04*v);hkNz(c,'highpass',1500,4000,.3,.02*v);}
+        else if(k==='bug'){for(var u=0;u<3;u++)hkNz(c,'bandpass',3600-u*600,3000-u*600,.03,.06*v,u*.04,8);hkNz(c,'lowpass',1200,300,.15,.04*v,.1);}
+        else if(k==='plant'){hkNz(c,'bandpass',600,180,.35,.07*v,0,2);hkTn(c,'triangle',180*p,60*p,.3,.035*v);}
+        else{hkNz(c,'bandpass',1300*p,250*p,.22,.07*v,0,1.2);hkTn(c,'triangle',260*p,70*p,.22,.045*v);}
+      }}catch(x){}};
+  function hokC(){try{return hkSfxCtx();}catch(e){return null;}}
+  if(typeof killEnemy==='function'){var _k=killEnemy;killEnemy=function(e){var was=e&&!e.dead;var r=_k.apply(this,arguments);try{if(was)pkEnemyVoice(e,'die');}catch(x){}return r;};}
+})();
+
+/* ===== qzz25: softer, rounder beeps. Most of the game's small sounds (menus, pickups, hits) are raw square and sawtooth
+   beeps that start with a click and sound harsh. Same notes and timing, but now with a 5 ms fade-in, a low-pass filter that
+   takes the fizz off square/sawtooth tones, and a quieter detuned twin under square tones for a fuller sound. ===== */
+(function(){
+  if(typeof beep!=='function')return;
+  beep=function(f,d,type,v,slide){
+    if(!AC.on)return;
+    try{if(!AC.ctx)AC.ctx=new (window.AudioContext||window.webkitAudioContext)();
+      var c=AC.ctx,t=c.currentTime,g=c.createGain(),fl=c.createBiquadFilter();d=d||.08;type=type||'square';v=v||.03;f=Math.max(20,Math.min(20000,f||440));
+      var harsh=type==='square'||type==='sawtooth';fl.type='lowpass';fl.frequency.value=harsh?Math.min(7000,Math.max(900,f*6)):12000;fl.Q.value=.7;
+      function osc(det,vol){var o=c.createOscillator(),og=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=det;
+        if(slide)o.frequency.linearRampToValueAtTime(Math.max(30,Math.min(20000,f+slide)),t+d);og.gain.value=vol;o.connect(og);og.connect(fl);o.start(t);o.stop(t+d+.03);}
+      osc(0,1);if(type==='square')osc(7,.35);
+      var pk=v*(harsh?1.15:1);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+Math.min(.005,d*.3));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      fl.connect(g);g.connect(c.destination);
+    }catch(e){}};
+})();
+
+/* ===== qzz26: buildings you could not walk into. Bank, Museum, Tilly's Workshop, Pet Daycare, Garden & Kitchen, Gadget Shop,
+   Bakery and Mercenary Camp only popped up a window (or, from far away, showed just their name). They now use the same
+   walk-in interiors as the Armory and the other shops: step inside, talk to the keeper at the counter (F) for the same window
+   as before, and leave by the door. Each room has its own colours and a few things on display. ===== */
+(function(){
+  if(typeof HKSHOPT==='undefined')return;
+  var NEW={
+    bank:{n:'Bank',keep:'Banker Penny',wall:'#8a8aa0',band:'#4a4a6a',floor:'#6a6a7a',col:'#ffd36a',deco:'bank',say:'Your gold is safe with us.'},
+    museum:{n:'Museum',keep:'Curator Iris',wall:'#c8b890',band:'#6a5a4a',floor:'#8a7a6a',col:'#e8d8a8',deco:'museum',say:'Please don\'t touch the exhibits.'},
+    tilly:{n:"Tilly's Workshop",keep:'Tilly',wall:'#8a5a3a',band:'#5a3a2a',floor:'#6a4a2a',col:'#ffb03a',deco:'tilly',say:'Mind the sparks!'},
+    daycare:{n:'Pet Daycare',keep:'Nanny Clove',wall:'#e8c0a0',band:'#8a4a6a',floor:'#a87a5a',col:'#ff8ab0',deco:'daycare',say:'They\'ve all been good today.'},
+    garden:{n:'Garden & Kitchen',keep:'Gardener Tilly-Mae',wall:'#9ab86a',band:'#3a5a2a',floor:'#7a5a3a',col:'#7fe08a',deco:'garden',say:'Fresh from the soil.'},
+    gadget:{n:'Gadget Shop',keep:'Tinker Fizz',wall:'#5a6a7a',band:'#2a3a4a',floor:'#5a4a3a',col:'#7fe6ff',deco:'gadget',say:'Careful, that one ticks.'},
+    bakery:{n:'Bakery',keep:'Baker Bun',wall:'#f0d8b0',band:'#a85a3a',floor:'#a8845a',col:'#ffd36a',deco:'bakery',say:'Still warm!'},
+    mercs:{n:'Mercenary Camp',keep:'Captain Vex',wall:'#7a6a4a',band:'#4a3a2a',floor:'#6a5a3a',col:'#c84a3a',deco:'mercs',say:'Need a sword arm?'}};
+  for(var k in NEW)if(!HKSHOPT[k])HKSHOPT[k]=NEW[k];
+  /* these buildings' own windows are handled further out than the shop interiors, so enter and use the counter here */
+  var inner=false,_of=openFromVillage;openFromVillage=function(n){
+    try{
+      if(n&&n.k==='shopkeep'&&L&&L.hkShop&&NEW[L.hkShop]&&HKSHOPN){var bn=HKSHOPN;inner=true;try{return _of.call(this,bn);}finally{inner=false;}}
+      if(!inner&&n&&NEW[n.k]&&G.area===HK0&&G.village&&!(L&&L.hkShop)&&!(typeof hkInHouse==='function'&&hkInHouse())&&!(L&&L.hkKing)&&!(typeof hkInPub==='function'&&hkInPub())){
+        HKSHOPN=n;HKSHOPX=n.x;HKSHOPK=n.k;try{startArea(HK0,null,true,'village',3*16);}finally{HKSHOPK=null;}G.banner=0;return;}
+    }catch(e){}
+    return _of.apply(this,arguments);};
+  function R(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+  var _dv=drawVillage;drawVillage=function(){var r=_dv.apply(this,arguments);
+    try{if(!(L&&L.hkShop&&NEW[L.hkShop]))return r;var k=L.hkShop,cam=Math.round(G.cam),t=G.time,gy=160,K='#14121f',o=function(tx){return tx*16-cam;},i;
+      if(k==='bank'){R(K,o(6)-1,gy-46,42,46);R('#6a6a7a',o(6),gy-45,40,45);ctx.fillStyle=K;ctx.beginPath();ctx.arc(o(6)+20,gy-24,13,0,6.3);ctx.fill();ctx.fillStyle='#a8a8b8';ctx.beginPath();ctx.arc(o(6)+20,gy-24,12,0,6.3);ctx.fill();
+        for(i=0;i<6;i++){var a=i*1.05+t*.3;R(K,o(6)+20+Math.cos(a)*9-1,gy-24+Math.sin(a)*9-1,3,3);}R('#ffd36a',o(6)+18,gy-26,4,4);
+        for(i=0;i<3;i++){R(K,o(10)+i*9,gy-8-i*0,8,8);R('#ffd36a',o(10)+1+i*9,gy-7,6,6);R('#fff3b0',o(10)+2+i*9,gy-6,2,1);}R(K,o(11)+3,gy-16,8,8);R('#ffd36a',o(11)+4,gy-15,6,6);}
+      else if(k==='museum'){for(i=0;i<2;i++){var mx=o(6+i*3.4);R(K,mx-1,gy-18,22,18);R('#8a6a4a',mx,gy-17,20,17);R(K,mx+1,gy-40,18,22);R('rgba(200,232,255,.35)',mx+2,gy-39,16,20);
+          if(i===0){R('#c8c8d0',mx+6,gy-34,8,12);R('#e8e8f0',mx+8,gy-38,4,4);}else{R('#ffd36a',mx+7,gy-30,6,6);R('#c84a3a',mx+9,gy-28,2,2);}}
+        R(K,o(13),gy-60,30,22);R('#c8a878',o(13)+1,gy-59,28,20);R('#5ab85a',o(13)+4,gy-55,10,8);R('#3a8ad8',o(13)+15,gy-54,10,6);}
+      else if(k==='tilly'){R(K,o(6)-1,gy-16,46,16);R('#8a5a2a',o(6),gy-15,44,4);R('#5a3a1e',o(6)+2,gy-11,4,11);R('#5a3a1e',o(6)+38,gy-11,4,11);
+        for(i=0;i<3;i++){var gx=o(7)+i*14,a2=t*(i%2?-2:2);ctx.save();ctx.translate(gx+5,gy-22);ctx.rotate(a2);R('#c8a040',-5,-5,10,10);R(K,-2,-2,4,4);for(var q=0;q<4;q++){ctx.rotate(Math.PI/2);R('#c8a040',-1,-7,3,3);}ctx.restore();}
+        if(Math.sin(t*7)>.6){R('#ffd36a',o(11)+Math.random()*8,gy-18-Math.random()*6,1,1);}}
+      else if(k==='daycare'){for(i=0;i<3;i++){var bx=o(6+i*2.3);R(K,bx,gy-8,26,8);R(['#ff8ab0','#9fd8ff','#ffd36a'][i],bx+1,gy-7,24,6);R('#ffffff',bx+4,gy-9,18,2);
+          var hop=Math.max(0,Math.sin(t*3+i*2))*3;R(K,bx+8,gy-15-hop,10,8);R(['#e8c070','#c8c8d0','#a8603a'][i],bx+9,gy-14-hop,8,6);R(K,bx+15,gy-12-hop,1,1);}}
+      else if(k==='garden'){for(i=0;i<4;i++){var px=o(6)+i*12;R(K,px,gy-10,10,10);R('#a8603a',px+1,gy-9,8,8);var h=10+(i%2)*6;R('#3a8a3a',px+4,gy-10-h,2,h);R('#5ab85a',px+1,gy-12-h,8,5);if(i%2===0)R(['#ff5a5a','#ffd36a'][i/2],px+3,gy-14-h,4,3);}
+        R(K,o(10),gy-28,22,3);R('#8a5a2a',o(10)+1,gy-27,20,1);R('#c84a3a',o(10)+3,gy-34,5,6);R('#ffd36a',o(10)+11,gy-33,5,5);}
+      else if(k==='gadget'){for(var sh=0;sh<2;sh++){var y=gy-44+sh*20;R(K,o(6),y+10,46,3);for(i=0;i<5;i++){var cx=o(6)+3+i*9;if((i+sh)%2){R(K,cx,y+2,7,8);ctx.fillStyle='#2a2a34';ctx.beginPath();ctx.arc(cx+3.5,y+6,3.5,0,6.3);ctx.fill();R('#ffb03a',cx+3,y,1,3);}else{R(K,cx,y+1,7,9);R('#7fe6ff',cx+1,y+2,5,7);}}}}
+      else if(k==='bakery'){R(K,o(6)-1,gy-36,30,36);R('#a8603a',o(6),gy-35,28,35);R(K,o(6)+5,gy-22,18,12);var gl=.6+.4*Math.sin(t*4);ctx.globalAlpha=gl;R('#ff7a2a',o(6)+6,gy-21,16,10);ctx.globalAlpha=1;
+        for(i=0;i<4;i++){R(K,o(10)+i*10,gy-9,9,6);R('#d89a4a',o(10)+1+i*10,gy-8,7,4);R('#f0c070',o(10)+2+i*10,gy-8,5,1);}ctx.globalAlpha=.35;R('#ffffff',o(7)+Math.sin(t*2)*2,gy-44-(t*8%14),3,3);ctx.globalAlpha=1;}
+      else if(k==='mercs'){for(i=0;i<3;i++){var bx2=o(6+i*2);R(K,bx2,30,12,28);R(['#c84a3a','#3a5ac8','#5ab85a'][i],bx2+1,31,10,24);R(K,bx2+3,55,6,4);}
+        R(K,o(12),gy-36,28,3);R('#6a4a2a',o(12)+1,gy-35,26,1);for(i=0;i<3;i++){R('#c8d0e0',o(12)+4+i*9,gy-33,1,24);R('#6a4a2a',o(12)+3+i*9,gy-10,3,4);}}
+    }catch(e){}
+    return r;};
+})();
+
+/* ================= WEAPON ROLES: every weapon type is best at one job, shown in the Bag and on hit ================= */
+(function(){
+  function wt(w){if(!w)return '';if(w.kind==='melee')return w.saw?'saw':({s:'sword',a:'axe',m:'mace',p:'spear',d:'dagger',g:'great'})[w.cls]||'sword';
+    if(w.kind==='gun')return ({ar:'ar',lc:'laser',mg:'smg',smg:'smg',pistol:'pistol',revolver:'pistol',rifle:'rifle',rl:'rocket',shotgun:'shotgun'})[w.cls]||'pistol';
+    return w.kind==='magic'?(w.cls==='wand'?'wand':'staff'):w.kind;}
+  var ROLE={
+    sword:{t:'Duelist: +30% to bosses and minibosses',f:function(e){return e.boss||e.mini||e.duel?1.3:1;}},
+    axe:{t:'Armour breaker: +80% to Armored foes, +40% to plant foes',f:function(e,k){return e.pkElite==='tank'?1.8:k==='plant'?1.4:1;}},
+    mace:{t:'Crusher: +60% to skeletons and machines',f:function(e,k){return k==='bone'||k==='metal'?1.6:1;}},
+    spear:{t:'Hunter: +50% to beasts and Swift foes',f:function(e,k){return k==='beast'||e.pkElite==='fast'?1.5:1;}},
+    dagger:{t:'Finisher: +80% to foes under a third of their health',f:function(e){return e.hp<(e.maxhp||e.hp)*.34?1.8:1;}},
+    great:{t:'Crowd cleaver: +40% when 3 or more foes are close',f:function(e){var P=G.P,n=0;(L.enemies||[]).forEach(function(o){if(!o.dead&&Math.abs(o.x-P.x)<90&&Math.abs(o.y-P.y)<60)n++;});return n>=3?1.4:1;}},
+    saw:{t:'Shredder: +60% to plant and bug foes',f:function(e,k){return k==='plant'||k==='bug'?1.6:1;}},
+    bow:{t:'Skyshot: +60% to flying foes',f:function(e,k){return e.fly||k==='fly'?1.6:1;}},
+    pistol:{t:'Quick draw: +60% on the first hit to a foe at full health',f:function(e){return e.hp>=(e.maxhp||e.hp)-.01?1.6:1;}},
+    shotgun:{t:'Close blast: +50% to foes right next to you',f:function(e,k,d){return d<70?1.5:1;}},
+    rifle:{t:'Marksman: +50% to far-away foes',f:function(e,k,d){return d>140?1.5:1;}},
+    ar:{t:'Soldier: +40% to street foes, punks and grunts',f:function(e,k){return k==='grunt'?1.4:1;}},
+    smg:{t:'Swarm spray: +50% to slimes and Splitting foes',f:function(e,k){return k==='slime'||e.pkElite==='split'?1.5:1;}},
+    rocket:{t:'Demolition: +50% to Armored and Explosive foes',f:function(e){return e.pkElite==='tank'||e.pkElite==='boom'?1.5:1;}},
+    laser:{t:'Melter: +60% to machines',f:function(e,k){return k==='metal'?1.6:1;}},
+    wand:{t:'Spirit bane: +80% to ghosts and spirits',f:function(e,k){return k==='ghost'?1.8:1;}},
+    staff:{t:'Wildfire: +50% to plant, bug and beast foes',f:function(e,k){return k==='plant'||k==='bug'||k==='beast'?1.5:1;}},
+    shield:{t:'Guard: blocks hits; bashes knock foes back',f:null}
+  };
+  window.pkWType=wt;window.pkRoleTxt=function(w){var r=ROLE[wt(w)];return r?r.t:'';};
+  window.pkRoleMul=function(w,e){var r=ROLE[wt(w)];if(!r||!r.f||!e)return 1;var k='grunt';try{k=window.__pkKind?window.__pkKind(e):'grunt';}catch(x){}
+    var d=999;try{d=Math.abs((e.x+e.w/2)-(G.P.x+G.P.w/2));}catch(x){}return r.f(e,k,d)||1;};
+  var _de=damageEnemy;damageEnemy=function(e,dmg,dir,byWeapon,quiet){
+    if(byWeapon&&e&&!e.dead&&dmg>0){try{var w=weapon(),m=pkRoleMul(w,e);if(m>1){dmg*=m;if(!e._pkRoT||G.time-e._pkRoT>1.2){e._pkRoT=G.time;txt(e.x+e.w/2,e.y-12,'STRONG!','#ffe36a');}}}catch(x){}}
+    return _de.call(this,e,dmg,dir,byWeapon,quiet);};
+})();
+
+/* ================= HOOK AND PARRY ARE LEARNED AT SHRINES: Grappling Hook in realm 3, Parry in realm 5 (old saves that beat those guardians keep them) ================= */
+(function(){if(typeof HKSK==='undefined')return;
+  HKSK.push({id:'hook',n:'Grappling Hook',hi:2,c:'#c8a060',d:'Press H (or the Hook button) to fire a hook up and ahead and swing to it.'});
+  HKSK.push({id:'parry',n:'Parry',hi:4,c:'#ffe36a',d:'Press L right before a hit to block it, reflect shots and stagger the attacker.'});
+  HKSK.sort(function(a,b){return a.hi-b.hi;});
+  function ok(id,hi){try{if(typeof hkAdmAll==='function'&&hkAdmAll())return true;if(hkSk(id))return true;var P=hkProg();if(P.a&&P.a[hi]&&P.a[hi].boss){P.sk=P.sk||{};P.sk[id]=1;hkSave();return true;}}catch(e){}return false;}
+  var lastT=0;function locked(id){var now=performance.now();if(now-lastT<2500)return;lastT=now;var k=hkSkDef(id);try{hkToast(k.n+' not learned yet','Find its shrine in '+(HKT[k.hi]?HKT[k.hi].n:'another realm')+'. Solve the puzzle room there to raise it.',k.c);}catch(e){}}
+  window.hkHookOk=function(){if(ok('hook',2))return true;locked('hook');return false;};
+  window.hkParryOk=function(){if(ok('parry',4))return true;locked('parry');return false;};
+  /* secret doors never ask for Parry; realm 5's secret uses the next realm's skill like before */
+  var _ss=hkSecretSkill;hkSecretSkill=function(hi){var s=_ss(hi);if(s&&s.id==='parry'){var n=null;HKSK.forEach(function(k){if(k.hi===hi+1)n=k;});return n||HKSK[0];}return s;};
+})();
+
+/* ================= CLASSES WITH WEAPON LOADOUTS: pick a class at the start, get 5 matching weapons, use only your class's weapon types (Neutral: no perks, every weapon). Changing class costs 500,000 gold and more as you beat guardians ================= */
+(function(){if(typeof HKCLS==='undefined'||typeof HKW==='undefined')return;
+  /* -- new weapon type: Tomes (a spell book that throws 3 bolts at once), one per realm tier, added at the very end so old weapon numbers stay the same -- */
+  try{HKW.forEach(function(row,hi){if(!row)return;row.forEach(function(list,k){if(!list)return;var wd=null;list.forEach(function(id){var w=WEAPONS[id];if(w&&w.kind==='magic'&&w.cls==='wand'&&!w.tome&&!wd)wd=w;});if(!wd)return;
+    var t={};for(var f in wd){var v=wd[f];if(typeof v!=='object'||v===null)t[f]=v;}t.id=WEAPONS.length;t.name=String(wd.name).replace(/Wand/,'Tome');if(t.name===wd.name)t.name=wd.name+' Tome';
+    t.tome=1;t.clsName='Tome';t.pel=3;t.spr=.2;t.dmg=Math.round(wd.dmg*.62*10)/10;t.cd=.5;t.mana=5;t.spd=360;t.dps=Math.round(t.dmg*3/t.cd);t.hkStyle='Three bolts at once';
+    WEAPONS.push(t);list.push(t.id);});});}catch(e){}
+  /* -- weapon types, with three kinds of bow -- */
+  var _wt=pkWType;pkWType=window.pkWType=function(w){if(!w)return '';if(w.tome)return 'tome';
+    if(w.kind==='bow'){var n=String(w.name).toLowerCase();if(/crossbow|arbalest|repeater/.test(n))return 'crossbow';if(/longbow|warbow|greatbow|compound/.test(n))return 'longbow';return 'bow';}
+    return _wt(w);};
+  var _rt=pkRoleTxt,_rm=pkRoleMul,R2={
+    longbow:{t:'Far shot: +60% to far-away foes',f:function(e,d){return d>130?1.6:1;}},
+    crossbow:{t:'Bolt punch: +50% to Armored foes and bosses',f:function(e){return e.pkElite==='tank'||e.boss||e.mini?1.5:1;}},
+    tome:{t:'Hex volley: 3 bolts at once, +40% to grunts and beasts',f:function(e,d,k){return k==='grunt'||k==='beast'?1.4:1;}}};
+  window.pkRoleTxt=pkRoleTxt=function(w){var r=R2[pkWType(w)];return r?r.t:_rt(w);};
+  window.pkRoleMul=pkRoleMul=function(w,e){var r=R2[pkWType(w)];if(!r)return _rm(w,e);var k='grunt';try{k=window.__pkKind?window.__pkKind(e):'grunt';}catch(x){}var d=999;try{d=Math.abs((e.x+e.w/2)-(G.P.x+G.P.w/2));}catch(x){}return r.f(e,d,k)||1;};
+  var TN={sword:'Sword',great:'Greatsword',axe:'Axe',mace:'Mace/Hammer',spear:'Spear',dagger:'Dagger',saw:'Chainsaw',bow:'Shortbow',longbow:'Longbow',crossbow:'Crossbow',shield:'Shield',pistol:'Pistol',shotgun:'Shotgun',rifle:'Rifle',ar:'Assault rifle',smg:'SMG/Minigun',rocket:'Rocket launcher',laser:'Laser cannon',wand:'Wand',staff:'Staff',tome:'Tome'};
+  window.PKTN=TN;
+  /* -- the classes: weapon types each may use, and the 5 they start with -- */
+  var CW={
+    knight:{w:['sword','great','shield','bow','longbow','spear','mace'],s:['sword','shield','bow','spear','mace']},
+    ranger:{w:['bow','longbow','crossbow','dagger','axe','spear'],s:['bow','longbow','crossbow','dagger','axe']},
+    mage:{w:['wand','staff','tome','bow','dagger'],s:['wand','staff','tome','bow','dagger']},
+    rogue:{w:['dagger','sword','pistol','bow','crossbow','smg'],s:['dagger','sword','pistol','bow','crossbow']},
+    paladin:{w:['mace','shield','sword','great','staff','spear'],s:['mace','shield','sword','staff','spear']},
+    berserker:{w:['axe','mace','great','spear','sword','saw','shotgun'],s:['axe','mace','spear','sword','shotgun']},
+    monk:{w:['staff','spear','dagger','mace','bow','wand'],s:['staff','spear','dagger','mace','bow']},
+    necro:{w:['wand','staff','tome','dagger','axe','great'],s:['tome','wand','staff','dagger','axe']},
+    bard:{w:['dagger','sword','bow','wand','pistol','tome'],s:['sword','dagger','bow','wand','pistol']},
+    tinker:{w:['pistol','shotgun','rifle','smg','ar','rocket','laser','crossbow'],s:['pistol','shotgun','rifle','smg','crossbow']},
+    neutral:{w:null,s:['sword','bow','shield','axe','pistol']}};
+  window.PKCW=CW;
+  if(!HKCLS.some(function(c){return c.id==='neutral';}))HKCLS.push({id:'neutral',n:'Neutral',c:'#c8c8d0',d:'No perks at all, but you can use every kind of weapon.',e:{}});
+  /* the old 'trained with ... other weapons do 15% less damage' rule is replaced by the weapon lock */
+  try{if(typeof hkClsWepOk==='function')hkClsWepOk=function(w){return pkCanUse(w);};}catch(e){}
+  HKCLS.forEach(function(c){c.d=c.d.replace(/ Trained with [^;]*; other weapons do 15% less damage\./,'');});
+  HKCLS.forEach(function(c){var x=CW[c.id];if(!x||c._pkW)return;c._pkW=1;c.d+=' Weapons: '+(x.w?x.w.map(function(t){return TN[t];}).join(', '):'all of them')+'.';});
+  function cls(){try{return hkProg().cls||'';}catch(e){return '';}}
+  window.pkCanUse=function(w,c){if(!w)return true;if(w.kind==='mech'||w.slots===2||w.pkAdm)return true;var x=CW[c==null?cls():c];if(!x||!x.w)return true;return x.w.indexOf(pkWType(w))>=0;};
+  window.pkClsLine=function(w){if(pkCanUse(w))return '';var d=hkClsDef();return '<span style="color:#ff8a6a">'+(d?d.n:'Your class')+' can\'t use '+(TN[pkWType(w)]||'this')+'s</span>';};
+  /* starter weapons: the weakest realm-1 weapon of each type */
+  var PREF={bow:/shortbow/i,longbow:/longbow/i,crossbow:/crossbow/i};
+  function starter(t){var best=null,bs=1e9;(HKW[0]||[]).forEach(function(list){(list||[]).forEach(function(id){var w=WEAPONS[id];if(!w||pkWType(w)!==t)return;var sc=(w.hkk|0)*100+(PREF[t]&&!PREF[t].test(w.name)?50:0)+Math.min(49,w.dmg/10);if(sc<bs){bs=sc;best=w;}});});
+    if(!best)WEAPONS.forEach(function(w){if(w&&pkWType(w)===t&&w.hk!=null&&(!best||w.tier<best.tier))best=w;});return best;}
+  window.pkStarter=starter;
+  function loadout(c){var x=CW[c]||CW.neutral;return x.s.map(starter).filter(Boolean);}
+  window.pkLoadout=function(c){return loadout(c).map(function(w){return w.name;});};
+  /* -- cost of changing class: 500,000 gold, +100,000 for every guardian you have beaten -- */
+  function beaten(){var n=0;try{var a=hkProg().a||{};for(var k in a)if(a[k]&&a[k].boss)n++;}catch(e){}return n;}
+  window.pkClsCost=function(){return 500000+100000*beaten();};
+  try{HKCLSRESET=pkClsCost();}catch(e){}
+  var _ao=hkArtsOpen;hkArtsOpen=function(){try{HKCLSRESET=pkClsCost();}catch(e){}return _ao.apply(this,arguments);};
+  /* -- applying a class: give its 5 weapons, keep what you own, fill the hotbar with what you may use -- */
+  function apply(c,first){var P=hkProg();P.cls=c;P.pkLc=c;P.sub=null;P.clsAsk=1;try{if(typeof hkClsChanged==='function')hkClsChanged();}catch(e){}
+    var kit=loadout(c);kit.forEach(function(w){S.owned.add(w.id);});padSlots();
+    for(var i=0;i<S.slots.length;i++){var v=S.slots[i];if(v>=0&&!pkCanUse(WEAPONS[v],c)){S.slots[i]=-1;}else if(v===-2&&(S.slots[i-1]==null||S.slots[i-1]<0))S.slots[i]=-1;}
+    if(first){for(i=0;i<S.slots.length;i++)S.slots[i]=-1;}
+    kit.forEach(function(w){if(slotOf(w.id)>=0)return;var f=-1;for(var j=0;j<NSL();j++)if(S.slots[j]===-1){f=j;break;}if(f>=0)S.slots[f]=w.id;});
+    S.slot=0;var f2=S.slots.findIndex(function(v){return v>=0;});S.slot=f2>=0?f2:0;S.equipped=idAt(S.slot);if(!(S.equipped>=0)&&kit[0]){S.slots[0]=kit[0].id;S.slot=0;S.equipped=kit[0].id;}
+    try{hkSave();save();}catch(e){}try{if(G.P)G.P.mana=hkManaMax();}catch(e){}try{updateHeader();}catch(e){}}
+  window.pkApplyClass=apply;
+  /* class picked or changed in the Tower of Arts: same weapon rules */
+  var _cc=hkClsChanged;hkClsChanged=function(){var r=_cc.apply(this,arguments);try{var P=hkProg();if(P.cls&&P.clsAsk&&P.cls!==P.pkLc){apply(P.cls,false);try{var c=hkClsDef();hkToast('You are now a '+(c?c.n:P.cls),'Its 5 weapons are in your bag and hotbar.',c?c.c:'#ffd36a');}catch(e){}}else if(P.cls)guard(true);}catch(e){}return r;};
+  /* -- keep the rule: no class-locked weapon in the hotbar or in hand -- */
+  var _ets=equipToSlot;equipToSlot=function(id,slot){if(!pkCanUse(WEAPONS[id])){warn(WEAPONS[id]);return;}return _ets.apply(this,arguments);};
+  if(typeof addToHotbar==='function'){var _ath=addToHotbar;addToHotbar=function(id){if(!pkCanUse(WEAPONS[id]))return false;return _ath.apply(this,arguments);};}
+  var wt0=0;function warn(w){var now=performance.now();if(now-wt0<1500)return;wt0=now;var d=hkClsDef();try{hkToast((d?d.n:'Your class')+' can\'t use '+(TN[pkWType(w)]||'that')+'s','Change class at the Tower of Arts, or pick Neutral to use everything.','#ff8a6a');}catch(e){}}
+  function guard(force){try{if(!S||!S.slots)return;var c=cls();if(!c||!CW[c]||!CW[c].w)return;var ch=false;padSlots();
+      for(var i=0;i<S.slots.length;i++){var v=S.slots[i];if(v>=0&&!pkCanUse(WEAPONS[v])){S.slots[i]=-1;if(S.slots[i+1]===-2)S.slots[i+1]=-1;ch=true;}}
+      if(!pkCanUse(WEAPONS[S.equipped])||!(S.slots.indexOf(S.equipped)>=0)&&ch){var f=S.slots.findIndex(function(v){return v>=0;});
+        if(f<0){var k=loadout(c)[0];if(k){S.owned.add(k.id);S.slots[0]=k.id;f=0;}}
+        if(f>=0){S.slot=f;S.equipped=idAt(f);ch=true;}}
+      if(ch){try{save();updateHeader();}catch(e){}}}catch(e){}}
+  window.pkClsGuard=guard;
+  var gT=0,_up=update;update=function(dt){_up.apply(this,arguments);try{gT-=dt||0;if(gT<=0){gT=.4;guard();}}catch(e){}};
+  /* -- the class picker: at the start of a new game, and once for old saves (free) -- */
+  function maybeAsk(){try{if(document.getElementById('pkClsPick'))return;if(!(G.screen==='map'||(G.screen==='play'&&G.state==='play')))return;var P=hkProg();if(P.clsAsk||!P.started)return;
+      var m=document.getElementById('pkMenu');if(m&&m.style.display!=='none'&&getComputedStyle(m).display!=='none')return;if(document.querySelector('.hkpan'))return;openPick(true);}catch(e){}}
+  setInterval(maybeAsk,700);
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function openPick(free){if(document.getElementById('pkClsPick'))return;var paused=hkPause(),P=hkProg(),old=!!(P.cls)||S.owned.size>4,sel=P.cls||null;
+    var d=document.createElement('div');d.id='pkClsPick';d.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(10,8,20,.86);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));font:13px/1.35 system-ui,sans-serif;color:#eee';
+    function rend(){var h='<div style="background:#1a1630;border:2px solid #c070ff;border-radius:10px;max-width:880px;width:100%;max-height:100%;overflow:auto;padding:12px 14px">'+
+      '<div style="font-size:18px;font-weight:bold;color:#c070ff;margin-bottom:4px">Choose your class</div><div style="color:#bbb;margin-bottom:8px">'+(old?'Classes now come with weapons. This pick is free. You keep everything you own, but you can only use your class\'s weapon types. ':'Each class starts with 5 weapons and can only use its own weapon types. ')+'Neutral has no perks but can use every weapon. Later you can change class at the Tower of Arts for '+pkClsCost().toLocaleString()+' gold (the price goes up as you beat guardians).</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px">';
+      HKCLS.forEach(function(c){var on=sel===c.id;h+='<button type="button" data-pc="'+c.id+'" style="text-align:left;cursor:pointer;background:'+(on?'#2e2650':'#221d3c')+';color:#eee;border:2px solid '+(on?c.c:'#3a3358')+';border-radius:8px;padding:7px 8px;font:inherit"><b style="color:'+c.c+';font-size:14px">'+esc(c.n)+(on?' ✓':'')+'</b><br><span style="color:#cfcfe0;font-size:12px">'+esc(c.d)+'</span><br><span style="color:#ffe36a;font-size:12px">Starts with: '+esc(pkLoadout(c.id).join(', '))+'</span></button>';});
+      h+='</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;align-items:center;flex-wrap:wrap;position:sticky;bottom:-12px;background:#1a1630;padding:8px 0 4px;border-top:1px solid #3a3358"><span style="color:#bbb;flex:1;min-width:160px">'+(sel?'Picked: <b style="color:#fff">'+esc((HKCLS.filter(function(c){return c.id===sel;})[0]||{}).n||'')+'</b>':'Tap a class.')+'</span><button type="button" data-pc="!ok" '+(sel?'':'disabled ')+'style="cursor:pointer;background:#c070ff;color:#120d22;border:0;border-radius:8px;padding:9px 16px;font:bold 14px system-ui,sans-serif;opacity:'+(sel?1:.45)+'">Start as this class</button></div></div>';
+      d.innerHTML=h;}
+    d.addEventListener('click',function(e){var b=e.target.closest('[data-pc]');if(!b)return;e.stopPropagation();var v=b.getAttribute('data-pc');
+      if(v==='!ok'){if(!sel)return;apply(sel,!old);d.remove();if(paused)hkResume();var c=hkClsDef();try{hkToast('You are a '+(c?c.n:sel),'Your 5 class weapons are on your hotbar.',c?c.c:'#ffd36a');beep(660,.15,'square',.04,300);}catch(er){}return;}
+      sel=v;try{beep(520,.05,'square',.03);}catch(er){}rend();});
+    d.addEventListener('keydown',function(e){e.stopPropagation();},true);
+    rend();document.body.appendChild(d);}
+  window.pkClassPick=openPick;
+  /* Neutral has no class armor */
+  if(typeof hkClsArmHTML==='function'){var _arm=hkClsArmHTML;hkClsArmHTML=function(P){if(P&&P.cls==='neutral')return '<p class="meta" style="margin:2px 0 6px">Neutral has no class armor, spell or subclass. You can use every weapon instead.</p>';return _arm.apply(this,arguments);};}
+  /* Tomes throw three bolts: the middle one plus two fanned out */
+  if(typeof attack==='function'){var _atk=attack;attack=function(){var w=null;try{w=baseWeapon();}catch(e){}var n0=L&&L.bullets?L.bullets.length:0,r=_atk.apply(this,arguments);
+    try{if(w&&w.tome&&L.bullets.length>n0){L.bullets.slice(n0).forEach(function(b){if(b.hostile||b._pkT)return;b._pkT=1;[-.2,.2].forEach(function(a){var c={};for(var k in b)c[k]=b[k];c.hit=new Set();var vx=b.vx||0,vy=b.vy||0;c.vx=vx*Math.cos(a)-vy*Math.sin(a);c.vy=vx*Math.sin(a)+vy*Math.cos(a);L.bullets.push(c);});});}}catch(e){}return r;};}
 })();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
