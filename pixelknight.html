@@ -2318,7 +2318,7 @@ var ITEMS_OTHER=[
 ];
 var UPGRADES=[
  {id:'heart',n:'Heart Crystal',d:'+10 max HP, permanently.',base:250,max:10},
- {id:'might',n:'Might Crystal',d:'+3% damage, permanently.',base:300,max:10},
+ {id:'might',n:'Might Crystal',d:'+2.4% damage, permanently.',base:300,max:10},
  {id:'boots',n:'Swift Boots',d:'+3% move speed, permanently.',base:400,max:5},
  {id:'mag',n:'Extended Magazines',d:'+10% magazine size for every gun and mech gun, permanently.',base:500,max:10},
  {id:'ammo',n:'Hot Loads',d:'+5% damage for every gun and mech gun, permanently.',base:600,max:10},
@@ -2909,7 +2909,7 @@ var OBS_PAIRS=(function(){
 })();
 var OBS_NEW=['dart','spikes','mace','geyser'];
 function obsKindsFor(biome){return OBS_PAIRS[biome%OBS_PAIRS.length].concat([OBS_NEW[biome%OBS_NEW.length]]);}
-function obsNames(biome){return obsKindsFor(biome).map(function(k){return OBSN[k];}).join(' and ');}
+function obsNames(biome){var n=obsKindsFor(biome).map(function(k){return OBSN[k];});return n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n[n.length-1];}
 /* choose spots on long flat ground away from chests, ponds, huts, spikes and folds */
 function placeObstacles(ai,c){
   var A=AREAS[ai],kinds=obsKindsFor(A.biome),n=Math.min(5,2+Math.floor((A.stage|0)/2)+(ai>=100?1:0)+(ai>=400?1:0)),out=[],cand=[],tx,k,ok,j;
@@ -4130,7 +4130,7 @@ function cwRefresh(){
   $('#fgTier').textContent=TIER_NAME[cfg.tier]+' (tier '+cfg.tier+')';$('#fgTier').style.color=TIER_COL[cfg.tier];
   $('#fgStats').innerHTML=w.name+': <b>'+w.clsName+'</b> · damage '+w.dmg+' · speed '+(1/w.cd).toFixed(1)+'/s · dps '+w.dps+(mel?' · reach '+w.reach:' · range '+w.rng);
   var due=cwDue(),btn=ed.querySelector('[data-fga="save"]');
-  $('#fgCost').textContent=due>0?('Forge cost: '+due+' G (you have '+S.gold+' G)'):(cfg.own?'No extra cost.':'');
+  $('#fgCost').textContent=due>0?('Forge cost: '+due+' G (you have '+(+S.gold).toLocaleString('en-US')+' G)'):(cfg.own?'No extra cost.':'');
   btn.textContent=cfg.own?(due>0?'Upgrade for '+due+' G':'Save changes'):'Forge for '+due+' G';btn.disabled=S.gold<due;
 }
 function cwOpen(){
@@ -4295,7 +4295,7 @@ function openTackle(){
 }
 function renderTackle(){
   var ov=document.getElementById('tackleOv');if(!ov)return;
-  var h='<div class="px" style="padding:12px;max-width:640px;width:100%;background:#16122a;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Tackle Shop</h3><button class="btn" id="tkX" type="button">Close</button></div><p class="label">Upgrade your rod to make fishing easier. Gold: <b style="color:#ffd36a">'+S.gold+'</b></p><div style="display:grid;gap:8px">';
+  var h='<div class="px" style="padding:12px;max-width:640px;width:100%;background:#16122a;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Tackle Shop</h3><button class="btn" id="tkX" type="button">Close</button></div><p class="label">Upgrade your rod to make fishing easier. Gold: <b style="color:#ffd36a">'+(+S.gold).toLocaleString('en-US')+'</b></p><div style="display:grid;gap:8px">';
   RODUP.forEach(function(u){var l=rodL(u.k),pips='';for(var i=0;i<5;i++)pips+='<span style="display:inline-block;width:14px;height:8px;margin-right:2px;background:'+(i<l?'#f2b84b':'#2a2448')+'"></span>';
     h+='<div class="px" style="padding:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+u.n+'</b> <span class="meta">Lv '+l+'/5</span><div>'+pips+'</div><div class="meta">'+u.d+'</div></div>'+(l>=5?'<button class="btn" disabled type="button">Maxed</button>':'<button class="btn primary" data-rod="'+u.k+'" type="button"'+(S.gold<rodPrice(u.k)?' disabled':'')+'>'+rodPrice(u.k)+' gold</button>')+'</div>';});
   ov.innerHTML=h+'</div></div>';
@@ -4339,7 +4339,7 @@ function mgClose(){
 function mgOpen(){return G.state==='mg'&&document.getElementById('mgOv')&&document.getElementById('mgOv').style.display!=='none';}
 var MG_FEE=10000;
 function mgStart(id){
-  if(S.gold<MG_FEE){beep(160,.1,'square',.03);var mm=document.getElementById('mgMsg');if(mm)mm.textContent='Each game costs '+MG_FEE+' gold. You have '+S.gold+'.';return;}
+  if(S.gold<MG_FEE){beep(160,.1,'square',.03);var mm=document.getElementById('mgMsg');if(mm)mm.textContent='Each game costs '+MG_FEE+' gold. You have '+(+S.gold).toLocaleString('en-US')+'.';return;}
   S.gold-=MG_FEE;save();updateHeader();
   mgStop();MKEYS={};var game=MGAMES[id]();var title=MG_LIST.filter(function(x){return x[0]===id;})[0][1];
   document.getElementById('mgTitle').textContent=title;
@@ -4788,7 +4788,7 @@ function renderHouse(){
   var ov=hdOverlay(),h=S.house,lv=h.lv|0,i;
   var nx=lv<4?HOUSE_LV[lv+1]:null;
   var html='<div class="px" style="padding:12px;max-width:680px;width:100%;background:#16122a;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">'+houseTitle()+'</h3><button class="btn" id="hdX" type="button">Close</button></div>'+
-    '<p class="label">Build a home in every village. Gold: <b style="color:#ffd36a">'+S.gold+'</b></p>'+
+    '<p class="label">Build a home in every village. Gold: <b style="color:#ffd36a">'+(+S.gold).toLocaleString('en-US')+'</b></p>'+
     '<canvas id="hsPrev" width="300" height="204" style="width:100%;max-width:300px;image-rendering:pixelated;background:#2b2f4a;display:block;margin:0 auto 10px"></canvas>';
   html+='<div class="px" style="padding:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div><b>'+(nx?(lv?'Upgrade to '+nx.n:'Build a '+nx.n):'Fully built')+'</b><div class="meta">'+(nx?'Bigger every level: Cabin, Cottage, Manor, Castle.':'Your castle is complete.')+'</div></div>'+
     (nx?'<button class="btn primary" data-hb="1" type="button"'+(S.gold<nx.p?' disabled':'')+'>'+nx.p+' gold</button>':'<button class="btn" disabled type="button">Done</button>')+'</div>';
@@ -5062,14 +5062,14 @@ drawVillage=function(){
 var VF_FLOORS=[
  {n:'Garden Terrace',p:10000,perk:'+5% XP from enemies. Trees, flowers and a bench.'},
  {n:'Market Loft',p:50000,perk:'+5% gold from enemies and a Potion Stall with cheap Health Potions.'},
- {n:'Training Yard',p:200000,perk:'+4% damage and a practice dummy that shows your hit damage.'},
+ {n:'Training Yard',p:200000,perk:'+3.2% damage and a practice dummy that shows your hit damage.'},
  {n:'Observatory',p:800000,perk:'+10 max health and a telescope that opens the World Map.'},
  {n:'Royal Treasury',p:3000000,perk:'+10% gold from enemies and a treasure chest that refills every 20 minutes.'},
  {n:'Arcade Balcony',p:12000000,perk:'+5% XP from enemies and a Lucky Wheel you can spin every 10 minutes.'},
- {n:'Hot Spring Spa',p:40000000,perk:'+5% damage and a hot tub that fully heals you and makes you swift for 60 seconds.'},
+ {n:'Hot Spring Spa',p:40000000,perk:'+4% damage and a hot tub that fully heals you and makes you swift for 60 seconds.'},
  {n:'Wizard Library',p:120000000,perk:'+5% gold from enemies and a Magic Tome that gives a free elixir every 5 minutes.'},
  {n:'Sky Garden',p:400000000,perk:'+10 max health and a Golden Tree that drops an Awakening Fruit every 30 minutes.'},
- {n:'Throne Room',p:1500000000,perk:'+10% gold and +5% damage, and a Royal Throne that pays out a fortune every hour.'}
+ {n:'Throne Room',p:1500000000,perk:'+10% gold and +4% damage, and a Royal Throne that pays out a fortune every hour.'}
 ];
 var VF_MAX=10;
 function vfX(f){return f>5?28:3;}
@@ -5122,11 +5122,12 @@ openFromVillage=function(n){
   if(n.k==='fl_chest'){
     var now=Date.now(),last=(S.vf&&S.vf.ct)||0,cd=20*60*1000;
     if(now-last<cd){txt(P.x,P.y-18,'Refills in '+Math.ceil((cd-(now-last))/60000)+' min','#a9a1c2');beep(160,.1,'square',.03);return;}
-    var g=Math.round(1500*(1+G.area*.55));S.gold+=g;S.vf.ct=now;save();updateHeader();beep(1040,.25,'square',.05,400);txt(P.x,P.y-18,'Royal Chest: +'+g+' gold','#ffd36a');return;
+    var g=Math.round(typeof pkDuelBase==='function'?pkDuelBase():1500*(1+G.area*.55));S.gold+=g;S.vf.ct=now;save();updateHeader();beep(1040,.25,'square',.05,400);txt(P.x,P.y-18,'Royal Chest: +'+g+' gold','#ffd36a');return;
   }
   if(n.k==='fl_bench'){P.hp=maxHp();beep(500,.2,'sine',.04,200);txt(P.x,P.y-18,'Ahh, a nice sit. Full health!','#7acb62');burst(P.x+5,P.y+4,10,'#7acb62');return;}
   var now2=Date.now();function wait(key,mins){var l=(S.vf[key]|0),cd=mins*60000;if(now2-l<cd){txt(P.x,P.y-18,'Ready in '+Math.ceil((cd-(now2-l))/60000)+' min','#a9a1c2');beep(160,.1,'square',.03);return true;}S.vf[key]=now2;return false;}
-  var base=Math.round(1500*(1+G.area*.55));
+  /* payouts grow with how far you have got (same yardstick as the Arcade and fishing), not the old area number */
+  var base=Math.round(typeof pkDuelBase==='function'?pkDuelBase():1500*(1+G.area*.55));
   if(n.k==='fl_wheel'){if(wait('wt',10))return;G.wheelSpin=G.time;var r=Math.random(),msg;
     if(r<.45){var g=Math.round(base*(1+Math.floor(Math.random()*6)));S.gold+=g;msg='+'+g+' gold!';}
     else if(r<.75){var pk=['rage','swift','iron','hp','hp2'][Math.floor(Math.random()*5)],pt=typeof PTIER!=='undefined'?PTIER.filter(function(q){return S.level>=q.lv;}).length:1,kk=pt>1?pk+'_'+pt:pk;S.inv[kk]=(S.inv[kk]|0)+2;msg='+2 '+(typeof potName==='function'?potName(POTIONS.filter(function(q){return q.id===pk;})[0],pt):pk)+'!';}
@@ -5164,7 +5165,7 @@ function vfDonate(a){
 function renderFund(){
   var ov=hdOverlay(),lv=vfLv(),p=S.vf.p|0;
   var html='<div class="px" style="padding:12px;max-width:680px;width:100%;background:#16122a;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Village Board</h3><div style="display:flex;gap:6px"><button class="btn primary" data-fq="1" type="button">Accept quests</button><button class="btn" id="hdX" type="button">Close</button></div></div>'+
-    '<p class="label">Donate gold to build floors on the Town Tower, or switch to quests. Each floor adds new things and a permanent bonus. Floors built: <b style="color:#ffd36a">'+lv+' / '+VF_MAX+'</b> · Gold: <b style="color:#ffd36a">'+S.gold+'</b></p><div style="display:grid;gap:8px">';
+    '<p class="label">Donate gold to build floors on the Town Tower, or switch to quests. Each floor adds new things and a permanent bonus. Floors built: <b style="color:#ffd36a">'+lv+' / '+VF_MAX+'</b> · Gold: <b style="color:#ffd36a">'+(+S.gold).toLocaleString('en-US')+'</b></p><div style="display:grid;gap:8px">';
   VF_FLOORS.forEach(function(F,i){
     var built=lv>i,cur=lv===i;
     html+='<div class="px" style="padding:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>Floor '+(i+1)+': '+F.n+'</b><span class="meta" style="color:'+(built?'#7acb62':'#a9a1c2')+'">'+(built?'Built':F.p+' gold')+'</span></div><div class="meta">'+F.perk+'</div>';
@@ -9966,7 +9967,7 @@ function hkTalkNext(){if(!HKD)return;var d=document.getElementById('hkDlg');
   HKD.i++;if(HKD.i>=HKD.lines.length){var cb=HKD.done;clearInterval(HKD.tm);HKD=null;d.remove();if(G.state==='talk')G.state='play';if(cb)cb();return;}
   var ln=HKD.lines[HKD.i],who=ln[0],nm=who==='jester'?'The Nightmare Jester':who==='knight'?'You':who==='narrator'?'':who;
   d.innerHTML='';var pc=hkPortrait(who);pc.style.cssText='width:56px;height:56px;image-rendering:pixelated;flex:0 0 auto;border:1px solid #3a3358';d.appendChild(pc);
-  var box=document.createElement('div');box.style.cssText='flex:1;min-width:0';box.innerHTML=(nm?'<b style="color:'+(who==='jester'?'#ff7ad8':'#9fd8ff')+'">'+nm+'</b><br>':'')+'<span class="tx"></span><div style="opacity:.6;font-size:11px;margin-top:4px">Click or press Enter / Space</div>';d.appendChild(box);
+  var box=document.createElement('div');box.style.cssText='flex:1;min-width:0';box.innerHTML=(nm?'<b style="color:'+(who==='jester'?'#ff7ad8':'#9fd8ff')+'">'+nm+'</b><br>':'')+'<span class="tx"></span><div style="opacity:.6;font-size:11px;margin-top:4px">'+((typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Tap to continue':'Click or press Enter / Space')+'</div>';d.appendChild(box);
   var tx=box.querySelector('.tx'),full=ln[1],k=0;HKD.full=full;HKD.typing=true;clearInterval(HKD.tm);
   HKD.tm=setInterval(function(){k+=2;tx.textContent=full.slice(0,k);if(k%6===0&&who==='jester')beep(700+Math.random()*300,.03,'square',.015);if(k>=full.length){clearInterval(HKD.tm);if(HKD)HKD.typing=false;}},22);}
 window.addEventListener('keydown',function(e){if(!HKD)return;if(e.code==='Enter'||e.code==='Space'||e.code==='KeyJ'||e.code==='KeyZ'||e.code==='KeyX'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(!e.repeat)hkTalkNext();}},true);
@@ -10073,7 +10074,7 @@ function hkToggleMap(){if(!L||!L.hk||G.state!=='play')return;G.hkMap=!G.hkMap;be
 function hkDrawMap(){var h=L.hk,pa=hkPA(h.hi),cw=Math.min(40,Math.floor(380/h.C)),ch=Math.min(26,Math.floor(140/h.R)),ox=Math.round((VW-cw*h.C)/2),oy=24,T0=HKT[h.hi];
   ctx.fillStyle='rgba(8,6,16,.88)';ctx.fillRect(0,0,VW,VH);
   ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillStyle='#ffd36a';ctx.fillText(T0.n.toUpperCase()+'  —  '+hkRealmLabel(h.hi),VW/2,16);
-  ctx.font='8px monospace';ctx.fillStyle='#a29cc0';var seenN=Object.keys(pa.seen).length;ctx.fillText('Explored '+Math.round(seenN/h.rooms.length*100)+'%   ·   M: close map',VW/2,VH-6);
+  ctx.font='8px monospace';ctx.fillStyle='#a29cc0';var seenN=Object.keys(pa.seen).length;ctx.fillText('Explored '+Math.round(seenN/h.rooms.length*100)+'%   ·   '+((typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'tap Map to close':'M: close map'),VW/2,VH-6);
   h.rooms.forEach(function(m){if(!pa.seen[m.i])return;var x=ox+m.c*cw,y=oy+m.r*ch;
     ctx.fillStyle=m.i===h.boss?'#3a1424':'#26304a';ctx.fillRect(x+2,y+2,cw-4,ch-4);ctx.strokeStyle='#8ab4d8';ctx.lineWidth=1;ctx.strokeRect(x+2.5,y+2.5,cw-5,ch-5);
     for(var b in m.nb){b=+b;var n=h.rooms[b];ctx.fillStyle='#8ab4d8';if(n.r===m.r){if(n.c>m.c)ctx.fillRect(x+cw-3,y+ch/2-2,4,4);else ctx.fillRect(x-1,y+ch/2-2,4,4);}else{if(n.r>m.r)ctx.fillRect(x+cw/2-2,y+ch-3,4,4);else ctx.fillRect(x+cw/2-2,y-1,4,4);}}
@@ -10087,7 +10088,7 @@ function hkDrawMap(){var h=L.hk,pa=hkPA(h.hi),cw=Math.min(40,Math.floor(380/h.C)
   if(h.title){var a=Math.min(1,h.title.t/.5,Math.max(0,(4.2-h.title.t)/.8));ctx.globalAlpha=a;ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,VH*.32,VW,46);
     ctx.font='bold 16px monospace';ctx.fillStyle='#14121f';ctx.fillText(h.title.n.toUpperCase(),VW/2+1,VH*.32+21);ctx.fillStyle='#ffffff';ctx.fillText(h.title.n.toUpperCase(),VW/2,VH*.32+20);
     ctx.font='9px monospace';ctx.fillStyle=HKT[h.hi].col;ctx.fillText(h.title.s,VW/2,VH*.32+36);ctx.globalAlpha=1;ctx.textAlign='left';}
-  if(!G.hkMap&&hkKeyHint()){ctx.font='8px monospace';ctx.textAlign='right';ctx.fillStyle='#14121f';ctx.fillText('M: map',VW-5,40);ctx.fillStyle='#d8d0f0';ctx.fillText('M: map',VW-6,39);ctx.textAlign='left';}
+  if(!G.hkMap&&hkKeyHint()){ctx.font='8px monospace';ctx.textAlign='right';ctx.fillStyle='#14121f';ctx.fillText(((typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Map button: map':'M: map'),VW-5,40);ctx.fillStyle='#d8d0f0';ctx.fillText(((typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Map button: map':'M: map'),VW-6,39);ctx.textAlign='left';}
   if(G.hkMap)hkDrawMap();return r;};})();
 
 /* ---- arriving in a realm: title card, first-time story ---- */
@@ -10104,7 +10105,7 @@ function hkRespawn(){G.hkRespawn=true;startArea(G.area,null,true);}
   var _oa=overlayAct;overlayAct=function(act){if(act==='hkbench'){hkRespawn();return;}if(act==='hknext'){var n=Math.min(HK0+15,G.area+1);startArea(n);return;}return _oa.apply(this,arguments);};
   var _fl=finishLevel;finishLevel=function(){if(!hkIs(G.area)||G.custom||G.obby)return _fl.apply(this,arguments);
     var ai=G.area,hi=ai-HK0;S.cleared[ai]=true;save();G.state='done';var got=G.foundAll&&G.foundAll.length?'<br>Weapons found: <b>'+G.foundAll.map(function(w){return w.name;}).join(', ')+'</b>':'';
-    openOverlay(hi===15?'All realms free!':HKT[hi].n+' cleared','<b>'+HKT[hi].boss.n+'</b> is defeated. '+G.kills+' enemies, '+G.goldGain+' gold, '+G.xpGain+' XP. Level <b>'+S.level+'</b>.'+got+(hi<15?'<br>Next realm: <b>'+HKT[hi+1].n+'</b>':''),
+    openOverlay(hi===15?'All realms free!':HKT[hi].n+' cleared','<b>'+HKT[hi].boss.n+'</b> is defeated. '+G.kills+(G.kills===1?' enemy':' enemies')+', '+G.goldGain+' gold, '+G.xpGain+' XP. Level <b>'+S.level+'</b>.'+got+(hi<15?'<br>Next realm: <b>'+HKT[hi+1].n+'</b>':''),
       (hi<15?[{act:'hknext',label:'Enter '+HKT[hi+1].n,cls:'primary'}]:[]).concat([{act:'vretry',label:'Village'},{act:'map',label:'Realm map'}]));};})();
 
 /* ---- the realm map screen (replaces the old 1200-area world map) ---- */
@@ -11416,7 +11417,7 @@ function hkInvOpen(){var paused=hkPause(),d=hkPanel('hkInv');d._p=paused;if(!d.c
 window.addEventListener('keydown',function(e){var d=document.getElementById('hkInv');
   if(d&&(e.code==='Escape'||e.code==='KeyI'||actOf(e.code)==='hkinv')){e.preventDefault();e.stopPropagation();hkInvToggle();return;}
   if(!d&&typeof G!=='undefined'&&G.screen==='play'&&G.state==='play'&&actOf(e.code)==='hkinv'&&!e.repeat){e.preventDefault();e.stopPropagation();hkInvOpen();}},true);
-(function(){var bar=document.getElementById('btnMusic');if(bar&&bar.parentNode){var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Bag (I)';b.addEventListener('click',function(){hkInvToggle();b.blur();});bar.parentNode.insertBefore(b,bar);}})();
+(function(){var bar=document.getElementById('btnMusic');if(bar&&bar.parentNode){var b=document.createElement('button');b.className='btn';b.type='button';b.textContent=(typeof PKCOARSE!=='undefined'&&PKCOARSE)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'Bag':'Bag (I)';b.addEventListener('click',function(){hkInvToggle();b.blur();});bar.parentNode.insertBefore(b,bar);}})();
 try{window.__hkdbg.mat=hkMat;window.__hkdbg.matAdd=hkMatAdd;window.__hkdbg.mi=hkMatIcon;window.__hkdbg.inv=hkInvOpen;window.__hkdbg.loot=hkLootOpen;window.__hkdbg.rec=hkRecipe;window.__hkdbg.MAT=HKMAT;window.__hkdbg.craft=function(){hkCraftOpen();};window.__hkdbg.hall=function(){hkVillageHall();};window.__hkdbg.ARM=HKARM;window.__hkdbg.VL=HKVL;}catch(e){}
 /* ---- realm prices follow what that realm's foes actually carry (the old template prices ran into the billions) ---- */
 var HKGOLD=[];
@@ -13036,7 +13037,7 @@ function hkDive(hi){if(!hkDeepOpen(hi))return;try{beep(200,.5,'sine',.05,-100);}
 (function(){var _fl=finishLevel;finishLevel=function(){var h=L&&L.hk;if(!h||h.secret||h.secretArena||!hkIs(G.area)||G.custom||G.obby)return _fl.apply(this,arguments);var hi=G.area-HK0;if(hi<HKMAIN||hi===HKDRAGON||hkIsSpace(hi))return _fl.apply(this,arguments);
     S.cleared[G.area]=true;save();G.state='done';var got=G.foundAll&&G.foundAll.length?'<br>Weapons found: <b>'+G.foundAll.map(function(w){return w.name;}).join(', ')+'</b>':'';
     if(hi===HKLEV)openOverlay('The Leviathan was devoured!','Something from the Void swallowed <b>The Leviathan</b> whole. Professor Barnacle in Kraken Bay wants to talk. Bring him tech from <b>Exo Armaments</b> to follow it down.'+got,[{act:'hkkraken',label:'Go to Kraken Bay',cls:'primary'},{act:'vretry',label:'Village'},{act:'map',label:'Realm map'}]);
-    else openOverlay('The Void is quiet','<b>The Void Behemoth</b> is destroyed, and the rest of the Leviathan\'s hoard is yours. '+G.kills+' enemies, '+G.goldGain+' gold. Level <b>'+S.level+'</b>.'+got,[{act:'vretry',label:'Village',cls:'primary'},{act:'map',label:'Realm map'}]);};
+    else openOverlay('The Void is quiet','<b>The Void Behemoth</b> is destroyed, and the rest of the Leviathan\'s hoard is yours. '+G.kills+(G.kills===1?' enemy':' enemies')+', '+G.goldGain+' gold. Level <b>'+S.level+'</b>.'+got,[{act:'vretry',label:'Village',cls:'primary'},{act:'map',label:'Realm map'}]);};
   var _oa=overlayAct;overlayAct=function(act){if(act==='hkkraken'){startArea(HK0+2);return;}return _oa.apply(this,arguments);};})();
 
 /* ================= THE LEVIATHAN: a sea serpent that breaches out of the black water ================= */
@@ -19936,7 +19937,7 @@ function die(){
   if(S.inv.phoenix>0){S.inv.phoenix--;P0.hp=Math.round(maxHp()*.5);P0.inv=2.5;P0.dot=null;txt(P0.x+5,P0.y-12,'Phoenix Feather!','#ffb03a');burst(P0.x+5,P0.y+7,24,'#ffb03a');beep(600,.4,'sine',.06,600);save();return;}
   G.state='dead';
   if(G.custom){openOverlay('Defeated','You fell in your own level.',[{act:'cuagain',label:'Retry level',cls:'primary'},{act:'cuedit',label:'Back to editor'},{act:'map',label:'World map'}]);return;}
-  openOverlay('Defeated','You made it through <b>'+G.kills+'</b> enemies in '+G.A.name+'. Your gold and level are kept. You wake up back in the village.',
+  openOverlay('Defeated','You made it through <b>'+G.kills+'</b>'+(G.kills===1?' enemy':' enemies')+' in '+G.A.name+'. Your gold and level are kept. You wake up back in the village.',
     [{act:'vretry',label:'Back to village',cls:'primary'},{act:'retry',label:'Retry area now'},{act:'map',label:'World map'}]);
 }
 function addXp(n){
@@ -20229,7 +20230,7 @@ function finishLevel(){
   if(G.enchFound)found+='<br>Enchantment: <b>'+G.enchFound+'</b>';
   var last=ai>=NAREAS-1,half=ai===49||ai===99||ai===199;
   openOverlay(last?ROSTER[G.A.biome].boss.n+' falls':half?(ai===199?'The Abyssal Emperor falls':'The Hollow King falls'):'Area cleared',
-    G.A.name+': <b>'+G.kills+'</b> enemies, <b>'+G.goldGain+'</b> gold, <b>'+G.xpGain+'</b> XP. Level <b>'+S.level+'</b>.'+found+
+    G.A.name+': <b>'+G.kills+'</b>'+(G.kills===1?' enemy':' enemies')+', <b>'+G.goldGain+'</b> gold, <b>'+G.xpGain+'</b> XP. Level <b>'+S.level+'</b>.'+found+
     (last?'<br>All '+NAREAS+' areas are cleared. Replay any area from the world map.':ai>=OBBY_FROM&&G.A.boss&&!half?'<br>A bonus mini game is waiting: '+OBBY_NAMES[obbyStyle(ai)]+'.':half?(ai===49?'<br>Ten more realms open beyond the Hollow Crown.':ai===99?'<br>Twenty more realms open beyond the Hollow Crown.':'<br>Twenty more realms open beyond the Abyss.'):''),
     (ai>=OBBY_FROM&&G.A.boss?[{act:'obby',label:'Bonus: '+OBBY_NAMES[obbyStyle(ai)],cls:'primary'}]:[]).concat(!G.custom&&G.A.boss&&ai>=300&&typeof mvStartDepth==='function'?[{act:'depths',label:'Bonus: '+BIOMES[G.A.biome].name+' Depths'}]:[]).concat(last?[]:[{act:'next',label:'Next area',cls:ai>=OBBY_FROM&&G.A.boss?'':'primary'}]).concat([{act:'vretry',label:'Return to village'},{act:'armory',label:'Armory'},{act:'shop',label:'Merchant'},{act:'map',label:'World map'}]));
 }
@@ -20891,13 +20892,13 @@ function drawPet(){
 }
 function updateHeader(){
   var guns=WEAPONS.filter(function(w){return w.kind==='gun'&&S.owned.has(w.id);}).length;
-  $('#chips').innerHTML='<span class="chip">Lv <b>'+S.level+'</b></span><span class="chip">Gold <b>'+S.gold+'</b></span><span class="chip">Weapons owned <b>'+S.owned.size+'</b></span>';
+  $('#chips').innerHTML='<span class="chip">Lv <b>'+S.level+'</b></span><span class="chip">Gold <b>'+(+S.gold).toLocaleString('en-US')+'</b></span><span class="chip">Weapons owned <b>'+S.owned.size+'</b></span>';
   var cleared=S.cleared.filter(Boolean).length;
   $('#heroStats').innerHTML=
     '<div class="stat"><span class="label">Areas cleared</span><b>'+cleared+' / '+NAREAS+'</b></div>'+
     '<div class="stat"><span class="label">Fish caught</span><b>'+(S.fishN|0)+'</b></div>'+
     '<div class="stat"><span class="label">Weapons owned</span><b>'+S.owned.size+'</b></div>'+
-    '<div class="stat"><span class="label">Guns owned</span><b>'+guns+' / 40</b></div>'+
+    '<div class="stat"><span class="label">Guns owned</span><b>'+guns+' / '+(window.PK_NGUNS||WEAPONS.filter(function(w){return w.kind==="gun";}).length)+'</b></div>'+
     '<div class="stat"><span class="label">Equipped</span><b style="font-size:1rem;color:'+TIER_COL[weapon().tier]+'">'+weapon().name+'</b></div>';
 }
 function unlocked(i){return i===0||S.cleared[i-1]||S.cleared[i];}
@@ -20987,10 +20988,10 @@ function cardFor(w){
       (w.quest?'<div class="eb"><button class="btn" data-go="quests" type="button">Quest reward</button></div>':(w.hk!=null&&typeof hkBuyLock==='function'&&hkBuyLock(w))?'<div class="meta" style="color:#ff9ae6">'+hkBuyLock(w)+'</div>':'<button class="btn" data-buy="'+w.id+'" type="button"'+(S.gold>=w.price?'':' disabled')+'>Buy '+w.price+' G</button>');
     el.innerHTML='<div class="row"><canvas width="84" height="54"></canvas><div style="min-width:0"><h4>'+w.name+'</h4><div class="meta">'+TIER_NAME[w.tier]+' · '+w.clsName+(w.kind==='gun'?' · Gun':w.kind==='bow'?' · Bow':w.kind==='shield'?' · Shield':'')+(w.slots===2?' · Takes 2 slots':'')+(si>=0?' · Slot '+(si+1):'')+'</div></div></div>'+
       enchRow(w,own)+upgRow(w,own)+
-      (w.kind==='shield'?'<div class="nums"><span>Takes <b>'+wupHits(w)+' hits</b></span><span>Blocks <b>shots and enemies</b></span><span>Hold attack</span></div>':'<div class="nums"><span>Damage <b>'+(function(d){return w.pel>1?d+' x'+w.pel:d;})(Math.round(w.dmg*wupMult(w)*10)/10)+'</b></span><span>DPS <b>'+Math.round(w.dps*wupMult(w))+'</b></span><span>Range <b>'+rng+'</b></span></div>')+action;
+      (w.kind==='shield'?'<div class="nums"><span>Takes <b>'+wupHits(w)+' hits</b></span><span>Blocks <b>shots and enemies</b></span><span>Hold attack</span></div>':'<div class="nums"><span>Damage <b>'+(function(d){return w.pel>1?d+' x'+w.pel:d;})(Math.round(w.dmg*wupMult(w)*10)/10)+'</b></span><span>DPS <b>'+Math.round(w.dps*wupMult(w))+'</b>'+(typeof pkCmpTag==='function'?pkCmpTag(w):'')+'</span><span>Range <b>'+rng+'</b></span></div>')+action;
     el.dataset.cid=w.id;return el;
 }
-function armSummary(){var guns=WEAPONS.filter(function(w){return w.kind==='gun'&&S.owned.has(w.id);}).length;$('#armSum').textContent='You own '+S.owned.size+' weapons ('+guns+' guns) · no limit · gold '+S.gold;}
+function armSummary(){var guns=WEAPONS.filter(function(w){return w.kind==='gun'&&S.owned.has(w.id);}).length;$('#armSum').textContent='You own '+S.owned.size+' weapons ('+guns+' guns) · no limit · gold '+(+S.gold).toLocaleString('en-US');}
 /* refresh one card in place so the page does not jump or re-scroll */
 function armRefreshCard(id){
   var w=WEAPONS[id],old=$('#wgrid [data-cid="'+id+'"]');
@@ -21008,7 +21009,7 @@ function renderArmory(keep){
   });
   var guns=WEAPONS.filter(function(w){return w.kind==='gun'&&S.owned.has(w.id);}).length;
   var aa=$('#armAll');if(aa)aa.textContent='All '+WEAPONS.length;
-  $('#armSum').textContent='You own '+S.owned.size+' weapons ('+guns+' guns) · no limit · gold '+S.gold;
+  $('#armSum').textContent='You own '+S.owned.size+' weapons ('+guns+' guns) · no limit · gold '+(+S.gold).toLocaleString('en-US');
   $$('#armTabs .btn').forEach(function(b){b.setAttribute('aria-current',b.dataset.f===ARM.filter?'true':'false');});
   renderArmBar();
   var grid=$('#wgrid');
@@ -21178,7 +21179,7 @@ function renderShop(){
 function shopBuy(id,qty){
   var pm=/^(\w+)_([2-5])$/.exec(id),ptt=pm?+pm[2]:1,p=POTIONS.filter(function(x){return x.id===(pm?pm[1]:id);})[0]||ITEMS_OTHER.filter(function(x){return x.id===id;})[0],r,u;
   if(p&&ptt>1&&S.level<PTIER[ptt-1].lv)return;
-  if(p){var c=(ptt>1?potPrice(p,ptt):p.p)*qty;if(S.gold<c)return;S.gold-=c;S.inv[id]+=qty;}
+  if(p){var c=(POTIONS.indexOf(p)>=0?potPrice(p,ptt):p.p)*qty;if(S.gold<c)return;S.gold-=c;S.inv[id]+=qty;}
   else if((r=RUNES.filter(function(x){return x.id===id;})[0])){var c2=r.p*qty;if(S.gold<c2)return;S.gold-=c2;S.runes[id]=(S.runes[id]||0)+qty;}
   else if(id==='tome'){
     if(S.gold<TOME.p||S.level>=MAXLV)return;S.gold-=TOME.p;
@@ -21250,7 +21251,7 @@ $$('#touch [data-k]').forEach(function(b){
     try{b.setPointerCapture(e.pointerId);}catch(x){}
     if(G.state!=='play')return;
     if(k==='swap'){if(mechOn()){S.mm=((S.mm|0)+1)%MECH_MODE_NAMES.length;beep(620,.07,'square',.03);}else cycleWeapon(1);return;}
-    if(k==='potion'){useConsumable('hp');return;}
+    if(k==='potion'){useConsumable((typeof potBest==='function'&&!potBest('hp')&&potBest('hp2'))?'hp2':'hp');return;}
     if(k==='jump'&&!KEYS.jump)JP.jump=true;
     KEYS[k]=true;
   });
@@ -23991,8 +23992,8 @@ var PK_BANTER=[[['knight','Not this time, Jester. That treasure stays here.'],['
     d.innerHTML='<b style="color:#ff7ad8">The Jester is getting away!</b><div>Pick '+need+' weapon'+(need===1?'':'s')+' to knock loose. You\'ll throw your '+(w?'<b style="color:#ffd36a">'+weaponLabel(w)+'</b>':'sword')+' at him.</div>'+
       '<div id="pkPickL" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><button class="btn" type="button" id="pkPickGo" disabled>Throw! (0/'+need+')</button>';
     st.appendChild(d);var list=d.querySelector('#pkPickL'),go=d.querySelector('#pkPickGo');
-    L2.forEach(function(l,i){var ww=WEAPONS[l.id],b=document.createElement('button');b.className='btn';b.type='button';b.style.cssText='text-align:left;font-size:11px;white-space:normal';
-      b.innerHTML='<span style="color:'+(TIER_COL[ww.tier]||'#ffd36a')+'">'+weaponLabel(ww)+'</span>'+(S.owned.has(ww.id)?' <span style="opacity:.6">(owned: spare)</span>':'');
+    L2.slice().sort(function(a,c){return (WEAPONS[c.id].tier-WEAPONS[a.id].tier)||(WEAPONS[c.id].dps-WEAPONS[a.id].dps);}).forEach(function(l,i){var ww=WEAPONS[l.id],b=document.createElement('button');b.className='btn';b.type='button';b.style.cssText='text-align:left;font-size:11px;white-space:normal';
+      b.innerHTML='<span style="color:'+(TIER_COL[ww.tier]||'#ffd36a')+'">'+weaponLabel(ww)+'</span> <span style="opacity:.75;font-size:10px">'+(TIER_NAME[ww.tier]||'')+'</span>'+(S.owned.has(ww.id)?' <span style="opacity:.6">(owned: spare)</span>':' <span style="color:#7dffa8">NEW</span>');
       b.onclick=function(){var k=sel.indexOf(l);if(k>=0){sel.splice(k,1);b.style.outline='';}else{if(sel.length>=need){var o=sel.shift();o._b.style.outline='';}sel.push(l);b.style.outline='2px solid #ffd36a';}
         go.disabled=sel.length<need;go.textContent='Throw! ('+sel.length+'/'+need+')';};l._b=b;list.appendChild(b);});
     function fire(){if(sel.length<need)return;d.remove();window.removeEventListener('keydown',kd,true);G.state='play';X.pick=sel.slice();X.thr=1;X.t=0;X.tw=w;
@@ -24169,7 +24170,7 @@ var PK_BANTER=[[['knight','Not this time, Jester. That treasure stays here.'],['
       '<div id="pkTamaCap" style="color:#ffe9a0;font:12px/1.4 monospace;text-align:center"></div><div id="pkTamaMsg" style="color:#f0e7d0;font:12px/1.4 monospace;text-align:center;min-height:1.4em"></div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" id="pkTamaToy">Buy a squeaky toy (2,000g): fun drops half as fast</button><button class="btn" type="button" data-tb="X">Close (Esc)</button></div></div>';
     if(getComputedStyle(st).position==='static')st.style.position='relative';st.appendChild(d);
-    d.addEventListener('click',function(e){var b=e.target.closest('[data-ti],[data-tb],#pkTamaToy');if(!b)return;e.stopPropagation();
+    d.addEventListener('click',function(e){var b=e.target.closest('[data-ti],[data-tb],#pkTamaToy');if(!b||!T)return;e.stopPropagation();
       if(b.id==='pkTamaToy'){var o=pc();if(!o)return;if(S.gold<2000){say('Not enough gold.');return;}hkPetAct('toy');say('Squeak squeak! Your pet loves its new toy.');ui();return;}
       if(b.dataset.tb==='X'){close();return;}if(b.dataset.tb){press(b.dataset.tb);return;}var k=b.dataset.ti;if(k==='call')return;if(T.mode==='idle'){T.sel=k;press('B');}});
     if(!pc())say('No pet with you. Pick one in the Wardrobe, then come back.');else{var o=pc();sickCheck(o);say(o.sick?'Your pet is sick! Give it medicine.':hkPetMood(o)<40?'Your pet needs some love.':'Your pet is happy to see you!');}
@@ -24661,7 +24662,7 @@ var PK_BANTER=[[['knight','Not this time, Jester. That treasure stays here.'],['
       /* remember where a card on screen sits, so the view stays put even if the slot bar above changes height */
       var anc=null,at=0;for(var i=0;i<grid.children.length;i++){var r0=grid.children[i].getBoundingClientRect();if(r0.bottom>0&&r0.top>=-2){anc=grid.children[i];at=r0.top;break;}}
       var guns=WEAPONS.filter(function(w){return w.kind==='gun'&&S.owned.has(w.id);}).length;
-      var sm=document.getElementById('armSum');if(sm)sm.textContent='You own '+S.owned.size+' weapons ('+guns+' guns) · no limit · gold '+S.gold;
+      var sm=document.getElementById('armSum');if(sm)sm.textContent='You own '+S.owned.size+' weapons ('+guns+' guns) · no limit · gold '+(+S.gold).toLocaleString('en-US');
       document.querySelectorAll('#armTabs .btn').forEach(function(b){b.setAttribute('aria-current',b.dataset.f===ARM.filter?'true':'false');});
       try{renderArmBar();}catch(e){}
       [].slice.call(grid.children).forEach(function(el){var w=WOF.get(el);if(!w)return;var nel=cardFor(w);if(strip(nel)===strip(el))return;
@@ -25670,9 +25671,9 @@ function pkVSave(){try{localStorage.setItem('pk_life',JSON.stringify(PKV));}catc
         if(k==='pick'&&PKV.daycare){var D=PKV.daycare,earn=Math.floor((Date.now()-D.t)/600000);PKV.stars[D.p]=Math.min(10,(PKV.stars[D.p]|0)+earn);S.pEq=D.p;PKV.daycare=null;try{save();}catch(e){}pkVSave();return 'Your pet is back with '+(PKV.stars[D.p]|0)+' stars!';}});}
   if(typeof pBuf==='function'){var _pb=pBuf;pBuf=function(){var b=_pb.apply(this,arguments);try{if(S.pEq>=0&&PKV.stars[S.pEq])b.dmg+=.01*PKV.stars[S.pEq];}catch(e){}return b;};}
 
-  /* ---- Bank: 1% interest per real hour on your savings (up to 48 hours at a time) ---- */
-  function accrue(){var B=PKV.bank;if(B.amt>0&&B.t){var hrs=Math.min(48,(Date.now()-B.t)/3600000);var add=Math.floor(B.amt*.01*hrs);if(add>0){B.amt+=add;B.t=Date.now();pkVSave();return add;}}else B.t=Date.now();return 0;}
-  function openBank(){var got=accrue();modal('Bank','#c8d0e0',function(){var B=PKV.bank;var h='<p class="meta" style="margin:0">Savings earn 1% per real hour, up to 48 hours between visits. Gold in the bank is safe from death penalties and geese.</p>'+(got?'<p style="color:#7fe08a;margin:0">Interest since your last visit: +'+got.toLocaleString()+' gold</p>':'');
+  /* ---- Bank: 0.25% interest per real hour on your savings (up to 48 hours at a time; was 1%, which doubled savings in 3 days) ---- */
+  function accrue(){var B=PKV.bank;if(B.amt>0&&B.t){var hrs=Math.min(48,(Date.now()-B.t)/3600000);var add=Math.floor(B.amt*.0025*hrs);if(add>0){B.amt+=add;B.t=Date.now();pkVSave();return add;}}else B.t=Date.now();return 0;}
+  function openBank(){var got=accrue();modal('Bank','#c8d0e0',function(){var B=PKV.bank;var h='<p class="meta" style="margin:0">Savings earn 0.25% per real hour (about 6% a day), up to 48 hours between visits. Gold in the bank is safe from death penalties and geese.</p>'+(got?'<p style="color:#7fe08a;margin:0">Interest since your last visit: +'+got.toLocaleString()+' gold</p>':'');
       h+='<div class="row"><div><b>In the bank: '+Math.floor(B.amt).toLocaleString()+' gold</b><div class="meta">In your pocket: '+Math.floor(S.gold).toLocaleString()+' gold</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap">';
       [1000,10000,100000].forEach(function(n){h+='<button class="btn" type="button" data-m="d:'+n+'"'+(S.gold>=n?'':' disabled')+'>Deposit '+n.toLocaleString()+'</button>';});h+='<button class="btn" type="button" data-m="d:all"'+(S.gold>=1?'':' disabled')+'>Deposit all</button></div><div style="display:flex;gap:6px;flex-wrap:wrap">';
       [1000,10000,100000].forEach(function(n){h+='<button class="btn" type="button" data-m="w:'+n+'"'+(B.amt>=n?'':' disabled')+'>Withdraw '+n.toLocaleString()+'</button>';});h+='<button class="btn primary" type="button" data-m="w:all"'+(B.amt>=1?'':' disabled')+'>Withdraw all</button></div>';return h;},
@@ -25871,16 +25872,17 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   setup();setTimeout(setup,800);setTimeout(setup,2500);setInterval(setup,5000);
 
   /* ---- beginner tutorial: a short checklist for new players ---- */
-  var TUT=null,STEPS=[['Move with A and D (or the arrow keys)',function(a){return a==='left'||a==='right';}],['Jump with W or Space (press again in the air to double jump)',function(a){return a==='jump';}],['Attack with J',function(a){return a==='atk';}],['Dodge roll with K or Shift',function(a){return a==='dash';}],['Hold C for a weapon skill, then let go',function(a){return a==='skill';}],['Open your bag with I',function(a){return a==='hkinv';}],['Open the realm map with M',function(a){return a==='hkmap';}],['Talk, shop and open doors with F',function(a){return a==='use';}]];
+  var TUT=null,STEPS=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?[['Move with the Left and Right buttons',function(a){return a==='left'||a==='right';}],['Tap Jump (tap again in the air to double jump)',function(a){return a==='jump';}],['Tap Attack',function(a){return a==='atk';}],['Dodge roll with Dash',function(a){return a==='dash';}],['Hold Skill for a weapon skill, then let go',function(a){return a==='skill';}],['Open your bag: Bag, in the top bar',function(a){return a==='hkinv';}],['Talk, shop and open doors with Use',function(a){return a==='use';}]]:[['Move with A and D (or the arrow keys)',function(a){return a==='left'||a==='right';}],['Jump with W or Space (press again in the air to double jump)',function(a){return a==='jump';}],['Attack with J',function(a){return a==='atk';}],['Dodge roll with K or Shift',function(a){return a==='dash';}],['Hold C for a weapon skill, then let go',function(a){return a==='skill';}],['Open your bag with I',function(a){return a==='hkinv';}],['Open the realm map with M',function(a){return a==='hkmap';}],['Talk, shop and open doors with F',function(a){return a==='use';}]];
   window.pkTutPractice=function(){startTut();};
   function startTut(){TUT={i:0};try{localStorage.removeItem('pk_tut');}catch(e){}hkToast('Tutorial','Follow the steps at the bottom of the screen.','#9fd8ff');}
   try{if(!localStorage.getItem('pk_tut')&&(S.level|0)<=1&&!(S.cleared&&S.cleared.length))TUT={i:0};}catch(e){}
+  window.pkTutAct=function(a){if(!TUT||G.screen!=='play')return;var st=STEPS[TUT.i];if(st&&st[1](a)){TUT.i++;beep(880,.08,'square',.03,300);if(TUT.i>=STEPS.length){TUT=null;try{localStorage.setItem('pk_tut','1');}catch(er){}hkToast('Tutorial done!','You know the basics. Have fun out there!','#7fe08a');}}};
   window.addEventListener('keydown',function(e){if(!TUT||G.screen!=='play')return;var a='';try{a=actOf(e.code);}catch(er){}var st=STEPS[TUT.i];if(st&&st[1](a)){TUT.i++;beep(880,.08,'square',.03,300);if(TUT.i>=STEPS.length){TUT=null;try{localStorage.setItem('pk_tut','1');}catch(er){}hkToast('Tutorial done!','You know the basics. Have fun out there!','#7fe08a');}}},true);
   var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;};
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-01b',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["REALM SPELLS: every realm has 5 themed spells, each bigger than the last. Get them by exploring, beating minibosses, the guardian and its rematch. Press V for your spell list, Y to switch, U to cast (phones: Spell and Next buttons). A quick tap with a staff casts your spell, and mana refills twice as fast.","STAFFS & WANDS: a new weapon type in the Armory's Magic tab. Wands fire bolts that curve toward foes; hold attack with a staff to charge a big orb. They use mana, not ammo. Mages and Necromancers are trained with them.", "Fairer gear: bows, slings and compound bows now match their realm, and weapon and armor prices make sense everywhere (no more billion-gold armor or million-gold early weapons).", "Fairer gold: duels, coins, relics, gifts, fishing and the Arcade now grow with how far you've got, instead of showering new knights with millions. Late realms pay late-realm gold for puzzles, raids, maps, rematches, bounties and more, and wishes no longer pay back more than they cost.", "Safer saving: the game saves when you close the tab, your settings stay set after a reload, and two open tabs can't undo your gems or skins.", "Fixed: weapon skins now show on your weapon, and Tilly's Masterwork +5% damage now works.", "Fantasy XIV gear is now called Hollow. Plus themed guns, lots of redrawn weapons, pets, monsters and villagers, and clearer names."];
+  var VER='2026-12-04a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["WHAT GOT YOU: the Defeated screen lists what hit you in your last seconds, and reminds you if you still had healing potions. New Auto potion setting (Settings, Play) drinks one for you below 25% health.", "CLEAR TIMES: the Area cleared screen shows your time, damage taken or Flawless, and your best time; the realm map and pause screen show it too.", "PHONES: windows fill the screen, the tutorial explains the buttons, hints name the phone buttons, and new Map, Parry, Arrows and special potion buttons (shown when useful). Full screen no longer hides the buttons, and the practice tutorial no longer sticks on step 1.", "ARMORY: weapon cards compare damage with what you hold, an Equip best button, and a banner when you pick up a big upgrade. Aim throws with Up (lob) or Down (low).", "PIXEL GUARDIANS: guardians 26 to 43 are redrawn as chunky pixel art. Plus fairer late-game money, a speedier Light effects setting, Clear enemy shots, gold with commas and more."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;justify-content:center;padding:12px';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -25946,8 +25948,8 @@ var PKBS=1.25;function pkBldS(){return (typeof PKKN!=='undefined'&&PKKN.big&&!(t
   window.PK_BART=ART;
 
   /* ---- the tutorial: an illustrated guide with pages, plus the practice checklist ---- */
-  var PAGES=[['Moving and fighting','<b>A/D</b> or arrows to move, <b>W/Space</b> to jump (again in the air for a double jump), <b>J</b> to attack, <b>K/Shift</b> to dodge roll (unlock it at the Tower Isle shrine first) (get hit right as it starts for a PERFECT DODGE), <b>L</b> to parry (then your next hit is a 2x COUNTER), <b>hold C</b> for a weapon skill, <b>H</b> for the grappling hook. Every 3rd hit in a melee combo is a FINISHER (1.8x damage).'],
-    ['The realms','Each realm is a big maze of rooms with a guardian at the end. <b>M</b> opens the map (click a bench on it to travel there). Rest at benches with <b>Down</b>. Holes to the room below have a ledge: hold <b>Down</b> and press <b>Jump</b> to drop. Look out for elite foes (they glow), golden slimes (catch them!), treasure X spots, sparkling waterfalls (press <b>F</b> inside) and Wendell the vending machine.'],
+  var PAGES=[['Moving and fighting','<p class="pkTouchOnly" style="margin:0 0 6px;color:#ffd36a">On a phone, use the buttons under the game: <b>Left</b> and <b>Right</b> to move, <b>Jump</b> (tap again in the air to double jump), <b>Attack</b>, <b>Dash</b> to dodge roll, <b>Parry</b> to parry, <b>Skill</b> for your weapon skill and <b>Hook</b> for the grappling hook. The keys below are for a keyboard.</p><b>A/D</b> or arrows to move, <b>W/Space</b> to jump (again in the air for a double jump), <b>J</b> to attack, <b>K/Shift</b> to dodge roll (unlock it at the Tower Isle shrine first; get hit right as it starts for a PERFECT DODGE), <b>L</b> to parry (then your next hit is a 2x COUNTER), <b>hold C</b> for a weapon skill, <b>H</b> for the grappling hook. Every 3rd hit in a melee combo is a FINISHER (1.8x damage).'],
+    ['The realms','<p class="pkTouchOnly" style="margin:0 0 6px;color:#ffd36a">On a phone: the <b>Map</b> button (shown inside a realm) opens the map, <b>Use</b> does what F does, and <b>Down</b> + <b>Jump</b> drops through a ledge.</p>Each realm is a big maze of rooms with a guardian at the end. <b>M</b> opens the map (click a bench on it to travel there). Rest at benches with <b>Down</b>. Holes to the room below have a ledge: hold <b>Down</b> and press <b>Jump</b> to drop. Look out for elite foes (they glow), golden slimes (catch them!), treasure X spots, sparkling waterfalls (press <b>F</b> inside) and Wendell the vending machine.'],
     ['The village','Signposts (<b>F</b>) warp you to any building. You also run faster in the village. Buildings: Village Hall (upgrade the village), Armory (weapons), Pub, Pet Shop, Adventurer\'s Board (challenges, bounties, mounts, trinkets, crafting, legends), Mercenary Camp, Moon Market (night only), Garden &amp; Kitchen, Pet Daycare, Bank, Museum, Tilly\'s Workshop and the weekend Festival.'],
     ['Gear','Weapons have 1 to 3 gem sockets: click a weapon picture (Armory, bag or forge) for the big view, where you socket gems and pick a skin. Rings and boots are on the Adventurer\'s Board. Wearing a realm\'s armor inside that realm gives a set bonus. Three legendary weapons unlock with their own quests. Staffs and Wands (Magic tab) use mana instead of ammo: wand bolts curve toward foes, and holding attack with a staff charges a bigger orb that, fully charged, goes through everything. Mages hit 40% harder with them. A quick tap of attack with a staff casts your chosen spell instead. Every realm also teaches 5 spells of its own as you beat it: pick one from the Spell list (V, or hold the Spell button on a phone).'],
     ['Friends and helpers','Hire mercenaries from Wendell (inside the Totally Normal House) or Shadow Sam at the Moon Market. They level up and can wear pet hats. Talk to villagers every day for friendship hearts. Ride a mount with <b>`</b>. Play together with Buddy mode (Settings).'],
@@ -26184,8 +26186,8 @@ var PKMORE=window.PKMORE=window.PKMORE||[];function pkMore(label,fn){PKMORE.push
   function bigOn(){var v=viewBtn(),k=knBtn();return !!(v&&/Zoomed/.test(v.textContent)&&k&&/Big/.test(k.textContent));}
   function setBig(on){var v=viewBtn(),k=knBtn();if(v&&/Zoomed/.test(v.textContent)!==on)v.click();if(k&&/Big/.test(k.textContent)!==on)k.click();}
   /* options of my own: [key, tab, label, help, apply()] */
-  var OPTS=[['big','display','Bigger text','Makes the text in windows and menus larger.'],['mini','display','Minimap','A small map of the realm in the corner that fills in as you explore.'],['fxl','display','Light effects','Fewer particles. Helps slow phones and computers.'],['calm','display','Calm screen','No screen shaking.'],
-    ['lowhp','play','Low-health warning','The screen edges pulse red when your health is low.'],['feed','play','Pickup list','Shows what you just picked up (gold, materials, gems) in the corner.'],['hard','play','Tough foes','New foes have 50% more health and hit 40% harder, but drop 60% more gold and XP.'],['autoatk','play','Tap to keep attacking','Press attack once to keep swinging, press again to stop. Easier on phones.'],['autobug','play','Auto bug reports','If the game hits an error, it sends what broke (not your keys or screen) so it can be fixed.'],
+  var OPTS=[['big','display','Bigger text','Makes the text in windows and menus larger.'],['mini','display','Minimap','A small map of the realm in the corner that fills in as you explore.'],['fxl','display','Light effects','Fewer particles and simpler shading on realm scenery. Helps slow phones and computers.'],['calm','display','Calm screen','No screen shaking.'],['clearatk','display','Clear enemy shots','Enemy bullets get a black and white ring so they stand out on any background. Helps if some colours are hard to tell apart.'],
+    ['lowhp','play','Low-health warning','The screen edges pulse red when your health is low.'],['feed','play','Pickup list','Shows what you just picked up (gold, materials, gems) in the corner.'],['hard','play','Tough foes','New foes have 50% more health and hit 40% harder, but drop 60% more gold and XP.'],['autopot','play','Auto potion','Drinks a Health Potion for you when your health drops below 25% (at most once every 3 seconds).'],['autoatk','play','Tap to keep attacking','Press attack once to keep swinging, press again to stop. Easier on phones.'],['autobug','play','Auto bug reports','If the game hits an error, it sends what broke (not your keys or screen) so it can be fixed.'],
     ['tsw','controls','Phone: buttons swapped','Puts the movement buttons on the right.'],['tbig','controls','Phone: big buttons','Makes the on-screen buttons larger.']];
   function row(label,help,ctrl){return '<div class="pkS2r"><div style="min-width:0"><b>'+label+'</b><div class="meta">'+help+'</div></div><div class="pkS2c">'+ctrl+'</div></div>';}
   function tg(k){return '<button class="btn'+(PKO[k]?' primary':'')+'" type="button" data-s2="'+k+'">'+(PKO[k]?'ON':'OFF')+'</button>';}
@@ -37232,6 +37234,532 @@ HKGDX[22]={w:132,h:100,f:function(k){var i,g=k.g;g.save();g.translate(10,14);
   mpRender=function(){var r=_r.apply(this,arguments);try{if(!window.__pkRoomMP.inClaude())return r;var ov=document.getElementById('mpOv');if(!ov||ov.style.display!=='flex'||document.getElementById('mpClaudeNote'))return r;
     var st=document.getElementById('mpStat');if(!st)return r;var p=document.createElement('p');p.id='mpClaudeNote';p.className='label';p.style.cssText='color:#c8b0ff;margin:0';
     p.textContent='Playing inside Claude: everyone must be signed in to Claude, and friends must be invited to this game from its Share menu (a public link is not enough).';st.parentNode.insertBefore(p,st);}catch(e){}return r;};})();
+/* ===== qzq: guardians 26-43 (Military Base, Dino Valley, The Office and Fantasy I-XV) were drawn smooth at 3x, so they
+   looked flatter and softer than the chunky pixel guardians of realms 1-25. Their art is now rebuilt on the same pixel grid:
+   shrunk to one pixel per game pixel, colours cut to a small set, a dark outline added, then blown back up 3x with hard
+   edges. Done once per picture (cached), for the normal, phase and hurt/flash versions. ===== */
+(function(){
+  if(typeof hkGuardArt!=='function')return;
+  var FROM=25,TO=42,SEEN=typeof WeakMap==='function'?new WeakMap():null;
+  function cv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+  function tint(c,cl){var o=cv(c.width,c.height),g=o.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=cl;g.fillRect(0,0,o.width,o.height);return o;}
+  function pixel(src,w,h){
+    var s=cv(w,h),g=s.getContext('2d');g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high';}catch(e){}
+    g.drawImage(src,0,0,w,h);
+    var im=g.getImageData(0,0,w,h),d=im.data,n=w*h,solid=new Uint8Array(n),i,x,y;
+    for(i=0;i<n;i++){var a=d[i*4+3];if(a>=100){solid[i]=1;
+        /* fewer colours, a little more punch, like the hand-made pixel guardians */
+        for(var k=0;k<3;k++){var v=d[i*4+k];v=(v-128)*1.08+128;d[i*4+k]=Math.max(0,Math.min(255,Math.round(v/17)*17));}
+        d[i*4+3]=255;}else{d[i*4+3]=0;}}
+    /* 1-pixel dark outline around the shape */
+    var out=new Uint8Array(n);
+    for(y=0;y<h;y++)for(x=0;x<w;x++){i=y*w+x;if(solid[i])continue;
+      if((x>0&&solid[i-1])||(x<w-1&&solid[i+1])||(y>0&&solid[i-w])||(y<h-1&&solid[i+w]))out[i]=1;}
+    for(i=0;i<n;i++)if(out[i]){d[i*4]=26;d[i*4+1]=18;d[i*4+2]=38;d[i*4+3]=255;}
+    g.putImageData(im,0,0);
+    var big=cv(src.width,src.height),bg=big.getContext('2d');bg.imageSmoothingEnabled=false;bg.drawImage(s,0,0,big.width,big.height);
+    return big;}
+  function convert(A){
+    var src=A&&(A.n||A.c);if(!src||!src.width||!A.w||!A.h)return A;
+    if(SEEN&&SEEN.has(src))return SEEN.get(src);
+    var B;try{
+      var n=pixel(src,A.w,A.h);B={};for(var k in A)B[k]=A[k];
+      B.n=n;if(A.c)B.c=n;B.f=tint(n,'rgba(255,255,255,.75)');B.r=tint(n,'rgba(255,40,40,.35)');B.pkPix=1;B.pkPixel=1;
+    }catch(e){B=A;}
+    if(SEEN)SEEN.set(src,B);return B;}
+  var _ga=hkGuardArt;
+  hkGuardArt=function(k){var A=_ga.apply(this,arguments);if(typeof k==='number'&&k>=FROM&&k<=TO&&A)return convert(A);return A;};
+  window.pkPixelGuard=convert;
+})();
+/* ===== qzr: shop potion prices grow with how far you have got. They were fixed, so late in the game (where one kill pays
+   thousands of gold) healing was almost free and late guardians lost their bite. The price is now multiplied by the
+   square root of your progress (pkDuelBase, the same yardstick as the Arcade, fishing and the Village Fund), so a new
+   knight pays exactly the old prices and a knight at realm 30 pays about 13x. ===== */
+(function(){
+  if(typeof potPrice!=='function'||typeof pkDuelBase!=='function')return;
+  window.pkPotMul=function(){var b=400;try{b=pkDuelBase();}catch(e){}return Math.max(1,Math.sqrt(b/400));};
+  var _pp=potPrice;potPrice=function(p,t){var v=_pp.apply(this,arguments);return Math.round(v*pkPotMul()/5)*5;};
+})();
+
+/* ===== qzs: weapon swap pop. The older equip flourish already gives sparks, a ring, the name over the knight and a sound;
+   this adds the one thing it lacked: a big picture of the new weapon that spins in above the hotbar with rays in its rarity
+   colour, so you can see at a glance what you switched to. Under 1 second, never blocks play. (No second sparks, name or
+   sound: those doubled up with the older flourish.) ===== */
+(function(){
+  if(typeof selectSlot!=='function'||typeof drawHotbar!=='function'||typeof iconSprite!=='function')return;
+  var FX=null;
+  var _ss=selectSlot;
+  selectSlot=function(i){
+    var before=S.equipped,r=_ss.apply(this,arguments);
+    try{
+      if(r&&S.equipped!==before&&G&&G.P&&G.state==='play'){
+        var w=weapon(),col=TIER_COL[w.tier]||'#ffffff';
+        FX={t:0,t0:performance.now(),w:w,col:col,name:w.name};
+      }
+    }catch(e){}
+    return r;
+  };
+  window.pkSwapFx=function(){return FX;};
+  var _dh=drawHotbar;
+  drawHotbar=function(){
+    _dh.apply(this,arguments);
+    if(!FX)return;
+    FX.t=(performance.now()-FX.t0)/1000;var t=FX.t;if(t>.95||G.state!=='play'){FX=null;return;}
+    try{
+      var ic=iconSprite(FX.w);if(!ic||!ic.width)return;
+      var cx=Math.round(VW/2),cy=VH-64;
+      /* pop: grows past full size, settles, then fades and floats up */
+      var sc=t<.18?(t/.18)*1.3:t<.3?1.3-(t-.18)/.12*.3:1,al=t<.65?1:Math.max(0,1-(t-.65)/.3),rise=t>.65?(t-.65)*24:0;
+      var big=Math.min(2,30/Math.max(ic.width,ic.height)*2);
+      ctx.save();
+      /* rays in the weapon's rarity colour */
+      ctx.translate(cx,cy-rise);ctx.rotate(t*2.4);ctx.fillStyle=FX.col;ctx.globalAlpha=al*.35;
+      for(var k=0;k<8;k++){ctx.rotate(.7854);ctx.fillRect(-1,-26*sc,2,12*sc);}
+      ctx.restore();
+      ctx.save();ctx.globalAlpha=al;ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy-rise);
+      var spin=t<.3?(1-t/.3)*3.1416:0;ctx.rotate(-spin);ctx.scale(sc*big,sc*big);
+      ctx.drawImage(ic,-ic.width/2,-ic.height/2);
+      ctx.restore();
+    }catch(e){FX=null;}
+  };
+})();
+/* ===== qzt: aim the throw (from the owner's list). Bombs, ice jars and smoke balls always flew the same arc.
+   Now hold Up (or W) while throwing for a high lob over walls and onto ledges, or Down (or S) for a low, fast toss
+   along the floor. Nothing held = the old arc. A one-time tip tells you. ===== */
+(function(){
+  if(!window.__pkq2||typeof __pkq2.TH!=='function'||typeof update!=='function')return;
+  var UP=false,DN=false,TIP=0;
+  try{TIP=+localStorage.getItem('pk_aimtip')||0;}catch(e){}
+  window.addEventListener('keydown',function(e){if(e.code==='ArrowUp'||e.code==='KeyW')UP=true;if(e.code==='ArrowDown'||e.code==='KeyS')DN=true;},true);
+  window.addEventListener('keyup',function(e){if(e.code==='ArrowUp'||e.code==='KeyW')UP=false;if(e.code==='ArrowDown'||e.code==='KeyS')DN=false;},true);
+  window.addEventListener('blur',function(){UP=DN=false;});
+  var _u=update;
+  update=function(dt){
+    try{
+      var A=__pkq2.TH();
+      if(A&&A.length)for(var i=0;i<A.length;i++){var t=A[i];if(t._aim)continue;t._aim=1;
+        if(UP&&!DN){t.vx*=.55;t.vy=-290;t._lob=1;}
+        else if(DN&&!UP){t.vx*=1.3;t.vy=-55;t._low=1;}
+        if(!TIP&&G.state==='play'){TIP=1;try{localStorage.setItem('pk_aimtip','1');}catch(e){}
+          try{hkToast('Aim your throws',(window.PKCOARSE?'Slide your finger up off Throw to lob it high, or down to toss it low and fast.':'Hold Up while throwing to lob it high, or Down to toss it low and fast.'),'#ffd36a');}catch(e){}}}
+    }catch(e){}
+    return _u.apply(this,arguments);
+  };
+  window.pkAim=function(){return {up:UP,down:DN};};
+  /* phones: slide your finger up off the Throw button to lob, down to toss low; a tap is the normal throw */
+  window.pkAimSet=function(u,d){UP=!!u;DN=!!d;};
+  (function hook(n){var b=document.querySelector('.touch [data-pk=throw]');if(!b){if((n|0)<40)setTimeout(function(){hook((n|0)+1);},400);return;}if(b._pkAim)return;b._pkAim=1;
+    var y0=null,lab='Throw';
+    function mode(e){var dy=e.clientY-y0;return dy<-18?'up':dy>18?'down':'';}
+    b.addEventListener('pointerdown',function(e){e.preventDefault();e.stopImmediatePropagation();y0=e.clientY;lab=b.textContent;try{b.setPointerCapture(e.pointerId);}catch(er){}},true);
+    b.addEventListener('pointermove',function(e){if(y0==null)return;var m=mode(e);b.textContent=m==='up'?'Lob \u25B2':m==='down'?'Low \u25BC':lab;},true);
+    function end(e,fire){if(y0==null)return;var m=mode(e);y0=null;b.textContent=lab;if(!fire)return;
+      try{if(typeof G==='undefined'||G.state!=='play'||(typeof mechOn==='function'&&mechOn()))return;var u0=UP,d0=DN;UP=m==='up';DN=m==='down';window.pkThrow();setTimeout(function(){UP=u0;DN=d0;},80);}catch(er){}}
+    b.addEventListener('pointerup',function(e){e.stopImmediatePropagation();end(e,true);},true);
+    b.addEventListener('pointercancel',function(e){end(e,false);},true);
+  })();
+})();
+/* ===== qzu: start screen numbers were stuck at the first version's: "Guns owned x / 40" (there are far more guns now) and
+   "thousands of weapons across 45 rarities" (more rarities were added since). Both now count what is really in the game. ===== */
+(function(){
+  try{
+    var nr=TIER_NAME.filter(function(t){return !!t;}).length;
+    var lead=document.querySelector('#s-map .hero p.lead');
+    if(lead&&/45 rarities/.test(lead.textContent))lead.textContent=lead.textContent.replace('45 rarities',nr+' rarities');
+    window.PK_NGUNS=WEAPONS.filter(function(w){return w.kind==='gun';}).length;
+  }catch(e){}
+})();
+/* ===== qzv: Clear enemy shots (Settings > Display). The game had nothing for colour blindness: enemy bullets are told apart from
+   the background and from your own shots only by colour. With this on, every enemy bullet gets a black and white ring. ===== */
+(function(){
+  if(typeof drawPlayer!=='function'||typeof PKO==='undefined')return;
+  var _dp=drawPlayer;
+  drawPlayer=function(){
+    var r=_dp.apply(this,arguments);
+    try{
+      if(PKO.clearatk&&L&&L.bullets&&G.state==='play'){
+        ctx.save();
+        for(var i=0;i<L.bullets.length;i++){var b=L.bullets[i];if(!b||!b.hostile||b.life<=0)continue;
+          var x=Math.round(b.x-G.cam),y=Math.round(b.y),rr=Math.max(4,(b.r||b.sz||3)+2.5);
+          if(x<-20||x>VW+20)continue;
+          ctx.strokeStyle='#000000';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,rr,0,6.2832);ctx.stroke();
+          ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,rr,0,6.2832);ctx.stroke();}
+        ctx.restore();
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+/* ===== qzw: armory cards compare with the weapon you hold. The weapon detail window already showed "+x% DPS vs your ...",
+   but the cards in the armory list did not, so finding an upgrade meant opening weapons one by one. Each card's DPS now has
+   a small green (+) or red (-) percentage next to it. Shields, the mech and your own equipped weapon get no tag. ===== */
+function pkCmpTag(w){
+  try{
+    var cur=WEAPONS[S.equipped];
+    if(!cur||!w||w.id===cur.id||w.kind==='shield'||cur.kind==='shield'||w.kind==='mech'||cur.kind==='mech'||!(cur.dps>0)||!(w.dps>0))return '';
+    var a=w.dps*wupMult(w),b=cur.dps*wupMult(cur),pc=Math.round((a/b-1)*100);
+    if(Math.abs(pc)<1)return ' <span style="opacity:.6">(same)</span>';
+    var t=Math.abs(pc)>=10000?Math.round(pc/100)/10+'k':pc;
+    return ' <span title="Compared with your '+String(cur.name).replace(/"/g,'')+'" style="color:'+(pc>0?'#7fe08a':'#ff8a70')+'">'+(pc>0?'+':'')+t+'%</span>';
+  }catch(e){return '';}
+}
+/* ===== qzx: upgrade alert. Weapons you find go into your bag (and a free hotbar slot) quietly, with just their name floating up,
+   so a big upgrade was easy to miss. When a new weapon beats the one you hold by 10% DPS or more, a banner says so and tells you
+   which number key equips it (or to use the Armory if the hotbar was full). At most one banner every 4 seconds. ===== */
+(function(){
+  if(typeof hkGive!=='function'||typeof hkToast!=='function')return;
+  var last=-1e9,_g=hkGive;
+  hkGive=function(w,tag){
+    var had=w&&S.owned.has(w.id),r=_g.apply(this,arguments);
+    try{
+      var cur=weapon();
+      if(w&&!had&&cur&&w.kind!=='shield'&&w.kind!=='mech'&&cur.kind!=='mech'&&w.dps>0&&cur.dps>0&&!G.village){
+        var a=w.dps*wupMult(w),b=cur.kind==='shield'?0:cur.dps*wupMult(cur),pc=b>0?Math.round((a/b-1)*100):999;
+        if(pc>=10&&performance.now()-last>4000){last=performance.now();
+          var sl=typeof slotOf==='function'?slotOf(w.id):-1,key=sl<0?'Equip it from the Armory.':(window.pkIsTouch&&window.pkIsTouch())?'Tap Swap until it is in your hand.':sl<5?'Press '+(sl+1)+' to use it.':'It is on your second bar (Swap, then '+(sl-4)+').';
+          hkToast('Upgrade found: '+w.name,(b>0?'+'+pc.toLocaleString('en-US')+'% damage per second over your '+cur.name+'. ':'')+key,TIER_COL[w.tier]||'#ffd36a');}
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+/* ===== qzy: "Equip best" button in the Armory. Finding your strongest weapon among hundreds meant sorting and scrolling.
+   One press puts your highest-DPS owned weapon (counting its upgrade stars) in the selected hotbar slot and holds it.
+   Shields and the mech are skipped. ===== */
+(function(){
+  if(typeof renderArmory!=='function'||typeof equipToSlot!=='function')return;
+  function best(){var b=null,bd=-1;S.owned.forEach(function(id){var w=WEAPONS[id];if(!w||w.kind==='shield'||w.kind==='mech'||w.mech||w.pkAdm||!(w.dps>0))return;var d=w.dps*wupMult(w);if(d>bd){bd=d;b=w;}});return b;}
+  window.pkEquipBest=function(){
+    var w=best();if(!w)return null;
+    var cur=WEAPONS[S.equipped];
+    if(cur&&cur.id===w.id){try{hkToast('Already holding your best','The '+w.name+' is your strongest weapon.',TIER_COL[w.tier]||'#ffd36a');}catch(e){}return w;}
+    var sl=slotOf(w.id);
+    if(sl<0){padSlots();sl=S.slot>=0&&S.slot<NSL()?S.slot:0;if(S.slots[sl]===-2)sl=Math.max(0,sl-1);equipToSlot(w.id,sl);sl=slotOf(w.id);}
+    if(sl>=0)selectSlot(sl);else S.equipped=w.id;
+    try{save();}catch(e){}
+    try{hkToast('Equipped your best: '+w.name,'Slot '+(sl+1)+' · '+Math.round(w.dps*wupMult(w)).toLocaleString('en-US')+' DPS',TIER_COL[w.tier]||'#ffd36a');}catch(e){}
+    try{renderArmory(true);}catch(e){}
+    return w;
+  };
+  function addBtn(){var t=document.getElementById('armTools');if(!t||document.getElementById('armBest'))return;
+    var b=document.createElement('button');b.className='btn primary';b.type='button';b.id='armBest';b.textContent='Equip best';b.title='Put your strongest weapon in the selected hotbar slot';
+    b.addEventListener('click',function(){window.pkEquipBest();b.blur();});t.appendChild(b);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();
+})();
+
+/* ===== qzz: death recap. The Defeated screen never said what got you. Every hit you take is logged with its source (the foe
+   touching you, else the nearest foe — most hits from afar are its shots — else "a hazard"); on defeat, the screen lists the hits
+   from your last 6 seconds, grouped by source, biggest first. Game names only, written with textContent. ===== */
+(function(){
+  if(typeof hurtPlayer!=='function'||typeof die!=='function')return;
+  var LOG=[],CUR=null;
+  function push(d,s){LOG.push({t:performance.now(),d:d,s:s||'a hazard'});if(LOG.length>40)LOG.shift();}
+  function src(P){
+    var L0=(typeof L!=='undefined'&&L)?L:null;if(!L0||!L0.enemies)return 'a hazard';
+    var cx=P.x+P.w/2,cy=P.y+P.h/2,best=null,bd=1e9,touch=null;
+    L0.enemies.forEach(function(e){if(!e||e.dead)return;
+      if(e.x<P.x+P.w+6&&e.x+e.w>P.x-6&&e.y<P.y+P.h+6&&e.y+e.h>P.y-6){if(!touch||e.boss)touch=e;}
+      var d=Math.hypot(e.x+e.w/2-cx,e.y+e.h/2-cy);if(e.boss)d*=.6;if(d<bd){bd=d;best=e;}});
+    var e=touch||(bd<340?best:null);if(!e)return 'a hazard';
+    return String(e.name||(e.boss?'the boss':'a foe')).slice(0,40);
+  }
+  var _hp=hurtPlayer;hurtPlayer=function(dmg,dir){
+    var P=G.P,b=P?P.hp:0,s=null;try{if(P)s=src(P);}catch(e){}
+    CUR={b:b,s:s,done:false};
+    var r;try{r=_hp.apply(this,arguments);}finally{var c=CUR;CUR=null;}
+    try{if(P&&!c.done&&P.hp<b)push(b-P.hp,c.s);}catch(e){}
+    return r;
+  };
+  var _d=die;die=function(){
+    /* the killing blow: die() runs inside hurtPlayer, before the hit above is logged */
+    try{if(CUR&&!CUR.done&&CUR.b>0){CUR.done=true;push(CUR.b,CUR.s);}}catch(e){}
+    var r=_d.apply(this,arguments);
+    try{
+      if(G.state!=='dead')return r; /* saved by a phoenix or similar */
+      var now=performance.now(),by={},tot=0;
+      LOG.filter(function(h){return now-h.t<6000;}).forEach(function(h){var k=by[h.s]||(by[h.s]={n:0,d:0});k.n++;k.d+=h.d;tot+=h.d;});
+      LOG=[];
+      var ks=Object.keys(by).sort(function(a,b){return by[b].d-by[a].d;});if(!ks.length)return r;
+      var body=document.querySelector('#ov .body');if(!body||document.getElementById('ov').hidden||body.querySelector('.pkRecap'))return r;
+      var box=document.createElement('div');box.className='pkRecap';
+      box.style.cssText='margin-top:10px;padding:8px 10px;background:#1b1730;border:1px solid #4a2a3a;text-align:left;font-size:.92em';
+      var h=document.createElement('div');h.style.cssText='color:#ff9a8a;font-weight:bold;margin-bottom:4px';
+      h.textContent='What got you (last 6 seconds, '+Math.round(tot).toLocaleString('en-US')+' damage)';box.appendChild(h);
+      ks.slice(0,4).forEach(function(k){var row=document.createElement('div');var o=by[k];
+        row.textContent=k.charAt(0).toUpperCase()+k.slice(1)+': '+o.n+(o.n>1?' hits':' hit')+', '+Math.round(o.d).toLocaleString('en-US')+' damage ('+Math.round(o.d/Math.max(1,tot)*100)+'%)';
+        box.appendChild(row);});
+      if(ks.length>4){var m=document.createElement('div');m.className='meta';m.textContent='and '+(ks.length-4)+' more';box.appendChild(m);}
+      /* a tip when you fell with healing potions still in your bag */
+      try{var cnt=function(id){var n=0;for(var t=1;t<=5;t++)n+=S.inv[t>1?id+'_'+t:id]|0;return n;},n1=cnt('hp'),n2=cnt('hp2');if(n1+n2>0){var tp=document.createElement('div');tp.style.cssText='margin-top:6px;color:#ffd36a';
+        var tcE=document.getElementById('touch'),tch=!!(tcE&&getComputedStyle(tcE).display!=='none'&&tcE.offsetWidth>0);
+        tp.textContent='Tip: you still had '+(n2?n2+' Greater Health Potion'+(n2>1?'s':'')+(n1?' and ':''):'')+(n1?n1+' Health Potion'+(n1>1?'s':''):'')+'. '+
+          (tch?'Tap the Potion button to drink one when your health gets low.':'Press '+(n2?'7':'6')+' to drink one when your health gets low.')+((typeof PKO!=='undefined'&&!PKO.autopot)?' Or turn on Auto potion in Settings (Play).':'');box.appendChild(tp);}}catch(e){}
+      body.appendChild(box);
+    }catch(e){}
+    return r;
+  };
+  window.__pkRecapLog=function(){return LOG.slice();};
+})();
+
+/* ===== qzz2: Auto potion (Settings > Play, off by default). Below 25% health, drinks a Health Potion (a Greater one if no
+   normal ones are left), at most once every 3 seconds. Not in the village or while paused. ===== */
+(function(){
+  if(typeof update!=='function'||typeof useConsumable!=='function')return;
+  var last=-1e9;
+  var _u=update;update=function(dt){
+    var r=_u.apply(this,arguments);
+    try{
+      if(typeof PKO==='undefined'||!PKO.autopot||G.state!=='play'||G.village)return r;
+      var P=G.P;if(!P||P.hp<=0||P.hp>=maxHp()*.25)return r;
+      var now=performance.now();if(now-last<3000)return r;
+      var hb=typeof potBest==='function'?potBest:function(id){return S.inv[id]>0?1:0;};
+      var id=hb('hp')?'hp':hb('hp2')?'hp2':null;if(!id)return r;
+      last=now;var b=P.hp;useConsumable(id);
+      if(P.hp>b){try{txt(P.x+5,P.y-22,'Auto potion','#7fe08a');}catch(e){}}
+    }catch(e){}
+    return r;
+  };
+})();
+
+/* ===== qzz3: the "Area cleared" screen also shows your time and the damage you took, or "Flawless" when you took none.
+   Damage counted from the hurtPlayer wrapper; reset whenever an area starts. ===== */
+(function(){
+  if(typeof finishLevel!=='function'||typeof startArea!=='function'||typeof hurtPlayer!=='function')return;
+  var dmg=0,hits=0;
+  var _sa=startArea;startArea=function(){dmg=0;hits=0;return _sa.apply(this,arguments);};
+  var _hp=hurtPlayer;hurtPlayer=function(){var P=G.P,b=P?P.hp:0,r=_hp.apply(this,arguments);try{if(P&&P.hp<b){dmg+=b-P.hp;hits++;}}catch(e){}return r;};
+  /* the pause screen shows the run so far: time, damage taken, and your best time here */
+  if(typeof togglePause==='function'){var _tp=togglePause;togglePause=function(){var r=_tp.apply(this,arguments);
+    try{if(G.state!=='paused'||G.village)return r;var ov=document.getElementById('ov'),body=ov&&!ov.hidden&&ov.querySelector('.body');if(!body||body.querySelector('.pkClr'))return r;
+      var t=Math.max(0,G.time||0),f=function(x){var mm=Math.floor(x/60),ss=Math.floor(x%60);return mm+':'+(ss<10?'0':'')+ss;};
+      var B={};try{B=JSON.parse(localStorage.getItem('pk_best')||'{}')||{};}catch(e){}var bt=+B[String(G.area)]||0;
+      var d=document.createElement('div');d.className='pkClr meta';d.style.marginTop='6px';
+      d.textContent='This run: '+f(t)+' · '+(hits?Math.round(dmg).toLocaleString('en-US')+' damage taken':'no damage taken yet')+(bt?' · Best '+f(bt):'');
+      body.appendChild(d);}catch(e){}
+    return r;};}
+  var _fl=finishLevel;finishLevel=function(){
+    var r=_fl.apply(this,arguments);
+    try{
+      if(G.custom||G.state==='dead')return r;
+      var ov=document.getElementById('ov'),body=ov&&!ov.hidden&&ov.querySelector('.body');if(!body||body.querySelector('.pkClr'))return r;
+      var t=Math.max(0,G.time||0),m=Math.floor(t/60),s=Math.floor(t%60);
+      var d=document.createElement('div');d.className='pkClr';d.style.cssText='margin-top:6px';
+      var a=document.createElement('span');a.textContent='Time '+m+':'+(s<10?'0':'')+s+' · ';d.appendChild(a);
+      var c=document.createElement('b');
+      if(!hits){c.textContent='Flawless: no damage taken!';c.style.color='#ffd36a';}
+      else{c.textContent='Damage taken '+Math.round(dmg).toLocaleString('en-US')+' ('+hits+(hits>1?' hits':' hit')+')';c.style.color='#ff9a8a';}
+      d.appendChild(c);
+      /* best clear time per area, kept in its own key (pk_best) so the main save is untouched */
+      try{var key=String(G.area),B={};try{B=JSON.parse(localStorage.getItem('pk_best')||'{}')||{};}catch(e){B={};}
+        var old=+B[key]||0,bt=document.createElement('span');
+        var fmt=function(x){var mm=Math.floor(x/60),ss=Math.floor(x%60);return mm+':'+(ss<10?'0':'')+ss;};
+        if(t>=1&&(!old||t<old)){B[key]=Math.round(t*10)/10;try{localStorage.setItem('pk_best',JSON.stringify(B));}catch(e){}
+          if(old){bt.textContent=' · New best time! (was '+fmt(old)+')';bt.style.color='#7fe08a';d.appendChild(bt);}}
+        else if(old){bt.textContent=' · Best '+fmt(old);bt.className='meta';d.appendChild(bt);}}catch(e){}
+      body.appendChild(d);
+    }catch(e){}
+    return r;
+  };
+})();
+
+/* ===== qzz4: the World map shows your best clear time on each cleared area ("Cleared · 1:01"). Reads pk_best only. ===== */
+(function(){
+  if(typeof renderMap!=='function')return;
+  function fmt(x){var m=Math.floor(x/60),s=Math.floor(x%60);return m+':'+(s<10?'0':'')+s;}
+  var _rm=renderMap;renderMap=function(){
+    var r=_rm.apply(this,arguments);
+    try{var B={};try{B=JSON.parse(localStorage.getItem('pk_best')||'{}')||{};}catch(e){}
+      if(Object.keys(B).length)document.querySelectorAll('#world [data-area]').forEach(function(b){var t=+B[b.getAttribute('data-area')];if(!(t>0))return;
+        var st=b.querySelector('.st');if(!st||st.querySelector('.pkBT'))return;var sp=document.createElement('span');sp.className='pkBT';sp.textContent=' · '+fmt(t);sp.title='Your best clear time';st.appendChild(sp);});
+    }catch(e){}
+    return r;
+  };
+})();
+
+/* ===== qzz5: upright phones. The game area is only ~150-200 px tall there, so windows like Paused, Defeated and Area cleared
+   opened inside it and had to be scrolled to reach their buttons. On upright phones an open window now covers the whole
+   screen instead (same window, same buttons). ===== */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='@media (max-width:700px) and (orientation:portrait),(max-height:500px) and (pointer:coarse){#ov.ov:not([hidden]){position:fixed!important;inset:0!important;z-index:60;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))!important;-webkit-overflow-scrolling:touch}'+
+    /* the talk box, the pick list and the pet handheld were also placed inside the small game area */
+    '#pkTalk{position:fixed!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important;max-height:calc(100vh - 24px);overflow:auto;z-index:60!important}'+
+    '#pkPick{position:fixed!important;max-height:calc(100vh - 24px)!important;z-index:60!important}'+
+    '#pkTama{position:fixed!important;inset:0!important;z-index:60!important;overflow:auto}'+
+    '#hkHall{position:fixed!important;left:max(6px,env(safe-area-inset-left,0px))!important;right:max(6px,env(safe-area-inset-right,0px))!important;top:max(12px,env(safe-area-inset-top,0px))!important;max-height:calc(100vh - 24px);overflow:auto;z-index:60!important;background:rgba(12,9,24,.99)!important}'+
+    /* story and chat lines: a box at the bottom of the screen, over the touch buttons (not needed while talking) */
+    '#hkDlg{position:fixed!important;left:max(8px,env(safe-area-inset-left,0px))!important;right:max(8px,env(safe-area-inset-right,0px))!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important;max-height:60vh;overflow:auto;z-index:61!important;font-size:15px!important}}';
+  window.pkIsTouch=function(){var t=document.getElementById('touch');return !!(t&&getComputedStyle(t).display!=='none'&&t.offsetWidth>0);};
+  document.head.appendChild(st);
+})();
+
+/* ===== qzz7: text meant only for touch screens (class pkTouchOnly) ===== */
+(function(){var st=document.createElement('style');st.textContent='.pkTouchOnly{display:none}@media (pointer:coarse){.pkTouchOnly{display:block}}';document.head.appendChild(st);})();
+
+/* ===== qzz8: phones had no way to open the realm map (M / Tab on a keyboard, Select on a gamepad), so they could not see the
+   rooms or travel between benches. A "Map" touch button now shows next to Use while you are inside a realm. ===== */
+(function(){
+  if(typeof hkToggleMap!=='function')return;
+  var btn=null;
+  function make(){var u=document.querySelector('#touch [data-pk="use"]');if(!u||document.querySelector('#touch [data-pk="map"]'))return !!u;
+    btn=document.createElement('button');btn.className='btn';btn.type='button';btn.dataset.pk='map';btn.textContent='Map';btn.hidden=true;btn.title='Realm map';
+    btn.addEventListener('pointerdown',function(e){e.preventDefault();try{hkToggleMap();}catch(x){}});
+    btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+    u.parentNode.insertBefore(btn,u.nextSibling);return true;}
+  (function tryMake(n){if(!make()&&n<40)setTimeout(function(){tryMake(n+1);},400);})(0);
+  var _u=update;update=function(dt){var r=_u.apply(this,arguments);
+    try{if(btn){var on=!!(typeof L!=='undefined'&&L&&L.hk&&!L.hk.arena&&!G.village);if(btn.hidden===on)btn.hidden=!on;}}catch(e){}
+    return r;};
+})();
+
+/* ===== qzz9: key hints drawn on the game screen ("F: talk", "F: enter", "I: bag") named keyboard keys on phones too.
+   On touch screens they now name the buttons: "Use: talk", "Bag (top bar)". Only these hint forms (the game draws them on a canvas without an id). ===== */
+(function(){
+  var touch=false;function chk(){try{touch=!!(window.pkIsTouch&&window.pkIsTouch());}catch(e){}}
+  chk();setInterval(chk,1000);
+  var proto=CanvasRenderingContext2D.prototype,f=proto.fillText,s=proto.strokeText;
+  function fix(t){if(typeof t!=='string')return t;if(t.indexOf('F: ')<0&&t.indexOf('I: bag')<0&&t.indexOf(' and press Jump')<0)return t;
+    return t.replace(/(^|\s)F: /g,'$1Use: ').replace(/(^|\s)I: bag/g,'$1Bag (top bar)').replace(/Hold \S+ and press Jump/,'Hold Down and press Jump');}
+  proto.fillText=function(t){if(touch){var a=Array.prototype.slice.call(arguments);a[0]=fix(t);return f.apply(this,a);}return f.apply(this,arguments);};
+  proto.strokeText=function(t){if(touch){var a=Array.prototype.slice.call(arguments);a[0]=fix(t);return s.apply(this,a);}return s.apply(this,arguments);};
+})();
+
+/* ===== qzz10: held upright, a phone shows the game in a strip about 150-200 px tall; sideways it is 1.8x bigger and the game
+   already has a sideways layout. Upright phone players get a one-time tip saying so (pk_sidetip). ===== */
+(function(){
+  if(typeof startArea!=='function')return;
+  var shown=false;try{shown=!!localStorage.getItem('pk_sidetip');}catch(e){}
+  var _sa=startArea;startArea=function(){var r=_sa.apply(this,arguments);
+    try{if(!shown&&window.pkIsTouch&&window.pkIsTouch()&&window.innerHeight>window.innerWidth){shown=true;try{localStorage.setItem('pk_sidetip','1');}catch(e){}
+      setTimeout(function(){try{hkToast('Tip: turn your phone sideways','The game view gets almost twice as big, with the buttons beside it.','#9fd8ff');}catch(e){}},1800);}}catch(e){}
+    return r;};
+})();
+
+/* ===== qzz11: upright phones: the "Full screen" button at the bottom of the game view covered the first potion slot
+   (about 12 px of it on an iPhone SE). There it now shows just a full-screen symbol, so it fits between Pause and the potions. ===== */
+(function(){var st=document.createElement('style');
+  st.textContent='@media (max-width:700px){html:not(.pk-land) #pkFS{font-size:0!important;padding:5px 8px!important;line-height:1}html:not(.pk-land) #pkFS::after{content:"\\26F6";font-size:11px;line-height:1}}';
+  document.head.appendChild(st);})();
+
+/* ===== qzz12: Full screen on an upright phone pinned the game view over the whole page, which hid every touch button: you
+   could not move or attack until you left full screen. Upright on a touch screen, full screen now only hides the browser bars
+   and keeps the normal layout (game view on top, buttons below). Sideways and desktop full screen are unchanged. ===== */
+(function(){var st=document.createElement('style');
+  st.textContent='@media (pointer:coarse) and (orientation:portrait){html.pkfs .stage{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;display:block!important;z-index:auto!important;margin-inline:auto!important}html.pkfs .stage>#cv{width:100%!important;height:100%!important;max-height:none!important}}';
+  document.head.appendChild(st);})();
+
+/* ===== qzz13: phones held sideways: the Full screen button sat at the bottom of the game view, under the Attack button on an
+   iPhone SE (could not be tapped) and, in full screen, its faded "Exit full screen" label lay over the potion slots. Sideways on
+   touch screens it is now the small symbol at the top centre of the game view, between the health bar and the gold. ===== */
+(function(){var st=document.createElement('style');
+  st.textContent='@media (pointer:coarse){html.pk-land #pkFS{font-size:0!important;padding:5px 8px!important;line-height:1;position:absolute!important;top:4px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:30!important;opacity:.6!important}html.pk-land #pkFS::after{content:"\\26F6";font-size:11px;line-height:1}}';
+  document.head.appendChild(st);})();
+
+/* ===== qzz14: "Light effects" (Settings > Display) now also skips the realm scenery shading: three extra full-screen passes
+   per frame (edge highlight, depth darkening, edge shadow) in hkMidEnd. The scenery itself is still drawn. ===== */
+(function(){
+  if(typeof hkMidEnd!=='function'||typeof HKMID==='undefined')return;
+  var _me=hkMidEnd;hkMidEnd=function(B,cam){
+    if(typeof PKO!=='undefined'&&PKO.fxl){var M=HKMID;if(!M.main)return;ctx=M.main;M.main=null;ctx.drawImage(M.c,0,0);return;}
+    return _me.apply(this,arguments);};
+})();
+
+/* ===== qzz15: if the game runs slowly on this device (frames averaging over 28 ms, under ~35 per second, across 8 seconds of
+   play), it suggests the Light effects setting once (pk_slowtip). Only while playing with the tab visible. ===== */
+(function(){
+  if(typeof update!=='function')return;
+  var shown=false;try{shown=!!localStorage.getItem('pk_slowtip');}catch(e){}
+  var last=0,sum=0,n=0;
+  var _u=update;update=function(dt){var r=_u.apply(this,arguments);
+    try{if(shown)return r;var now=performance.now();
+      if(G.state!=='play'||document.hidden||(typeof PKO!=='undefined'&&PKO.fxl)){last=0;return r;}
+      if(last){var d=now-last;if(d<250){sum+=d;n++;}}last=now;
+      if(sum>8000){var avg=sum/n;sum=0;n=0;
+        if(avg>28){shown=true;try{localStorage.setItem('pk_slowtip','1');}catch(e){}
+          hkToast('Running slowly?','Settings > Display > Light effects makes the game lighter for this device.','#9fd8ff');}}
+    }catch(e){}
+    return r;};
+  window.__pkSlowStat=function(){return {sum:sum,n:n,shown:shown};};
+})();
+
+/* ===== qzz16: on the Defeated screen R already took you back to the village (the game's own key handling: reload key while
+   dead = "Back to village"), but nothing said so. On keyboards that button now reads "Back to village (R)" (the key you
+   have bound to Reload). ===== */
+(function(){
+  var _d=die;die=function(){var r=_d.apply(this,arguments);
+    try{if(G.state==='dead'&&!(window.pkIsTouch&&window.pkIsTouch())&&!(typeof PKCOARSE!=='undefined'&&PKCOARSE)){var b=document.querySelector('#ov button[data-act="vretry"]');
+      var k='R';try{k=(typeof kn==='function'&&kn('reload'))||'R';}catch(e){}
+      if(b&&b.textContent.indexOf('('+k+')')<0)b.textContent+=' ('+k+')';}}catch(e){}
+    return r;};
+})();
+
+/* ===== qzz17: touch buttons tell the step-by-step tutorial what you pressed (see 234 in build.py). ===== */
+(function(){
+  var MAP={left:'left',right:'right',jump:'jump',atk:'atk',dash:'dash',skill:'skill',use:'use',map:'hkmap'};
+  document.addEventListener('pointerdown',function(e){try{if(typeof window.pkTutAct!=='function')return;
+    var b=e.target&&e.target.closest&&e.target.closest('#touch [data-k],#touch [data-pk]');if(!b)return;
+    var k=b.dataset.k||b.dataset.pk;if(MAP[k])window.pkTutAct(MAP[k]);}catch(x){}},true);
+  document.addEventListener('click',function(e){try{if(typeof window.pkTutAct!=='function')return;
+    var b=e.target&&e.target.closest&&e.target.closest('button');if(b&&/^Bag\b/.test(b.textContent.trim()))window.pkTutAct('hkinv');}catch(x){}},true);
+})();
+
+/* ===== qzz18: phones had no way to parry (L on a keyboard; the tutorial teaches it as a 2x COUNTER). A "Parry" touch button now
+   sits next to Dash, hidden in the village. Also the "A way down" hint names the Down button on touch screens. ===== */
+(function(){
+  if(typeof hkParryPress!=='function')return;
+  var btn=null;
+  function make(){var d=document.querySelector('#touch [data-pk="dash"]');if(!d)return false;if(document.querySelector('#touch [data-pk="parry"]'))return true;
+    btn=document.createElement('button');btn.className='btn';btn.type='button';btn.dataset.pk='parry';btn.textContent='Parry';btn.title='Parry (next hit is a 2x counter)';
+    btn.addEventListener('pointerdown',function(e){e.preventDefault();try{hkParryPress();}catch(x){}});
+    btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+    d.parentNode.insertBefore(btn,d);return true;}
+  (function tryMake(n){if(!make()&&n<40)setTimeout(function(){tryMake(n+1);},400);})(0);
+  var _u=update;update=function(dt){var r=_u.apply(this,arguments);try{if(btn){var on=!G.village;if(btn.hidden===on)btn.hidden=!on;}}catch(e){}return r;};
+})();
+
+/* ===== qzz19: phones could not change arrow type (keyboard "." only). An "Arrows" touch button shows next to Swap while you
+   hold a bow and own more than one arrow type; it switches to the next one. ===== */
+(function(){
+  if(typeof hkArrowNext!=='function'||typeof hkArw!=='function'||typeof HKARW==='undefined')return;
+  var btn=null;
+  function make(){var s=document.querySelector('#touch [data-k="swap"]');if(!s)return false;if(document.querySelector('#touch [data-pk="arrow"]'))return true;
+    btn=document.createElement('button');btn.className='btn';btn.type='button';btn.dataset.pk='arrow';btn.textContent='Arrows';btn.hidden=true;btn.title='Next arrow type';
+    btn.addEventListener('pointerdown',function(e){e.preventDefault();try{if(G.state==='play')hkArrowNext();}catch(x){}});
+    btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+    s.parentNode.insertBefore(btn,s.nextSibling);return true;}
+  (function tryMake(n){if(!make()&&n<40)setTimeout(function(){tryMake(n+1);},400);})(0);
+  var tick=0;
+  var _u=update;update=function(dt){var r=_u.apply(this,arguments);
+    try{if(btn&&(tick++%15===0)){var w=weapon(),on=false;if(w&&w.kind==='bow'&&!G.village){var P=hkArw(),n=0;HKARW.forEach(function(a){if(P.arw&&P.arw[a.id])n++;});on=n>1;}if(btn.hidden===on)btn.hidden=!on;}}catch(e){}
+    return r;};
+})();
+
+/* ===== qzz20: phones could buy special potions (Troll Blood Tonic, Owl Sage Brew...) but never drink them: drinking and
+   picking were keyboard-only ("," and ";"). A touch button now shows next to Potion while you carry any special potion (not in
+   the village). It shows the selected potion and how many you have; tap drinks it (switching to one you have if the selected
+   one is used up); hold it for half a second to pick the next one. ===== */
+(function(){
+  if(typeof hkSpDrink!=='function'||typeof hkSpNext!=='function'||typeof hkSpInv!=='function'||typeof hkSpSel!=='function')return;
+  var btn=null,downAt=0,held=false,tm=0;
+  function total(){var inv=hkSpInv(),n=0;for(var k in inv)n+=inv[k]|0;return n;}
+  function label(){try{var d=hkSpDefP(hkSpSel()),n=hkSpInv()[d.id]|0;return d.n.split(' ')[0]+' '+n;}catch(e){return 'Special';}}
+  function make(){var p=document.querySelector('#touch [data-k="potion"]');if(!p)return false;if(document.querySelector('#touch [data-pk="sppot"]'))return true;
+    btn=document.createElement('button');btn.className='btn';btn.type='button';btn.dataset.pk='sppot';btn.hidden=true;btn.title='Special potion: tap to drink, hold to pick another';
+    btn.addEventListener('pointerdown',function(e){e.preventDefault();try{btn.setPointerCapture(e.pointerId);}catch(x){}downAt=performance.now();held=false;clearTimeout(tm);
+      tm=setTimeout(function(){held=true;try{if(G.state==='play')hkSpNext();btn.textContent=label();}catch(x){}},500);});
+    function up(){clearTimeout(tm);if(!downAt)return;downAt=0;if(held)return;
+      try{if(G.state!=='play')return;var inv=hkSpInv();if(!(inv[hkSpSel()]>0))hkSpNext();hkSpDrink();inv=hkSpInv();
+      if(!(inv[hkSpSel()]>0)&&total()>0){var P0=hkProg();for(var i=0;i<HKSPOT.length;i++)if(inv[HKSPOT[i].id]>0){P0.spSel=HKSPOT[i].id;break;}try{hkSave();}catch(x){}}
+      btn.textContent=label();}catch(x){}}
+    btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',function(){clearTimeout(tm);downAt=0;});
+    btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+    p.parentNode.insertBefore(btn,p.nextSibling);return true;}
+  (function tryMake(n){if(!make()&&n<40)setTimeout(function(){tryMake(n+1);},400);})(0);
+  var tick=0;
+  var _u=update;update=function(dt){var r=_u.apply(this,arguments);
+    try{if(btn&&(tick++%15===0)){var on=!G.village&&total()>0;if(btn.hidden===on)btn.hidden=!on;if(on){var l=label();if(btn.textContent!==l)btn.textContent=l;}}}catch(e){}
+    return r;};
+})();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
 try{window.__pkq.mp=function(){return {MP:MP,L:L,G:G,S:S,MV:MV,lair:function(){mvStartLair();},arena:function(hi){var nl=hkArena(hi);L=G.L=nl;var P=G.P;P.x=nl.spawn.x;P.y=nl.spawn.y;return nl;},sc:function(lv){startCustom(lv);},W:WEAPONS,HKT:HKT,icon:function(w){return iconSprite(w);},wsp:function(w){return weaponSprite(w);},mechIcon:function(){return mechIcon(mechAid());},MCX:MCX,mcApply:function(){try{mcApply();}catch(e){}mcFrameCache={};},sa:function(){return startArea.apply(null,arguments);},pvp:function(to,d){mpSendPvp(to,d,1);},ki:function(f,a){return knightImg(f,a);},AR:ARMOR,dE:function(e,c){var o=ctx;ctx=c;try{drawEnemy(e);}catch(er){}ctx=o;},eh:function(){hkEnterHouse();},ohp:function(){pkOpenHPaint();},ps:function(i){return petSprite(i);},PETS:PETS,thm:function(x){PKPAINT.th=x;},fu:function(n){hkFurnUse(n);},HP:function(){return hkHP();},nth:function(){return PKTHEMES.length;},ex:function(){return EXL;},exoOn:function(){return hkExoOn();},fspots:function(){return hkFishSpots();},give:function(id){hkGive(WEAPONS[id]);},mat:function(i,n){hkMatAdd(i,n);},hmat:function(i){return hkMat(i);},HKW:HKW,wlab:function(w){return weaponLabel(w);},wm:function(w){return wupMult(w);},ofv:function(n){openFromVillage(n);},adm:function(v){ADM.on=v;},admR:function(){pkAdmEditRender();},merch:function(){return hkMerchHTML();},ev:function(src){return eval(src);}};};}catch(e){}
