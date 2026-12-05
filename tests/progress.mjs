@@ -96,7 +96,8 @@ try {
   // ---- two tabs: only the newest one saves ----
   { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
     const p2 = await ctx.newPage(); p2.on('pageerror', e => errors.push(e.message)); await p2.goto(URL_); await p2.waitForTimeout(1500);
-    await ev(p2, "S.scrap = 2222; save(); 1"); await ev(p, "S.scrap = 1111; save(); 1");
+    for (let i = 0; i < 30 && !(await ev(p, 'STALE_TAB')); i++) await p.waitForTimeout(200);   // wait for the older tab to hear from the new one
+    await p.waitForTimeout(300); await ev(p2, "S.scrap = 2222; save(); 1"); await ev(p, "S.scrap = 1111; save(); 1");
     const st = await ev(p, "[STALE_TAB, JSON.parse(localStorage.getItem('mechwars-v2')).scrap, notes.some(n => /another tab/.test(n.text))]");
     check(st[0] === true && st[1] === 2222 && st[2], 'an older tab stops saving over the newest one and says so (' + st.join(', ') + ')');
     await ctx.close(); }
@@ -266,6 +267,7 @@ try {
       ctx.font = '600 ' + Math.round((size||8)*1.15) + 'px "Pixelify Sans", ui-monospace, monospace'; const w = ctx.measureText(String(t)).width, x0 = align === 'center' ? x - w/2 : align === 'right' ? x - w : x;
       if ((x0 < -1 || x0 + w > W + 1) && y > -5 && y < H) window.__off.push(String(t).slice(0, 60)); return _t(t, x, y, col, size, align); }; 1`);
     await p.evaluate(() => window.__mw.build(4, 2));
+    await ev(p, 'crates.length = 0; 1');   // labels over crates out in the world may slide off the edge like the crate itself; this checks the HUD
     for (const s of ['S.tut = 0', 'S.tut = 3', 'S.tut = 6', "note('Neon Foundry is locked. Beat Frost Giant first, then come back and try again when you are stronger.')",
       'MISS_TAP = true', 'MISS_TAP = false; BIGMAP = true', 'BIGMAP = false; P.x = 300; P.y = (zTop(2) + zBottom(2))/2', 'const a = ARENA(4); P.x = a.x; P.y = a.y + 200', 'P.x = 0; P.y = zBottom(2) + 200',
       "BOSS_INTRO = {t: 2.5, name: 'STAR DEVOURER', sub: 'COSMIC STATION BOSS  -  SUGGESTED POWER 17000+', col: '#fff'}",

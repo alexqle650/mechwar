@@ -2053,13 +2053,15 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 8, NEWS = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 9, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
   'NEW: the game saves when you switch apps, display pads earn in a background tab, and two open tabs no longer erase each other\'s progress.',
-  'NEW: game controllers work, menus too. Settings lists every button and can invert looking up and down.']
-if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat(NEWS);   // players who skipped v7 still hear about the boss gates
+  'NEW: game controllers work, menus too. Settings lists every button and can invert looking up and down.'],
+  NEWS = ['NEW: game controllers work in menus too, Settings can invert looking up and down, and a dropped online game rejoins by itself.',
+  'NEW: the game fits short laptop screens and sideways tablets, and phones name the buttons you actually have.'];   // v9: only what changed since v8
+if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], NEWS);   // players who skipped v7 still hear about the boss gates
   if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
@@ -5075,8 +5077,8 @@ function labels(){
     if (!near(c.x,c.y,320)) continue;
     const p = proj(c.x, c.r*2.3+22, c.y); if (!p) continue;
     const col = TIERS[c.tier].c;
-    text(c.supply ? 'SUPPLY DROP '+TIERS[c.tier].r.toUpperCase() : (c.night?'NIGHT ':'')+TIERS[c.tier].r.toUpperCase()+' '+TIERS[c.tier].n.toUpperCase()+' CRATE', p.x, p.y-12, col, 8, 'center');
-    const st = !c.guardsSpawned ? 'GUARDED' : guardsAlive(c) ? 'GUARDS LEFT: '+c.guards.filter(g=>!g.dead).length : c.busy ? 'FIGHT!' : 'HOLD E TO OPEN';
+    text(c.supply ? 'SUPPLY DROP '+TIERS[c.tier].r.toUpperCase() : (c.night?'NIGHT ':'')+TIERS[c.tier].r.toUpperCase()+' CRATE', p.x, p.y-12, col, 8, 'center');
+    const st = !c.guardsSpawned ? 'GUARDED' : guardsAlive(c) ? 'GUARDS LEFT: '+c.guards.filter(g=>!g.dead).length : c.busy ? 'FIGHT!' : padMode ? 'HOLD B TO OPEN' : isTouch ? 'HOLD OPEN' : 'HOLD E TO OPEN';
     text(st, p.x, p.y-2, guardsAlive(c)?'#ff8c7a':'#7ee08a', 8, 'center');
     if (c.rival && !c.rival.dead && c.claim > 0){ px(p.x-20,p.y+10,40,4,'#000'); px(p.x-20,p.y+10,40*c.claim/CLAIM,4,'#ff3b3b'); text('RIVAL STEALING', p.x, p.y+16, '#ff6b6b', 8, 'center'); }
     if (P.openC === c && P.openT > 0){ ctx.strokeStyle = '#ffcf3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W/2, H/2+30, 12, -Math.PI/2, -Math.PI/2 + 6.283*P.openT/(OPEN_TIME*CS().openMul)); ctx.stroke(); }
