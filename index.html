@@ -46,6 +46,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 .btn.flee{background:#2f6b45;--edge:#9cf0b0}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--steel);outline-offset:3px}
+.padf{outline:3px solid #ffd23f!important;outline-offset:2px}
 .stage{position:relative;width:100%;max-width:960px;margin-inline:auto;aspect-ratio:16/9;background:#000;box-shadow:0 0 0 3px var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none}
 #hud{pointer-events:none}
@@ -338,7 +339,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         </div>
         <p class="label" style="margin-top:12px">Controls</p>
         <p class="body" id="ctrlTouch" hidden style="font-size:.85rem;margin:0;line-height:1.5">Drag the left side to move · drag the right side to look around · pinch with two fingers on the right side to zoom · Fire, Pulse, Jump, Skill (dodge or leg ability), Mech (get in or out), Open (buy, open, steal), Bay (Workshop), Home, Ping, Photo and Chat are the buttons beside the game · tap the minimap for the world map · tap the missions line for the full list · tap the ONLINE line for the room board · tap the equip prompt to put on a better drop</p>
-        <p class="body" id="ctrlKeys" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · Y ping a spot · H teleport home · O photo mode · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause<br>Controller: left stick move · right stick look · RT fire · A jump · B open · X pulse · Y mech · LB skill · RB equip · D-pad up Bay, down Home, left ping, right missions · View map (D-pad picks an area, A warps) · Menu pause · L3 photo · R3 lock base · crate choice: A fight, B flee, Y yard</p>
+        <p class="body" id="ctrlKeys" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · Y ping a spot · H teleport home · O photo mode · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause<br>Controller: left stick move · right stick look · RT fire · A jump · B open · X pulse · Y mech · LB skill · RB equip · D-pad up Bay, down Home, left ping, right missions · View map (D-pad picks an area, A warps) · Menu pause · L3 photo · R3 lock base · crate choice: A fight, B flee, Y yard · in menus the D-pad moves the highlight, A presses, B closes, left/right sets sliders</p>
         <div class="btns" style="margin-top:10px"><button class="btn" id="quitBtn">Back to title</button></div>
       </div>
     </div>
@@ -2172,7 +2173,10 @@ function padTick(){
   const ax = gp.axes, bt = gp.buttons, on = i => !!(bt[i] && (bt[i].pressed || bt[i].value > 0.5));
   GP.lx = padDz(ax[0]||0); GP.ly = padDz(ax[1]||0); GP.rx = padDz(ax[2]||0); GP.ry = padDz(ax[3]||0);
   let used = GP.lx || GP.ly || GP.rx || GP.ry;
-  const choice = !$('ovChoice').hidden;
+  const choice = !$('ovChoice').hidden, menu = !choice && padMenu();
+  if (menu){ for (const i of [0, 1, 9, 12, 13, 14, 15]){ const d = on(i); if (d === !!padHeld[i]) continue; padHeld[i] = d; used = true; if (d) padMenuBtn(menu, i); }
+    for (const i in PAD_KEYS) if (padHeld[i] && !on(+i)){ padHeld[i] = false; if (![0, 1, 9, 12, 13, 14, 15].includes(+i)) padKey(PAD_KEYS[i], false); }
+    if (padFire){ padFire = false; touchFire = false; } return; }
   for (const i in PAD_KEYS){ const d = on(+i); if (d === !!padHeld[i]) continue; padHeld[i] = d; used = true;
     const k = +i, menuBtn = choice ? {0:true, 1:false, 3:'yard'}[k] : undefined;
     if (choice && menuBtn !== undefined){ if (d) choose(menuBtn); continue; }   // crate choice: A fight, B flee, Y yard
@@ -2184,6 +2188,22 @@ function padTick(){
   if (used && !padMode){ padMode = true; if (!PAD_TOLD){ PAD_TOLD = true; note('Controller ready: left stick moves, right stick looks, RT fires. A jump, B open, X pulse, Y mech, LB skill, RB equip, D-pad: up Bay, down Home, left ping, right missions. View: map, Menu: pause, L3 photo, R3 lock base.', '#5fe0ff'); } }
 }
 addEventListener('mousemove', () => { padMode = false; });
+// in menus the D-pad moves a yellow highlight between buttons, A presses it, B or Menu closes the menu
+function padMenu(){ const open = OVS.filter(id => !$(id).hidden); return open.length ? $(open.includes('ovSet') ? 'ovSet' : open[open.length - 1]) : null; }
+function padMenuBtn(ov, i){
+  const list = [...ov.querySelectorAll('button:not([disabled]), input, select')].filter(el => el.offsetParent !== null && !el.closest('[hidden]'));
+  let cur = list.indexOf(document.querySelector('.padf'));
+  if (i === 1 || i === 9){ if (ov.id !== 'ovStart') padKey('Escape', true); else if (i === 9 && list[0]) list[0].click(); return; }
+  if (i === 0){ const el = list[cur] || list[0]; if (el){ if (el.type === 'range') return; el.click(); } return; }
+  const el = list[cur];
+  if (el && el.type === 'range' && (i === 14 || i === 15)){ el.value = +el.value + (i === 15 ? 1 : -1)*(+el.step || 1)*10; el.dispatchEvent(new Event('input', {bubbles: true})); return; }
+  if (!list.length) return;
+  cur = cur < 0 ? 0 : (cur + (i === 12 || i === 14 ? -1 : 1) + list.length) % list.length;
+  document.querySelectorAll('.padf').forEach(e => e.classList.remove('padf'));
+  list[cur].classList.add('padf'); list[cur].focus({preventScroll: true}); list[cur].scrollIntoView({block: 'nearest'});
+}
+addEventListener('pointerdown', () => document.querySelectorAll('.padf').forEach(e => e.classList.remove('padf')));
+
 let camBossK = 1, BOSS_UP = 0;
 let shiftLock = false, mouseIn = false, camDistK = 1, camDrag = false, camManualT = 0, camDistS = 0;
 const SENS = [['Slow',0.6],['Normal',1],['Fast',1.5],['Very fast',2.2]];

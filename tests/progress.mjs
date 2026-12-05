@@ -133,6 +133,10 @@ try {
     await tapPad(8); const open = await ev(p, 'BIGMAP'); await tapPad(12); const sel = await ev(p, 'MAP_SEL'); await tapPad(0);
     const warped = await ev(p, '[BIGMAP, zoneAt(P.x, P.y)]');
     check(open && sel === 1 && warped[0] === false && warped[1] === 1, 'a gamepad opens the map, picks an area with the D-pad and warps with A (' + [open, sel, warped].join(', ') + ')');
+    await tapPad(9); const setOpen = await p.isVisible('#ovSet'); let hl = '';
+    for (let k = 0; k < 30 && hl !== 'fpsBtn'; k++){ await tapPad(13); hl = await p.evaluate(() => { const e = document.querySelector('#ovSet .padf'); return e ? e.id : ''; }); }
+    const before = await ev(p, '!!S.fps'); await tapPad(0); const after = await ev(p, '!!S.fps'); await tapPad(1); const closed = !(await p.isVisible('#ovSet'));
+    check(setOpen && hl === 'fpsBtn' && before !== after && closed, 'in menus the D-pad highlights buttons, A presses one and B closes (' + [setOpen, hl, before !== after, closed].join(', ') + ')');
     await ctx.close(); }
 
   // ---- one-time save upgrade ----
