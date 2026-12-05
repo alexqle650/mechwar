@@ -5203,7 +5203,13 @@ function drawHUDInner(){
   if (fl > 0.01){ const g = ctx.createRadialGradient(W/2, H/2, H*0.35, W/2, H/2, H*0.9);
     g.addColorStop(0, 'rgba(255,40,40,0)'); g.addColorStop(1, 'rgba(255,40,40,'+Math.min(0.6, fl).toFixed(3)+')');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  // say what to do, and beep once each time health drops below 25% (health refills 3s after the last hit)
+  if (lowHp && !paused() && !BIGMAP){ if (!LOW_WARNED){ LOW_WARNED = true; sfx('alarm'); }
+    const t = (P.inMech ? 'MECH' : 'PILOT') + ' HEALTH LOW: BACK OFF FOR 3S TO START HEALING'; px(W/2 - t.length*2.8 - 6, H - 76, t.length*5.6 + 12, 13, 'rgba(40,6,6,.8)');
+    text(t, W/2, H - 74, Math.sin(clock*8) > 0 ? '#ff6b6b' : '#ffd0d0', 8, 'center'); }
+  else if (!P.dead && P.hp > CS().maxhp*0.4) LOW_WARNED = false;
 }
+let LOW_WARNED = false;
 
 /* ================= online multiplayer (PeerJS) ================= */
 // The game is a static page. PeerJS's free cloud server only introduces the two browsers;
