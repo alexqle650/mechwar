@@ -774,6 +774,13 @@ function newPart(tier, slot, area, size){
 // suggested total power for an area's boss: a full set of that area's mid-rarity parts, a bit under
 function bossPow(z){ const t = Math.min(8, ZONE_RSTART[z-1] + 2), v = 6*0.8*(PP[t][0]+PP[t][1])/2*areaMul(z), m = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v/m)*m; }
 const GATE_TOLD = {};
+let BOSS_INTRO = null;   // title card when a boss enters the arena
+function bossIntroHUD(dt){
+  const b = BOSS_INTRO; if (!b) return; b.t -= dt; if (b.t <= 0){ BOSS_INTRO = null; return; }
+  const k = Math.min(1, (2.8 - b.t)*4, b.t*2), y = H*0.46, sz = Math.min(22, Math.max(14, W/26));
+  ctx.globalAlpha = k*0.85; px(0, y - 8, W, sz*1.15 + 26, 'rgba(8,4,8,.7)'); px(0, y - 8, W, 2, b.col); px(0, y + sz*1.15 + 16, W, 2, b.col);
+  ctx.globalAlpha = k; text(b.name, W/2, y, '#ff5d4a', sz, 'center'); text(b.sub, W/2, y + sz*1.15 + 4, '#e8eef7', 8, 'center'); ctx.globalAlpha = 1;
+}
 function unlocked(i){ return i <= 1 || (S.zBeat||0) >= i-1; }
 const trainMul = () => 1 + 0.03*(S.speedLvl||0);
 // training needed for the next speed level: grows gently so higher levels stay reachable
@@ -1246,6 +1253,7 @@ function spawnBoss(i){
   e.spd = 60; e.name = BOSS_NAMES[i-1]; e.zone = i; e.slamT = 5; e.sumT = 10; e.warn = 0; e.idle = 0; e.bornT = clock;   // bornT: for personal best fight times
   B.alive = true; B.e = e; B.away = 0;
   note('BOSS: '+e.name+' has entered the arena! It '+BOSS_ATK_TXT[i]+'. Watch for red circles.', '#ff5d4a'); sfx('roar'); shake = 4;
+  BOSS_INTRO = {t:2.8, name:e.name.toUpperCase(), sub:ZONES[i-1].n.toUpperCase() + ' BOSS  -  SUGGESTED POWER ' + bossPow(i) + '+', col:ZONES[i-1].acc};
 }
 function bossDown(e){
   S.bossKills = (S.bossKills||0) + 1;
@@ -5052,7 +5060,7 @@ function drawHUD(){
   // the Large text setting stacks on top of that (capped so the HUD still fits)
   const cw = hud.clientWidth || 640, k = Math.min(1.45, (cw < 520 ? 1.4 : cw < 700 ? 1.15 : 1) * (S.bigText ? 1.2 : 1)); W = 640/k; H = 360/k; HUDK = k;
   if (VIGK !== k){ VIGNETTE = null; VIGK = k; }
-  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); } drawNotes(); } finally { W = 640; H = 360; }
+  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); bossIntroHUD(1/60); } drawNotes(); } finally { W = 640; H = 360; }
 }
 function drawHUDInner(){
   const hk = hud.width/640*HUDK; ctx.setTransform(hk,0,0,hk,0,0); ctx.imageSmoothingEnabled = true;
@@ -5089,7 +5097,7 @@ function drawHUDInner(){
   text('SCRAP '+S.scrap, 84, 22, '#c9d2e3');
   const zi = zoneAt(P.x,P.y);
   const ai = arenaAt(P.x,P.y);
-  text(ai ? 'BOSS: '+BOSS_NAMES[ai-1].toUpperCase()+'  (POWER '+bossPow(ai)+'+)' : zi ? 'ZONE '+zi+' '+ZONES[zi-1].n.toUpperCase() : 'BASE', 10, 33, ai ? (ST.power >= bossPow(ai) ? '#7ee08a' : '#ff5d4a') : zi ? ZONES[zi-1].acc : '#5fe0ff');
+  text(ai ? (ST.power >= bossPow(ai) ? 'BOSS: POWER OK (' + bossPow(ai) + '+)' : 'BOSS: NEED ' + bossPow(ai) + '+ POWER') : zi ? 'ZONE '+zi+' '+ZONES[zi-1].n.toUpperCase() : 'BASE', 10, 33, ai ? (ST.power >= bossPow(ai) ? '#7ee08a' : '#ff5d4a') : zi ? ZONES[zi-1].acc : '#5fe0ff');
   text('LV '+(S.lvl||1)+(S.rb ? '  REBIRTH '+S.rb : '')+'  SPEED LV '+(S.speedLvl||0)+' = X'+(trailMul()*trainMul()).toFixed(2)+(droneCount() ? '  DRONES '+droneCount() : ''), 10, 44, '#9aa6bd');
   px(10,65,142,3,'#0b1a22'); px(10,65,142*Math.min(1,(S.xp||0)/xpNeed(S.lvl||1)),3,'#ffd23f');
   const ms = !S.mechBuilt ? 'NO MECH YET: SEE NEXT STEP' : P.inMech ? (isTouch ? 'IN MECH  (MECH: HOP OUT)' : 'IN MECH  (R TO HOP OUT)') : MECH.state === 'repair' ? 'MECH REPAIRING '+Math.ceil(MECH.repairT)+'S' : 'MECH PARKED '+Math.ceil(MECH.hp)+'/'+ST.maxhp;
