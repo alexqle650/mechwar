@@ -715,7 +715,8 @@ function newSave(){
 }
 function load(){ try { const t = localStorage.getItem(KEY); if (t){ const s = JSON.parse(t); if (s && Array.isArray(s.parts)) return s; } } catch(e){} return null; }
 let saveBroken = false;
-function save(){ try { S.savedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); saveBroken = false; }
+let SAVE_OFF = false;
+function save(){ if (SAVE_OFF) return; try { S.savedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); saveBroken = false; }
   catch(e){ if (!saveBroken && typeof note === 'function') note('This browser is blocking saves here. Use Codes & Save to copy a save code.', '#ff8c7a'); saveBroken = true; } }
 let S = load() || newSave();
 // a damaged or hand-edited save can't crash the game: drop parts that make no sense, fix numbers that are out of range
@@ -2514,7 +2515,7 @@ $('saveUndo').addEventListener('click', () => { let bk = null; try { bk = localS
   if (!bk){ $('saveMsg').textContent = 'There is no previous save to restore.'; return; }
   if (performance.now() > UNDO_ARM){ UNDO_ARM = performance.now() + 5000; $('saveMsg').textContent = 'Click Restore again to go back to the save from before you loaded a code.'; return; }
   try { const cur = localStorage.getItem(KEY); localStorage.setItem(KEY, bk); localStorage.setItem(KEY + '-backup', cur || ''); } catch(x){ return; }
-  removeEventListener('beforeunload', save); $('saveMsg').textContent = 'Restored! Restarting...'; setTimeout(() => location.reload(), 400); });
+  removeEventListener('beforeunload', save); SAVE_OFF = true; $('saveMsg').textContent = 'Restored! Restarting...'; setTimeout(() => location.reload(), 400); });
 $('saveLoad').addEventListener('click', () => {
   const t = $('saveCode').value.trim();
   // loading replaces your whole save: ask twice, and keep the old save as a backup (mechwars-v2-backup)
@@ -2525,7 +2526,7 @@ $('saveLoad').addEventListener('click', () => {
     else if (t.startsWith('MW1:')) b = t.slice(4); else throw 0;
     const ns = JSON.parse(decodeURIComponent(escape(atob(b)))); if (!ns || !Array.isArray(ns.parts)) throw 0;
     try { save(); localStorage.setItem(KEY + '-backup', localStorage.getItem(KEY) || ''); } catch(x){}
-    localStorage.setItem(KEY, JSON.stringify(ns)); removeEventListener('beforeunload', save); $('saveMsg').textContent = 'Loaded! Restarting...'; setTimeout(() => location.reload(), 400);
+    localStorage.setItem(KEY, JSON.stringify(ns)); removeEventListener('beforeunload', save); SAVE_OFF = true; $('saveMsg').textContent = 'Loaded! Restarting...'; setTimeout(() => location.reload(), 400);
   } catch(e){ $('saveMsg').textContent = e === 1 ? 'That save code is damaged or was changed. Copy the whole code again.' : 'That save code is not valid. Copy the whole code, starting with MW2:'; }
 });
 // ---------- treadmill minigames: each win trains speed and pays scrap ----------
@@ -6090,6 +6091,8 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 addEventListener('beforeunload', save);
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 requestAnimationFrame(frame);
 }
 </script>

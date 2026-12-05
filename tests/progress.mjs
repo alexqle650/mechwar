@@ -85,6 +85,14 @@ try {
     check(wiped < 1000 && back === 424242, 'New game can be undone with Restore previous save (' + wiped + ' -> ' + back + ')');
     await ctx.close(); }
 
+  // ---- leaving the page saves, but never over a save that was just restored ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const saved = await ev(p, "S.scrap = 31337; dispatchEvent(new Event('pagehide')); JSON.parse(localStorage.getItem('mechwars-v2')).scrap");
+    await ev(p, "S.scrap = 555; save(); document.getElementById('newYes').click(); S.scrap = 99; toggleCodes(true); document.getElementById('saveUndo').click(); document.getElementById('saveUndo').click(); dispatchEvent(new Event('pagehide')); save(); 1");
+    const kept = await ev(p, "JSON.parse(localStorage.getItem('mechwars-v2')).scrap");
+    check(saved === 31337 && kept === 555, 'leaving the page saves, and does not overwrite a restored save (' + saved + ', ' + kept + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();

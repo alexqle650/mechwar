@@ -108,8 +108,9 @@ try {
   await B.bringToFront(); await B.evaluate(() => window.__mw.tp(0, 300)); await B.keyboard.down('Tab'); await B.waitForTimeout(1200);
   await B.screenshot({ path: path.join(ROOT, 'tests/out-board.png') }); await B.keyboard.up('Tab');
   // base decorations reach the other players with the base
-  await E.bringToFront(); await E.evaluate(() => window.__mw.decor('rocket')); await E.waitForTimeout(1500); await B.waitForTimeout(800);
-  check(await B.evaluate(() => window.__mw.rdecor(4)) === 'rocket', 'base decorations show on your plot for friends');
+  await E.bringToFront(); await E.evaluate(() => window.__mw.decor('rocket')); await E.waitForTimeout(1500);
+  let decOk = false; for (let i = 0; i < 20 && !decOk; i++){ await B.bringToFront(); decOk = await B.evaluate(() => window.__mw.rdecor(4)) === 'rocket'; if (!decOk){ await E.bringToFront(); await E.waitForTimeout(500); } }
+  check(decOk, 'base decorations show on your plot for friends');
   const F = await open('F');
   await F.keyboard.press('KeyP'); await F.fill('#netCode', code); await F.click('#netJoinBtn'); await F.waitForTimeout(2000);
   check(await F.evaluate(() => window.__mw.NET.status === 'offline' && /full/.test(window.__mw.NET.msg)), 'a 6th player is told the room is full');
