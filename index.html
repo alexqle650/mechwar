@@ -2707,13 +2707,20 @@ $('inv').addEventListener('click', e => {
   if (b.dataset.sc){ const p = partById(+b.dataset.sc); if (p){ unpad(p.id); if (S.eq[p.slot]===p.id) delete S.eq[p.slot]; S.parts = S.parts.filter(q => q!==p); S.scrap += scrapValue(p); } }
   afterGearChange(); renderBay();
 });
+// scrap every Common and Uncommon part, but never one stronger than what you wear in its slot (far-area Commons can be strong);
+// asks for a second click first, like the other scrap button
+let lowArm = 0;
+function lowList(){ const keep = new Set([...Object.values(S.eq), ...S.pads.filter(Boolean)]);
+  for (const sl of SLOTS){ const best = S.parts.filter(q => q.slot === sl).sort((x,y) => y.power - x.power)[0]; if (best) keep.add(best.id); }   // always keep your best part per slot
+  return S.parts.filter(q => { const w = partById(S.eq[q.slot]); return q.tier <= 2 && !keep.has(q.id) && !S.locks[q.id] && !(w && q.power > w.power); }); }
 $('sellLowBtn').addEventListener('click', () => {
-  const eqs = new Set(Object.values(S.eq)), pads = new Set(S.pads.filter(Boolean)); let n = 0, got = 0;
-  // always keep your best part for every slot, so you can still build or repair your mech
-  for (const sl of SLOTS){ const best = S.parts.filter(q => q.slot === sl).sort((x,y) => y.power - x.power)[0]; if (best) eqs.add(best.id); }
-  S.parts = S.parts.filter(q => { if (q.tier <= 2 && !eqs.has(q.id) && !pads.has(q.id) && !S.locks[q.id]){ n++; got += scrapValue(q); return false; } return true; });
-  S.scrap += got; if (n){ sfx('coin'); note('Scrapped '+n+' Common and Uncommon parts for '+got+' scrap. Locked parts were kept.', '#c9d2e3'); } else note('Nothing to scrap. Locked and equipped parts are always kept.', '#9aa6bd');
-  save(); renderBay();
+  const list = lowList(), got = list.reduce((a, q) => a + scrapValue(q), 0), b = $('sellLowBtn');
+  if (!list.length){ note('Nothing to scrap. Locked, equipped, displayed and stronger-than-equipped parts are always kept.', '#9aa6bd'); return; }
+  if (performance.now() > lowArm){ lowArm = performance.now() + 4000; b.textContent = 'Click again: scrap ' + list.length + ' parts for ' + got + ' scrap';
+    setTimeout(() => { if (performance.now() > lowArm) b.textContent = 'Scrap all Common + Uncommon'; }, 4100); return; }
+  lowArm = 0; const ids = new Set(list.map(q => q.id)); S.parts = S.parts.filter(q => !ids.has(q.id)); S.scrap += got; sfx('coin');
+  note('Scrapped ' + list.length + ' Common and Uncommon parts for ' + got + ' scrap. Locked, equipped and stronger parts were kept.', '#c9d2e3');
+  b.textContent = 'Scrap all Common + Uncommon'; save(); renderBay();
 });
 // scrap every Rare or Epic part (and lower) that is weaker than the part you wear in that slot; asks for a second click first
 let weakArm = 0;
