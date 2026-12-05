@@ -385,7 +385,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <div class="ov" id="ovNew" hidden>
       <div class="panel px" style="--edge:var(--ember)">
         <h2>Start a new game?</h2>
-        <div class="body">This wipes your parts, scrap and core upgrades.</div>
+        <div class="body">This wipes your parts, scrap and core upgrades. (Changed your mind later? Codes &amp; Save has a Restore previous save button.)</div>
         <div class="btns"><button class="btn fight" id="newYes">Wipe and restart</button><button class="btn" id="newNo">Keep playing</button></div>
       </div>
     </div>
@@ -2653,6 +2653,7 @@ $('bayClose').addEventListener('click', () => toggleBay(false));
 $('newBtn').addEventListener('click', () => showOv('ovNew', true));
 $('newNo').addEventListener('click', () => showOv('ovNew', false));
 $('newYes').addEventListener('click', () => {
+  try { save(); localStorage.setItem(KEY + '-backup', localStorage.getItem(KEY) || ''); } catch(x){}   // the wiped save can be restored from Codes & Save
   S = newSave(); ensureSave(); ensureMissions(); save(); ST = stats(); refreshPilot(); drones = [];
   for (let i=1;i<=NZ;i++){ bosses[i].alive = false; bosses[i].at = 0; bosses[i].e = null; }
   flee = null;
