@@ -2163,7 +2163,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
 // ---------- gamepad: sticks move and look, triggers fire; buttons press the same keys as the keyboard ----------
 const PAD_KEYS = {0:'Space', 1:'KeyE', 2:'KeyQ', 3:'KeyR', 4:'KeyX', 5:'KeyT', 8:'KeyN', 9:'Escape', 10:'KeyO', 11:'KeyL', 12:'KeyB', 13:'KeyH', 14:'KeyY', 15:'Tab'};
-let padMode = false, MAP_SEL = 0, padHeld = {}, padFire = false, PAD_TOLD = false;
+let padMode = false, RUMBLE_T = 0, MAP_SEL = 0, padHeld = {}, padFire = false, PAD_TOLD = false;
 const GP = {lx:0, ly:0, rx:0, ry:0};
 const padDz = v => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v)*0.18)/0.82;
 const padKey = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, bubbles: true, cancelable: true}));
@@ -2185,6 +2185,8 @@ function padTick(){
       continue; }
     padKey(PAD_KEYS[i], d); }
   const f = on(7) || on(6); if (f !== padFire){ padFire = f; touchFire = f; used = true; }
+  if (padMode && shake > 1.5 && clock > RUMBLE_T && !calmMode() && gp.vibrationActuator){ RUMBLE_T = clock + 0.25; const k = Math.min(1, shake/7);   // rumble with the screen shake (off with Settings > Motion)
+    gp.vibrationActuator.playEffect('dual-rumble', {duration: 160, strongMagnitude: 0.6*k, weakMagnitude: k}).catch(() => {}); }
   if (used && !padMode){ padMode = true; if (!PAD_TOLD){ PAD_TOLD = true; note('Controller ready: left stick moves, right stick looks, RT fires. A jump, B open, X pulse, Y mech, LB skill, RB equip, D-pad: up Bay, down Home, left ping, right missions. View: map, Menu: pause, L3 photo, R3 lock base.', '#5fe0ff'); } }
 }
 addEventListener('mousemove', () => { padMode = false; });
@@ -5793,7 +5795,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('glowBtn').textContent = 'Glow: ' + (S.glow === false ? 'Off' : 'On') + (GFX.fast ? ' (off in Fast)' : '');
   $('fpsBtn').textContent = 'FPS counter: ' + (S.fps ? 'On' : 'Off');
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
-  $('calmBtn').textContent = 'Screen shake & flashes: ' + (calmMode() ? 'Off' : 'On');
+  $('calmBtn').textContent = 'Screen shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
   $('volSfx').value = Math.round((S.vol ?? 1)*100); $('volMus').value = Math.round((S.mvol ?? 0.6)*100);
 }

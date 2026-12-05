@@ -133,6 +133,10 @@ try {
     await tapPad(8); const open = await ev(p, 'BIGMAP'); await tapPad(12); const sel = await ev(p, 'MAP_SEL'); await tapPad(0);
     const warped = await ev(p, '[BIGMAP, zoneAt(P.x, P.y)]');
     check(open && sel === 1 && warped[0] === false && warped[1] === 1, 'a gamepad opens the map, picks an area with the D-pad and warps with A (' + [open, sel, warped].join(', ') + ')');
+    const rum = await p.evaluate(async () => { const ev = window.__mw.ev; window.__rum = 0; window.__pad.vibrationActuator = {playEffect: () => { window.__rum++; return Promise.resolve(); }};
+      ev('padMode = true; S.calm = false; shake = 5; 1'); await new Promise(r => setTimeout(r, 300)); const on = window.__rum;
+      ev('S.calm = true; shake = 5; RUMBLE_T = 0; 1'); window.__rum = 0; await new Promise(r => setTimeout(r, 300)); const off = window.__rum; ev('S.calm = false; 1'); return [on, off]; });
+    check(rum[0] > 0 && rum[1] === 0, 'the controller rumbles with screen shake, and not in calm mode (' + rum.join(', ') + ')');
     await tapPad(9); const setOpen = await p.isVisible('#ovSet'); let hl = '';
     for (let k = 0; k < 30 && hl !== 'fpsBtn'; k++){ await tapPad(13); hl = await p.evaluate(() => { const e = document.querySelector('#ovSet .padf'); return e ? e.id : ''; }); }
     const before = await ev(p, '!!S.fps'); await tapPad(0); const after = await ev(p, '!!S.fps'); await tapPad(1); const closed = !(await p.isVisible('#ovSet'));
