@@ -2273,8 +2273,11 @@ function renderRb(){
     '<div class="sgrid" style="margin-top:6px">'+RB_PERKS.map(([id,nm,d]) => { const l = S.rbs[id]||0;
       return '<div class="scard"><b>'+nm+' <span style="color:var(--hazard)">Lv '+l+'/10</span></b><span style="font-size:.85rem">'+d+' per level</span>'+(l >= 10 ? '<span class="label">Maxed</span>' : '<button class="btn" data-rbp="'+id+'"'+((S.rbt||0) < 1 ? ' disabled' : '')+'>Buy (1 token)</button>')+'</div>'; }).join('')+'</div>';
 }
+let RB_ARM = 0, SC_ARM = {id:0, t:0};
 $('rbBox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.id === 'rbGo'){ const n = rbNeed(); if ((S.lvl||1) < n.lvl || S.scrap < n.scrap) return;
+    if (performance.now() > RB_ARM){ RB_ARM = performance.now() + 5000; b.textContent = 'Click again: reset scrap, level and upgrades'; sfx('click'); return; }   // rebirth asks twice
+    RB_ARM = 0;
     S.rb = (S.rb||0) + 1; S.rbt = (S.rbt||0) + 1; S.scrap = 100; S.lvl = 1; S.xp = 0; S.core = 0; for (const k in S.up) S.up[k] = 0;
     refreshPilot(); ST = stats(); flash('#ff4fd0', 0.8); sfx('power'); ring(P.x,P.y,'#ff4fd0',160); burst(P.x,P.y,'#ff4fd0',50,260);
     note('REBIRTH '+S.rb+'! Scrap is now x'+(1+0.25*S.rb).toFixed(2)+' forever. Spend your token in the Rebirth shop.', '#ff4fd0'); save(); }
@@ -2712,6 +2715,8 @@ $('inv').addEventListener('click', e => {
         const np = newPart(p.tier+1, p.slot, p.area, Math.max(...same.map(q => q.size||1))); np.name = p.name; givePart(np);
         flash(TIERS[np.tier].c, 0.5); sfx('loot'); note('FUSED! 3 '+TIERS[p.tier].r+' → 1 '+TIERS[np.tier].r+' '+np.name+' (+'+np.power+')', TIERS[np.tier].c); } } }
   if (b.dataset.sc && S.locks[+b.dataset.sc]) return;
+  // scrapping an Epic-or-better or upgraded part asks twice
+  if (b.dataset.sc){ const p = partById(+b.dataset.sc); if (p && (p.tier >= 4 || (p.plus||0) > 0) && (SC_ARM.id !== p.id || performance.now() > SC_ARM.t)){ SC_ARM = {id:p.id, t:performance.now() + 4000}; b.textContent = 'Click again to scrap'; sfx('click'); return; } SC_ARM = {id:0, t:0}; }
   if (b.dataset.sc){ const p = partById(+b.dataset.sc); if (p){ unpad(p.id); if (S.eq[p.slot]===p.id) delete S.eq[p.slot]; S.parts = S.parts.filter(q => q!==p); S.scrap += scrapValue(p); } }
   afterGearChange(); renderBay();
 });
