@@ -2203,6 +2203,7 @@ cv.addEventListener('touchstart', e => {
       if (BIGMAP){ const row = MAP_ROWS.find(r => hy >= Math.min(r.y0, r.y1) && hy <= Math.max(r.y0, r.y1));
         if (row && hx < 640/HUDK*0.62) warpTo(row.z); else BIGMAP = false; continue; }
       if (Math.hypot(hx - (640/HUDK - 58), hy - 58) < 54){ BIGMAP = true; sfx('click'); continue; }
+      if (LOCK_TAP && Math.abs(hy - 43) < 10 && Math.abs(hx - 320/HUDK) < 90){ toggleLock(); continue; }
       if (NET.status === 'online' && hx > 640/HUDK - 200 && hy >= 120 && hy <= 136){ ROOM_TAP = !ROOM_TAP; sfx('click'); continue; }
       if (ROOM_TAP){ ROOM_TAP = false; continue; }   // any other tap closes the board
       if (upg && clock <= upg.until && Math.abs(hy - (EQ_TOP + 7)) < 12 && Math.abs(hx - 320/HUDK) < 170){ quickEquip(); continue; }
@@ -4952,6 +4953,7 @@ function labels(){
   for (const f of floaters){ const p = proj(f.x, f.h, f.y); if (!p) continue; ctx.globalAlpha = Math.min(1,f.life*2); text(f.text, p.x, p.y, f.col, f.size||8, 'center'); ctx.globalAlpha = 1; }
 }
 // ---------- radar minimap: turns with the camera (up = the way you face), and a full world map on N ----------
+let LOCK_TAP = false;   // the 'tap here to lock' line is showing this frame
 let BIGMAP = false, MAP_ROWS = [], MISS_TAP = false, ROOM_TAP = false,   /* ROOM_TAP: on phones, tapping the ONLINE line shows the room board (Tab on a keyboard) */ SWAP_ARM = -1, SWAP_ARM_T = 0;   // SWAP_ARM: on phones a mission swap needs two taps, so a stray tap can't spend scrap;   // MISS_TAP: on phones, a tap on the missions line keeps the full list open (Tab does this on a keyboard)   // MAP_ROWS: each area's band on the big map, so a tap can warp there
 function mapWorld(ctx2, sc, lw){   // draws the world in world coordinates (caller sets the transform)
   ctx2.fillStyle = '#0b0e15'; ctx2.fillRect(-1e5, -1e5, 2e5, 2e5);
@@ -5982,13 +5984,14 @@ function dropCarry(why){
   if (!P.carry) return; netTo(P.carry.from, {t:'steal-drop', i:P.carry.i}); P.carry = null;
   burst(P.x, P.y, '#ffcf3a', 20, 160); note(why || 'You dropped it! The part flew back home.', '#ff8c7a');
 }
-function stealHUD(){
+function stealHUD(){ LOCK_TAP = false;
   if (NET.status !== 'online') return;
   const t = stealTarget();
-  if (t){ const p = t.R.base.pads[t.i], lk = friendLocked(t.R); text(lk ? 'BASE LOCKED' : 'E: STEAL ' + p.name.toUpperCase(), W/2, H/2 + 40, lk ? '#ff6b6b' : '#ffcf3a', 8, 'center'); }
+  if (t){ const p = t.R.base.pads[t.i], lk = friendLocked(t.R); text(lk ? 'BASE LOCKED' : (isTouch ? 'OPEN: STEAL ' : 'E: STEAL ') + p.name.toUpperCase(), W/2, H/2 + 40, lk ? '#ff6b6b' : '#ffcf3a', 8, 'center'); }
   if (P.carry) text('CARRYING ' + P.carry.p.name.toUpperCase() + ': GET HOME!', W/2, H/2 + 52, '#ffcf3a', 8, 'center');
   if (myLocked()) text('YOUR BASE IS LOCKED  ' + Math.ceil(LOCK.until - clock) + 'S', W/2, 40, '#ff6b6b', 8, 'center');
-  else if (inMyBase(P.x, P.y) && NET.RS.size) text(clock < LOCK.cd ? 'LOCK READY IN ' + Math.ceil(LOCK.cd - clock) + 'S' : 'L: LOCK YOUR BASE', W/2, 40, '#c9d2e3', 8, 'center');
+  else if (inMyBase(P.x, P.y) && NET.RS.size){ const rdy = clock >= LOCK.cd, t = !rdy ? 'LOCK READY IN ' + Math.ceil(LOCK.cd - clock) + 'S' : isTouch ? 'TAP HERE TO LOCK YOUR BASE' : 'L: LOCK YOUR BASE';
+    if (rdy && isTouch){ px(W/2 - t.length*2.8 - 8, 36, t.length*5.6 + 16, 14, 'rgba(8,12,24,.75)'); LOCK_TAP = true; } text(t, W/2, 40, '#c9d2e3', 8, 'center'); }
 }
 function lockDyn(bt){
   for (const k in LOCK.walls){ const o = LOCK.walls[k], f = 0.6 + 0.4*Math.sin(clock*6);
