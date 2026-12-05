@@ -5614,7 +5614,7 @@ function attachGuestConn(c){
     if (NET.slot < 0) setNet('connecting', 'Joining room ' + NET.code + '...');
   });
   c.on('data', d => { if (NET.conn === c) guestRecv(d); });
-  c.on('close', () => { if (NET.conn === c) netLeave('Lost the connection to the host.'); });
+  c.on('close', () => { if (NET.conn === c) lostHost(); });
   c.on('error', e => console.warn('peer connection', e));
 }
 function attachHostConn(c){
@@ -5693,6 +5693,15 @@ function netDropped(slot, msg){
   if (NET.role === 'host') setNet(netCount() ? 'online' : 'waiting', netCount() ? 'Players: ' + (netCount() + 1) + '/' + MAX_PLAYERS + '.' : msg + ' Your room is still open with the same code.');
   else renderNet();
 }
+// a guest who loses the host tries once to get back in by itself (the host may still be there; Wi-Fi blips are common)
+let REJOIN = {code:'', t:0};
+function lostHost(){
+  const code = NET.role === 'guest' && NET.code, again = code && REJOIN.code === code && performance.now() - REJOIN.t < 60000;
+  netLeave('Lost the connection to the host.');
+  if (!code || again){ if (again) note('Could not get back into the room. Ask your friend for the code, then press P to join again.', '#ff8c7a'); return; }
+  REJOIN = {code, t: performance.now()}; note('Lost the connection to the host. Trying to rejoin...', '#ffcf3a');
+  setTimeout(() => { if (!NET.peer) netJoin(code); }, 2500);
+}
 function netLeave(msg){
   netSend({t:'bye'});
   const cs = [NET.conn, ...NET.conns.values()], p = NET.peer;
@@ -5716,7 +5725,7 @@ function netTick(dt){
   if (NET.status !== 'online') return;
   const now = performance.now();
   if (NET.role === 'host'){ for (const [s, c] of NET.conns) if (now - (c.lastRecv || now) > 12000){ netDropped(s, 'Lost the connection to ' + ((NET.RS.get(s) || {}).name || 'a player') + '.'); return; } }
-  else if (now - NET.lastRecv > 12000){ netLeave('Lost the connection to the host.'); return; }
+  else if (now - NET.lastRecv > 12000){ lostHost(); return; }
   NET.sendT -= dt; if (NET.sendT <= 0){ NET.sendT = 1/NET_HZ; sendState(); }
   NET.lookT -= dt; if (NET.lookT <= 0){ NET.lookT = 1; const L = myLook(), k = JSON.stringify(L); if (k !== NET.lookKey){ NET.lookKey = k; netSend(Object.assign({t:'look'}, L)); } }
   NET.baseT -= dt; if (NET.baseT <= 0){ NET.baseT = 3; netSend(myBase()); }

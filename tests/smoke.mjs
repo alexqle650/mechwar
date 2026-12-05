@@ -118,6 +118,10 @@ try {
   await C.bringToFront(); await C.keyboard.press('KeyP'); await C.click('#netLeave'); await A.waitForTimeout(4000);
   check(await A.evaluate(() => window.__mw.slots().join()) === '1,3,4' && await B.evaluate(() => window.__mw.slots().join()) === '0,3,4', 'a player leaving is removed for everyone');
   check(await B.evaluate(() => window.__mw.title(1)) === 'EMPTY PLOT', 'their plot becomes an empty plot');
+  // a guest who loses the host gets back in by itself
+  await B.bringToFront(); await B.evaluate(() => { window.__mw.NET.conn.close(); });
+  let back = false; for (let i = 0; i < 30 && !back; i++){ await B.waitForTimeout(500); back = await B.evaluate(() => window.__mw.NET.status === 'online' && window.__mw.NET.role === 'guest'); }
+  check(back, 'a guest who loses the connection rejoins the room by itself');
   check(errors.length === 0, 'no errors on either page' + (errors.length ? ': ' + errors.join(' | ') : ''));
 } finally { await browser.close(); server.close(); }
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
