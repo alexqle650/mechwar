@@ -5241,14 +5241,14 @@ function drawHUDInner(){
     px(mx-4, my-4, 176, 14 + S.missions.length*22 + dy, 'rgba(8,12,24,.58)');
     text('MISSIONS', mx, my-1, missionFlash > 0 ? '#7ee08a' : '#ffcf3a');
     if (D){ const y = my + 11; text(D.done ? 'DAILY: DONE! NEW ONE TOMORROW' : 'DAILY: ' + D.text.toUpperCase(), mx, y, '#ffd23f');
-      if (!D.done){ px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*D.have/D.need, 4, '#ffd23f'); text(D.have+'/'+D.need, mx+66, y+9, '#9aa6bd'); text('+'+D.reward, mx+168, y+9, '#ffd23f', 8, 'right'); } }
+      if (!D.done){ px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*D.have/D.need, 4, '#ffd23f'); text(D.have+'/'+D.need, mx+66, y+9, '#9aa6bd'); text('+'+shortN(D.reward), mx+168, y+9, '#ffd23f', 8, 'right'); } }
     if (keys.Tab) text('PRESS 1-3 TO SWAP', mx+168, my-1, '#9aa6bd', 8, 'right');
     else if (MISS_TAP && isTouch) text('TAP ONE TO SWAP IT', mx+168, my-1, '#9aa6bd', 8, 'right');
     S.missions.forEach((m, i) => { const y = my + 11 + dy + i*22;
       text((keys.Tab ? (i+1) + ' ' : '') + m.text.toUpperCase(), mx, y, '#c9d2e3');
       px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*m.have/m.need, 4, '#7ee08a');
       text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); const armed = SWAP_ARM === i && clock < SWAP_ARM_T;
-      text(armed ? 'SWAP FOR ' + swapCost(m) + '?' : keys.Tab ? 'SWAP: ' + swapCost(m) + ' SCRAP' : '+'+m.reward+' SCRAP', mx+168, y+9, armed ? '#ff8c7a' : keys.Tab ? '#9aa6bd' : '#ffcf3a', 8, 'right'); }); }
+      text(armed ? 'SWAP FOR ' + swapCost(m) + '?' : keys.Tab ? 'SWAP: ' + swapCost(m) + ' SCRAP' : '+'+shortN(m.reward)+' SCRAP', mx+168, y+9, armed ? '#ff8c7a' : keys.Tab ? '#9aa6bd' : '#ffcf3a', 8, 'right'); }); }
   // boss health bar
   if (bossFocus){ const e = bossFocus, bw = 260, bx = W/2 - bw/2, by = wave ? 56 : 28;
     px(bx-3, by-3, bw+6, e.kind === 'boss' ? 33 : 24, 'rgba(40,8,8,.88)');
@@ -5396,7 +5396,7 @@ function roomBoard(){
   text('ROOM ' + NET.code + '  ' + rows.length + '/' + MAX_PLAYERS + ' PLAYERS', x0 + 8, y0 + 6, '#7ee08a');
   const sq = squadCount(); if (sq) text('SQUAD +' + sq*10 + '%', x0 + w - 8, y0 + 6, '#ffcf3a', 8, 'right');
   rows.forEach((r, i) => { const y = y0 + 20 + i*13, c = r.me ? '#ffcf3a' : r.live ? '#ff6b6b' : '#c9d2e3';
-    text(r.name.slice(0, r.live ? 13 : 18) + (r.live ? ' PVP' : ''), x0 + 8, y, c); text('PWR ' + r.pw, x0 + 140, y, '#9aa6bd'); text('BOSSES ' + r.zb + '/' + NZ, x0 + 196, y, r.zb >= NZ ? '#ffd23f' : '#9aa6bd'); text(r.at, x0 + w - 8, y, '#9aa6bd', 8, 'right'); });
+    text(r.name.slice(0, r.live ? 13 : 18) + (r.live ? ' PVP' : ''), x0 + 8, y, c); text('PWR ' + shortN(r.pw), x0 + 140, y, '#9aa6bd'); text('BOSSES ' + r.zb + '/' + NZ, x0 + 196, y, r.zb >= NZ ? '#ffd23f' : '#9aa6bd'); text(r.at, x0 + w - 8, y, '#9aa6bd', 8, 'right'); });
 }
 // who a message goes to: broadcast ones go to everyone; TARGETED ones carry 'to' (a slot) and the host passes them on
 const TARGETED = new Set(['hit', 'grab', 'grab-ok', 'grab-no', 'steal-done', 'steal-drop']);
