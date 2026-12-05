@@ -2203,6 +2203,8 @@ cv.addEventListener('touchstart', e => {
       if (BIGMAP){ const row = MAP_ROWS.find(r => hy >= Math.min(r.y0, r.y1) && hy <= Math.max(r.y0, r.y1));
         if (row && hx < 640/HUDK*0.62) warpTo(row.z); else BIGMAP = false; continue; }
       if (Math.hypot(hx - (640/HUDK - 58), hy - 58) < 54){ BIGMAP = true; sfx('click'); continue; }
+      if (NET.status === 'online' && hx > 640/HUDK - 200 && hy >= 120 && hy <= 136){ ROOM_TAP = !ROOM_TAP; sfx('click'); continue; }
+      if (ROOM_TAP){ ROOM_TAP = false; continue; }   // any other tap closes the board
       if (upg && clock <= upg.until && Math.abs(hy - (EQ_TOP + 7)) < 12 && Math.abs(hx - 320/HUDK) < 170){ quickEquip(); continue; }
       if (hx >= 640/HUDK - 182 && hx <= 640/HUDK - 2 && hy >= 140 && hy <= (MISS_TAP ? 148 + 14 + S.missions.length*22 + 22 : 162)){
         const dy = S.daily ? 22 : 0, i = Math.floor((hy - (148 + 9 + dy))/22);
@@ -4950,7 +4952,7 @@ function labels(){
   for (const f of floaters){ const p = proj(f.x, f.h, f.y); if (!p) continue; ctx.globalAlpha = Math.min(1,f.life*2); text(f.text, p.x, p.y, f.col, f.size||8, 'center'); ctx.globalAlpha = 1; }
 }
 // ---------- radar minimap: turns with the camera (up = the way you face), and a full world map on N ----------
-let BIGMAP = false, MAP_ROWS = [], MISS_TAP = false, SWAP_ARM = -1, SWAP_ARM_T = 0;   // SWAP_ARM: on phones a mission swap needs two taps, so a stray tap can't spend scrap;   // MISS_TAP: on phones, a tap on the missions line keeps the full list open (Tab does this on a keyboard)   // MAP_ROWS: each area's band on the big map, so a tap can warp there
+let BIGMAP = false, MAP_ROWS = [], MISS_TAP = false, ROOM_TAP = false,   /* ROOM_TAP: on phones, tapping the ONLINE line shows the room board (Tab on a keyboard) */ SWAP_ARM = -1, SWAP_ARM_T = 0;   // SWAP_ARM: on phones a mission swap needs two taps, so a stray tap can't spend scrap;   // MISS_TAP: on phones, a tap on the missions line keeps the full list open (Tab does this on a keyboard)   // MAP_ROWS: each area's band on the big map, so a tap can warp there
 function mapWorld(ctx2, sc, lw){   // draws the world in world coordinates (caller sets the transform)
   ctx2.fillStyle = '#0b0e15'; ctx2.fillRect(-1e5, -1e5, 2e5, 2e5);
   for (let i=1;i<=NZ;i++){ const zn = ZONES[i-1]; ctx2.fillStyle = shade(zn.f1, 0.62); ctx2.fillRect(-Z/2, zTop(i), Z, Z);
@@ -5338,7 +5340,7 @@ function friendArrows(){
 }
 // hold Tab while online: everyone in the room, their power and where they are
 function roomBoard(){
-  if (!keys.Tab || NET.status !== 'online' || !NET.RS.size || BIGMAP) return;
+  if (!(keys.Tab || ROOM_TAP) || NET.status !== 'online' || !NET.RS.size || BIGMAP) return;
   const where = (x, y, k) => y > -24 ? (Math.round(x/DX) === k ? 'OWN BASE' : plotName(Math.round(x/DX))) : zoneAt(x, y) ? 'ZONE ' + zoneAt(x, y) : arenaAt(x, y) ? 'BOSS ARENA' : 'OUTSIDE';
   const rows = [{name:S.name + ' (YOU)', pw:ST.power||0, zb:S.zBeat||0, at:where(P.x, P.y, 0), me:true, k:0}];
   for (const R of [...remotes()].sort((p, q) => p.slot - q.slot)) rows.push({name:R.name, pw:R.look ? R.look.pw : 0, zb:R.look ? R.look.zb||0 : 0, at:R.seen ? (R.dead ? 'DOWN' : where(R.x, R.y, rk(R))) : '...', k:rk(R), live:pvpLive(R)});
@@ -5730,7 +5732,7 @@ function tutNext(){
 function tutTick(){ const st = TUT[S.tut ?? 0]; if (st && st.done && st.done()) tutNext(); }
 let NOTES_BOTTOM = 74;   // where the message column ended last frame (the achievement banner goes under it when there's no room beside it)
 function drawNotes(){   // messages are drawn last so arrows and labels never print over them
-  if (BIGMAP || (keys.Tab && NET.status === 'online' && NET.RS.size)){   // on the open world map (or the room board) only the newest message shows, small, above the hint line (so 'locked' replies to a warp are still seen)
+  if (BIGMAP || ((keys.Tab || ROOM_TAP) && NET.status === 'online' && NET.RS.size)){   // on the open world map (or the room board) only the newest message shows, small, above the hint line (so 'locked' replies to a warp are still seen)
     const n = notes[notes.length-1]; if (!n || n.t < 0.2) return; ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
     const MC = Math.floor((W - 40)/5.6), tw = Math.min(W - 20, ctx.measureText(n.text.length > MC ? n.text.slice(0, MC) : n.text).width + 12);   // cut to the screen width ctx.globalAlpha = Math.min(1, n.t);
     const ny1 = BIGMAP ? H - 34 : H - 56;   // above the NEXT line when the room board is open
@@ -5998,7 +6000,7 @@ function netBadge(){
   const pv = (S.pvpKills || S.pvpDeaths) ? '  PVP ' + (S.pvpKills||0) + '-' + (S.pvpDeaths||0) : '';
   if (NET.status === 'online'){
     const sq = squadCount();
-    text('ONLINE ' + (netCount() + 1) + '/' + MAX_PLAYERS + (NET.role === 'host' ? '  CODE ' + NET.code : '') + pv + (sq ? '  SQUAD +' + sq*10 + '%' : ''), W-6, 126, sq ? '#ffcf3a' : '#7ee08a', 8, 'right');
+    text('ONLINE ' + (netCount() + 1) + '/' + MAX_PLAYERS + (NET.role === 'host' ? '  CODE ' + NET.code : '') + pv + (sq ? '  SQUAD +' + sq*10 + '%' : '') + (isTouch ? '  (TAP)' : ''), W-6, 126, sq ? '#ffcf3a' : '#7ee08a', 8, 'right');
   }
   if (NET.status === 'online' && inPvpArea(P.y) && !P.dead) text(clock < (P.pvpSafe||0) ? 'SPAWN SHIELD' : 'PVP ZONE', W-6, 136, clock < (P.pvpSafe||0) ? '#9be7ff' : '#ff6b6b', 8, 'right');
   else if (NET.status === 'waiting') text('HOSTING  CODE ' + NET.code, W-6, 126, '#ffcf3a', 8, 'right');
