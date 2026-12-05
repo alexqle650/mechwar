@@ -757,8 +757,11 @@ function stats(){
 const setText = st => st.setK ? TIERS[st.setT].r+' set '+st.setN+'/6: +'+Math.round(st.setK*100)+'% damage and HP'+(st.setN >= 6 ? ', +10% speed' : '') :
   st.setN ? 'No set bonus yet. Wear 3 parts of the same rarity ('+TIERS[st.setT].r+' '+st.setN+'/3)' : '';
 let ST = stats();
-const scrapValue = p => p.tier*p.tier*5 + Math.floor(p.power/2);
-const partUpCost = p => Math.round((40 + p.tier*p.tier*30 + (p.base||p.power)*1.5) * Math.pow(1.6, p.plus||0));
+// prices use the part's power at the old area scale, so the Dec 2026 area boost made far-area parts stronger without making them
+// 3x dearer to upgrade (or 3x more valuable to scrap) while bot scrap stayed the same
+const priceK = p => (p.area||1) > 1 ? OLD_AREA_MUL(p.area) / areaMul(p.area) : 1;
+const scrapValue = p => p.tier*p.tier*5 + Math.floor(p.power*priceK(p)/2);
+const partUpCost = p => Math.round((40 + p.tier*p.tier*30 + (p.base||p.power)*priceK(p)*1.5) * Math.pow(1.6, p.plus||0));
 const upCost = l => 40*(l+1);
 function newPart(tier, slot, area, size){
   slot = slot || SLOTS[ri(0,5)]; area = Math.max(1, Math.min(NZ, area || 1)); tier = Math.max(1, Math.min(NR, tier));
@@ -2006,7 +2009,7 @@ const NEWS_VER = 7, NEWS = ['NEW: bots and bosses are much tougher. Each area\'s
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
-const padRate = () => S.pads.reduce((a,id) => { const p = partById(id); return a + (p ? p.power/20 : 0); }, 0);
+const padRate = () => S.pads.reduce((a,id) => { const p = partById(id); return a + (p ? p.power*priceK(p)/20 : 0); }, 0);   // old area scale, like prices
 let bolts = [], beams = [], wsAnim = null;
 let belt = [], beltT = 0, beltScroll = 0, dispFlash = 0, flying = [];
 function beltTier(){
@@ -2038,7 +2041,7 @@ function updateBase(dt){
     beltT = 3.2*Math.pow(0.88, S.up.cspd);
     const l = S.up.csize, t = beltTier(), area = ri(1, S.maxArea||1), p = newPart(t, null, area, rollSize([72-6*l, 20+3*l, 7+2*l, 1.5+l]));
     const rare = t >= 5 || p.size >= 3;
-    belt.push({x:BELT_X0, p, price: Math.round(18*Math.pow(t,2.2)*areaMul(area)*SIZES[p.size].m + p.power*2), rare, spin: R()*6});
+    belt.push({x:BELT_X0, p, price: Math.round(18*Math.pow(t,2.2)*OLD_AREA_MUL(area)*SIZES[p.size].m + p.power*priceK(p)*2), rare, spin: R()*6});
     dispFlash = 0.5;
     if (rare) note('RARE DROP! '+(p.size>1 ? SIZES[p.size].n.toUpperCase()+' ' : '')+TIERS[t].r.toUpperCase()+' '+p.name.toUpperCase()+' is on the conveyor!', TIERS[t].c);
   }
@@ -2052,7 +2055,7 @@ function updateBase(dt){
   for (let i=0;i<6;i++){
     const p = partById(S.pads[i]);
     if (!p){ S.pads[i] = null; continue; }
-    S.padCash[i] += p.power/20*dt;
+    S.padCash[i] += p.power*priceK(p)/20*dt;
     const pad = PADS[i];
     if (!P.dead && Math.abs(P.x-pad.x) < 24 && Math.abs(P.y-pad.y) < 24 && S.padCash[i] >= 1){
       const c = Math.floor(S.padCash[i]); S.scrap += c; S.padCash[i] -= c;
@@ -4909,7 +4912,7 @@ function labels(){
     else { const left = (y.start + y.dur - Date.now())/1000; text(TIERS[y.tier].r.toUpperCase()+' CRATE', p.x, p.y-10, TIERS[y.tier].c, 8, 'center');
       text(left > 0 ? 'OPENS IN '+fmt(left) : 'READY! WALK OVER IT', p.x, p.y, left > 0 ? '#c9d2e3' : '#7ee08a', 8, 'center'); } }
   if (near(0,520,600)) for (let i=0;i<6;i++){ const pd = PADS[i], p = proj(pd.x, 34, pd.y); if (!p) continue; const pt = partById(S.pads[i]);
-    if (pt){ text('+'+Math.floor(S.padCash[i]), p.x, p.y, '#ffcf3a', 8, 'center'); text((pt.power/20).toFixed(1)+'/S', p.x, p.y+10, '#c9d2e3', 8, 'center'); }
+    if (pt){ text('+'+Math.floor(S.padCash[i]), p.x, p.y, '#ffcf3a', 8, 'center'); text((pt.power*priceK(pt)/20).toFixed(1)+'/S', p.x, p.y+10, '#c9d2e3', 8, 'center'); }
     else if (near(pd.x, pd.y, 110)) text('EMPTY PAD', p.x, p.y+8, '#6b7080', 8, 'center'); }
   netLabels();
   for (const f of floaters){ const p = proj(f.x, f.h, f.y); if (!p) continue; ctx.globalAlpha = Math.min(1,f.life*2); text(f.text, p.x, p.y, f.col, f.size||8, 'center'); ctx.globalAlpha = 1; }
