@@ -2704,7 +2704,8 @@ $('inv').addEventListener('click', e => {
   if (b.dataset.upg){ const p = partById(+b.dataset.upg), c = p ? partUpCost(p) : 0; if (p && (p.plus||0) < 10 && S.scrap >= c){ S.scrap -= c; if (!p.base) p.base = p.power; p.plus = (p.plus||0) + 1; p.power = Math.round(p.base*(1 + 0.12*p.plus)); sfx('power'); note(p.name+' upgraded to +'+p.plus+' (power '+p.power+')', '#7ee08a'); } }
   if (b.dataset.fuse){ const p = partById(+b.dataset.fuse); if (p && p.tier < NR){
       const eqs = new Set(Object.values(S.eq)), pads = new Set(S.pads.filter(Boolean));
-      const same = S.parts.filter(q => q.name === p.name && q.tier === p.tier && !eqs.has(q.id) && !pads.has(q.id) && !S.locks[q.id]).slice(0,3);
+      // use the least valuable copies first: not upgraded, then weakest (so upgrades you paid for aren't fused away)
+      const same = S.parts.filter(q => q.name === p.name && q.tier === p.tier && !eqs.has(q.id) && !pads.has(q.id) && !S.locks[q.id]).sort((a, b) => (a.plus||0) - (b.plus||0) || a.power - b.power).slice(0,3);
       if (same.length === 3){ const ids = new Set(same.map(q => q.id)); S.parts = S.parts.filter(q => !ids.has(q.id));
         const np = newPart(p.tier+1, p.slot, p.area, Math.max(...same.map(q => q.size||1))); np.name = p.name; givePart(np);
         flash(TIERS[np.tier].c, 0.5); sfx('loot'); note('FUSED! 3 '+TIERS[p.tier].r+' → 1 '+TIERS[np.tier].r+' '+np.name+' (+'+np.power+')', TIERS[np.tier].c); } } }
