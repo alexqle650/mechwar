@@ -1779,7 +1779,8 @@ function quickEquip(){
 function upgHUD(){
   if (!upg || clock > upg.until) return; const p = partById(upg.id); if (!p) return;
   const k = Math.min(1, (upg.until - clock)/0.5), pulse = 0.7 + 0.3*Math.sin(clock*8);
-  ctx.globalAlpha = k; text('T: EQUIP ' + p.name.toUpperCase() + '  +' + upg.gain + ' POWER', W/2, H - 58, shade(TIERS[p.tier].c, pulse + 0.3), 8, 'center'); ctx.globalAlpha = 1;
+  ctx.globalAlpha = k; if (isTouch){ const t = 'TAP HERE TO EQUIP ' + p.name.toUpperCase() + '  +' + upg.gain + ' POWER'; px(W/2 - t.length*2.7 - 8, H - 62, t.length*5.4 + 16, 15, 'rgba(8,12,24,.75)'); text(t, W/2, H - 58,
+    shade(TIERS[p.tier].c, pulse + 0.3), 8, 'center'); } else text('T: EQUIP ' + p.name.toUpperCase() + '  +' + upg.gain + ' POWER', W/2, H - 58, shade(TIERS[p.tier].c, pulse + 0.3), 8, 'center'); ctx.globalAlpha = 1;
 }
 function giveLoot(list, scrap, header){
   for (const p of list) reveals.push({p, t:0});
@@ -2159,6 +2160,7 @@ cv.addEventListener('touchstart', e => {
       if (BIGMAP){ const row = MAP_ROWS.find(r => hy >= Math.min(r.y0, r.y1) && hy <= Math.max(r.y0, r.y1));
         if (row && hx < 640/HUDK*0.62) warpTo(row.z); else BIGMAP = false; continue; }
       if (Math.hypot(hx - (640/HUDK - 58), hy - 58) < 54){ BIGMAP = true; sfx('click'); continue; }
+      if (upg && clock <= upg.until && Math.abs(hy - (360/HUDK - 55)) < 12 && Math.abs(hx - 320/HUDK) < 170){ quickEquip(); continue; }
       if (hx >= 640/HUDK - 182 && hx <= 640/HUDK - 2 && hy >= 140 && hy <= (MISS_TAP ? 148 + 14 + S.missions.length*22 + 22 : 162)){ MISS_TAP = !MISS_TAP; sfx('click'); continue; } }
     if (p.x < W/2 && !stick) stick = {id:t.identifier, ox:p.x, oy:p.y, x:p.x, y:p.y};
     else if (!look) look = {id:t.identifier, x:p.x, y:p.y};
@@ -2867,7 +2869,7 @@ function enterMech(){
   P.pilotHp = P.hp; P.inMech = true; P.r = 14; P.x = MECH.x; P.y = MECH.y; P.face = MECH.face; P.hp = MECH.hp;
   MECH.state = 'piloted'; collide(P,true);
   burst(P.x,P.y,'#5fe0ff',14,140); sfx('power'); P.powerT = 0.9;   // power-up scan sweeps up the mech
-  note('Mech online! Q fires a pulse blast. R to hop out.', '#5fe0ff');
+  note(isTouch ? 'Mech online! The Pulse button fires a pulse blast. Tap Mech to hop out.' : 'Mech online! Q fires a pulse blast. R to hop out.', '#5fe0ff');
 }
 // after a loss, say why if you were under-powered for where you were, and what to do about it
 function lossTip(){
