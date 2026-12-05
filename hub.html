@@ -182,7 +182,7 @@ details.how ul{margin:6px 0 0;padding-left:18px}
     try { const s = JSON.parse(localStorage.getItem('mechwars-v2')); if (!s || !Array.isArray(s.parts)) return null;
       const RAR = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Cosmic', 'Secret'];
       const best = s.parts.reduce((a, q) => Math.max(a, q.tier|0), 0);
-      return [[s.lvl || 1, 'Level'], ['Zone ' + (s.maxArea || 1), 'Furthest'], [RAR[best] || 'None', 'Best part'], [(s.kills || 0).toLocaleString(), 'Bots'], [(s.pets || []).length, 'Pets'], s.playT ? [s.playT >= 3600 ? Math.floor(s.playT/3600) + 'h ' + Math.floor(s.playT%3600/60) + 'm' : Math.max(1, Math.floor(s.playT/60)) + 'm', 'Played'] : [s.rb || 0, 'Rebirths']]; }
+      return [[s.lvl || 1, 'Level'], ['Zone ' + (s.maxArea || 1), 'Furthest'], [RAR[best] || 'None', 'Best part'], [(s.kills || 0).toLocaleString(), 'Bots'], [(s.zBeat || 0) + '/8', 'Bosses beaten'], [(s.pets || []).length, 'Pets'], s.playT ? [s.playT >= 3600 ? Math.floor(s.playT/3600) + 'h ' + Math.floor(s.playT%3600/60) + 'm' : Math.max(1, Math.floor(s.playT/60)) + 'm', 'Played'] : [s.rb || 0, 'Rebirths']]; }
     catch(e){ return null; }
   }
   function played(g){ const p = store.get('played', {}); p[g.id] = Date.now(); store.set('played', p); }
