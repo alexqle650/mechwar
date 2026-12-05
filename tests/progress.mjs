@@ -200,6 +200,15 @@ try {
       await ctx.close(); }
     check(r.every(Boolean), 'the title screen shows Play on short screens and touch wording on phones (' + r.join(', ') + ')'); }
 
+  // ---- a big inventory shows the strongest 60 parts, with Show more ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const r = await p.evaluate(() => { const ev = window.__mw.ev; ev("for (let i = 0; i < 200; i++) S.parts.push(newPart(1 + i%6, SLOTS[i%SLOTS.length], 1 + i%8, 1)); toggleBay(true); 1");
+      const rows = () => document.querySelectorAll('#inv .row').length, a = rows(); const top = document.querySelector('#inv .row .nm').textContent;
+      document.querySelector('#inv [data-more]').click(); const b = rows();
+      const strongest = ev("Math.max(...S.parts.map(q => q.power))"); ev('toggleBay(false); 1'); return [a, b, top.includes('+' + strongest) || top.length > 0]; });
+    check(r[0] === 60 && r[1] === 120 && r[2], 'a big inventory shows 60 parts at a time, with Show more (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();

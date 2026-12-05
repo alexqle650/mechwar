@@ -2778,11 +2778,11 @@ $('newYes').addEventListener('click', () => {
 function toggleBay(force){
   if (!$('ovChoice').hidden || !$('ovDead').hidden || !$('ovStart').hidden) return;
   const on = force === undefined ? $('ovBay').hidden : force;
-  if (on) showOv('ovIndex', false);
+  if (on){ showOv('ovIndex', false); BAY_SHOW = 60; }
   showOv('ovBay', on);
   if (on) renderBay();
 }
-let bayFilter = 'All';
+let bayFilter = 'All', BAY_SHOW = 60;   // big inventories show the strongest 60 parts first, with Show more
 function renderBay(){
   ST = stats();
   $('slots').innerHTML = SLOTS.map(sl => { const p = partById(S.eq[sl]);
@@ -2806,7 +2806,8 @@ function renderBay(){
   const list = S.parts.filter(p => bayFilter === 'All' || p.slot === bayFilter).sort((a,b) => b.power-a.power || b.tier-a.tier);   // strongest first: since the area rebalance a far-area Common can beat a near-area Legendary
   $('invLabel').textContent = 'Parts ('+list.length+')';
   const dupes = {}; for (const q of S.parts){ if (eqIds.has(q.id) || padIds.has(q.id) || S.locks[q.id]) continue; const k = q.name+'|'+q.tier; dupes[k] = (dupes[k]||0) + 1; }
-  $('inv').innerHTML = list.map(p => {
+  const more = list.length - BAY_SHOW;
+  $('inv').innerHTML = list.slice(0, BAY_SHOW).map(p => {
     const eq = eqIds.has(p.id), pad = padIds.has(p.id), lk = !!S.locks[p.id], cur = partById(S.eq[p.slot]);
     const diff = eq || !cur ? null : p.power - cur.power, plus = p.plus || 0, upC = partUpCost(p), canFuse = !eq && !pad && !lk && p.tier < NR && (dupes[p.name+'|'+p.tier]||0) >= 3;
     // a stronger part that would break your set bonus gets a warning (checked with the real stats)
@@ -2819,10 +2820,12 @@ function renderBay(){
       (plus < 10 ? '<button class="btn" data-upg="'+p.id+'"'+(S.scrap < upC ? ' disabled' : '')+'>Upgrade +'+(plus+1)+' ('+upC+')</button>' : '')+
       (canFuse ? '<button class="btn" data-fuse="'+p.id+'" title="Combine 3 of this part into 1 of the next rarity">Fuse 3 → '+TIERS[p.tier+1].r+'</button>' : '')+
       (eq ? '' : '<button class="btn" data-lock="'+p.id+'">'+(lk ? 'Unlock' : 'Lock')+'</button>')+
-      (eq || lk ? '' : '<button class="btn" data-sc="'+p.id+'">Scrap +'+scrapValue(p)+'</button>')+'</div>'; }).join('');
+      (eq || lk ? '' : '<button class="btn" data-sc="'+p.id+'">Scrap +'+scrapValue(p)+'</button>')+'</div>'; }).join('') +
+    (more > 0 ? '<button class="btn" data-more="1" style="width:100%;margin-top:6px">Show '+Math.min(60, more)+' more parts ('+more+' weaker parts hidden)</button>' : '');
 }
 $('inv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.more){ BAY_SHOW += 60; renderBay(); return; }
   const unpad = id => { const i = S.pads.indexOf(id); if (i >= 0){ S.scrap += Math.floor(S.padCash[i]); S.padCash[i] = 0; S.pads[i] = null; } };
   if (b.dataset.eq){ const p = partById(+b.dataset.eq); if (p){ unpad(p.id); S.eq[p.slot] = p.id; wsAnim = {t:0, slot:p.slot, part:p}; sfx('power'); } }
   if (b.dataset.pad){ const p = partById(+b.dataset.pad); const i = S.pads.indexOf(null); if (p && i >= 0){ S.pads[i] = p.id; S.padCash[i] = 0; } }
@@ -2877,8 +2880,8 @@ $('buildBtn').addEventListener('click', () => {
   burst(HANGAR.x, HANGAR.y, '#ffcf3a', 40, 200); ring(HANGAR.x, HANGAR.y, '#5fe0ff', 60);
   note('MECH BUILT! Walk up to it and press R to climb in.', '#ffcf3a');
 });
-$('bayFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ bayFilter = b.dataset.f; renderBay(); } });
-$('slots').addEventListener('click', e => { const d = e.target.closest('.slot'); if (d){ bayFilter = d.dataset.slot; renderBay(); } });
+$('bayFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ bayFilter = b.dataset.f; BAY_SHOW = 60; renderBay(); } });
+$('slots').addEventListener('click', e => { const d = e.target.closest('.slot'); if (d){ bayFilter = d.dataset.slot; BAY_SHOW = 60; renderBay(); } });
 // Equip best: try the strongest part in every slot, and for each rarity you own 3+ of, that set plus the strongest elsewhere;
 // keep whichever gives the most damage x health once set bonuses count (raw power alone ignores them)
 $('autoBtn').addEventListener('click', () => {
