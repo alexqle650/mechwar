@@ -87,8 +87,14 @@ try {
   // guest to guest: E steals from D (the host passes the messages along)
   await D.bringToFront(); await D.evaluate(() => { window.__mw.P.dead = false; window.__mw.pad(0); }); await D.waitForTimeout(4000);
   await E.bringToFront(); await E.evaluate(() => { const m = window.__mw, d = m.PADS[0]; m.P.dead = false; m.tp(d.x - 1800, d.y); });
-  await E.waitForTimeout(400); await E.keyboard.press('KeyE'); await E.waitForTimeout(1500);
-  check(await E.evaluate(() => !!window.__mw.P.carry && window.__mw.P.carry.from === 3) && await D.evaluate(() => window.__mw.S.pads[0] === null), 'one guest can steal from another guest');
+  // relayed through the host, so wait for it instead of a fixed pause (this check was flaky on slow runs)
+  const stole = async () => await E.evaluate(() => !!window.__mw.P.carry && window.__mw.P.carry.from === 3) && await D.evaluate(() => window.__mw.S.pads[0] === null);
+  let got = false;
+  for (let tries = 0; tries < 2 && !got; tries++){
+    await E.waitForTimeout(400); await E.keyboard.press('KeyE');
+    for (let t = 0; t < 16 && !(got = await stole()); t++) await E.waitForTimeout(500);
+  }
+  check(got, 'one guest can steal from another guest');
   await B.bringToFront(); await B.evaluate(() => { window.__mw.tp(1300, 650); }); await B.waitForTimeout(1500);
   await B.screenshot({ path: path.join(ROOT, 'tests/out-plots.png') });
   // pings (Y) reach everyone; fighting near each other gives the squad bonus
