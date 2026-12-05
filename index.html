@@ -48,7 +48,9 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 .ach div{border:2px solid #2a3350;padding:6px 8px;font-size:.78rem;color:#9aa6bd;background:#0d1322}
 .ach div.got{border-color:#ffcf3a;color:#e9edf5}.ach b{display:block;font-size:.85rem;color:inherit}
 .ov[hidden]{display:none!important}
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,10,18,.82);padding:10px;overflow:auto}
+.ov{position:absolute;inset:0;display:grid;place-items:center;place-items:safe center;background:rgba(8,10,18,.82);padding:10px;overflow:auto}
+/* on phones the game area is small, so panels (start, Workshop, Index...) cover the whole screen instead of being cut off */
+@media (pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:520px){.ov{position:fixed;z-index:40;background:rgba(8,10,18,.94);padding:12px max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left))}}
 .panel{--edge:var(--hazard);padding:16px 18px;width:min(100%,460px);display:flex;flex-direction:column;gap:10px}
 .panel.wide{width:min(100%,900px)}
 .panel h2{margin:0;font-size:1.35rem}
@@ -162,7 +164,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <ol class="steps">
             <li><b>Build a mech.</b> Buy parts off the conveyor (E), fill all 6 slots at the Mech Workshop (B), then climb in (R).</li>
             <li><b>Crack crates.</b> Head north, beat the guard bots, hold <b>E</b> to open. Fight the wave after for bonus loot, or flee with it.</li>
-            <li><b>Get stronger.</b> Better parts raise your Power and open gates to tougher zones with rarer crates and a boss in each.</li>
+            <li><b>Get stronger.</b> Better parts raise your Power. Beat each area's boss to open the gate to the next area, with tougher bots and rarer crates.</li>
             <li><b>Show off.</b> Spare parts on display pads earn scrap. Play with up to 4 friends (P) to ambush, steal and team up.</li>
           </ol>
           <p style="margin:8px 0 0;color:var(--dim);font-size:.85rem">Space jump · X leg ability · Q pulse · Esc settings. Progress saves in this browser.</p>
