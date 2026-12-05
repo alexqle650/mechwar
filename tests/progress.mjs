@@ -90,6 +90,9 @@ try {
     for (const s of ['S.tut = 0', 'S.tut = 3', 'S.tut = 6', "note('Neon Foundry is locked. Beat Frost Giant first, then come back and try again when you are stronger.')",
       'MISS_TAP = true', 'MISS_TAP = false; BIGMAP = true', 'BIGMAP = false; P.x = 300; P.y = (zTop(2) + zBottom(2))/2', 'const a = ARENA(4); P.x = a.x; P.y = a.y + 200', 'P.x = 0; P.y = zBottom(2) + 200']){
       await ev(p, s + '; 1'); await p.waitForTimeout(700); }
+    await ev(p, "S.tut = 6; const q = newPart(5, 'Weapon', 2, 1); q.power = 99999; S.parts.push(q); checkUpgrade(q); upg.until = clock + 99; 1"); await p.waitForTimeout(700);
+    const stack = await ev(p, '[EQ_TOP, NEXT_TOP]');
+    check(stack[0] + 15 <= stack[1], 'the equip prompt sits above a two-line guide step, not over it (' + stack.map(Math.round).join(' / ') + ')');
     const off = await p.evaluate(() => [...new Set(window.__off)]);
     check(off.length === 0, 'no HUD text runs off an upright phone screen' + (off.length ? ': ' + off.join(' | ') : ''));
     await ctx.close(); }
