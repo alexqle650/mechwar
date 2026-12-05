@@ -338,7 +338,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         </div>
         <p class="label" style="margin-top:12px">Controls</p>
         <p class="body" id="ctrlTouch" hidden style="font-size:.85rem;margin:0;line-height:1.5">Drag the left side to move · drag the right side to look around · pinch with two fingers on the right side to zoom · Fire, Pulse, Jump, Skill (dodge or leg ability), Mech (get in or out), Open (buy, open, steal), Bay (Workshop), Home, Ping, Photo and Chat are the buttons beside the game · tap the minimap for the world map · tap the missions line for the full list · tap the ONLINE line for the room board · tap the equip prompt to put on a better drop</p>
-        <p class="body" id="ctrlKeys" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · Y ping a spot · H teleport home · O photo mode · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause</p>
+        <p class="body" id="ctrlKeys" style="font-size:.85rem;margin:0;line-height:1.5">Move WASD · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag, Z / C · Q pulse · Space jump · X dodge or leg ability · T equip a better drop · J pets · Tab missions · hold V + 1-6 quick chat · Y ping a spot · H teleport home · O photo mode · E buy, open, steal · R get in or out of your mech · B workshop · I index · K skins · U upgrades · L lock your base · P multiplayer · M sound · N world map · F / G / H fight, flee or yard a crate · Esc pause<br>Controller: left stick move · right stick look · RT fire · A jump · B open · X pulse · Y mech · LB skill · RB equip · D-pad up Bay, down Home, left ping, right missions · View map · Menu pause</p>
         <div class="btns" style="margin-top:10px"><button class="btn" id="quitBtn">Back to title</button></div>
       </div>
     </div>
@@ -2042,7 +2042,8 @@ const NEWS_VER = 8, NEWS = ['NEW: boss title cards, a fight timer with your best
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
-  'NEW: the game saves when you switch apps, display pads earn in a background tab, and two open tabs no longer erase each other\'s progress.']
+  'NEW: the game saves when you switch apps, display pads earn in a background tab, and two open tabs no longer erase each other\'s progress.',
+  'NEW: game controllers work. Left stick moves, right stick looks, RT fires, and Settings lists every button.']
 if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat(NEWS);   // players who skipped v7 still hear about the boss gates
   if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -2157,6 +2158,23 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
+// ---------- gamepad: sticks move and look, triggers fire; buttons press the same keys as the keyboard ----------
+const PAD_KEYS = {0:'Space', 1:'KeyE', 2:'KeyQ', 3:'KeyR', 4:'KeyX', 5:'KeyT', 8:'KeyN', 9:'Escape', 12:'KeyB', 13:'KeyH', 14:'KeyY', 15:'Tab'};
+let padMode = false, padHeld = {}, padFire = false, PAD_TOLD = false;
+const GP = {lx:0, ly:0, rx:0, ry:0};
+const padDz = v => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v)*0.18)/0.82;
+const padKey = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, bubbles: true, cancelable: true}));
+function padTick(){
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null;
+  if (!gp){ if (padFire){ padFire = false; touchFire = false; } GP.lx = GP.ly = GP.rx = GP.ry = 0; return; }
+  const ax = gp.axes, bt = gp.buttons, on = i => !!(bt[i] && (bt[i].pressed || bt[i].value > 0.5));
+  GP.lx = padDz(ax[0]||0); GP.ly = padDz(ax[1]||0); GP.rx = padDz(ax[2]||0); GP.ry = padDz(ax[3]||0);
+  let used = GP.lx || GP.ly || GP.rx || GP.ry;
+  for (const i in PAD_KEYS){ const d = on(+i); if (d !== !!padHeld[i]){ padHeld[i] = d; padKey(PAD_KEYS[i], d); used = true; } }
+  const f = on(7) || on(6); if (f !== padFire){ padFire = f; touchFire = f; used = true; }
+  if (used && !padMode){ padMode = true; if (!PAD_TOLD){ PAD_TOLD = true; note('Controller ready: left stick moves, right stick looks, RT fires. A jump, B open, X pulse, Y mech, LB skill, RB equip, D-pad: up Bay, down Home, left ping, right missions. View: map, Menu: pause.', '#5fe0ff'); } }
+}
+addEventListener('mousemove', () => { padMode = false; });
 let camBossK = 1, BOSS_UP = 0;
 let shiftLock = false, mouseIn = false, camDistK = 1, camDrag = false, camManualT = 0, camDistS = 0;
 const SENS = [['Slow',0.6],['Normal',1],['Fast',1.5],['Very fast',2.2]];
@@ -3034,6 +3052,8 @@ function updatePlayer(dt){
   if (keys.KeyW || keys.ArrowUp) f++; if (keys.KeyS || keys.ArrowDown) f--;
   if (keys.KeyD) s++; if (keys.KeyA) s--;
   if (stick){ const dx = stick.x-stick.ox, dy = stick.y-stick.oy, d = Math.hypot(dx,dy); if (d > 6){ s = dx/Math.max(d,30); f = -dy/Math.max(d,30); } }
+  if (GP.lx || GP.ly){ s = GP.lx; f = -GP.ly; }
+  if (GP.rx || GP.ry){ camYaw += GP.rx*2.8*sens()*dt; camPitch = clamp(camPitch + GP.ry*1.6*sens()*dt, -0.2, 1.1); }
   const fx = Math.cos(camYaw), fy = Math.sin(camYaw), rx = -fy, ry = fx;
   let mx = fx*f + rx*s, my = fy*f + ry*s;
   const m = Math.hypot(mx,my);
@@ -3090,9 +3110,9 @@ function updatePlayer(dt){
   shake = Math.max(0, shake - dt*8);
   // aim: crosshair in shift lock / touch, otherwise the spot under the mouse; then snap to a nearby bot
   let base = camYaw;
-  P.mouseAim = !(shiftLock || isTouch);
+  P.mouseAim = !(shiftLock || isTouch || padMode);
   if (P.mouseAim){ const g = mouseGround(); if (g) base = Math.atan2(g.z-P.y, g.x-P.x); }
-  let aim = base, best = isTouch ? 0.35 : (P.inMech && ST.K.Head === 'Optic Helm' ? 0.22 : 0.13);
+  let aim = base, best = (isTouch || padMode) ? 0.35 : (P.inMech && ST.K.Head === 'Optic Helm' ? 0.22 : 0.13);
   for (const e of targets()){
     const d = dist(e,P); if (d > 480) continue;
     const a = Math.atan2(e.y-P.y, e.x-P.x), df = Math.abs(angDiff(a, base));
@@ -6087,7 +6107,7 @@ function frame(now){
   flashT = Math.max(0, flashT - dt);
   hitMark = hitMark > 0 ? Math.max(0, hitMark - dt) : hitMark < 0 ? Math.min(0, hitMark + dt) : 0;
   dmgFlash = Math.max(0, dmgFlash - dt*1.5); missionFlash = Math.max(0, missionFlash - dt);
-  netTick(dt); musicTick(); if (!paused()){ animTick(dt); gfxWatch(dt); tutTick(); }
+  padTick(); netTick(dt); musicTick(); if (!paused()){ animTick(dt); gfxWatch(dt); tutTick(); }
   if (PHOTO){ camYaw += dt*0.35; camManualT = clock + 3; }
   render3D();
   drawHUD();

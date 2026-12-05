@@ -117,6 +117,18 @@ try {
     check(r[2] > 0 && r[0] === r[2] && r[1] === r[2], 'a tab hidden for 10 minutes earns pad income, a quick switch earns none (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- a gamepad moves, looks, fires and presses buttons ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await p.evaluate(() => { const b = () => ({pressed: false, value: 0}); window.__pad = {connected: true, axes: [0, 0, 0, 0], buttons: Array.from({length: 17}, b)};
+      navigator.getGamepads = () => [window.__pad]; });
+    const x0 = await ev(p, 'P.x'), yaw0 = await ev(p, 'camYaw');
+    await p.evaluate(() => { window.__pad.axes = [1, 0, 1, 0]; window.__pad.buttons[7] = {pressed: true, value: 1}; }); await p.waitForTimeout(700);
+    const mid = await ev(p, "[Math.hypot(P.x - " + x0 + ", 0) > 5 || P.vx !== 0, Math.abs(camYaw - " + yaw0 + ") > 0.05, touchFire, padMode, notes.some(n => /Controller ready/.test(n.text))]");
+    await p.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; window.__pad.buttons[7] = {pressed: false, value: 0}; window.__pad.buttons[9] = {pressed: true, value: 1}; }); await p.waitForTimeout(300);
+    const menu = await p.isVisible('#ovSet');
+    check(mid.every(Boolean) && menu, 'a gamepad moves, turns the camera, fires and opens the menu (' + mid.join(', ') + ', ' + menu + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
