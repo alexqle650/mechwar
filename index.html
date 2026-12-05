@@ -2728,8 +2728,8 @@ $('inv').addEventListener('click', e => {
         const np = newPart(p.tier+1, p.slot, p.area, Math.max(...same.map(q => q.size||1))); np.name = p.name; givePart(np);
         flash(TIERS[np.tier].c, 0.5); sfx('loot'); note('FUSED! 3 '+TIERS[p.tier].r+' → 1 '+TIERS[np.tier].r+' '+np.name+' (+'+np.power+')', TIERS[np.tier].c); } } }
   if (b.dataset.sc && S.locks[+b.dataset.sc]) return;
-  // scrapping an Epic-or-better or upgraded part asks twice
-  if (b.dataset.sc){ const p = partById(+b.dataset.sc); if (p && (p.tier >= 4 || (p.plus||0) > 0) && (SC_ARM.id !== p.id || performance.now() > SC_ARM.t)){ SC_ARM = {id:p.id, t:performance.now() + 4000}; b.textContent = 'Click again to scrap'; sfx('click'); return; } SC_ARM = {id:0, t:0}; }
+  // scrapping an Epic-or-better, upgraded, or stronger-than-equipped part asks twice
+  if (b.dataset.sc){ const p = partById(+b.dataset.sc); if (p && (p.tier >= 4 || (p.plus||0) > 0 || (partById(S.eq[p.slot]) && p.power > partById(S.eq[p.slot]).power)) && (SC_ARM.id !== p.id || performance.now() > SC_ARM.t)){ SC_ARM = {id:p.id, t:performance.now() + 4000}; b.textContent = 'Click again to scrap'; sfx('click'); return; } SC_ARM = {id:0, t:0}; }
   if (b.dataset.sc){ const p = partById(+b.dataset.sc); if (p){ unpad(p.id); if (S.eq[p.slot]===p.id) delete S.eq[p.slot]; S.parts = S.parts.filter(q => q!==p); S.scrap += scrapValue(p); } }
   afterGearChange(); renderBay();
 });
