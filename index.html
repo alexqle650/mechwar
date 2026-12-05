@@ -5195,7 +5195,7 @@ function drawHUDInner(){
   if (P.nearCrate && !P.nearCrate.busy && P.nearCrate.guardsSpawned && !guardsAlive(P.nearCrate) && !wave) prompt = isTouch ? 'HOLD OPEN' : 'HOLD E TO OPEN';
   if (!P.inMech && S.mechBuilt && MECH.state === 'parked' && Math.hypot(MECH.x-P.x,MECH.y-P.y) < 46) prompt = isTouch ? 'TAP MECH TO GET IN' : 'PRESS R TO GET IN YOUR MECH';
   if (!S.mechBuilt && Math.hypot(HANGAR.x-P.x,HANGAR.y-P.y) < 90) prompt = isTouch ? 'TAP BAY TO BUILD YOUR MECH' : 'PRESS B TO BUILD YOUR MECH';
-  const nb = nearBelt(); if (nb){ prompt = (isTouch ? 'TAP OPEN' : 'PRESS E') + ' TO BUY '+nb.p.name.toUpperCase()+' FOR '+nb.price; text(perkText(nb.p).toUpperCase(), W/2, H-58, '#c9d2e3', 8, 'center'); }
+  const nb = nearBelt(); if (nb){ prompt = (isTouch ? 'TAP OPEN' : 'PRESS E') + ' TO BUY '+TIERS[nb.p.tier].r.toUpperCase()+' '+nb.p.name.toUpperCase()+' FOR '+nb.price; text(perkText(nb.p).toUpperCase(), W/2, H-58, '#c9d2e3', 8, 'center'); }
   if (prompt){ ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace'; const w = ctx.measureText(prompt).width+12; px(W/2-w/2, H-46, w, 14, 'rgba(8,12,24,.7)'); text(prompt, W/2, H-43, '#ffcf3a', 8, 'center'); }
   if (!isTouch && !paused() && !P.dead){
     if (shiftLock){ px(W-104, H-20, 98, 14, 'rgba(8,12,24,.58)'); text('SHIFT LOCK ON', W-55, H-17, '#5fe0ff', 8, 'center');
