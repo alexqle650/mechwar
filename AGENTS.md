@@ -34,7 +34,15 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 
 - Keep the game a single self-contained `index.html` unless the user asks otherwise.
 - Saves use `localStorage` key `mechwars-v2`. Don't change the save format without telling the user, since it can wipe or break existing progress.
-- Run `node --check` on the extracted `<script>` contents after edits to catch syntax errors.
+- Run `node --check` on the extracted `<script>` contents after edits to catch syntax errors. There are two `<script>` blocks; check each one.
+- Run the tests before pushing: `npm test` runs `tests/smoke.mjs` (multiplayer) and `tests/progress.mjs` (boss gates, save upgrades, phone layout, text fitting). Don't push if a check fails; if it looks like a timing flake, rerun it and fix the test to wait for the result rather than a fixed pause.
+- Save upgrades that change stored part power must also keep `base` in step (an upgrade sets `power = base x (1 + 0.12 x plus)`), and must run only once (use a version flag like `areaV`, and set it in `newSave()` too).
+- Prices and income (upgrade cost, scrap value, display pads, conveyor) use `priceK(p)` so part power can be rebalanced without changing the economy.
+
+## The claude.ai copy
+
+- The game is also published as a claude.ai artifact (https://claude.ai/artifact/6vzgfmVDZFEHRTfxCu4g8r). After pushing a change to `index.html`, publish the same file there.
+- Other chats sometimes edit that artifact directly. Before publishing, check its version: if it changed since the last publish from this repo, read it, bring any new code into `index.html` first, and only then publish, so their work isn't overwritten.
 
 ## Multiplayer
 
