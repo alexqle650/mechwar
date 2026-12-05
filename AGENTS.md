@@ -38,6 +38,10 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 - Run the tests before pushing: `npm test` runs `tests/smoke.mjs` (multiplayer) and `tests/progress.mjs` (boss gates, save upgrades, phone layout, text fitting). Don't push if a check fails; if it looks like a timing flake, rerun it and fix the test to wait for the result rather than a fixed pause.
 - Save upgrades that change stored part power must also keep `base` in step (an upgrade sets `power = base x (1 + 0.12 x plus)`), and must run only once (use a version flag like `areaV`, and set it in `newSave()` too).
 - Prices and income (upgrade cost, scrap value, display pads, conveyor) use `priceK(p)` so part power can be rebalanced without changing the economy.
+- Compare parts by `power`, not rarity: a far-area Common can beat a near-area Legendary. Part lists sort strongest first, "Equip best" picks by power, and scrap buttons ask for a second click and never scrap a part stronger than what's equipped in its slot.
+- Saves are cleaned right after loading (bad parts fixed or dropped, numbers clamped). Keep new save fields safe to be missing or wrong.
+- Screen shake and full-screen flashes go through `calmMode()` (Settings > Motion, defaults on for reduce-motion devices). New shake or flash effects should respect it.
+- Every keyboard action needs a phone equivalent (touch button or a tap on the HUD line that names it). Show touch wording when `isTouch` is true.
 
 ## The claude.ai copy
 
