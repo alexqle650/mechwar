@@ -315,6 +315,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
           <p class="label">Text size</p><div class="btns"><button class="btn" id="txtBtn">Text: Normal</button></div>
+          <p class="label">Motion</p><div class="btns"><button class="btn" id="calmBtn">Screen shake &amp; flashes: On</button></div>
           <p class="label">Hints</p><div class="btns"><button class="btn" id="hintBtn">Control hints: On</button><button class="btn" id="tutBtn">Restart guide</button></div>
         </div>
         <div class="btns" style="margin-top:10px"><button class="btn" id="admShow">Admin tools (for testing)</button></div>
@@ -1108,6 +1109,7 @@ function floater(x,y,text,col,h,size){ const big = text[0] === '+';
   const m = big && /^\+(\d+) scrap$/i.exec(text);   // scrap popups close together add up into one, instead of stacking into an unreadable line
   if (m) for (const f of floaters) if (f.sum && f.life > 0.5 && Math.hypot(f.x - x, f.y - y) < 260){ f.sum += +m[1]; f.text = '+' + f.sum + ' SCRAP!'; f.life = 1.3; f.size = Math.min(24, 16 + Math.log2(f.n = (f.n||1) + 1)*2); return; }
   floaters.push({sum: m ? +m[1] : 0, x,y,h:h||34,text:big ? text.toUpperCase()+'!' : text,col,life:big ? 1.3 : size ? 1.1 : 0.9, size:size || (big ? 16 : 8)}); }
+const calmMode = () => S.calm === undefined ? matchMedia('(prefers-reduced-motion: reduce)').matches : !!S.calm;   // Settings > Motion
 let hitStop = 0, flashT = 0, flashCol = '#ffffff', combo = 0, comboT = 0, comboBest = 0;
 function flash(col, t){ flashCol = col; flashT = Math.max(flashT, t || 0.35); }
 const xpNeed = l => Math.round(60*Math.pow(1.22, l-1));
@@ -4827,7 +4829,7 @@ function render3D(){
   const fx = Math.cos(camYaw), fz = Math.sin(camYaw), cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   camZoom += ((P.inMech ? Math.max(1, mS()/1.45) : 0) - camZoom) * 0.08;   // bigger mechs (Big, Gigantic, Colossal parts) get a farther camera
   camBossK += ((bossFocus ? (bossFocus.kind === 'boss' ? 1.85 : 1.25) : 1) - camBossK)*0.03;   // pull back so big bosses fit on screen
-  const D = (62 + camZoom*74)*camDistK*camBossK, CH = 13 + camZoom*30, SIDE = 10 + camZoom*12, shk = shake*Math.sin(clock*60);
+  const D = (62 + camZoom*74)*camDistK*camBossK, CH = 13 + camZoom*30, SIDE = 10 + camZoom*12, shk = calmMode() ? 0 : shake*Math.sin(clock*60);
   const ox = -fz*SIDE, oz = fx*SIDE;
   // pull the camera in when something tall is between it and you, so it never ends up inside a tree or wall
   let Dc = D;
@@ -5080,7 +5082,7 @@ function drawHUDInner(){
   ctx.clearRect(0,0,W,H);
   if (!VIGNETTE){ VIGNETTE = ctx.createRadialGradient(W/2, H/2, H*0.42, W/2, H/2, H*0.98); VIGNETTE.addColorStop(0, 'rgba(0,0,0,0)'); VIGNETTE.addColorStop(1, 'rgba(4,8,20,.42)'); }
   ctx.fillStyle = VIGNETTE; ctx.fillRect(0, 0, W, H);
-  if (flashT > 0){ ctx.globalAlpha = Math.min(0.45, flashT*0.9); ctx.fillStyle = flashCol; ctx.fillRect(0,0,W,H); ctx.globalAlpha = 1; }
+  if (flashT > 0){ ctx.globalAlpha = Math.min(calmMode() ? 0.12 : 0.45, flashT*0.9); ctx.fillStyle = flashCol; ctx.fillRect(0,0,W,H); ctx.globalAlpha = 1; }
   if (reveals.length){ // crate opening reveal: the part card spins in, glows in its rarity color, then flies off
     const rv = reveals[0]; rv.t += 1/60; const p = rv.p, col = TIERS[p.tier].c, t = rv.t, dur = p.tier >= 5 ? 1.9 : 1.2;
     const cx = W/2, cy = 118, spin = Math.max(0, 1 - t/0.45), w = 120*Math.max(0.08, Math.abs(Math.cos(spin*Math.PI*3))), hgt = 58, out = Math.max(0, (t - dur + 0.25)/0.25);
@@ -5214,14 +5216,14 @@ function drawHUDInner(){
     ctx.stroke(); }
   // damage flash + low health warning
   const lowHp = !P.dead && P.hp < CS().maxhp*0.25;
-  const fl = Math.max(dmgFlash, lowHp ? 0.18 + Math.sin(clock*6)*0.1 : 0);
+  const fl = Math.max(calmMode() ? dmgFlash*0.5 : dmgFlash, lowHp ? 0.18 + (calmMode() ? 0 : Math.sin(clock*6)*0.1) : 0);
   if (fl > 0.01){ const g = ctx.createRadialGradient(W/2, H/2, H*0.35, W/2, H/2, H*0.9);
     g.addColorStop(0, 'rgba(255,40,40,0)'); g.addColorStop(1, 'rgba(255,40,40,'+Math.min(0.6, fl).toFixed(3)+')');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   // say what to do, and beep once each time health drops below 25% (health refills 3s after the last hit)
   if (lowHp && !paused() && !BIGMAP){ if (!LOW_WARNED){ LOW_WARNED = true; sfx('alarm'); }
     const t = (P.inMech ? 'MECH' : 'PILOT') + ' HEALTH LOW: BACK OFF FOR 3S TO START HEALING'; const LY = Math.min(H - 76, EQ_TOP - 16, NEXT_TOP - 16); px(W/2 - t.length*2.8 - 6, LY, t.length*5.6 + 12, 13, 'rgba(40,6,6,.8)');
-    text(t, W/2, LY + 2, Math.sin(clock*8) > 0 ? '#ff6b6b' : '#ffd0d0', 8, 'center'); }
+    text(t, W/2, LY + 2, !calmMode() && Math.sin(clock*8) > 0 ? '#ff6b6b' : '#ffd0d0', 8, 'center'); }
   else if (!P.dead && P.hp > CS().maxhp*0.4) LOW_WARNED = false;
 }
 let LOW_WARNED = false, NEXT_TOP = 1e9, EQ_TOP = 1e9;   // the bottom prompts stack upward: NEXT, then the equip prompt, then low health
@@ -5677,6 +5679,7 @@ function renderSet(){
   $('glowBtn').textContent = 'Glow: ' + (S.glow === false ? 'Off' : 'On') + (GFX.fast ? ' (off in Fast)' : '');
   $('fpsBtn').textContent = 'FPS counter: ' + (S.fps ? 'On' : 'Off');
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
+  $('calmBtn').textContent = 'Screen shake & flashes: ' + (calmMode() ? 'Off' : 'On');
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
   $('volSfx').value = Math.round((S.vol ?? 1)*100); $('volMus').value = Math.round((S.mvol ?? 0.6)*100);
 }
@@ -5687,6 +5690,7 @@ $('gfxFancy').addEventListener('click', () => { S.gfx = 'fancy'; S.gfxSet = true
 $('gfxFast').addEventListener('click', () => { S.gfx = 'fast'; S.gfxSet = true; applyGfx(); save(); renderSet(); });
 $('glowBtn').addEventListener('click', () => { S.glow = S.glow === false; applyGfx(); save(); renderSet(); });
 $('txtBtn').addEventListener('click', () => { S.bigText = !S.bigText; save(); renderSet(); });
+$('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); renderSet(); });
 $('fpsBtn').addEventListener('click', () => { S.fps = !S.fps; save(); renderSet(); });
 $('hintBtn').addEventListener('click', () => { S.hints = S.hints === false; save(); renderSet(); });
 $('tutBtn').addEventListener('click', () => { S.tut = 0; S.tutK = 0; save(); toggleSet(false); note('Guide restarted. Follow NEXT at the top of the screen.', '#ffcf3a'); });
