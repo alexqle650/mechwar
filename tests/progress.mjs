@@ -176,6 +176,12 @@ try {
     check(b[0] >= -2 && b[1] <= b[2] + 2, 'turning a phone sideways mid-game shows the whole game (' + b.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- a tablet held sideways: touch buttons are on screen, beside the game ----
+  { const {ctx, p} = await start({viewport: {width: 1024, height: 768}, hasTouch: true, isMobile: true});
+    const r = await p.evaluate(() => { const c = document.getElementById('cv').getBoundingClientRect(), t = document.querySelector('.touch').getBoundingClientRect(); return [Math.round(t.bottom), innerHeight, t.left >= c.right - 2]; });
+    check(r[0] <= r[1] && r[2], 'on a sideways tablet the touch buttons are on screen beside the game (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();

@@ -117,7 +117,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   .touch p.rot{display:block}
 }
 /* phones held sideways: the game fills the screen height, the top bar shrinks, and the touch buttons float over the right edge of the game */
-@media (pointer:coarse) and (max-height:520px) and (orientation:landscape){
+@media (pointer:coarse) and (max-height:900px) and (orientation:landscape){
   body{padding:4px 8px 12px}.wrap{gap:6px}
   .top h1,.chips,.keys,.touch p{display:none}
   .nav{gap:5px}.nav .btn{font-size:.6rem;padding:.4em .6em;min-height:30px}
@@ -2501,7 +2501,7 @@ function toggleIndex(force){
 function showOv(id, on){ $(id).hidden = !on; if (on && document.pointerLockElement) { try { document.exitPointerLock(); } catch(e){} } }
 const paused = () => OVS.some(id => !$(id).hidden);
 $('playBtn').textContent = hadSave ? 'Continue' : 'Play';
-const SIDEWAYS = matchMedia('(pointer:coarse) and (max-height:520px) and (orientation:landscape)');
+const SIDEWAYS = matchMedia('(pointer:coarse) and (max-height:900px) and (orientation:landscape)');
 $('playBtn').addEventListener('click', () => { showOv('ovStart', false);
   // on a sideways phone, bring the whole game into view
   if (SIDEWAYS.matches) $('stage').scrollIntoView({block:'start', behavior:'smooth'}); });
