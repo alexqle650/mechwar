@@ -5394,7 +5394,7 @@ function roomBoard(){
   text('ROOM ' + NET.code + '  ' + rows.length + '/' + MAX_PLAYERS + ' PLAYERS', x0 + 8, y0 + 6, '#7ee08a');
   const sq = squadCount(); if (sq) text('SQUAD +' + sq*10 + '%', x0 + w - 8, y0 + 6, '#ffcf3a', 8, 'right');
   rows.forEach((r, i) => { const y = y0 + 20 + i*13, c = r.me ? '#ffcf3a' : r.live ? '#ff6b6b' : '#c9d2e3';
-    text(r.name.slice(0, 18), x0 + 8, y, c); text('PWR ' + r.pw, x0 + 140, y, '#9aa6bd'); text('BOSSES ' + r.zb + '/' + NZ, x0 + 196, y, r.zb >= NZ ? '#ffd23f' : '#9aa6bd'); text(r.at, x0 + w - 8, y, '#9aa6bd', 8, 'right'); });
+    text(r.name.slice(0, r.live ? 13 : 18) + (r.live ? ' PVP' : ''), x0 + 8, y, c); text('PWR ' + r.pw, x0 + 140, y, '#9aa6bd'); text('BOSSES ' + r.zb + '/' + NZ, x0 + 196, y, r.zb >= NZ ? '#ffd23f' : '#9aa6bd'); text(r.at, x0 + w - 8, y, '#9aa6bd', 8, 'right'); });
 }
 // who a message goes to: broadcast ones go to everyone; TARGETED ones carry 'to' (a slot) and the host passes them on
 const TARGETED = new Set(['hit', 'grab', 'grab-ok', 'grab-no', 'steal-done', 'steal-drop']);
