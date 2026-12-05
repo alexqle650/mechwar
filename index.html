@@ -1807,6 +1807,8 @@ let upg = null;
 function checkUpgrade(p){
   if (!S.mechBuilt) return; const cur = partById(S.eq[p.slot]);
   if (cur && p.power <= cur.power) return; if (upg && partById(upg.id) && upg.gain > p.power - (cur ? cur.power : 0)) return;
+  // only suggest it if it really helps once set bonuses count (a slightly stronger part of another rarity can break a set)
+  if (cur){ const now = stats(), was = S.eq[p.slot]; S.eq[p.slot] = p.id; const try_ = stats(); S.eq[p.slot] = was; if (try_.dmg*try_.maxhp <= now.dmg*now.maxhp) return; }
   upg = {id:p.id, slot:p.slot, gain:p.power - (cur ? cur.power : 0), until:clock + 12};
 }
 function quickEquip(){
