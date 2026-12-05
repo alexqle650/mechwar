@@ -2291,9 +2291,11 @@ function achTick(dt){
 function achHUD(dt){
   const a = achShow[0]; if (!a) return; a.t -= dt*(achShow.length > 2 ? 3 : 1); if (a.t <= 0){ achShow.shift(); return; }
   const k = Math.min(1, a.t*2, (4 - a.t)*4), y = 66 - (1-k)*20, w = 230;
-  ctx.globalAlpha = k; px(W/2 - w/2, y, w, 30, 'rgba(10,14,26,.92)'); px(W/2 - w/2, y, w, 2, '#ffcf3a'); px(W/2 - w/2, y + 28, w, 2, '#ffcf3a');
-  text('ACHIEVEMENT: ' + a.n.toUpperCase(), W/2, y + 6, '#ffcf3a', 8, 'center');
-  text(a.d + (a.r ? '  +' + a.r + ' SCRAP' : ''), W/2, y + 18, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1;
+  // when messages are showing on the left, slide the banner right of them (but not under the minimap) so the two don't overlap
+  const cx = notes.length ? Math.max(W/2, Math.min(W - 100 - w/2, 6 + 296 + 14 + w/2)) : W/2, x0 = cx - w/2;
+  ctx.globalAlpha = k; px(x0, y, w, 30, 'rgba(10,14,26,.92)'); px(x0, y, w, 2, '#ffcf3a'); px(x0, y + 28, w, 2, '#ffcf3a');
+  text('ACHIEVEMENT: ' + a.n.toUpperCase(), cx, y + 6, '#ffcf3a', 8, 'center');
+  text(a.d + (a.r ? '  +' + a.r + ' SCRAP' : ''), cx, y + 18, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1;
 }
 function renderAch(){
   const A = S.ach || {}, got = ACH.filter(a => A[a[0]]).length;
