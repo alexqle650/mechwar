@@ -2336,12 +2336,14 @@ function achTick(dt){
     if (ok){ S.ach[id] = Date.now(); const r = Math.round(rw*rbScrap()); S.scrap += r; achShow.push({n, d, r, t:4}); sfx('fanfare'); save(); } }
 }
 function achHUD(dt){
-  const a = achShow[0]; if (!a) return; a.t -= dt*(achShow.length > 2 ? 3 : 1); if (a.t <= 0){ achShow.shift(); return; }
+  const a = achShow[0]; if (!a) return;
+  // on a cramped screen (big phone text) there's no room beside the messages: wait until they clear instead of covering them
+  if (notes.length && 6 + Math.min(296, W - 200) + 12 + 115 > W - 90 - 115) return;
+  a.t -= dt*(achShow.length > 2 ? 3 : 1); if (a.t <= 0){ achShow.shift(); return; }
   const k = Math.min(1, a.t*2, (4 - a.t)*4), w = 230; let y = 66 - (1-k)*20;
   // when messages are showing on the left, slide the banner right of them (but not under the minimap) so the two don't overlap
   const nw = Math.min(296, W - 200), beside = 6 + nw + 12 + w/2 <= W - 90 - w/2;
   const cx = notes.length && beside ? Math.max(W/2, 6 + nw + 12 + w/2) : W/2, x0 = cx - w/2;
-  if (notes.length && !beside) y = Math.max(y, NOTES_BOTTOM + 6);
   ctx.globalAlpha = k; px(x0, y, w, 30, 'rgba(10,14,26,.92)'); px(x0, y, w, 2, '#ffcf3a'); px(x0, y + 28, w, 2, '#ffcf3a');
   text('ACHIEVEMENT: ' + a.n.toUpperCase(), cx, y + 6, '#ffcf3a', 8, 'center');
   text(a.d + (a.r ? '  +' + a.r + ' SCRAP' : ''), cx, y + 18, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1;
@@ -5035,7 +5037,8 @@ function drawHUD(){
   if (PHOTO && !BIGMAP){ const hk = hud.width/640; ctx.setTransform(hk,0,0,hk,0,0); ctx.clearRect(0,0,640,360); W = 640; H = 360;
     ctx.globalAlpha = 0.7; text('PHOTO MODE  ·  O TO EXIT  ·  WHEEL TO ZOOM', 320, 346, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
   // small game area (an upright phone): draw the HUD bigger automatically, like the Large text setting but more
-  const cw = hud.clientWidth || 640, k = Math.max(S.bigText ? 1.25 : 1, cw < 520 ? 1.4 : cw < 700 ? 1.15 : 1); W = 640/k; H = 360/k; HUDK = k;
+  // the Large text setting stacks on top of that (capped so the HUD still fits)
+  const cw = hud.clientWidth || 640, k = Math.min(1.45, (cw < 520 ? 1.4 : cw < 700 ? 1.15 : 1) * (S.bigText ? 1.2 : 1)); W = 640/k; H = 360/k; HUDK = k;
   if (VIGK !== k){ VIGNETTE = null; VIGK = k; }
   try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); } drawNotes(); } finally { W = 640; H = 360; }
 }
@@ -5688,7 +5691,7 @@ function drawNotes(){   // messages are drawn last so arrows and labels never pr
     ctx.globalAlpha = Math.min(1, n.t);
     if (!n.lines || n.lw !== maxW){ n.lw = maxW; n.lines = []; let line = '';
       for (const word of n.text.split(' ')){ const t = line ? line + ' ' + word : word; if (line && ctx.measureText(t).width > maxW - 8){ n.lines.push(line); line = word; } else line = t; }
-      if (line) n.lines.push(line); n.lines = n.lines.slice(0, 3); }
+      if (line) n.lines.push(line); n.lines = n.lines.slice(0, 4); }
     const w = Math.min(maxW, Math.max(...n.lines.map(l => ctx.measureText(l).width)) + 8);
     px(6, ny, w, 12*n.lines.length, 'rgba(8,12,24,.8)');
     n.lines.forEach((l, i) => text(l, 10, ny + 2 + i*12, n.col));
