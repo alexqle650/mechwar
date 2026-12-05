@@ -2874,6 +2874,8 @@ function hurtPlayer(d, src, pvp){
     P.shieldT = 0;
     if (P.shield > 0){ const a = Math.min(P.shield, d); P.shield -= a; d -= a; P.shieldHitT = 0.35; if (d <= 0){ floater(P.x, P.y, 'SHIELD', '#5fe0ff', 60); sfx('shield'); return; } }
   }
+  // on foot (after your mech is wrecked) a bot hit takes at most 15% of the pilot's health, so you can still walk home from any area
+  if (!P.inMech && !pvp) d = Math.min(d, CS().maxhp*0.15);
   P.hp -= d; P.hurtT = 0.2; P.regenT = 3; dmgFlash = Math.min(0.5, dmgFlash + 0.2 + d/CS().maxhp); sfx('hurt');
   floater(P.x, P.y, '-'+Math.round(d), '#ff6b6b', P.inMech ? 60 : 26);
   if (P.hp <= 0){ if (pvp) pvpDefeat(); else if (P.inMech) wreckMech(); else playerDie(); }
