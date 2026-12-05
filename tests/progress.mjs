@@ -205,6 +205,8 @@ try {
       const k1 = window.__mw.ev('camDistK'), yaw1 = window.__mw.ev('camYaw'); fire('touchend', [a, c], []);
       let d = T(3, .7, .35); fire('touchstart', [d], [d]); d = T(3, .8, .35); fire('touchmove', [d], [d]); fire('touchend', [d], []);
       return [k1 < k0, Math.abs(yaw1 - yaw0) < 0.01, Math.abs(window.__mw.ev('camYaw') - yaw1) > 0.01]; });
+    const hints = await p.evaluate(async () => { window.__mw.ev('toggleMute(); toggleMute(); 1'); await new Promise(r => setTimeout(r, 50)); return [...document.querySelectorAll('button')].map(b => b.textContent).filter(t => /\((Esc|Tab|[A-Z])\)\s*$/.test(t)); });
+    check(!hints.length, 'phone menu buttons don\'t show keyboard keys (' + hints.slice(0, 3).join(' | ') + ')');
     check(pz.every(Boolean), 'pinch zooms without turning the camera, and one finger still turns it (' + pz.join(', ') + ')');
     await p.locator('#tChat').tap(); await p.waitForTimeout(400);
     const cb = await ev(p, 'CHAT_BOX'); await tapHud(cb.x0 + 110 + 40, cb.y0 + cb.rh*1.5);

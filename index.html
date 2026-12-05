@@ -2208,6 +2208,11 @@ function padMenuBtn(ov, i){
   list[cur].classList.add('padf'); list[cur].focus({preventScroll: true}); list[cur].scrollIntoView({block: 'nearest'});
 }
 addEventListener('pointerdown', () => document.querySelectorAll('.padf').forEach(e => e.classList.remove('padf')));
+// on a touch screen, menu buttons drop their keyboard key, e.g. "Close (B)" -> "Close" (labels that change later too)
+const KEY_HINT = /\s*\((?:Esc|Tab|[A-Z])\)\s*$/;
+const dropHint = b => { if (b && b.tagName === 'BUTTON' && !b.childElementCount && KEY_HINT.test(b.textContent)) b.textContent = b.textContent.replace(KEY_HINT, ''); };
+if (isTouch){ document.querySelectorAll('button').forEach(dropHint);
+  new MutationObserver(ms => { for (const m of ms) dropHint(m.target.nodeType === 3 ? m.target.parentElement : m.target); }).observe(document.body, {subtree: true, childList: true, characterData: true}); }
 
 let camBossK = 1, BOSS_UP = 0;
 let shiftLock = false, mouseIn = false, camDistK = 1, camDrag = false, camManualT = 0, camDistS = 0;
