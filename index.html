@@ -787,6 +787,9 @@ function bossPow(z){ const t = Math.min(8, ZONE_RSTART[z-1] + 2), v = 6*0.8*(PP[
 const GATE_TOLD = {};
 let BOSS_INTRO = null;   // title card when a boss enters the arena
 function bossIntroHUD(dt){
+  // in an empty arena while the boss is respawning: say when it's back
+  { const ai = arenaAt(P.x, P.y), B = ai && bosses[ai]; if (B && !B.alive && B.at > clock && !BOSS_INTRO){ let t = BOSS_NAMES[ai-1].toUpperCase() + ' RETURNS IN ' + fmt(B.at - clock) + '  -  LEAVE THROUGH THE PORTAL OR WAIT'; if (t.length*5.6 > W - 200) t = BOSS_NAMES[ai-1].toUpperCase() + ' RETURNS IN ' + fmt(B.at - clock);
+      const ty = H*0.42; px(W/2 - t.length*2.8 - 8, ty - 4, t.length*5.6 + 16, 16, 'rgba(8,12,24,.8)'); text(t, W/2, ty, '#ffcf3a', 8, 'center'); } }
   const b = BOSS_INTRO; if (!b) return; b.t -= dt; if (b.t <= 0){ BOSS_INTRO = null; return; }
   const k = Math.min(1, (2.8 - b.t)*4, b.t*2), y = H*0.46, sz = Math.min(22, Math.max(14, W/26));
   ctx.globalAlpha = k*0.85; px(0, y - 8, W, sz*1.15 + 26, 'rgba(8,4,8,.7)'); px(0, y - 8, W, 2, b.col); px(0, y + sz*1.15 + 16, W, 2, b.col);
