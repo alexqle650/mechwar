@@ -5187,11 +5187,14 @@ function drawHUDInner(){
       text(armed ? 'SWAP FOR ' + swapCost(m) + '?' : keys.Tab ? 'SWAP: ' + swapCost(m) + ' SCRAP' : '+'+m.reward+' SCRAP', mx+168, y+9, armed ? '#ff8c7a' : keys.Tab ? '#9aa6bd' : '#ffcf3a', 8, 'right'); }); }
   // boss health bar
   if (bossFocus){ const e = bossFocus, bw = 260, bx = W/2 - bw/2, by = wave ? 56 : 28;
-    px(bx-3, by-3, bw+6, 24, 'rgba(40,8,8,.88)');
+    px(bx-3, by-3, bw+6, e.kind === 'boss' ? 33 : 24, 'rgba(40,8,8,.88)');
     text((e.mini ? 'MINI-BOSS: ' : '')+e.name.toUpperCase()+(e.kind === 'boss' ? (e.hp < e.max*0.2 ? '  (FINAL PHASE)' : e.hp < e.max/2 ? '  (PHASE 2)' : '  (PHASE 1)') : ''), W/2, by-1, e.mini ? '#ffb347' : '#ff8c7a', 8, 'center');
     px(bx, by+10, bw, 7, '#200'); px(bx, by+10, bw*Math.max(0,e.hp/e.max), 7, e.hp < e.max/2 ? '#ff3b3b' : '#ff8c3a');
     if (e.kind === 'boss') for (const f of [0.5, 0.2]) px(bx + bw*f - 1, by+9, 2, 9, '#ffffff');   // phase marks
-    if (e.warn > 0) text('SLAM INCOMING! GET AWAY!', W/2, by+22, '#ff3b3b', 8, 'center');
+    // fight timer under the bar, with your best time (green while you're on pace for a new record)
+    if (e.kind === 'boss' && e.bornT !== undefined && !e.dead){ const t = clock - e.bornT, best = S.bossBest && S.bossBest[e.zone];
+      text(t.toFixed(1) + 'S' + (best ? '  BEST ' + best + 'S' : ''), bx + bw, by+20, best ? (t < best ? '#7ee08a' : '#9aa6bd') : '#c9d2e3', 8, 'right'); }
+    if (e.warn > 0) text('SLAM INCOMING! GET AWAY!', W/2, by + (e.kind === 'boss' ? 32 : 22), '#ff3b3b', 8, 'center');
     else if (e.charge > 0) text('CHARGE! DODGE SIDEWAYS!', W/2, by+22, '#ff3b3b', 8, 'center'); }
   // hit marker
   if (hitMark !== 0 && !P.dead){
