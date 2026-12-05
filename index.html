@@ -713,6 +713,16 @@ let saveBroken = false;
 function save(){ try { S.savedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); saveBroken = false; }
   catch(e){ if (!saveBroken && typeof note === 'function') note('This browser is blocking saves here. Use Codes & Save to copy a save code.', '#ff8c7a'); saveBroken = true; } }
 let S = load() || newSave();
+// a damaged or hand-edited save can't crash the game: drop parts that make no sense, fix numbers that are out of range
+{ const okN = (v, lo, hi, d) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d, seen = new Set();
+  S.parts = S.parts.filter(q => q && typeof q === 'object' && SLOTS.includes(q.slot) && typeof q.name === 'string' && Number.isFinite(+q.id) && !seen.has(+q.id) && seen.add(+q.id));
+  for (const q of S.parts){ q.id = +q.id; q.tier = Math.round(okN(q.tier, 1, NR, 1)); q.area = Math.round(okN(q.area, 1, NZ, 1)); q.size = Math.round(okN(q.size, 1, SIZES.length - 1, 1));
+    q.power = Math.round(okN(q.power, 1, 1e12, 1)); if (q.base !== undefined) q.base = Math.round(okN(q.base, 1, 1e12, q.power)); if (q.plus !== undefined) q.plus = Math.round(okN(q.plus, 0, 10, 0)); }
+  if (!S.parts.length) S.parts = newSave().parts;
+  if (!S.eq || typeof S.eq !== 'object') S.eq = {}; for (const sl of Object.keys(S.eq)) if (!S.parts.some(q => q.id === S.eq[sl] && q.slot === sl)) delete S.eq[sl];
+  S.nextId = Math.max(okN(S.nextId, 1, 1e9, 1), ...S.parts.map(q => q.id + 1));
+  for (const k of ['scrap','core','kills','lvl','xp','zBeat','maxArea']) if (S[k] !== undefined) S[k] = okN(S[k], k === 'lvl' || k === 'maxArea' ? 1 : 0, k === 'zBeat' ? NZ : k === 'maxArea' ? NZ : 1e15, k === 'lvl' || k === 'maxArea' ? 1 : 0);
+  for (const k of ['missions','pets','pads','yard','codes','skins','trails']) if (S[k] !== undefined && !Array.isArray(S[k])) delete S[k]; }
 const hadSave = !!load();
 if (!S.up) S.up = {cspd:0, cluck:0, csize:0, php:0, pdmg:0, drones:0};
 const partById = id => S.parts.find(p => p.id === id);

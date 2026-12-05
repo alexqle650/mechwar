@@ -97,6 +97,16 @@ try {
     check(off.length === 0, 'no HUD text runs off an upright phone screen' + (off.length ? ': ' + off.join(' | ') : ''));
     await ctx.close(); }
 
+  // ---- a damaged save doesn't stop the game ----
+  for (const bad of ['{"parts":[{"id":1', '{"parts":[{"id":1,"slot":"Head","tier":99,"area":42,"power":"x"}],"eq":{"Head":1},"scrap":-5,"zBeat":"a","missions":"no","pets":7}']){
+    const c3 = await browser.newContext(); await c3.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+    await c3.addInitScript(v => { if (!sessionStorage.getItem('seeded')){ localStorage.setItem('mechwars-v2', v); sessionStorage.setItem('seeded', '1'); } }, bad);
+    const q = await c3.newPage(); const errs3 = []; q.on('pageerror', e => errs3.push(e.message)); await q.goto(URL_); await q.waitForTimeout(1200);
+    await q.evaluate(() => document.getElementById('playBtn').click()); await q.waitForTimeout(2500);
+    const ok = await q.evaluate(() => !!window.__mw && window.__mw.ev('clock') > 0 && window.__mw.S.parts.length > 0).catch(() => false);
+    check(ok && !errs3.length, 'a damaged save still starts the game (' + bad.slice(0, 24) + '...)' + (errs3.length ? ': ' + errs3[0] : ''));
+    await c3.close(); }
+
   check(errors.length === 0, 'no errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 } finally { await browser.close(); server.close(); }
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
