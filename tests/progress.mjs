@@ -171,6 +171,10 @@ try {
       const reload = p2.waitForEvent('load', {timeout: 15000});
       await p2.evaluate(code => { window.__mw.ev('toggleCodes(true); 1'); document.getElementById('saveCode').value = code; document.getElementById('saveLoad').click(); document.getElementById('saveLoad').click(); }, code);
       await reload; await p2.waitForFunction(() => window.__mw && window.__mw.S, null, {timeout: 15000}); await p2.waitForTimeout(500); ok.push(await ev(p2, 'S.scrap') === 777777 && await ev(p2, 'S.parts.length') === info.n); await c2.close(); }
+    { const {ctx: c3, p: p3} = await start({viewport: {width: 1280, height: 800}});
+      const msg = await p3.evaluate(async code => { delete window.DecompressionStream; window.__mw.ev('toggleCodes(true); 1'); document.getElementById('saveCode').value = code;
+        document.getElementById('saveLoad').click(); document.getElementById('saveLoad').click(); await new Promise(r => setTimeout(r, 300)); return document.getElementById('saveMsg').textContent; }, info.packed);
+      ok.push(/too old/.test(msg)); await c3.close(); }
     check(ok.every(Boolean), 'save codes are compressed (' + info.plain.length + ' -> ' + info.packed.length + ' letters) and both kinds load (' + ok.join(', ') + ')'); }
 
   // ---- turning a phone sideways mid-game brings the whole game into view ----
