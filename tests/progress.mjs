@@ -21,7 +21,7 @@ const URL_ = `http://localhost:${server.address().port}/`;
 
 let failed = 0;
 const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failed++; };
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 const start = async (opts = {}) => {
   const ctx = await browser.newContext(opts); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
@@ -99,6 +99,12 @@ try {
     await ev(p2, "S.scrap = 2222; save(); 1"); await ev(p, "S.scrap = 1111; save(); 1");
     const st = await ev(p, "[STALE_TAB, JSON.parse(localStorage.getItem('mechwars-v2')).scrap, notes.some(n => /another tab/.test(n.text))]");
     check(st[0] === true && st[1] === 2222 && st[2], 'an older tab stops saving over the newest one and says so (' + st.join(', ') + ')');
+    await ctx.close(); }
+
+  // ---- music doesn't burst out every missed note after the tab was hidden ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const n = await ev(p, "(audioInit(), S.muted = false, S.mvol = 0.6, AC.state !== 'running') ? -1 : (musicTick(), MUS.next = AC.currentTime - 30, MUS.s0 = MUS.step, musicTick(), MUS.step - MUS.s0)");
+    check(n >= 0 && n < 10, 'music skips ahead after the tab was hidden (' + n + ' notes)');
     await ctx.close(); }
 
   // ---- one-time save upgrade ----

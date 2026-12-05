@@ -5699,6 +5699,7 @@ function musicTick(){
   MUS.int = boss ? 3 : (wave || near) ? 2 : zi ? 1 : 0; MUS.zone = boss ? boss : zi;
   const [root, mode] = MUS_KEYS[MUS.zone] || MUS_KEYS[0], sc = MODE[mode], deg = d => root + sc[((d % 7) + 7) % 7] + 12*Math.floor(d/7);
   const spb = (MUS.int >= 2 ? 60/128 : 60/96)/4;   // a 16th note
+  if (MUS.next < AC.currentTime - 0.1) MUS.next = AC.currentTime + 0.05;   // back from a hidden tab: skip ahead instead of playing every missed note at once
   while (MUS.next < AC.currentTime + 0.25){
     const t = MUS.next, st = MUS.step % 16, bar = Math.floor(MUS.step/16) % 4, cr = PROG[bar];
     if (st === 0){ for (const d of [0, 2, 4]) mNote(midi(deg(cr + d)), t, spb*16, 'triangle', 0.035, 0.4); }   // pad chord
