@@ -99,8 +99,14 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 .keys kbd{font-family:var(--f-label);font-size:.62rem;padding:.2em .5em;background:var(--panel2);color:var(--text);box-shadow:0 0 0 2px var(--line)}
 .touch{display:none;max-width:960px;width:100%;margin:0 auto;justify-content:flex-end;gap:10px;flex-wrap:wrap;touch-action:none;user-select:none;-webkit-user-select:none}
 .touch .btn{min-width:66px;min-height:56px;font-size:.74rem;touch-action:none}
-.touch p{flex:1 1 100%;margin:0;color:var(--dim);font-size:.85rem}
+.touch p{flex:1 1 100%;margin:0;color:var(--dim);font-size:.85rem}.touch p.rot{display:none;color:var(--amber,#ffcf3a)}
 @media (pointer:coarse){.touch{display:flex}}
+/* phones held upright: the game and its touch buttons come first, the menu buttons shrink and go below */
+@media (pointer:coarse) and (orientation:portrait){
+  .stage{order:-2}.touch{order:-1}.chips{display:none}.top h1{font-size:1rem}
+  .nav{gap:6px}.nav .btn{font-size:.62rem;padding:.45em .65em;min-height:34px}
+  .touch p.rot{display:block}
+}
 /* phones held sideways: the game fills the screen height, the top bar shrinks, and the touch buttons float over the right edge of the game */
 @media (pointer:coarse) and (max-height:520px) and (orientation:landscape){
   body{padding:4px 8px 12px}.wrap{gap:6px}
@@ -384,6 +390,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   </div>
   <div class="touch">
     <p>Drag the left half of the screen to move, drag the right half to look around. Hold Fire to shoot.</p>
+    <p class="rot">Tip: turn your phone sideways for a much bigger view.</p>
     <button class="btn fight" id="tFire">Fire</button>
     <button class="btn" id="tPulse">Pulse</button>
     <button class="btn" id="tMech">Mech</button>
