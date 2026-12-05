@@ -2675,13 +2675,16 @@ function renderBay(){
   const eqIds = new Set(Object.values(S.eq)), padIds = new Set(S.pads.filter(Boolean));
   const freePad = S.pads.indexOf(null) >= 0;
   $('bayFilter').innerHTML = ['All'].concat(SLOTS).map(f => '<button class="btn" data-f="'+f+'" style="'+(f===bayFilter?'--edge:var(--cyan);color:var(--cyan)':'')+'">'+f+' '+(f==='All'?S.parts.length:S.parts.filter(p=>p.slot===f).length)+'</button>').join('');
+  const baseSt = stats();
   const list = S.parts.filter(p => bayFilter === 'All' || p.slot === bayFilter).sort((a,b) => b.power-a.power || b.tier-a.tier);   // strongest first: since the area rebalance a far-area Common can beat a near-area Legendary
   $('invLabel').textContent = 'Parts ('+list.length+')';
   const dupes = {}; for (const q of S.parts){ if (eqIds.has(q.id) || padIds.has(q.id) || S.locks[q.id]) continue; const k = q.name+'|'+q.tier; dupes[k] = (dupes[k]||0) + 1; }
   $('inv').innerHTML = list.map(p => {
     const eq = eqIds.has(p.id), pad = padIds.has(p.id), lk = !!S.locks[p.id], cur = partById(S.eq[p.slot]);
     const diff = eq || !cur ? null : p.power - cur.power, plus = p.plus || 0, upC = partUpCost(p), canFuse = !eq && !pad && !lk && p.tier < NR && (dupes[p.name+'|'+p.tier]||0) >= 3;
-    const cmp = diff === null ? '' : ' <b style="color:'+(diff > 0 ? '#7ee08a' : diff < 0 ? '#ff8c7a' : '#9aa6bd')+'">'+(diff > 0 ? '+' : '')+diff+' vs equipped</b>';
+    // a stronger part that would break your set bonus gets a warning (checked with the real stats)
+    let breaks = false; if (diff > 0 && baseSt.setK){ const was = S.eq[p.slot]; S.eq[p.slot] = p.id; const t = stats(); S.eq[p.slot] = was; breaks = t.setK < baseSt.setK && t.dmg*t.maxhp <= baseSt.dmg*baseSt.maxhp; }
+    const cmp = diff === null ? '' : ' <b style="color:'+(breaks ? '#ffcf3a' : diff > 0 ? '#7ee08a' : diff < 0 ? '#ff8c7a' : '#9aa6bd')+'">'+(diff > 0 ? '+' : '')+diff+' vs equipped'+(breaks ? ', but breaks your set' : '')+'</b>';
     return '<div class="row'+(eq?' eq':'')+(pad?' pad':'')+'"><div class="nm" style="color:'+TIERS[p.tier].c+'">'+(lk ? '[LOCKED] ' : '')+p.name+(plus ? ' +'+plus : '')+cmp+
       '<small>'+(p.size>1 ? SIZES[p.size].n.toUpperCase()+' · ' : '')+TIERS[p.tier].r+' · '+(p.slot==='Weapon' ? weaponCat(kindOf(p)) : p.slot)+' · +'+p.power+' power · '+ZONES[(p.area||1)-1].n+(eq?' · equipped':'')+(pad?' · on display pad':'')+'</small><small style="color:#c9d2e3">'+perkText(p)+'</small></div>'+
       (eq ? '' : '<button class="btn" data-eq="'+p.id+'">Install</button>')+
