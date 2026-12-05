@@ -2501,9 +2501,12 @@ function toggleIndex(force){
 function showOv(id, on){ $(id).hidden = !on; if (on && document.pointerLockElement) { try { document.exitPointerLock(); } catch(e){} } }
 const paused = () => OVS.some(id => !$(id).hidden);
 $('playBtn').textContent = hadSave ? 'Continue' : 'Play';
+const SIDEWAYS = matchMedia('(pointer:coarse) and (max-height:520px) and (orientation:landscape)');
 $('playBtn').addEventListener('click', () => { showOv('ovStart', false);
   // on a sideways phone, bring the whole game into view
-  if (matchMedia('(pointer:coarse) and (max-height:520px) and (orientation:landscape)').matches) $('stage').scrollIntoView({block:'start', behavior:'smooth'}); });
+  if (SIDEWAYS.matches) $('stage').scrollIntoView({block:'start', behavior:'smooth'}); });
+// turning the phone sideways mid-game: scroll the game back into full view (it was only done when pressing Play)
+SIDEWAYS.addEventListener('change', e => { if (e.matches && $('ovStart').hidden) setTimeout(() => $('stage').scrollIntoView({block:'start'}), 250); });
 $('fightBtn').addEventListener('click', () => choose(true));
 $('fleeBtn').addEventListener('click', () => choose(false));
 $('yardBtn').addEventListener('click', () => choose('yard'));

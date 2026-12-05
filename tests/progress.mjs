@@ -169,6 +169,13 @@ try {
       await reload; await p2.waitForFunction(() => window.__mw && window.__mw.S, null, {timeout: 15000}); await p2.waitForTimeout(500); ok.push(await ev(p2, 'S.scrap') === 777777 && await ev(p2, 'S.parts.length') === info.n); await c2.close(); }
     check(ok.every(Boolean), 'save codes are compressed (' + info.plain.length + ' -> ' + info.packed.length + ' letters) and both kinds load (' + ok.join(', ') + ')'); }
 
+  // ---- turning a phone sideways mid-game brings the whole game into view ----
+  { const {ctx, p} = await start({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+    await p.setViewportSize({width: 844, height: 390}); await p.waitForTimeout(1500);
+    const b = await p.evaluate(() => [Math.round(document.getElementById('cv').getBoundingClientRect().top), Math.round(document.getElementById('cv').getBoundingClientRect().bottom), innerHeight]);
+    check(b[0] >= -2 && b[1] <= b[2] + 2, 'turning a phone sideways mid-game shows the whole game (' + b.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
