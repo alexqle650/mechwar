@@ -115,6 +115,16 @@ try {
     await tapHud(W/2, H - 55); check(await p.evaluate(() => window.__mw.S.eq.Weapon === window.__qid), 'tapping the equip prompt puts on the better part');
     const box = await p.evaluate(() => { const s = document.getElementById('stage').getBoundingClientRect(), t = document.getElementById('tFire').getBoundingClientRect(); return {stageRight: s.right, btnLeft: t.left}; });
     check(box.btnLeft >= box.stageRight, 'held sideways, the touch buttons sit beside the game, not over it');
+    const pz = await p.evaluate(async () => { const cv = document.getElementById('cv'), r = cv.getBoundingClientRect();
+      const T = (id, fx, fy) => new Touch({identifier: id, target: cv, clientX: r.x + r.width*fx, clientY: r.y + r.height*fy});
+      const fire = (type, ch, all) => cv.dispatchEvent(new TouchEvent(type, {changedTouches: ch, touches: all, targetTouches: all, bubbles: true, cancelable: true}));
+      const yaw0 = window.__mw.ev('camYaw'), k0 = window.__mw.ev('camDistK');
+      let a = T(1, .65, .35), c = T(2, .75, .35); fire('touchstart', [a], [a]); fire('touchstart', [c], [a, c]);
+      for (let i = 1; i <= 6; i++){ a = T(1, .65 - .02*i, .35); c = T(2, .75 + .02*i, .35); fire('touchmove', [a, c], [a, c]); }
+      const k1 = window.__mw.ev('camDistK'), yaw1 = window.__mw.ev('camYaw'); fire('touchend', [a, c], []);
+      let d = T(3, .7, .35); fire('touchstart', [d], [d]); d = T(3, .8, .35); fire('touchmove', [d], [d]); fire('touchend', [d], []);
+      return [k1 < k0, Math.abs(yaw1 - yaw0) < 0.01, Math.abs(window.__mw.ev('camYaw') - yaw1) > 0.01]; });
+    check(pz.every(Boolean), 'pinch zooms without turning the camera, and one finger still turns it (' + pz.join(', ') + ')');
     await p.locator('#tChat').tap(); await p.waitForTimeout(400);
     const cb = await ev(p, 'CHAT_BOX'); await tapHud(cb.x0 + 110 + 40, cb.y0 + cb.rh*1.5);
     check(await ev(p, 'emoMe && EMOTES[emoMe.i]') === 'NICE!' && !(await ev(p, 'CHAT_TAP')), 'the Chat button opens quick chat and a tap sends a phrase');
