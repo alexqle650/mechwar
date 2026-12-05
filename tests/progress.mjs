@@ -188,6 +188,15 @@ try {
     check(r[0] <= r[1], 'on a short laptop window the whole game fits on screen (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- the title screen's Play button is on screen on short screens, and phones get touch wording ----
+  { const r = [];
+    for (const o of [{viewport: {width: 844, height: 390}, hasTouch: true, isMobile: true}, {viewport: {width: 1366, height: 657}}]){
+      const ctx = await browser.newContext(o); await ctx.route(/^https?:\/\/(?!localhost)/, q => q.abort());
+      const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message)); await p.goto(URL_); await p.waitForTimeout(1200);
+      r.push(await p.evaluate(() => { const b = document.getElementById('playBtn').getBoundingClientRect(); return b.bottom <= innerHeight && b.top >= 0 && (!matchMedia('(pointer:coarse)').matches || !/\(E\)/.test(document.getElementById('startSteps').textContent)); }));
+      await ctx.close(); }
+    check(r.every(Boolean), 'the title screen shows Play on short screens and touch wording on phones (' + r.join(', ') + ')'); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();

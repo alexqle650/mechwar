@@ -59,6 +59,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 /* on phones the game area is small, so panels (start, Workshop, Index...) cover the whole screen instead of being cut off */
 @media (pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:520px){.ov{position:fixed;z-index:40;background:rgba(8,10,18,.94);padding:12px max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left))}}
 .panel{--edge:var(--hazard);padding:16px 18px;width:min(100%,460px);display:flex;flex-direction:column;gap:10px}
+#ovStart .panel>.btns{position:sticky;bottom:0;background:var(--panel);box-shadow:0 26px 0 var(--panel);padding:8px 18px 2px;margin-inline:-18px;z-index:1}   /* Play stays in view on short screens */
 .panel.wide{width:min(100%,900px)}
 .panel h2{margin:0;font-size:1.35rem}
 .panel .body{color:var(--dim);font-size:.95rem}
@@ -171,13 +172,13 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         <p class="label">Scrapyard pilot program</p>
         <h2>Mech Wars: Crate Clash</h2>
         <div class="body">
-          <ol class="steps">
+          <ol class="steps" id="startSteps">
             <li><b>Build a mech.</b> Buy parts off the conveyor (E), fill all 6 slots at the Mech Workshop (B), then climb in (R).</li>
             <li><b>Crack crates.</b> Head north, beat the guard bots, hold <b>E</b> to open. Fight the wave after for bonus loot, or flee with it.</li>
             <li><b>Get stronger.</b> Better parts raise your Power. Beat each area's boss to open the gate to the next area, with tougher bots and rarer crates.</li>
             <li><b>Show off.</b> Spare parts on display pads earn scrap. Play with up to 4 friends (P) to ambush, steal and team up.</li>
           </ol>
-          <p style="margin:8px 0 0;color:var(--dim);font-size:.85rem">Space jump · X leg ability · Q pulse · Esc settings. Progress saves in this browser.</p>
+          <p id="startKeys" style="margin:8px 0 0;color:var(--dim);font-size:.85rem">Space jump · X leg ability · Q pulse · Esc settings. Progress saves in this browser.</p>
         </div>
         <div class="btns"><button class="btn primary" id="playBtn">Play</button></div>
       </div>
@@ -2503,6 +2504,12 @@ function toggleIndex(force){
 function showOv(id, on){ $(id).hidden = !on; if (on && document.pointerLockElement) { try { document.exitPointerLock(); } catch(e){} } }
 const paused = () => OVS.some(id => !$(id).hidden);
 $('playBtn').textContent = hadSave ? 'Continue' : 'Play';
+if (isTouch){   // the title screen names the touch buttons instead of keys
+  const st = $('startSteps').children;
+  st[0].innerHTML = '<b>Build a mech.</b> Buy parts off the conveyor (tap Open), fill all 6 slots at the Mech Workshop (Bay), then climb in (Mech).';
+  st[1].innerHTML = '<b>Crack crates.</b> Head north, beat the guard bots, hold <b>Open</b> to open. Fight the wave after for bonus loot, or flee with it.';
+  st[3].innerHTML = '<b>Show off.</b> Spare parts on display pads earn scrap. Play with up to 4 friends (Multiplayer, below the game) to ambush, steal and team up.';
+  $('startKeys').textContent = 'Drag the left side to move, the right side to look. Fire, Jump, Skill and Pulse are buttons. Progress saves in this browser.'; }
 const SIDEWAYS = matchMedia('(pointer:coarse) and (max-height:900px) and (orientation:landscape)');
 $('playBtn').addEventListener('click', () => { showOv('ovStart', false);
   // on a sideways phone, bring the whole game into view
