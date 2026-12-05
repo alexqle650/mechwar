@@ -2550,10 +2550,15 @@ function boxRedeem(c, auto){
 }
 // if Box is on the same website, things bought there show up here by themselves
 setTimeout(() => { for (const id of boxOwned()) if (BOX_ITEMS[id]) boxRedeem(boxCodeFor('MW', id), true); }, 2500);
+// save codes: MW3 is the save squeezed with deflate (several times shorter); MW2 (plain) is the fallback and still loads
+const b64 = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t); };
+const unb64 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+const squeeze = async (u8, dir) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(dir === 'in' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'))).arrayBuffer());
+async function packSave(){ const b = b64(await squeeze(new TextEncoder().encode(JSON.stringify(S)), 'in')); return 'MW3:' + b + '.' + hash32('save3:' + b); }
 function toggleCodes(force){
   if (!$('ovChoice').hidden || !$('ovDead').hidden || !$('ovStart').hidden) return;
   const on = force === undefined ? $('ovCodes').hidden : force;
-  if (on){ for (const o of ['ovBay','ovIndex','ovSkins','ovUp']) showOv(o, false); save(); { const b = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('saveCode').value = 'MW2:'+b+'.'+hash32('save:'+b); } $('saveMsg').textContent = ''; $('codeMsg').textContent = 'Try MECHWARS to start.'; let hasBk = false; try { hasBk = !!localStorage.getItem(KEY + '-backup'); } catch(x){} $('saveUndo').hidden = !hasBk; }
+  if (on){ for (const o of ['ovBay','ovIndex','ovSkins','ovUp']) showOv(o, false); save(); { const b = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('saveCode').value = 'MW2:'+b+'.'+hash32('save:'+b); const plain = $('saveCode').value; if (window.CompressionStream) packSave().then(c => { if (!$('ovCodes').hidden && $('saveCode').value === plain && c.length < plain.length) $('saveCode').value = c; }).catch(() => {}); } $('saveMsg').textContent = ''; $('codeMsg').textContent = 'Try MECHWARS to start.'; let hasBk = false; try { hasBk = !!localStorage.getItem(KEY + '-backup'); } catch(x){} $('saveUndo').hidden = !hasBk; }
   showOv('ovCodes', on);
 }
 $('codesBtn').addEventListener('click', () => toggleCodes());
@@ -2566,18 +2571,20 @@ $('saveUndo').addEventListener('click', () => { let bk = null; try { bk = localS
   if (performance.now() > UNDO_ARM){ UNDO_ARM = performance.now() + 5000; $('saveMsg').textContent = 'Click Restore again to go back to the save from before you loaded a code.'; return; }
   try { const cur = localStorage.getItem(KEY); localStorage.setItem(KEY, bk); localStorage.setItem(KEY + '-backup', cur || ''); } catch(x){ return; }
   removeEventListener('beforeunload', save); SAVE_OFF = true; $('saveMsg').textContent = 'Restored! Restarting...'; setTimeout(() => location.reload(), 400); });
-$('saveLoad').addEventListener('click', () => {
+$('saveLoad').addEventListener('click', async () => {
   const t = $('saveCode').value.trim();
   // loading replaces your whole save: ask twice, and keep the old save as a backup (mechwars-v2-backup)
   if (performance.now() > LOAD_ARM){ LOAD_ARM = performance.now() + 5000; $('saveMsg').textContent = 'This replaces your current save. Click Load again to confirm (your current save is kept as a backup).'; return; }
   LOAD_ARM = 0;
-  try { let b;
-    if (t.startsWith('MW2:')){ const k = t.lastIndexOf('.'); b = t.slice(4, k); if (k < 0 || hash32('save:'+b) !== t.slice(k+1)) throw 1; }
+  try { let b, ns;
+    if (t.startsWith('MW3:')){ const k = t.lastIndexOf('.'), c = t.slice(4, k); if (k < 0 || hash32('save3:'+c) !== t.slice(k+1)) throw 1;
+      ns = JSON.parse(new TextDecoder().decode(await squeeze(unb64(c), 'out'))); }
+    else if (t.startsWith('MW2:')){ const k = t.lastIndexOf('.'); b = t.slice(4, k); if (k < 0 || hash32('save:'+b) !== t.slice(k+1)) throw 1; }
     else if (t.startsWith('MW1:')) b = t.slice(4); else throw 0;
-    const ns = JSON.parse(decodeURIComponent(escape(atob(b)))); if (!ns || !Array.isArray(ns.parts)) throw 0;
+    if (!ns) ns = JSON.parse(decodeURIComponent(escape(atob(b)))); if (!ns || !Array.isArray(ns.parts)) throw 0;
     try { save(); localStorage.setItem(KEY + '-backup', localStorage.getItem(KEY) || ''); } catch(x){}
     localStorage.setItem(KEY, JSON.stringify(ns)); removeEventListener('beforeunload', save); SAVE_OFF = true; $('saveMsg').textContent = 'Loaded! Restarting...'; setTimeout(() => location.reload(), 400);
-  } catch(e){ $('saveMsg').textContent = e === 1 ? 'That save code is damaged or was changed. Copy the whole code again.' : 'That save code is not valid. Copy the whole code, starting with MW2:'; }
+  } catch(e){ $('saveMsg').textContent = e === 1 ? 'That save code is damaged or was changed. Copy the whole code again.' : 'That save code is not valid. Copy the whole code, starting with MW'; }
 });
 // ---------- treadmill minigames: each win trains speed and pays scrap ----------
 const MG = [

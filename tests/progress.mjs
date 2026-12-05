@@ -143,6 +143,20 @@ try {
     check(setOpen && hl === 'fpsBtn' && before !== after && closed, 'in menus the D-pad highlights buttons, A presses one and B closes (' + [setOpen, hl, before !== after, closed].join(', ') + ')');
     await ctx.close(); }
 
+  // ---- save codes are compressed (MW3) and still load; old MW2 codes still load ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const info = await p.evaluate(async () => { const ev = window.__mw.ev;
+      ev("for (let i = 0; i < 300; i++) S.parts.push(newPart(1 + i%6, SLOTS[i%SLOTS.length], 1 + i%8, 1)); S.scrap = 777777; save(); toggleCodes(true); 1");
+      const plain = document.getElementById('saveCode').value; await new Promise(r => setTimeout(r, 800)); const packed = document.getElementById('saveCode').value;
+      ev('toggleCodes(false); 1'); return {plain, packed, n: ev('S.parts.length')}; });
+    await ctx.close();
+    const ok = [info.packed.startsWith('MW3:'), info.packed.length*3 < info.plain.length];
+    for (const code of [info.packed, info.plain]){
+      const {ctx: c2, p: p2} = await start({viewport: {width: 1280, height: 800}});
+      await p2.evaluate(code => { window.__mw.ev('toggleCodes(true); 1'); document.getElementById('saveCode').value = code; document.getElementById('saveLoad').click(); document.getElementById('saveLoad').click(); }, code);
+      await p2.waitForTimeout(2500); ok.push(await ev(p2, 'S.scrap') === 777777 && await ev(p2, 'S.parts.length') === info.n); await c2.close(); }
+    check(ok.every(Boolean), 'save codes are compressed (' + info.plain.length + ' -> ' + info.packed.length + ' letters) and both kinds load (' + ok.join(', ') + ')'); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
