@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "description": "Mech Wars: Crate Clash. The game is index.html; this file is only for the automated test.",
-  "scripts": { "test": "node tests/smoke.mjs" },
-  "devDependencies": { "playwright": "^1.49.0" }
+  "scripts": {
+    "test": "node tests/smoke.mjs && node tests/progress.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
 }
