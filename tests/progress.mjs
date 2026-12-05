@@ -139,6 +139,12 @@ try {
       ev('padMode = true; S.calm = false; shake = 5; 1'); await new Promise(r => setTimeout(r, 300)); const on = window.__rum;
       ev('S.calm = true; shake = 5; RUMBLE_T = 0; 1'); window.__rum = 0; await new Promise(r => setTimeout(r, 300)); const off = window.__rum; ev('S.calm = false; 1'); return [on, off]; });
     check(rum[0] > 0 && rum[1] === 0, 'the controller rumbles with screen shake, and not in calm mode (' + rum.join(', ') + ')');
+    const inv = [];
+    for (const flip of [false, true]){ if (flip) await p.evaluate(() => document.getElementById('invBtn').click());
+      const p0 = await ev(p, 'camPitch = 0.5; camPitch'); await p.evaluate(() => { window.__pad.axes = [0, 0, 0, 1]; }); await p.waitForTimeout(300);
+      await p.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; }); inv.push(Math.sign(await ev(p, 'camPitch') - p0)); }
+    const invSaved = await p.evaluate(() => localStorage.getItem('mechwars-invy')); await p.evaluate(() => document.getElementById('invBtn').click());
+    check(inv[0] === 1 && inv[1] === -1 && invSaved === '1', 'Settings can invert looking up and down, and remembers it (' + inv.join(', ') + ', ' + invSaved + ')');
     await tapPad(9); const setOpen = await p.isVisible('#ovSet'); let hl = '';
     for (let k = 0; k < 30 && hl !== 'fpsBtn'; k++){ await tapPad(13); hl = await p.evaluate(() => { const e = document.querySelector('#ovSet .padf'); return e ? e.id : ''; }); }
     const before = await ev(p, '!!S.fps'); await tapPad(0); const after = await ev(p, '!!S.fps'); await tapPad(1); const closed = !(await p.isVisible('#ovSet'));
@@ -155,8 +161,9 @@ try {
     const ok = [info.packed.startsWith('MW3:'), info.packed.length*3 < info.plain.length];
     for (const code of [info.packed, info.plain]){
       const {ctx: c2, p: p2} = await start({viewport: {width: 1280, height: 800}});
+      const reload = p2.waitForEvent('load', {timeout: 15000});
       await p2.evaluate(code => { window.__mw.ev('toggleCodes(true); 1'); document.getElementById('saveCode').value = code; document.getElementById('saveLoad').click(); document.getElementById('saveLoad').click(); }, code);
-      await p2.waitForTimeout(2500); ok.push(await ev(p2, 'S.scrap') === 777777 && await ev(p2, 'S.parts.length') === info.n); await c2.close(); }
+      await reload; await p2.waitForFunction(() => window.__mw && window.__mw.S, null, {timeout: 15000}); await p2.waitForTimeout(500); ok.push(await ev(p2, 'S.scrap') === 777777 && await ev(p2, 'S.parts.length') === info.n); await c2.close(); }
     check(ok.every(Boolean), 'save codes are compressed (' + info.plain.length + ' -> ' + info.packed.length + ' letters) and both kinds load (' + ok.join(', ') + ')'); }
 
   // ---- one-time save upgrade ----

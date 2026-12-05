@@ -312,7 +312,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Graphics</p><div class="btns"><button class="btn" id="gfxFancy">Fancy</button><button class="btn" id="gfxFast">Fast</button></div>
           <p class="label">Glow</p><div class="btns"><button class="btn" id="glowBtn">Glow: On</button><button class="btn" id="fpsBtn">FPS counter: Off</button></div>
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
-          <p class="label">Camera speed</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button></div>
+          <p class="label">Camera</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button><button class="btn" id="invBtn">Up/down: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
           <p class="label">Text size</p><div class="btns"><button class="btn" id="txtBtn">Text: Normal</button></div>
@@ -2213,6 +2213,8 @@ let shiftLock = false, mouseIn = false, camDistK = 1, camDrag = false, camManual
 const SENS = [['Slow',0.6],['Normal',1],['Fast',1.5],['Very fast',2.2]];
 let sensI = 1; try { const raw = localStorage.getItem('mechwars-sens'); const v = raw === null ? NaN : +raw; if (v >= 0 && v < SENS.length) sensI = v; } catch(err){}
 const sens = () => SENS[sensI][1];
+let INV_Y = false; try { INV_Y = localStorage.getItem('mechwars-invy') === '1'; } catch(e){}
+const invY = () => INV_Y ? -1 : 1;   // Settings > Camera: invert looking up and down
 const mouse = {x:W/2, y:H/2};
 function setShiftLock(on){
   // Shift lock always works: if the browser allows mouse lock we use it, otherwise moving the mouse left or right steers the camera
@@ -2245,12 +2247,12 @@ addEventListener('mousemove', e => {
   const mvx = clamp(e.movementX||0, -60, 60), mvy = clamp(e.movementY||0, -60, 60);
   if (locked || camDrag){
     camYaw += mvx*0.009*sens();
-    camPitch = clamp(camPitch + mvy*0.006*sens(), -0.2, 1.1);
+    camPitch = clamp(camPitch + mvy*0.006*sens()*invY(), -0.2, 1.1);
     camManualT = clock + 3;
   } else if (shiftLock && e.target === cv){
     // shift lock without mouse capture: sliding the mouse turns the camera right away, like Roblox
     camYaw += mvx*0.008*sens();
-    camPitch = clamp(camPitch + mvy*0.004*sens(), -0.2, 1.1);
+    camPitch = clamp(camPitch + mvy*0.004*sens()*invY(), -0.2, 1.1);
   }
 });
 cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -2285,7 +2287,7 @@ cv.addEventListener('touchmove', e => {
     if (stick && t.identifier === stick.id){ stick.x = p.x; stick.y = p.y; }
     if (pinch && t.identifier === pinch.id){ pinch.x = p.x; pinch.y = p.y; }
     if (look && pinch && t.identifier === look.id){ look.x = p.x; look.y = p.y; }
-    else if (look && t.identifier === look.id){ camYaw += (p.x-look.x)*0.014*sens(); camPitch = clamp(camPitch + (p.y-look.y)*0.009*sens(), -0.2, 1.1); look.x = p.x; look.y = p.y; }
+    else if (look && t.identifier === look.id){ camYaw += (p.x-look.x)*0.014*sens(); camPitch = clamp(camPitch + (p.y-look.y)*0.009*sens()*invY(), -0.2, 1.1); look.x = p.x; look.y = p.y; }
   }
   if (pinch && look){ const d = Math.hypot(pinch.x - look.x, pinch.y - look.y) || 1; camDistK = clamp(pinch.k0 * pinch.d0 / d, 0.55, 1.8); camManualT = clock + 3; }
 }, {passive:false});
@@ -2716,7 +2718,8 @@ $('ovSkins').addEventListener('click', e => {
   save(); renderSkins();
 });
 $('idxTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ idxTier = +b.dataset.t; renderIndex(); } });
-function showSens(){ $('sensBtn').textContent = 'Camera: '+SENS[sensI][0]; }
+function showSens(){ $('sensBtn').textContent = 'Camera: '+SENS[sensI][0]; $('invBtn').textContent = 'Up/down: ' + (INV_Y ? 'Inverted' : 'Normal'); }
+$('invBtn').addEventListener('click', () => { INV_Y = !INV_Y; showSens(); try { localStorage.setItem('mechwars-invy', INV_Y ? '1' : '0'); } catch(err){} });
 $('sensBtn').addEventListener('click', () => { sensI = (sensI+1) % SENS.length; showSens(); try { localStorage.setItem('mechwars-sens', sensI); } catch(err){} note('Camera speed: '+SENS[sensI][0], '#5fe0ff'); });
 showSens();
 $('styleBtn').addEventListener('click', () => { S.style = S.style === 'blocky' ? 'mixed' : 'blocky'; applyStyle(); save(); });
@@ -3093,7 +3096,7 @@ function updatePlayer(dt){
   if (keys.KeyD) s++; if (keys.KeyA) s--;
   if (stick){ const dx = stick.x-stick.ox, dy = stick.y-stick.oy, d = Math.hypot(dx,dy); if (d > 6){ s = dx/Math.max(d,30); f = -dy/Math.max(d,30); } }
   if (GP.lx || GP.ly){ s = GP.lx; f = -GP.ly; }
-  if (GP.rx || GP.ry){ camYaw += GP.rx*2.8*sens()*dt; camPitch = clamp(camPitch + GP.ry*1.6*sens()*dt, -0.2, 1.1); }
+  if (GP.rx || GP.ry){ camYaw += GP.rx*2.8*sens()*dt; camPitch = clamp(camPitch + GP.ry*1.6*sens()*invY()*dt, -0.2, 1.1); }
   const fx = Math.cos(camYaw), fy = Math.sin(camYaw), rx = -fy, ry = fx;
   let mx = fx*f + rx*s, my = fy*f + ry*s;
   const m = Math.hypot(mx,my);
