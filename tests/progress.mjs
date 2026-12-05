@@ -240,6 +240,8 @@ try {
       let d = T(3, .7, .35); fire('touchstart', [d], [d]); d = T(3, .8, .35); fire('touchmove', [d], [d]); fire('touchend', [d], []);
       return [k1 < k0, Math.abs(yaw1 - yaw0) < 0.01, Math.abs(window.__mw.ev('camYaw') - yaw1) > 0.01]; });
     const hints = await p.evaluate(async () => { window.__mw.ev('toggleMute(); toggleMute(); 1'); await new Promise(r => setTimeout(r, 50)); return [...document.querySelectorAll('button')].map(b => b.textContent).filter(t => /\((Esc|Tab|[A-Z])\)\s*$/.test(t)); });
+    const tapW = await p.evaluate(async () => { document.getElementById('saveMsg').textContent = 'Click Load again to confirm.'; await new Promise(r => setTimeout(r, 50)); return document.getElementById('saveMsg').textContent; });
+    check(tapW === 'Tap Load again to confirm.', 'phone menus say Tap instead of Click (' + tapW + ')');
     check(!hints.length, 'phone menu buttons don\'t show keyboard keys (' + hints.slice(0, 3).join(' | ') + ')');
     const kw = await ev(p, "note('Better Head! Press B to equip it.'); note('Use the world map (N) or press R.'); notes.slice(-2).map(n => n.text).join(' | ')");
     check(/Tap Bay/.test(kw) && /\(tap the minimap\)/.test(kw) && /tap Mech/.test(kw), 'phone messages name the touch buttons (' + kw + ')');
