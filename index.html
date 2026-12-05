@@ -2161,7 +2161,11 @@ cv.addEventListener('touchstart', e => {
         if (row && hx < 640/HUDK*0.62) warpTo(row.z); else BIGMAP = false; continue; }
       if (Math.hypot(hx - (640/HUDK - 58), hy - 58) < 54){ BIGMAP = true; sfx('click'); continue; }
       if (upg && clock <= upg.until && Math.abs(hy - (360/HUDK - 55)) < 12 && Math.abs(hx - 320/HUDK) < 170){ quickEquip(); continue; }
-      if (hx >= 640/HUDK - 182 && hx <= 640/HUDK - 2 && hy >= 140 && hy <= (MISS_TAP ? 148 + 14 + S.missions.length*22 + 22 : 162)){ MISS_TAP = !MISS_TAP; sfx('click'); continue; } }
+      if (hx >= 640/HUDK - 182 && hx <= 640/HUDK - 2 && hy >= 140 && hy <= (MISS_TAP ? 148 + 14 + S.missions.length*22 + 22 : 162)){
+        const dy = S.daily ? 22 : 0, i = Math.floor((hy - (148 + 9 + dy))/22);
+        if (MISS_TAP && i >= 0 && i < S.missions.length){ if (SWAP_ARM === i && clock < SWAP_ARM_T){ SWAP_ARM = -1; swapMission(i); } else { SWAP_ARM = i; SWAP_ARM_T = clock + 3; sfx('click'); } }
+        else { MISS_TAP = !MISS_TAP; SWAP_ARM = -1; sfx('click'); }
+        continue; } }
     if (p.x < W/2 && !stick) stick = {id:t.identifier, ox:p.x, oy:p.y, x:p.x, y:p.y};
     else if (!look) look = {id:t.identifier, x:p.x, y:p.y};
   }
@@ -4894,7 +4898,7 @@ function labels(){
   for (const f of floaters){ const p = proj(f.x, f.h, f.y); if (!p) continue; ctx.globalAlpha = Math.min(1,f.life*2); text(f.text, p.x, p.y, f.col, f.size||8, 'center'); ctx.globalAlpha = 1; }
 }
 // ---------- radar minimap: turns with the camera (up = the way you face), and a full world map on N ----------
-let BIGMAP = false, MAP_ROWS = [], MISS_TAP = false;   // MISS_TAP: on phones, a tap on the missions line keeps the full list open (Tab does this on a keyboard)   // MAP_ROWS: each area's band on the big map, so a tap can warp there
+let BIGMAP = false, MAP_ROWS = [], MISS_TAP = false, SWAP_ARM = -1, SWAP_ARM_T = 0;   // SWAP_ARM: on phones a mission swap needs two taps, so a stray tap can't spend scrap;   // MISS_TAP: on phones, a tap on the missions line keeps the full list open (Tab does this on a keyboard)   // MAP_ROWS: each area's band on the big map, so a tap can warp there
 function mapWorld(ctx2, sc, lw){   // draws the world in world coordinates (caller sets the transform)
   ctx2.fillStyle = '#0b0e15'; ctx2.fillRect(-1e5, -1e5, 2e5, 2e5);
   for (let i=1;i<=NZ;i++){ const zn = ZONES[i-1]; ctx2.fillStyle = shade(zn.f1, 0.62); ctx2.fillRect(-Z/2, zTop(i), Z, Z);
@@ -5132,10 +5136,12 @@ function drawHUDInner(){
     if (D){ const y = my + 11; text(D.done ? 'DAILY: DONE! NEW ONE TOMORROW' : 'DAILY: ' + D.text.toUpperCase(), mx, y, '#ffd23f');
       if (!D.done){ px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*D.have/D.need, 4, '#ffd23f'); text(D.have+'/'+D.need, mx+66, y+9, '#9aa6bd'); text('+'+D.reward, mx+168, y+9, '#ffd23f', 8, 'right'); } }
     if (keys.Tab) text('PRESS 1-3 TO SWAP', mx+168, my-1, '#9aa6bd', 8, 'right');
+    else if (MISS_TAP && isTouch) text('TAP ONE TO SWAP IT', mx+168, my-1, '#9aa6bd', 8, 'right');
     S.missions.forEach((m, i) => { const y = my + 11 + dy + i*22;
       text((keys.Tab ? (i+1) + ' ' : '') + m.text.toUpperCase(), mx, y, '#c9d2e3');
       px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*m.have/m.need, 4, '#7ee08a');
-      text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); text(keys.Tab ? 'SWAP: ' + swapCost(m) + ' SCRAP' : '+'+m.reward+' SCRAP', mx+168, y+9, keys.Tab ? '#9aa6bd' : '#ffcf3a', 8, 'right'); }); }
+      text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); const armed = SWAP_ARM === i && clock < SWAP_ARM_T;
+      text(armed ? 'SWAP FOR ' + swapCost(m) + '?' : keys.Tab ? 'SWAP: ' + swapCost(m) + ' SCRAP' : '+'+m.reward+' SCRAP', mx+168, y+9, armed ? '#ff8c7a' : keys.Tab ? '#9aa6bd' : '#ffcf3a', 8, 'right'); }); }
   // boss health bar
   if (bossFocus){ const e = bossFocus, bw = 260, bx = W/2 - bw/2, by = wave ? 56 : 28;
     px(bx-3, by-3, bw+6, 24, 'rgba(40,8,8,.88)');
