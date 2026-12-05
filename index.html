@@ -5288,14 +5288,14 @@ function friendArrows(){
 function roomBoard(){
   if (!keys.Tab || NET.status !== 'online' || !NET.RS.size || BIGMAP) return;
   const where = (x, y, k) => y > -24 ? (Math.round(x/DX) === k ? 'OWN BASE' : plotName(Math.round(x/DX))) : zoneAt(x, y) ? 'ZONE ' + zoneAt(x, y) : arenaAt(x, y) ? 'BOSS ARENA' : 'OUTSIDE';
-  const rows = [{name:S.name + ' (YOU)', pw:ST.power||0, at:where(P.x, P.y, 0), me:true, k:0}];
-  for (const R of [...remotes()].sort((p, q) => p.slot - q.slot)) rows.push({name:R.name, pw:R.look ? R.look.pw : 0, at:R.seen ? (R.dead ? 'DOWN' : where(R.x, R.y, rk(R))) : '...', k:rk(R), live:pvpLive(R)});
-  const w = 300, x0 = W/2 - w/2, y0 = 56, h = 26 + rows.length*13;
+  const rows = [{name:S.name + ' (YOU)', pw:ST.power||0, zb:S.zBeat||0, at:where(P.x, P.y, 0), me:true, k:0}];
+  for (const R of [...remotes()].sort((p, q) => p.slot - q.slot)) rows.push({name:R.name, pw:R.look ? R.look.pw : 0, zb:R.look ? R.look.zb||0 : 0, at:R.seen ? (R.dead ? 'DOWN' : where(R.x, R.y, rk(R))) : '...', k:rk(R), live:pvpLive(R)});
+  const w = 340, x0 = W/2 - w/2, y0 = 56, h = 26 + rows.length*13;
   px(x0, y0, w, h, 'rgba(8,12,24,.88)'); px(x0, y0, w, 2, '#7ee08a');
   text('ROOM ' + NET.code + '  ' + rows.length + '/' + MAX_PLAYERS + ' PLAYERS', x0 + 8, y0 + 6, '#7ee08a');
   const sq = squadCount(); if (sq) text('SQUAD +' + sq*10 + '%', x0 + w - 8, y0 + 6, '#ffcf3a', 8, 'right');
   rows.forEach((r, i) => { const y = y0 + 20 + i*13, c = r.me ? '#ffcf3a' : r.live ? '#ff6b6b' : '#c9d2e3';
-    text(r.name.slice(0, 18), x0 + 8, y, c); text('PWR ' + r.pw, x0 + 150, y, '#9aa6bd'); text(r.at, x0 + w - 8, y, '#9aa6bd', 8, 'right'); });
+    text(r.name.slice(0, 18), x0 + 8, y, c); text('PWR ' + r.pw, x0 + 140, y, '#9aa6bd'); text('BOSSES ' + r.zb + '/' + NZ, x0 + 196, y, r.zb >= NZ ? '#ffd23f' : '#9aa6bd'); text(r.at, x0 + w - 8, y, '#9aa6bd', 8, 'right'); });
 }
 // who a message goes to: broadcast ones go to everyone; TARGETED ones carry 'to' (a slot) and the host passes them on
 const TARGETED = new Set(['hit', 'grab', 'grab-ok', 'grab-no', 'steal-done', 'steal-drop']);
@@ -5312,7 +5312,7 @@ function netTo(slot, m){
 function myLook(){
   const L = mechLook(), sk = skin();
   const pt = myPet();
-  return {A:L.A, K:L.K, Zn:L.Zn, T:L.T, show:L.show, wt:L.wt, sc:+mS().toFixed(3), m:sk.m, p:sk.p, built:!!S.mechBuilt, pw:ST.power||0, name:S.name, pet: pt ? [pt.k, pt.t] : 0};
+  return {A:L.A, K:L.K, Zn:L.Zn, T:L.T, show:L.show, wt:L.wt, sc:+mS().toFixed(3), m:sk.m, p:sk.p, built:!!S.mechBuilt, pw:ST.power||0, zb:S.zBeat||0, name:S.name, pet: pt ? [pt.k, pt.t] : 0};
 }
 function cleanLook(m){
   const cols = (a, n, d) => Array.isArray(a) && a.length >= n ? a.slice(0, n).map(c => okCol(c) || '#8b95a6') : d;
@@ -5323,7 +5323,7 @@ function cleanLook(m){
     Zn[sl] = Math.round(num(m.Zn && m.Zn[sl], 0, NZ, 0)); show[sl] = !!(m.show && m.show[sl]);
   }
   return {A, K, Zn, T, show, wt:Math.round(num(m.wt, 1, NR, 1)), sc:num(m.sc, 0.5, 6, 1.45), m:cols(m.m, 3, SKINS[0].m), p:cols(m.p, 6, SKINS[0].p),
-    built:!!m.built, pw:Math.round(num(m.pw, 0, 1e9, 0)), name:cleanName(m.name),
+    built:!!m.built, pw:Math.round(num(m.pw, 0, 1e9, 0)), zb:Math.round(num(m.zb, 0, NZ, 0)), name:cleanName(m.name),
     pet: Array.isArray(m.pet) ? [Math.round(num(m.pet[0], 1, 8, 1)), Math.round(num(m.pet[1], 1, NR, 1))] : null};
 }
 function myBase(){
@@ -5676,10 +5676,11 @@ function tutNext(){
 function tutTick(){ const st = TUT[S.tut ?? 0]; if (st && st.done && st.done()) tutNext(); }
 let NOTES_BOTTOM = 74;   // where the message column ended last frame (the achievement banner goes under it when there's no room beside it)
 function drawNotes(){   // messages are drawn last so arrows and labels never print over them
-  if (BIGMAP){   // on the open world map only the newest message shows, small, above the hint line (so 'locked' replies to a warp are still seen)
+  if (BIGMAP || (keys.Tab && NET.status === 'online' && NET.RS.size)){   // on the open world map (or the room board) only the newest message shows, small, above the hint line (so 'locked' replies to a warp are still seen)
     const n = notes[notes.length-1]; if (!n || n.t < 0.2) return; ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
     const tw = Math.min(W - 20, ctx.measureText(n.text).width + 12); ctx.globalAlpha = Math.min(1, n.t);
-    px(W/2 - tw/2, H - 34, tw, 13, 'rgba(8,12,24,.9)'); text(n.text.length > 110 ? n.text.slice(0, 107) + '...' : n.text, W/2, H - 32, n.col, 8, 'center'); ctx.globalAlpha = 1; return; }
+    const ny1 = BIGMAP ? H - 34 : H - 56;   // above the NEXT line when the room board is open
+    px(W/2 - tw/2, ny1, tw, 13, 'rgba(8,12,24,.9)'); text(n.text.length > 110 ? n.text.slice(0, 107) + '...' : n.text, W/2, ny1 + 2, n.col, 8, 'center'); ctx.globalAlpha = 1; return; }
   let ny = 74;
   ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
   const maxW = Math.min(296, W - 200);   // long messages wrap; narrow enough to stay clear of the guide arrow ahead and the minimap
