@@ -115,6 +115,9 @@ try {
     await tapHud(W/2, H - 55); check(await p.evaluate(() => window.__mw.S.eq.Weapon === window.__qid), 'tapping the equip prompt puts on the better part');
     const box = await p.evaluate(() => { const s = document.getElementById('stage').getBoundingClientRect(), t = document.getElementById('tFire').getBoundingClientRect(); return {stageRight: s.right, btnLeft: t.left}; });
     check(box.btnLeft >= box.stageRight, 'held sideways, the touch buttons sit beside the game, not over it');
+    await p.locator('#tChat').tap(); await p.waitForTimeout(400);
+    const cb = await ev(p, 'CHAT_BOX'); await tapHud(cb.x0 + 110 + 40, cb.y0 + cb.rh*1.5);
+    check(await ev(p, 'emoMe && EMOTES[emoMe.i]') === 'NICE!' && !(await ev(p, 'CHAT_TAP')), 'the Chat button opens quick chat and a tap sends a phrase');
     await ctx.close(); }
 
   // ---- no HUD text runs off the screen on an upright phone with Large text (the tightest layout) ----
