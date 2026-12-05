@@ -2744,9 +2744,19 @@ $('buildBtn').addEventListener('click', () => {
 });
 $('bayFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ bayFilter = b.dataset.f; renderBay(); } });
 $('slots').addEventListener('click', e => { const d = e.target.closest('.slot'); if (d){ bayFilter = d.dataset.slot; renderBay(); } });
+// Equip best: try the strongest part in every slot, and for each rarity you own 3+ of, that set plus the strongest elsewhere;
+// keep whichever gives the most damage x health once set bonuses count (raw power alone ignores them)
 $('autoBtn').addEventListener('click', () => {
-  for (const sl of SLOTS){ let best=null; for (const p of S.parts) if (p.slot===sl && (!best || p.power>best.power)) best=p;
-    if (best){ const i = S.pads.indexOf(best.id); if (i >= 0){ S.scrap += Math.floor(S.padCash[i]); S.padCash[i]=0; S.pads[i]=null; } S.eq[sl]=best.id; } }
+  const bestIn = (sl, t) => { let b = null; for (const p of S.parts) if (p.slot === sl && (t === undefined || p.tier === t) && (!b || p.power > b.power)) b = p; return b; };
+  const plans = [Object.fromEntries(SLOTS.map(sl => [sl, bestIn(sl)]))];
+  for (let t = 1; t <= NR; t++){ const have = SLOTS.filter(sl => bestIn(sl, t)); if (have.length < 3) continue;
+    const plan = Object.fromEntries(SLOTS.map(sl => [sl, bestIn(sl, t) || bestIn(sl)]));
+    plans.push(plan); }
+  const old = Object.assign({}, S.eq); let pick = null, top = -1;
+  for (const plan of plans){ for (const sl of SLOTS) if (plan[sl]) S.eq[sl] = plan[sl].id; const st = stats(), v = st.dmg*st.maxhp; if (v > top){ top = v; pick = plan; } }
+  S.eq = old;
+  for (const sl of SLOTS){ const best = pick && pick[sl]; if (!best) continue;
+    const i = S.pads.indexOf(best.id); if (i >= 0){ S.scrap += Math.floor(S.padCash[i]); S.padCash[i]=0; S.pads[i]=null; } S.eq[sl]=best.id; }
   afterGearChange(); renderBay();
 });
 $('upBtn').addEventListener('click', () => {
