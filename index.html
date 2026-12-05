@@ -1950,11 +1950,11 @@ function renderSkins(){
   const sw = cols => cols.map(c => '<i style="background:'+c+'"></i>').join('');
   $('skinGrid').innerHTML = SKINS.map(k => { const own = S.skins.includes(k.n), on = S.skin === k.n;
     return '<div class="scard'+(on?' on':'')+'"><b>'+k.n+' <span style="color:var(--hazard)">train x'+k.train+'</span></b><span class="sw">'+sw(k.p.slice(0,4))+sw(k.m)+'</span>'+
-      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-skin="'+k.n+'">Equip</button>' : '<button class="btn" data-skin="'+k.n+'"'+(S.scrap < k.cost ? ' disabled' : '')+'>Buy '+k.cost+'</button>')+'</div>'; }).join('');
+      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-skin="'+k.n+'">Equip</button>' : '<button class="btn" data-skin="'+k.n+'"'+(S.scrap < k.cost ? ' disabled' : '')+'>Buy '+k.cost.toLocaleString()+'</button>')+'</div>'; }).join('');
   $('trailGrid').innerHTML = TRAILS.map(t => { const own = S.trails.includes(t.n), on = S.trail === t.n;
     const cols = t.c === 'rainbow' ? ['#ff4f4f','#ffcf3a','#7eff5a','#5fe0ff','#b46cff'] : t.c;
     return '<div class="scard'+(on?' on':'')+'"><b>'+t.n+' <span style="color:var(--hazard)">x'+t.mult.toFixed(2)+'</span></b><span class="sw">'+sw(cols)+'</span>'+
-      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-trail="'+t.n+'">Equip</button>' : '<button class="btn" data-trail="'+t.n+'"'+(S.scrap < t.cost ? ' disabled' : '')+'>Buy '+t.cost+'</button>')+'</div>'; }).join('');
+      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-trail="'+t.n+'">Equip</button>' : '<button class="btn" data-trail="'+t.n+'"'+(S.scrap < t.cost ? ' disabled' : '')+'>Buy '+t.cost.toLocaleString()+'</button>')+'</div>'; }).join('');
   $('speedInfo').textContent = 'Skins multiply how fast you train on the treadmill. Speed boost now: x'+(trailMul()*trainMul()).toFixed(2)+' (speed level '+(S.speedLvl||0)+'). Trail x'+trailMul().toFixed(2)+' (trail x'+trailOf().mult.toFixed(2)+', plus 3% for each of the '+Math.max(0,S.trails.length-1)+' extra trails you own). Scrap: '+S.scrap;
 }
 function toggleSkins(force){
@@ -2347,7 +2347,7 @@ const UPGRADES = [
   {id:'csize', n:'Conveyor size luck', max:6,  cost:l => Math.round(400*Math.pow(2.2,l)), d:l => 'More Big, Gigantic and Colossal parts ('+l+')'},
   {id:'php',   n:'Pilot armor',        max:20, cost:l => Math.round(100*Math.pow(1.6,l)), d:l => 'Pilot HP '+(60+25*l)},
   {id:'pdmg',  n:'Pilot blaster',      max:20, cost:l => Math.round(100*Math.pow(1.6,l)), d:l => 'Pilot damage '+(6+4*l)},
-  {id:'drones',n:'Attack drone',       max:6,  cost:l => Math.round(600*Math.pow(2.5,l)), d:l => l+' drone'+(l===1?'':'s')+' fly with you and shoot bots'}];
+  {id:'drones',n:'Attack drone',       max:6,  cost:l => Math.round(600*Math.pow(2.5,l)), d:l => l+(l===1?' drone flies with you and shoots bots':' drones fly with you and shoot bots')}];
 function renderUp(){
   $('upInfo').textContent = 'Scrap: '+S.scrap+'  ·  Speed level '+(S.speedLvl||0)+' (x'+trainMul().toFixed(2)+' speed, train it on the treadmills)';
   $('upGrid').innerHTML = UPGRADES.map(u => { const l = S.up[u.id]||0, max = l >= u.max, c = u.cost(l);
@@ -2363,7 +2363,7 @@ function renderRb(){
     '<span style="font-size:.85rem"><b style="color:#7ee08a">You get:</b> +25% scrap from everything, forever, and 1 rebirth token for the shop below.</span>'+
     '<span style="font-size:.85rem"><b style="color:#ff8c7a">You lose:</b> your scrap (back to 100), level, core level and upgrades.</span>'+
     '<span style="font-size:.85rem"><b style="color:#5fe0ff">You keep:</b> every part, your built mech, skins, trails and your Index.</span>'+
-    '<span style="font-size:.85rem">Needs level '+n.lvl+' and '+n.scrap+' scrap (you have level '+(S.lvl||1)+').</span>'+
+    '<span style="font-size:.85rem">Needs level '+n.lvl+' and '+n.scrap.toLocaleString()+' scrap (you have level '+(S.lvl||1)+').</span>'+
     '<button class="btn primary" id="rbGo"'+(ok ? '' : ' disabled')+'>Rebirth</button></div>'+
     '<div class="sgrid" style="margin-top:6px">'+RB_PERKS.map(([id,nm,d]) => { const l = S.rbs[id]||0;
       return '<div class="scard"><b>'+nm+' <span style="color:var(--hazard)">Lv '+l+'/10</span></b><span style="font-size:.85rem">'+d+' per level</span>'+(l >= 10 ? '<span class="label">Maxed</span>' : '<button class="btn" data-rbp="'+id+'"'+((S.rbt||0) < 1 ? ' disabled' : '')+'>Buy (1 token)</button>')+'</div>'; }).join('')+'</div>';
@@ -2388,9 +2388,9 @@ function toggleUp(force){
 
 // ---------- base decorations: bought once, kept forever (even through rebirth), shown on your plot to friends ----------
 const DECOR = [
-  {id:'flag',    n:'Team Flag',        d:'A tall flag in your mech colours',        cost:600,    x:-640, y:1320},
+  {id:'flag',    n:'Team Flag',        d:'A tall flag in your mech colors',        cost:600,    x:-640, y:1320},
   {id:'palms',   n:'Palm Trees',       d:'Two swaying palm trees',                   cost:1500,   x:-470, y:1320},
-  {id:'neon',    n:'Neon Arch',        d:'A glowing archway that changes colour',    cost:3000,   x:-300, y:1320},
+  {id:'neon',    n:'Neon Arch',        d:'A glowing archway that changes color',    cost:3000,   x:-300, y:1320},
   {id:'disco',   n:'Disco Floor',      d:'Flashing dance floor tiles',               cost:8000,   x:-640, y:1450},
   {id:'statue',  n:'Golden Mech Statue', d:'A gold statue of a mech on a plinth',    cost:20000,  x:-470, y:1450},
   {id:'fireworks', n:'Fireworks Tower', d:'Shoots fireworks every few seconds',      cost:40000,  x:-300, y:1450},
