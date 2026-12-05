@@ -5702,7 +5702,11 @@ function drawNotes(){   // messages are drawn last so arrows and labels never pr
 function tutHUD(){
   const st = TUT[S.tut ?? 0]; if (!st || P.dead) return;
   const msg = 'NEXT (' + ((S.tut ?? 0)+1) + '/' + TUT.length + '): ' + touchWords(st.t) + (st.need ? '  ' + (S.tutK||0) + '/' + st.need : '');
-  const w = Math.min(W - 20, msg.length*5.2 + 16), y0 = H - 40; px(W/2 - w/2, y0, w, 13, 'rgba(8,12,24,.75)'); text(msg, W/2, y0 + 3, '#ffcf3a', 8, 'center');
+  // long steps wrap onto more lines (growing upward) instead of running off both sides of the screen
+  const maxC = Math.max(20, Math.floor((W - 60)/5.6)), lines = []; let ln = '';
+  for (const wd of msg.split(' ')){ const t = ln ? ln + ' ' + wd : wd; if (ln && t.length > maxC){ lines.push(ln); ln = wd; } else ln = t; } if (ln) lines.push(ln);
+  const w = Math.min(W - 20, Math.max(...lines.map(l => l.length))*5.6 + 16), y0 = H - 40 - (lines.length - 1)*11;
+  px(W/2 - w/2, y0, w, 13 + (lines.length - 1)*11, 'rgba(8,12,24,.75)'); lines.forEach((l, i) => text(l, W/2, y0 + 3 + i*11, '#ffcf3a', 8, 'center'));
   const tg = st.at && st.at(); if (!tg) return;
   const d = Math.hypot(tg.x-P.x, tg.y-P.y); if (d < 90) return;
   const a = Math.atan2(tg.y-P.y, tg.x-P.x) - camYaw, ax = W/2 + Math.sin(a)*120, ay = H/2 - 6 - Math.cos(a)*80;
