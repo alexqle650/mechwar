@@ -2425,7 +2425,8 @@ function redeem(){
   if (S.codes.includes(c)){ $('codeMsg').textContent = 'You already used that code.'; return; }
   S.codes.push(c);
   if (d.scrap) S.scrap += d.scrap;
-  if (d.part){ const p = newPart(d.part[0], null, d.part[1]); givePart(p); note('CODE PART: '+p.name+' ('+TIERS[p.tier].r+')', TIERS[p.tier].c); }
+  // code parts keep the strength they had when the codes were made (old area scale), so a code can't skip the boss gates
+  if (d.part){ const p = newPart(d.part[0], null, d.part[1]); p.power = Math.max(1, Math.round(p.power*priceK(p))); givePart(p); note('CODE PART: '+p.name+' ('+TIERS[p.tier].r+')', TIERS[p.tier].c); }
   if (d.train) S.speedXp = (S.speedXp||0) + d.train;
   $('codeMsg').textContent = 'Redeemed '+c+': '+d.t+'!'; flash('#ffd23f', 0.4); sfx('loot'); save();
 }
