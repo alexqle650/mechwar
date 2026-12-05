@@ -4784,7 +4784,7 @@ function render3D(){
   if (dusk){ horizon = mixA(horizon, [0.98,0.6,0.38], 0.45*dusk); zenith = mixA(zenith, [0.35,0.3,0.55], 0.4*dusk); }
   const fx = Math.cos(camYaw), fz = Math.sin(camYaw), cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   camZoom += ((P.inMech ? Math.max(1, mS()/1.45) : 0) - camZoom) * 0.08;   // bigger mechs (Big, Gigantic, Colossal parts) get a farther camera
-  camBossK += ((bossFocus ? (bossFocus.kind === 'boss' ? 1.6 : 1.25) : 1) - camBossK)*0.03;   // pull back so big bosses fit on screen
+  camBossK += ((bossFocus ? (bossFocus.kind === 'boss' ? 1.85 : 1.25) : 1) - camBossK)*0.03;   // pull back so big bosses fit on screen
   const D = (62 + camZoom*74)*camDistK*camBossK, CH = 13 + camZoom*30, SIDE = 10 + camZoom*12, shk = shake*Math.sin(clock*60);
   const ox = -fz*SIDE, oz = fx*SIDE;
   // pull the camera in when something tall is between it and you, so it never ends up inside a tree or wall
@@ -4795,8 +4795,10 @@ function render3D(){
     if (hit){ Dc = Math.max(P.inMech ? 62*mS()/1.45 : 18, (k-1)/12*D); break; } }
   camDistS = Dc < camDistS || !camDistS ? Dc : camDistS + (Dc - camDistS)*0.06;
   const Dd = camDistS, sideK = Dd/D;
-  EYE = [P.x - fx*cp*Dd + ox*sideK, Math.max(4, CH + sp*Dd) + shk + (P.inMech ? P.lift||0 : (P.jh||0)*0.6), P.y - fz*cp*Dd + oz*sideK];
-  const target = [P.x + fx*28 + ox*sideK, CH + 2 + shk + (P.inMech ? P.lift||0 : (P.jh||0)*0.6), P.y + fz*28 + oz*sideK];
+  // in a boss fight the camera also rises and looks partway up the boss, so its body and attacks stay on screen (not just its legs)
+  const bk = clamp((camBossK - 1)/0.85, 0, 1), bossUp = bk*(bossFocus && bossFocus.kind === 'boss' ? 80 : 0);
+  EYE = [P.x - fx*cp*Dd + ox*sideK, Math.max(4, CH + sp*Dd) + shk + (P.inMech ? P.lift||0 : (P.jh||0)*0.6) + bossUp*0.7, P.y - fz*cp*Dd + oz*sideK];
+  const target = [P.x + fx*28 + ox*sideK, CH + 2 + shk + (P.inMech ? P.lift||0 : (P.jh||0)*0.6) + bossUp, P.y + fz*28 + oz*sideK];
   VP = mul(persp(1.05, W/H, 2, 3000), lookAt(EYE, target, [0,1,0]));
   if (!glOk) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
