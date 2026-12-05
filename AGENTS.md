@@ -43,7 +43,7 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 - Anything permanent asks for a second click (rebirth, releasing a pet, scrapping an Epic+ or upgraded part, bulk scrap, loading a save code). Anything that replaces the whole save (New game, loading a code) first copies it to `mechwars-v2-backup`, which Codes & Save > Restore previous save brings back.
 - Screen shake and full-screen flashes go through `calmMode()` (Settings > Motion, defaults on for reduce-motion devices). New shake or flash effects should respect it.
 - Every keyboard action needs a phone equivalent (touch button or a tap on the HUD line that names it). Show touch wording when `isTouch` is true.
-- Controllers go through `padTick()`: `PAD_KEYS` maps buttons to the same key codes, so a new key action can get a button there. Update the controller line in Settings (`#ctrlKeys`) to match.
+- Controllers go through `padTick()`: `PAD_KEYS` maps buttons to the same key codes, so a new key action can get a button there. Update the controller line in Settings (`#ctrlKeys`) to match, and give new on-screen prompts a `padMode` wording next to the `isTouch` one. On the world map and the crate choice the buttons are routed in `padTick()` instead of pressing keys.
 - Only the newest open tab saves (`STALE_TAB`), and `save()` does nothing once `SAVE_OFF` is set before a reload. Keep both checks when changing how saving works.
 
 ## The claude.ai copy

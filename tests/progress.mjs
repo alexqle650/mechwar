@@ -127,6 +127,12 @@ try {
     await p.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; window.__pad.buttons[7] = {pressed: false, value: 0}; window.__pad.buttons[9] = {pressed: true, value: 1}; }); await p.waitForTimeout(300);
     const menu = await p.isVisible('#ovSet');
     check(mid.every(Boolean) && menu, 'a gamepad moves, turns the camera, fires and opens the menu (' + mid.join(', ') + ', ' + menu + ')');
+    await p.keyboard.press('Escape'); await p.evaluate(() => { window.__pad.buttons[9] = {pressed: false, value: 0}; }); await p.waitForTimeout(200);
+    await ev(p, 'P.x = SPAWN.x; P.y = SPAWN.y; S.visited = {1:1}; 1');
+    const tapPad = async i => { await p.evaluate(i => { window.__pad.buttons[i] = {pressed: true, value: 1}; }, i); await p.waitForTimeout(150); await p.evaluate(i => { window.__pad.buttons[i] = {pressed: false, value: 0}; }, i); await p.waitForTimeout(150); };
+    await tapPad(8); const open = await ev(p, 'BIGMAP'); await tapPad(12); const sel = await ev(p, 'MAP_SEL'); await tapPad(0);
+    const warped = await ev(p, '[BIGMAP, zoneAt(P.x, P.y)]');
+    check(open && sel === 1 && warped[0] === false && warped[1] === 1, 'a gamepad opens the map, picks an area with the D-pad and warps with A (' + [open, sel, warped].join(', ') + ')');
     await ctx.close(); }
 
   // ---- one-time save upgrade ----
