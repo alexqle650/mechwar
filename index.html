@@ -2831,12 +2831,20 @@ function enterMech(){
   burst(P.x,P.y,'#5fe0ff',14,140); sfx('power'); P.powerT = 0.9;   // power-up scan sweeps up the mech
   note('Mech online! Q fires a pulse blast. R to hop out.', '#5fe0ff');
 }
+// after a loss, say why if you were under-powered for where you were, and what to do about it
+function lossTip(){
+  const ai = arenaAt(P.x, P.y), zi = zoneAt(P.x, P.y);
+  if (ai && ST.power < bossPow(ai)) return BOSS_NAMES[ai-1] + ' suggests power ' + bossPow(ai) + '+ and you have ' + ST.power + '. Open crates in ' + ZONES[ai-1].n + ' and equip the better parts at the Workshop (B) first.';
+  if (zi > 1 && ST.power < bossPow(zi-1)) return ZONES[zi-1].n + ' is tough for power ' + ST.power + ' (about ' + bossPow(zi-1) + '+ is good here). Open more crates in ' + ZONES[zi-2].n + ' first.';
+  return '';
+}
 function wreckMech(){
   sfx('bigboom'); sfx('alarm');
   burst(P.x,P.y,'#ffb347',50,260); ring(P.x,P.y,'#ff5d4a',70);
   MECH.state = 'repair'; MECH.repairT = 25; MECH.hp = 0; MECH.x = HANGAR.x; MECH.y = HANGAR.y;
   P.inMech = false; P.r = 6; P.hp = Math.max(25, P.pilotHp); P.hurtT = 0.5;
   note('Your mech was wrecked! You ejected. It will be repaired at base in 25s.', '#ff6b6b');
+  const tip = lossTip(); if (tip) note('TIP: ' + tip, '#ffcf3a');
 }
 function playerDie(){
   P.dead = true; P.hp = 0; firing = false;
@@ -2845,6 +2853,7 @@ function playerDie(){
   if (flee){ flee = null; for (const e of enemies) if (e.kind === 'chaser') despawn(e); note('They caught you. The crate is gone!', '#ff6b6b'); }
   const lost = Math.floor(S.scrap*0.1); S.scrap -= lost; save();
   $('deadBody').innerHTML = 'You dropped <b>'+lost+' scrap</b>. Your parts are safe. Rebuild at base and try again.';
+  const tip = lossTip(); if (tip){ const t = document.createElement('p'); t.style.color = '#ffcf3a'; t.textContent = 'Tip: ' + tip; $('deadBody').appendChild(t); }
   setTimeout(() => showOv('ovDead', true), 900);
 }
 function respawn(){
