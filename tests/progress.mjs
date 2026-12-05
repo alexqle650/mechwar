@@ -76,6 +76,15 @@ try {
     check(r.every(Boolean), 'one click does not rebirth, release a pet or scrap a Legendary (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- New game and loading a save code can be undone with Restore previous save ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await ev(p, "S.scrap = 424242; save(); document.getElementById('newYes').click(); 1");
+    const wiped = await ev(p, 'S.scrap');
+    await ev(p, "toggleCodes(true); document.getElementById('saveUndo').click(); document.getElementById('saveUndo').click(); 1"); await p.waitForTimeout(2500);
+    const back = await ev(p, 'S.scrap');
+    check(wiped < 1000 && back === 424242, 'New game can be undone with Restore previous save (' + wiped + ' -> ' + back + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
