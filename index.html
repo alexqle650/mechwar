@@ -594,6 +594,7 @@ for (let a=1;a<=NZ;a++){
 const NAMES = KINDS;
 function kindOf(p){ if (!p) return null; const it = ITEM_BY_NAME[p.name]; if (it) return it.k; for (const k of KINDS[p.slot]) if (p.name.endsWith(k)) return k; return KINDS[p.slot][0]; }
 const pct = v => Math.round(v*100)+'%';
+const skillKey = () => { try { return padMode ? 'LB' : isTouch ? 'Skill' : 'X'; } catch(e){ return 'X'; } };   // the leg-skill button: X key, Skill on phones, LB on a controller
 function perkText(p){
   const k = kindOf(p), t = p.tier;
   switch (k){
@@ -616,8 +617,8 @@ function perkText(p){
     case 'Drone Arms': return '+1 attack drone';
     case 'Rage Arms': return 'Up to +'+pct(0.4+0.08*t)+' damage as your HP drops';
     case 'Strider Legs': return '+'+pct(0.06+0.02*t)+' speed and double health regen';
-    case 'Piston Legs': return 'X: ground slam ('+pct(0.6+0.15*t)+' of pulse damage), knocks bots back';
-    case 'Thruster Legs': return 'X: rocket dash every '+Math.max(0.8,3-0.25*t).toFixed(2)+'s';
+    case 'Piston Legs': return skillKey()+': ground slam ('+pct(0.6+0.15*t)+' of pulse damage), knocks bots back';
+    case 'Thruster Legs': return skillKey()+': rocket dash every '+Math.max(0.8,3-0.25*t).toFixed(2)+'s';
     case 'Jet Wings': return 'FLYING MECH. X: take off and fly over walls, rocks and enemies ('+(6+t*1.5).toFixed(1)+'s of fuel). X again to land';
     case 'Hover Legs': return '+'+pct(0.2+0.04*t)+' speed, glides over the ground';
     case 'Tank Treads': return '+'+pct(0.3+0.05*t)+' HP and 10% damage resist, a bit slower';
@@ -2046,7 +2047,7 @@ const NEWS_VER = 8, NEWS = ['NEW: boss title cards, a fight timer with your best
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
   'NEW: the game saves when you switch apps, display pads earn in a background tab, and two open tabs no longer erase each other\'s progress.',
-  'NEW: game controllers work. Left stick moves, right stick looks, RT fires, and Settings lists every button.']
+  'NEW: game controllers work, menus too. Settings lists every button and can invert looking up and down.']
 if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat(NEWS);   // players who skipped v7 still hear about the boss gates
   if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -5258,7 +5259,7 @@ function drawHUDInner(){
   text(flee ? 'PULSE LOCKED' : P.pulseT<=0 ? (padMode ? 'X PULSE READY' : isTouch ? 'PULSE READY' : 'Q PULSE READY') : 'PULSE '+Math.ceil(P.pulseT), 51, H-17, flee ? '#ff8c7a' : '#fff', 8, 'center');
   const abName = !P.inMech ? 'DODGE' : ST.K.Legs === 'Jet Wings' ? (P.fly ? 'LAND' : 'FLY') : ST.K.Legs === 'Thruster Legs' ? 'DASH' : ST.K.Legs === 'Piston Legs' ? 'SLAM' : ST.K.Legs === 'Spider Legs' ? 'WEB' : null;
   if (abName){ px(100,H-20,90,14,'rgba(8,12,24,.58)'); px(103,H-17,84*(P.abT > 0 ? 1-P.abT/(P.inMech ? (abName==='SLAM'?5:abName==='WEB'?4:ST.dashCd) : 1.4) : 1),8, P.abT<=0 ? '#ffcf3a' : '#7a6420');
-    text(P.abT<=0 ? 'X '+abName : abName+' '+Math.ceil(P.abT), 145, H-17, '#fff', 8, 'center'); }
+    text(P.abT<=0 ? (padMode ? 'LB ' : isTouch ? '' : 'X ')+abName : abName+' '+Math.ceil(P.abT), 145, H-17, '#fff', 8, 'center'); }
   if (P.onTread){
     const ok = (S.speedLvl||0) >= P.onTread.need, need = speedNeed(), k = clamp((S.speedXp||0)/need, 0, 1), rate = P.onTread.rate*(skin().train||1);
     text(ok ? 'PRESS E: TREADMILL MINIGAMES (TRAIN FASTER)' : 'NEEDS SPEED LEVEL '+P.onTread.need, W/2, H-74, '#ff9a2e', 8, 'center');

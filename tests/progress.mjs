@@ -155,7 +155,7 @@ try {
   { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
     const info = await p.evaluate(async () => { const ev = window.__mw.ev;
       ev("for (let i = 0; i < 300; i++) S.parts.push(newPart(1 + i%6, SLOTS[i%SLOTS.length], 1 + i%8, 1)); S.scrap = 777777; save(); toggleCodes(true); 1");
-      const plain = document.getElementById('saveCode').value; await new Promise(r => setTimeout(r, 800)); const packed = document.getElementById('saveCode').value;
+      const plain = document.getElementById('saveCode').value; for (let i = 0; i < 50 && document.getElementById('saveCode').value === plain; i++) await new Promise(r => setTimeout(r, 200)); const packed = document.getElementById('saveCode').value;
       ev('toggleCodes(false); 1'); return {plain, packed, n: ev('S.parts.length')}; });
     await ctx.close();
     const ok = [info.packed.startsWith('MW3:'), info.packed.length*3 < info.plain.length];
