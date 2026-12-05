@@ -1270,7 +1270,8 @@ function bossDown(e){
   // personal best: how fast you beat each boss (S.bossBest[zone], in seconds)
   if (e.bornT !== undefined) BOSS_INTRO = {t:2.8, name:(e.name||'BOSS').toUpperCase() + ' DEFEATED', sub:'FIGHT TIME ' + (Math.round((clock - e.bornT)*10)/10) + 'S' + (e.zone < NZ && first ? '  -  THE GATE NORTH IS OPEN' : ''), col:'#7ee08a', win:true};
   if (e.bornT !== undefined){ const secs = Math.round((clock - e.bornT)*10)/10; if (!S.bossBest) S.bossBest = {}; const old = S.bossBest[e.zone];
-    if (!old || secs < old){ S.bossBest[e.zone] = secs; setTimeout(() => note((old ? 'NEW BEST TIME! ' : 'Fight time: ') + e.name + ' in ' + secs + 's' + (old ? ' (was ' + old + 's)' : '. Beat it faster next time for a new best!'), '#ffd23f'), 3200); }
+    if (!old || secs < old){ S.bossBest[e.zone] = secs; const bonus = old ? Math.round(60*e.zone*e.zone*rbScrap()) : 0; if (bonus) S.scrap += bonus;   // a new record pays scrap
+      setTimeout(() => note((old ? 'NEW BEST TIME! ' : 'Fight time: ') + e.name + ' in ' + secs + 's' + (old ? ' (was ' + old + 's). +' + bonus + ' scrap record bonus!' : '. Beat it faster next time for a new best and a scrap bonus!'), '#ffd23f'), 3200); }
     else setTimeout(() => note(e.name + ' beaten in ' + secs + 's. Your best is ' + old + 's.', '#c9d2e3'), 3200); }
   const z = e.zone, t = Math.min(NR, ZONE_RSTART[z-1] + 3), parts = rollParts(t, 3, false, z);
   if (R() < 0.5) parts.push(newPart(Math.min(NR, t+1), null, z));
