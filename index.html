@@ -1844,7 +1844,7 @@ function spawnWave(){
     do { x = clamp(c.x+Math.cos(a)*d, -Z/2+60, Z/2-60); y = clamp(c.y+Math.sin(a)*d, zTop(c.zone)+60, zBottom(c.zone)-60); d -= 30; tries++; }
     while (circleHits(x,y,14) && tries < 8);
     ring(x,y,'#ffd23f',24 + ESIZE[sz].sc*8);
-    makeEnemy('wave', c.zone, x, y, {wave, hpm:0.8, dm:0.8, home:{x:c.x,y:c.y}, size:sz});
+    makeEnemy('wave', c.zone, x, y, {wave, hpm:0.8, dm:c.zone >= 6 ? 0.6 : 0.8, home:{x:c.x,y:c.y}, size:sz});   // late-area waves hit softer: 7+ bots at once
   }
 }
 function onWaveKill(){
