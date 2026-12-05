@@ -2673,7 +2673,7 @@ function renderBay(){
   const eqIds = new Set(Object.values(S.eq)), padIds = new Set(S.pads.filter(Boolean));
   const freePad = S.pads.indexOf(null) >= 0;
   $('bayFilter').innerHTML = ['All'].concat(SLOTS).map(f => '<button class="btn" data-f="'+f+'" style="'+(f===bayFilter?'--edge:var(--cyan);color:var(--cyan)':'')+'">'+f+' '+(f==='All'?S.parts.length:S.parts.filter(p=>p.slot===f).length)+'</button>').join('');
-  const list = S.parts.filter(p => bayFilter === 'All' || p.slot === bayFilter).sort((a,b) => b.tier-a.tier || b.power-a.power);
+  const list = S.parts.filter(p => bayFilter === 'All' || p.slot === bayFilter).sort((a,b) => b.power-a.power || b.tier-a.tier);   // strongest first: since the area rebalance a far-area Common can beat a near-area Legendary
   $('invLabel').textContent = 'Parts ('+list.length+')';
   const dupes = {}; for (const q of S.parts){ if (eqIds.has(q.id) || padIds.has(q.id) || S.locks[q.id]) continue; const k = q.name+'|'+q.tier; dupes[k] = (dupes[k]||0) + 1; }
   $('inv').innerHTML = list.map(p => {
