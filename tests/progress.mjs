@@ -58,6 +58,14 @@ try {
     check(n1 === n0 && n2 === n0 - 5 && kept, 'Scrap all Common + Uncommon needs two clicks and keeps a stronger far-area Common (' + n0 + ' -> ' + n1 + ' -> ' + n2 + ')');
     await ctx.close(); }
 
+  // ---- set bonuses: Equip best and the pickup prompt don't trade a full set for a barely stronger part ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await p.evaluate(() => window.__mw.build(4, 1));
+    const r = await ev(p, "upg = null; const q = newPart(3, 'Arms', 1, 1); q.kind = undefined; q.name = 'Junk Servo Arms'; q.power = partById(S.eq.Arms).power + 1; S.parts.push(q); checkUpgrade(q); const prompted = !!upg;\
+      toggleBay(true); document.getElementById('autoBtn').click(); toggleBay(false); [prompted, S.eq.Arms === q.id, stats().setN]");
+    check(!r[0] && !r[1] && r[2] === 6, 'a barely stronger part of another rarity is not suggested or auto-equipped over a full set (prompt ' + r[0] + ', equipped ' + r[1] + ', set ' + r[2] + '/6)');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
