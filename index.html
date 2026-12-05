@@ -6073,8 +6073,11 @@ applyGfx(); applyStyle();
 for (let i=1;i<=NZ;i++) for (let k=0;k<3;k++) spawnCrate(i,false);
 note(S.mechBuilt ? 'Welcome back, pilot! Your mech is parked at the bench. Press R next to it.' : 'Welcome, pilot! Follow the yellow arrow and the NEXT step at the bottom of the screen to build your first mech.', '#5fe0ff');
 if (hadSave && S.savedAt){
-  const away = Math.min(7200, (Date.now()-S.savedAt)/1000), earned = Math.floor(away*padRate()*0.5);
-  if (earned > 0){ S.scrap += earned; note('Your display pads earned '+earned+' scrap while you were away!', '#ffcf3a'); }
+awayPay((Date.now()-S.savedAt)/1000);
+}
+function awayPay(sec){   // display pads keep earning at half rate while you're gone (closed or a hidden tab), up to 2 hours
+  const earned = Math.floor(Math.min(7200, Math.max(0, sec))*padRate()*0.5);
+  if (earned > 0){ S.scrap += earned; note('Your display pads earned '+shortN(earned)+' scrap while you were away!', '#ffcf3a'); }
 }
 let last = performance.now(), chipT = 0;
 function frame(now){
@@ -6094,7 +6097,11 @@ function frame(now){
 addEventListener('beforeunload', save);
 addEventListener('pagehide', save);
 const staleNote = () => note('Mech Wars is open in another tab, so this tab stopped saving. Reload this page to play here.', '#ff8c7a');
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (STALE_TAB) staleNote(); });
+let HID_AT = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ HID_AT = Date.now(); save(); }
+  else if (STALE_TAB) staleNote();
+  else if (HID_AT){ const sec = (Date.now() - HID_AT)/1000; HID_AT = 0; if (sec > 60){ awayPay(sec); save(); } } });
 try { const tabs = new BroadcastChannel('mechwars-tabs');   // only the newest tab saves, so two tabs never write over each other
   tabs.onmessage = e => { if (e.data === 'hi' && !STALE_TAB){ STALE_TAB = true; staleNote(); } };
   tabs.postMessage('hi'); } catch(e){}

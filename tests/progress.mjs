@@ -107,6 +107,16 @@ try {
     check(n >= 0 && n < 10, 'music skips ahead after the tab was hidden (' + n + ' notes)');
     await ctx.close(); }
 
+  // ---- a hidden tab earns display-pad income like a closed game ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const r = await p.evaluate(() => { const ev = window.__mw.ev; let hid = false; Object.defineProperty(document, 'hidden', {configurable: true, get: () => hid});
+      const want = ev('S.pads = [S.parts[0].id]; S.scrap = 0; Math.floor(600*padRate()*0.5)'); hid = true; document.dispatchEvent(new Event('visibilitychange'));
+      ev('HID_AT -= 600000; 1'); hid = false; document.dispatchEvent(new Event('visibilitychange'));
+      const a = ev('S.scrap'); hid = true; document.dispatchEvent(new Event('visibilitychange')); hid = false; document.dispatchEvent(new Event('visibilitychange'));
+      return [a, ev('S.scrap'), want]; });
+    check(r[2] > 0 && r[0] === r[2] && r[1] === r[2], 'a tab hidden for 10 minutes earns pad income, a quick switch earns none (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
