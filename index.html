@@ -5082,9 +5082,10 @@ function drawHUDInner(){
   px(10,65,142,3,'#0b1a22'); px(10,65,142*Math.min(1,(S.xp||0)/xpNeed(S.lvl||1)),3,'#ffd23f');
   const ms = !S.mechBuilt ? 'NO MECH YET: SEE NEXT STEP' : P.inMech ? (isTouch ? 'IN MECH  (MECH: HOP OUT)' : 'IN MECH  (R TO HOP OUT)') : MECH.state === 'repair' ? 'MECH REPAIRING '+Math.ceil(MECH.repairT)+'S' : 'MECH PARKED '+Math.ceil(MECH.hp)+'/'+ST.maxhp;
   text(ms, 10, 55, P.inMech ? '#5fe0ff' : !S.mechBuilt ? '#ffcf3a' : '#c9d2e3');
-  px(W/2-80,6,160,16,'rgba(8,12,24,.58)');
-  if (isNight){ px(W/2-72,10,7,7,'#cfd6ff'); px(W/2-69,9,6,6,'#0b0e15'); } else px(W/2-73,10,7,7,'#ffcf3a');
-  text(isNight ? 'NIGHT  DAY IN '+fmt(phaseLeft) : 'DAY  NIGHT IN '+fmt(phaseLeft), W/2+6, 10, isNight ? '#aab4ff' : '#ffcf3a', 8, 'center');
+  const dcx = Math.max(W/2, 6 + 150 + 4 + 80);   // day/night bar: centered, but slid right of the info box on small screens (big phone text)
+  px(dcx-80,6,160,16,'rgba(8,12,24,.58)');
+  if (isNight){ px(dcx-72,10,7,7,'#cfd6ff'); px(dcx-69,9,6,6,'#0b0e15'); } else px(dcx-73,10,7,7,'#ffcf3a');
+  text(isNight ? 'NIGHT  DAY IN '+fmt(phaseLeft) : 'DAY  NIGHT IN '+fmt(phaseLeft), dcx+6, 10, isNight ? '#aab4ff' : '#ffcf3a', 8, 'center');
   if (wave){
     px(W/2-90,26,180,26,'rgba(70,30,8,.88)');
     text(wave.nextAt ? 'WAVE '+wave.cur+'/'+wave.total+' INCOMING' : 'WAVE '+wave.cur+'/'+wave.total+'  BOTS LEFT '+wave.alive, W/2, 30, '#ffd23f', 8, 'center');
