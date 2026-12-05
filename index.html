@@ -2194,6 +2194,9 @@ function padTick(){
   if (used && !padMode){ padMode = true; if (!PAD_TOLD){ PAD_TOLD = true; note('Controller ready: left stick moves, right stick looks, RT fires. A jump, B open, X pulse, Y mech, LB skill, RB equip, D-pad: up Bay, down Home, left ping, right missions. View: map, Menu: pause, L3 photo, R3 lock base.', '#5fe0ff'); } }
 }
 addEventListener('mousemove', () => { padMode = false; });
+addEventListener('gamepaddisconnected', () => {   // the controller ran out of battery or was unplugged: pause instead of leaving you standing in a fight
+  if (!padMode) return; padMode = false; padHeld = {}; if (padFire){ padFire = false; touchFire = false; } GP.lx = GP.ly = GP.rx = GP.ry = 0;
+  if (!paused() && $('ovStart').hidden) toggleSet(true); note('Controller disconnected, so the game is paused. Reconnect it, or press Resume to play with the keyboard.', '#ffcf3a'); });
 // in menus the D-pad moves a yellow highlight between buttons, A presses it, B or Menu closes the menu
 function padMenu(){ const open = OVS.filter(id => !$(id).hidden); return open.length ? $(open.includes('ovSet') ? 'ovSet' : open[open.length - 1]) : null; }
 function padMenuBtn(ov, i){

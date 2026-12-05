@@ -145,6 +145,9 @@ try {
       await p.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; }); inv.push(Math.sign(await ev(p, 'camPitch') - p0)); }
     const invSaved = await p.evaluate(() => localStorage.getItem('mechwars-invy')); await p.evaluate(() => document.getElementById('invBtn').click());
     check(inv[0] === 1 && inv[1] === -1 && invSaved === '1', 'Settings can invert looking up and down, and remembers it (' + inv.join(', ') + ', ' + invSaved + ')');
+    const dc = await p.evaluate(() => { const ev = window.__mw.ev; ev('padMode = true; padFire = true; touchFire = true; 1'); dispatchEvent(new Event('gamepaddisconnected'));
+      const r = [!document.getElementById('ovSet').hidden, ev('touchFire'), ev('padMode')]; ev('toggleSet(false); 1'); return r; });
+    check(dc[0] && !dc[1] && !dc[2], 'losing the controller pauses the game and stops firing (' + dc.join(', ') + ')');
     await tapPad(9); const setOpen = await p.isVisible('#ovSet'); let hl = '';
     for (let k = 0; k < 30 && hl !== 'fpsBtn'; k++){ await tapPad(13); hl = await p.evaluate(() => { const e = document.querySelector('#ovSet .padf'); return e ? e.id : ''; }); }
     const before = await ev(p, '!!S.fps'); await tapPad(0); const after = await ev(p, '!!S.fps'); await tapPad(1); const closed = !(await p.isVisible('#ovSet'));
