@@ -1233,7 +1233,7 @@ function updatePortals(){
 }
 function spawnBoss(i){
   const a = ARENA(i), B = bosses[i];
-  const e = makeEnemy('boss', i, a.x, a.y - 150, {home:{x:a.x, y:a.y}, hpm:55, dm:1.25, zone:i});
+  const e = makeEnemy('boss', i, a.x, a.y - 150, {home:{x:a.x, y:a.y}, hpm:35, dm:0.45, zone:i}   /* tested: at the suggested power a Scrap King fight lasts about half a minute */);
   e.spd = 60; e.name = BOSS_NAMES[i-1]; e.zone = i; e.slamT = 5; e.sumT = 10; e.warn = 0; e.idle = 0;
   B.alive = true; B.e = e; B.away = 0;
   note('BOSS: '+e.name+' has entered the arena! It '+BOSS_ATK_TXT[i]+'. Watch for red circles.', '#ff5d4a'); sfx('roar'); shake = 4;
@@ -1346,7 +1346,7 @@ function bossAI(e, dt){
   }
   if (e.sumT <= 0){
     e.sumT = rage ? 9 : 13;
-    for (let k=0;k<3;k++){ const a = R()*6.283; const m = makeEnemy('guard', e.tier, e.x+Math.cos(a)*(e.r+120), e.y+Math.sin(a)*(e.r+120), {home:{x:c.x, y:c.y}, size:rollSize([50,40,10,0]), zone:e.zone}); m.minion = true; m.aggro = 99; }
+    for (let k=0;k<3;k++){ const a = R()*6.283; const m = makeEnemy('guard', e.tier, e.x+Math.cos(a)*(e.r+120), e.y+Math.sin(a)*(e.r+120), {home:{x:c.x, y:c.y}, size:rollSize([50,40,10,0]), zone:e.zone, hpm:0.6, dm:0.3}); m.minion = true;   /* boss minions are lighter than normal bots */ m.aggro = 99; }
     note(e.name+' called in reinforcements!', '#ff8c7a');
   }
   return [tx, ty];
