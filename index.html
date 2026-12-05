@@ -715,8 +715,8 @@ function newSave(){
 }
 function load(){ try { const t = localStorage.getItem(KEY); if (t){ const s = JSON.parse(t); if (s && Array.isArray(s.parts)) return s; } } catch(e){} return null; }
 let saveBroken = false;
-let SAVE_OFF = false;
-function save(){ if (SAVE_OFF) return; try { S.savedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); saveBroken = false; }
+let SAVE_OFF = false, STALE_TAB = false;
+function save(){ if (SAVE_OFF || STALE_TAB) return; try { S.savedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); saveBroken = false; }
   catch(e){ if (!saveBroken && typeof note === 'function') note('This browser is blocking saves here. Use Codes & Save to copy a save code.', '#ff8c7a'); saveBroken = true; } }
 let S = load() || newSave();
 // a damaged or hand-edited save can't crash the game: drop parts that make no sense, fix numbers that are out of range
@@ -6092,7 +6092,11 @@ function frame(now){
 }
 addEventListener('beforeunload', save);
 addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+const staleNote = () => note('Mech Wars is open in another tab, so this tab stopped saving. Reload this page to play here.', '#ff8c7a');
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else if (STALE_TAB) staleNote(); });
+try { const tabs = new BroadcastChannel('mechwars-tabs');   // only the newest tab saves, so two tabs never write over each other
+  tabs.onmessage = e => { if (e.data === 'hi' && !STALE_TAB){ STALE_TAB = true; staleNote(); } };
+  tabs.postMessage('hi'); } catch(e){}
 requestAnimationFrame(frame);
 }
 </script>

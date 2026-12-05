@@ -93,6 +93,14 @@ try {
     check(saved === 31337 && kept === 555, 'leaving the page saves, and does not overwrite a restored save (' + saved + ', ' + kept + ')');
     await ctx.close(); }
 
+  // ---- two tabs: only the newest one saves ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const p2 = await ctx.newPage(); p2.on('pageerror', e => errors.push(e.message)); await p2.goto(URL_); await p2.waitForTimeout(1500);
+    await ev(p2, "S.scrap = 2222; save(); 1"); await ev(p, "S.scrap = 1111; save(); 1");
+    const st = await ev(p, "[STALE_TAB, JSON.parse(localStorage.getItem('mechwars-v2')).scrap, notes.some(n => /another tab/.test(n.text))]");
+    check(st[0] === true && st[1] === 2222 && st[2], 'an older tab stops saving over the newest one and says so (' + st.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
