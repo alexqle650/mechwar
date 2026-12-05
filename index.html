@@ -5624,7 +5624,7 @@ addEventListener('keydown', e => {
 });
 // ---------- guided start: six steps with a NEXT line and an arrow ----------
 // on a touch screen, name the on-screen buttons instead of keyboard keys
-const touchWords = t => !isTouch ? t : t.replace(/press E\b/g, 'tap OPEN').replace(/\(hold E\)/g, '(hold OPEN)').replace(/\(B\)/g, '(BAY button)').replace(/press R\b/g, 'tap MECH');
+const touchWords = t => !isTouch ? t : t.replace(/press E\b/g, 'tap OPEN').replace(/\(hold E\)/g, '(hold OPEN)').replace(/\(B\)/g, '(BAY button)').replace(/press R\b/g, 'tap MECH').replace(/\(H\)/g, '(tap Send to yard when it opens)');
 const TUT = [
   {t:'Buy a part off the conveyor: stand by the belt and press E', ev:'buy', at:() => ({x:0, y:(BELT_Y0+BELT_Y1)/2}), pay:40},
   {t:'Fill all 6 slots and build your mech at the workshop (B)', done:() => S.mechBuilt, at:() => HANGAR, pay:80},
