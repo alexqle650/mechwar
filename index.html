@@ -4916,12 +4916,13 @@ function drawBigMap(){
   mapWorld(ctx, sc); mapThings(ctx, sc, 0); ctx.restore();
   const T = (x, y) => [ox + x*sc, oy + y*sc];
   for (let i=1;i<=NZ;i++){ const [lx, ly] = T(-Z/2 - 30, zTop(i) + Z/2); const vis = (S.visited||{})[i];
-    text((vis ? '[' + i + '] ' : '') + 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase(), lx, ly - 3, vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
+    const lk = !unlocked(i);
+    text((vis && !lk ? '[' + i + '] ' : '') + 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase() + (lk ? '  LOCKED: BEAT ' + BOSS_NAMES[i-2].toUpperCase() : ''), lx, ly - 3, lk ? '#ff8c7a' : vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
     const a = ARENA(i), [bx, by] = T(a.x + a.r + 30, a.y); text(BOSS_NAMES[i-1].toUpperCase() + (bosses[i] && bosses[i].alive ? '  (HERE NOW)' : bosses[i] && bosses[i].at > clock ? '  (BACK IN ' + fmt(bosses[i].at - clock) + ')' : ''), bx, by - 3, bosses[i] && bosses[i].alive ? '#ff6b6b' : '#7a8090', 8, 'left'); }
   { const [lx, ly] = T(HUB.x - 30, HUB.y + HUB.h/2); text('BASE', lx, ly - 3, '#7ee08a', 8, 'right'); }
   { const [mx2, my2] = T(P.x, P.y); ctx.save(); ctx.translate(mx2, my2); ctx.rotate(camYaw + Math.PI/2); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill(); ctx.restore();
     if (Math.floor(clock*3)%2){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx2, my2, 9, 0, 6.283); ctx.stroke(); } }
-  text('WORLD MAP   N: CLOSE   1-8: WARP TO A ZONE YOU HAVE VISITED   0: WARP HOME', W/2, H - 14, '#c9d2e3', 8, 'center');
+  text('WORLD MAP   N: CLOSE   1-8: WARP TO AN OPEN ZONE YOU HAVE VISITED   0: WARP HOME', W/2, H - 14, '#c9d2e3', 8, 'center');
 }
 let VIGNETTE = null;
 // ---------- animation helpers ----------
