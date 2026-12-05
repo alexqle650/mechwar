@@ -2121,7 +2121,7 @@ function tryBuy(){
 const keys = {};
 let camYaw = -Math.PI/2, camPitch = 0.34, firing = false, locked = false, dragLock = false;
 // a phone or tablet is a touch screen from the start (before this waited for the first touch, so keyboard hints showed until then)
-let stick = null, look = null, touchOpen = false, touchFire = false, isTouch = matchMedia('(pointer:coarse)').matches;
+let pinch = null, stick = null, look = null, touchOpen = false, touchFire = false, isTouch = matchMedia('(pointer:coarse)').matches;
 const toCanvas = (cx,cy) => { const r = cv.getBoundingClientRect(); return {x:(cx-r.left)/r.width*W, y:(cy-r.top)/r.height*H}; };
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
@@ -2206,7 +2206,7 @@ cv.addEventListener('touchstart', e => {
   for (const t of e.changedTouches){
     const p = toCanvas(t.clientX,t.clientY);
     // the map on phones: tap the minimap to open it; on the open map tap an area to warp there, anywhere else to close
-    if (!paused()){ const hx = p.x/HUDK, hy = p.y/HUDK;
+    if (!paused() && e.touches.length === 1){ const hx = p.x/HUDK, hy = p.y/HUDK;   // HUD taps only with one finger down (a second finger is a pinch, not a tap)
       if (BIGMAP){ const row = MAP_ROWS.find(r => hy >= Math.min(r.y0, r.y1) && hy <= Math.max(r.y0, r.y1));
         if (row && hx < 640/HUDK*0.62) warpTo(row.z); else BIGMAP = false; continue; }
       if (Math.hypot(hx - (640/HUDK - 58), hy - 58) < 54){ BIGMAP = true; sfx('click'); continue; }
@@ -2222,6 +2222,7 @@ cv.addEventListener('touchstart', e => {
         continue; } }
     if (p.x < W/2 && !stick) stick = {id:t.identifier, ox:p.x, oy:p.y, x:p.x, y:p.y};
     else if (!look) look = {id:t.identifier, x:p.x, y:p.y};
+    else if (!pinch) pinch = {id:t.identifier, x:p.x, y:p.y, d0:Math.hypot(p.x - look.x, p.y - look.y) || 1, k0:camDistK};   // second finger on the right: pinch to zoom
   }
 }, {passive:false});
 cv.addEventListener('touchmove', e => {
@@ -2229,10 +2230,13 @@ cv.addEventListener('touchmove', e => {
   for (const t of e.changedTouches){
     const p = toCanvas(t.clientX,t.clientY);
     if (stick && t.identifier === stick.id){ stick.x = p.x; stick.y = p.y; }
-    if (look && t.identifier === look.id){ camYaw += (p.x-look.x)*0.014*sens(); camPitch = clamp(camPitch + (p.y-look.y)*0.009*sens(), -0.2, 1.1); look.x = p.x; look.y = p.y; }
+    if (pinch && t.identifier === pinch.id){ pinch.x = p.x; pinch.y = p.y; }
+    if (look && pinch && t.identifier === look.id){ look.x = p.x; look.y = p.y; }
+    else if (look && t.identifier === look.id){ camYaw += (p.x-look.x)*0.014*sens(); camPitch = clamp(camPitch + (p.y-look.y)*0.009*sens(), -0.2, 1.1); look.x = p.x; look.y = p.y; }
   }
+  if (pinch && look){ const d = Math.hypot(pinch.x - look.x, pinch.y - look.y) || 1; camDistK = clamp(pinch.k0 * pinch.d0 / d, 0.55, 1.8); camManualT = clock + 3; }
 }, {passive:false});
-const endTouch = e => { for (const t of e.changedTouches){ if (stick && t.identifier === stick.id) stick = null; if (look && t.identifier === look.id) look = null; } };
+const endTouch = e => { for (const t of e.changedTouches){ if (stick && t.identifier === stick.id) stick = null; if (look && t.identifier === look.id){ look = null; pinch = null; } if (pinch && t.identifier === pinch.id) pinch = null; } };
 cv.addEventListener('touchend', endTouch); cv.addEventListener('touchcancel', endTouch);
 const holdBtn = (id, on, off) => { const b = $(id);
   b.addEventListener('touchstart', e => { e.preventDefault(); on(); }, {passive:false});
