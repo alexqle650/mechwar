@@ -128,7 +128,8 @@ try {
       "BOSS_INTRO = {t: 2.5, name: 'STAR DEVOURER', sub: 'COSMIC STATION BOSS  -  SUGGESTED POWER 17000+', col: '#fff'}",
       "BOSS_INTRO = {t: 2.5, name: 'STAR DEVOURER DEFEATED', sub: 'FIGHT TIME 123.4S  -  THE GATE NORTH IS OPEN', col: '#7ee08a', win: true}",
       "BOSS_INTRO = null; const a = ARENA(8); P.x = a.x; P.y = a.y + 150; bosses[8].alive = false; bosses[8].at = clock + 200",
-      "P.hp = CS().maxhp*0.1; P.regenT = 99"]){
+      "P.hp = CS().maxhp*0.1; P.regenT = 99",
+      "P.hp = CS().maxhp; S.scrap = 98765432109; for (const m of S.missions) m.reward = 987654321; BOSS_INTRO = null; P.x = 0; P.y = 300; MISS_TAP = true"]){
       await ev(p, s + '; 1'); await p.waitForTimeout(700); }
     await ev(p, "S.tut = 6; const q = newPart(5, 'Weapon', 2, 1); q.power = 99999; S.parts.push(q); checkUpgrade(q); upg.until = clock + 99; 1"); await p.waitForTimeout(700);
     const stack = await ev(p, '[EQ_TOP, NEXT_TOP]');
