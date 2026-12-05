@@ -85,8 +85,9 @@ try {
   // relayed through the host: wait for it (up to 8s) instead of one fixed pause, which was flaky on slow runs
   let lined = false; for (let t = 0; t < 16 && !lined; t++){ await B.waitForTimeout(500); lined = await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && R.seen && Math.abs(R.x - -100) < 5; }); }
   check(lined, 'positions in the zones line up for everyone');
-  await D.evaluate(() => window.__mw.tp(0, 300)); await B.waitForTimeout(3000);
-  check(await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && Math.abs(R.x - 2*1800) < 5; }), 'a player in their base shows up on their own plot');
+  await D.evaluate(() => window.__mw.tp(0, 300));
+  let plot = false; for (let t = 0; t < 20 && !plot; t++){ await B.waitForTimeout(500); plot = await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && Math.abs(R.x - 2*1800) < 5; }); }
+  check(plot, 'a player in their base shows up on their own plot');
   // guest to guest: E steals from D (the host passes the messages along)
   await D.bringToFront(); await D.evaluate(() => { window.__mw.P.dead = false; window.__mw.pad(0); }); await D.waitForTimeout(4000);
   await E.bringToFront(); await E.evaluate(() => { const m = window.__mw, d = m.PADS[0]; m.P.dead = false; m.tp(d.x - 1800, d.y); });

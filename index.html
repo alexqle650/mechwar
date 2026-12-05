@@ -2170,8 +2170,10 @@ const padKey = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' 
 function padTick(){
   const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null;
   if (!gp){ if (padFire){ padFire = false; touchFire = false; } GP.lx = GP.ly = GP.rx = GP.ry = 0; return; }
-  const ax = gp.axes, bt = gp.buttons, on = i => !!(bt[i] && (bt[i].pressed || bt[i].value > 0.5));
-  GP.lx = padDz(ax[0]||0); GP.ly = padDz(ax[1]||0); GP.rx = padDz(ax[2]||0); GP.ry = padDz(ax[3]||0);
+  const ax = gp.axes, bt = gp.buttons, inMenu = $('ovChoice').hidden && !!padMenu(), nav = inMenu || BIGMAP;
+  const stickDir = i => (i === 12 && nav && (ax[1]||0) < -0.6) || (i === 13 && nav && (ax[1]||0) > 0.6) || (i === 14 && inMenu && (ax[0]||0) < -0.6) || (i === 15 && inMenu && (ax[0]||0) > 0.6);   // the left stick also moves around menus and the map
+  const on = i => !!(bt[i] && (bt[i].pressed || bt[i].value > 0.5)) || stickDir(i);
+  GP.lx = padDz(ax[0]||0); GP.ly = padDz(ax[1]||0); GP.rx = padDz(ax[2]||0); GP.ry = padDz(ax[3]||0); if (BIGMAP) GP.lx = GP.ly = 0;   // on the map the stick picks an area instead of walking
   let used = GP.lx || GP.ly || GP.rx || GP.ry;
   const choice = !$('ovChoice').hidden, menu = !choice && padMenu();
   if (menu){ for (const i of [0, 1, 9, 12, 13, 14, 15]){ const d = on(i); if (d === !!padHeld[i]) continue; padHeld[i] = d; used = true; if (d) padMenuBtn(menu, i); }
