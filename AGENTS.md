@@ -40,6 +40,7 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 - Prices and income (upgrade cost, scrap value, display pads, conveyor) use `priceK(p)` so part power can be rebalanced without changing the economy.
 - Compare parts by `power`, not rarity: a far-area Common can beat a near-area Legendary. Part lists sort strongest first, "Equip best" picks by power, and scrap buttons ask for a second click and never scrap a part stronger than what's equipped in its slot.
 - Saves are cleaned right after loading (bad parts fixed or dropped, numbers clamped). Keep new save fields safe to be missing or wrong.
+- Anything permanent asks for a second click (rebirth, releasing a pet, scrapping an Epic+ or upgraded part, bulk scrap, loading a save code). Anything that replaces the whole save (New game, loading a code) first copies it to `mechwars-v2-backup`, which Codes & Save > Restore previous save brings back.
 - Screen shake and full-screen flashes go through `calmMode()` (Settings > Motion, defaults on for reduce-motion devices). New shake or flash effects should respect it.
 - Every keyboard action needs a phone equivalent (touch button or a tap on the HUD line that names it). Show touch wording when `isTouch` is true.
 
