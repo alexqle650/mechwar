@@ -49,6 +49,15 @@ try {
     const z2 = await walk(); check(z2 === 2, 'after the boss the player can walk into Jungle Ruins' + (z2 === 2 ? '' : ' (ended at y ' + Math.round(await ev(p, 'P.y')) + ', gate at ' + await ev(p, 'zBottom(2)') + ', zone ' + z2 + ')'));
     await ctx.close(); }
 
+  // ---- the Workshop's scrap button asks first and keeps strong far-area Commons ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await p.evaluate(() => { window.__mw.build(4, 1); window.__mw.ev("for (let i = 0; i < 5; i++) S.parts.push(newPart(1, 'Head', 1, 1)); const c = newPart(1, 'Arms', 8, 1); S.parts.push(c); window.__sid = c.id; toggleBay(true); 1"); });
+    const n0 = await ev(p, 'S.parts.length'); await p.evaluate(() => document.getElementById('sellLowBtn').click()); const n1 = await ev(p, 'S.parts.length');
+    await p.evaluate(() => document.getElementById('sellLowBtn').click()); const n2 = await ev(p, 'S.parts.length');
+    const kept = await p.evaluate(() => !!window.__mw.S.parts.find(q => q.id === window.__sid));
+    check(n1 === n0 && n2 === n0 - 5 && kept, 'Scrap all Common + Uncommon needs two clicks and keeps a stronger far-area Common (' + n0 + ' -> ' + n1 + ' -> ' + n2 + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
