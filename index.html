@@ -1840,7 +1840,7 @@ function upgHUD(){
   const EY = Math.min(H - 58, NEXT_TOP - 16); EQ_TOP = EY - 4;
   const k = Math.min(1, (upg.until - clock)/0.5), pulse = 0.7 + 0.3*Math.sin(clock*8);
   ctx.globalAlpha = k; if (isTouch){ const t = 'TAP HERE TO EQUIP ' + p.name.toUpperCase() + '  +' + upg.gain + ' POWER'; px(W/2 - t.length*2.7 - 8, EY - 4, t.length*5.4 + 16, 15, 'rgba(8,12,24,.75)'); text(t, W/2, EY,
-    shade(TIERS[p.tier].c, pulse + 0.3), 8, 'center'); } else text('T: EQUIP ' + p.name.toUpperCase() + '  +' + upg.gain + ' POWER', W/2, EY, shade(TIERS[p.tier].c, pulse + 0.3), 8, 'center'); ctx.globalAlpha = 1;
+    shade(TIERS[p.tier].c, pulse + 0.3), 8, 'center'); } else text((padMode ? 'RB: EQUIP ' : 'T: EQUIP ') + p.name.toUpperCase() + '  +' + upg.gain + ' POWER', W/2, EY, shade(TIERS[p.tier].c, pulse + 0.3), 8, 'center'); ctx.globalAlpha = 1;
 }
 function giveLoot(list, scrap, header){
   for (const p of list) reveals.push({p, t:0});
@@ -5226,7 +5226,7 @@ let VIGK = 0, HUDK = 1;
 let PHOTO = false;
 function drawHUD(){
   if (PHOTO && !BIGMAP){ const hk = hud.width/640; ctx.setTransform(hk,0,0,hk,0,0); ctx.clearRect(0,0,640,360); W = 640; H = 360;
-    ctx.globalAlpha = 0.7; text('PHOTO MODE  ·  O TO EXIT  ·  WHEEL TO ZOOM', 320, 346, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
+    ctx.globalAlpha = 0.7; text(padMode ? 'PHOTO MODE  ·  L3 TO EXIT' : isTouch ? 'PHOTO MODE  ·  TAP PHOTO TO EXIT  ·  PINCH TO ZOOM' : 'PHOTO MODE  ·  O TO EXIT  ·  WHEEL TO ZOOM', 320, 346, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
   // small game area (an upright phone): draw the HUD bigger automatically, like the Large text setting but more
   // the Large text setting stacks on top of that (capped so the HUD still fits)
   const cw = hud.clientWidth || 640, k = Math.min(1.45, (cw < 520 ? 1.4 : cw < 700 ? 1.15 : 1) * (S.bigText ? 1.2 : 1)); W = 640/k; H = 360/k; HUDK = k;
@@ -5290,7 +5290,7 @@ function drawHUDInner(){
     text(P.abT<=0 ? (padMode ? 'LB ' : isTouch ? '' : 'X ')+abName : abName+' '+Math.ceil(P.abT), 145, H-17, '#fff', 8, 'center'); }
   if (P.onTread){
     const ok = (S.speedLvl||0) >= P.onTread.need, need = speedNeed(), k = clamp((S.speedXp||0)/need, 0, 1), rate = P.onTread.rate*(skin().train||1);
-    text(ok ? 'PRESS E: TREADMILL MINIGAMES (TRAIN FASTER)' : 'NEEDS SPEED LEVEL '+P.onTread.need, W/2, H-74, '#ff9a2e', 8, 'center');
+    text(ok ? (padMode ? 'PRESS B' : isTouch ? 'TAP OPEN' : 'PRESS E') + ': TREADMILL MINIGAMES (TRAIN FASTER)' : 'NEEDS SPEED LEVEL '+P.onTread.need, W/2, H-74, '#ff9a2e', 8, 'center');
     if (ok){ const w = 180, x0 = W/2 - w/2, y0 = H-62; px(x0, y0, w, 8, '#000'); px(x0, y0, w*k, 8, '#ff9a2e');
       text('SPEED LV '+(S.speedLvl||0)+'  '+Math.floor(S.speedXp||0)+'/'+need+'  +'+rate.toFixed(1)+'/S WHILE WALKING  NOW X'+(trailMul()*trainMul()).toFixed(2), W/2, y0+11, '#ffcf9a', 8, 'center'); }
   }
