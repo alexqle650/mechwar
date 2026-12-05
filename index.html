@@ -2037,7 +2037,8 @@ const NEWS_VER = 8, NEWS = ['NEW: boss title cards, a fight timer with your best
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap.']
-if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
+if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat(NEWS);   // players who skipped v7 still hear about the boss gates
+  if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
 const padRate = () => S.pads.reduce((a,id) => { const p = partById(id); return a + (p ? p.power*priceK(p)/20 : 0); }, 0);   // old area scale, like prices
