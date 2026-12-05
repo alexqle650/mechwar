@@ -402,6 +402,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <button class="btn" id="tBay">Bay</button>
     <button class="btn" id="tHome">Home</button>
     <button class="btn" id="tPing">Ping</button>
+    <button class="btn" id="tPhoto">Photo</button>
   </div>
 </div>
 
@@ -2193,6 +2194,7 @@ $('tSkill').addEventListener('click', () => ability());
 $('tJump').addEventListener('click', () => jump());
 $('tBay').addEventListener('click', () => toggleBay());
 $('tHome').addEventListener('click', () => goHome());
+$('tPhoto').addEventListener('click', () => { PHOTO = !PHOTO; sfx('click'); });   // photo mode (O on a keyboard): the HUD hides and the camera circles; tap again to leave
 $('homeBtn').addEventListener('click', () => goHome());
 
 /* ================= overlays ================= */
