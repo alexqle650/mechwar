@@ -745,6 +745,7 @@ function newPart(tier, slot, area, size){
 // an area opens once you beat the boss of the area before it (S.zBeat = highest boss beaten)
 // suggested total power for an area's boss: a full set of that area's mid-rarity parts, a bit under
 function bossPow(z){ const t = Math.min(8, ZONE_RSTART[z-1] + 2), v = 6*0.8*(PP[t][0]+PP[t][1])/2*areaMul(z), m = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v/m)*m; }
+const GATE_TOLD = {};
 function unlocked(i){ return i <= 1 || (S.zBeat||0) >= i-1; }
 const trainMul = () => 1 + 0.03*(S.speedLvl||0);
 // training needed for the next speed level: grows gently so higher levels stay reachable
@@ -3018,7 +3019,9 @@ function updateBullets(dt){
   for (const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= 0.9; p.vy *= 0.9; p.life -= dt; if (p.vh){ p.h += p.vh*dt; p.vh -= 340*dt; if (p.h < 0){ p.h = 0; p.vh *= -0.35; } } }
   parts = parts.filter(p => p.life > 0);
   coinTick(dt); debrisTick(dt); eventTick(dt); achTick(dt); petTick(dt);
-  { const zv = zoneAt(P.x, P.y); if (zv && !(S.visited||(S.visited={}))[zv]){ S.visited[zv] = 1; note('New area: ' + ZONES[zv-1].n + '. You can now warp here from the world map (N).', ZONES[zv-1].acc); } }
+  { const zv = zoneAt(P.x, P.y); if (zv && !(S.visited||(S.visited={}))[zv]){ S.visited[zv] = 1; note('New area: ' + ZONES[zv-1].n + '. You can now warp here from the world map (N).', ZONES[zv-1].acc); }
+    // once per play session per area: say which boss opens the next area, if it's still locked
+    if (zv && zv < NZ && !unlocked(zv+1) && !GATE_TOLD[zv] && (zv > 1 || (S.tut||0) >= TUT.length - 1)){ GATE_TOLD[zv] = 1; note('The way north to ' + ZONES[zv].n + ' is locked. Beat ' + BOSS_NAMES[zv-1] + ' (suggested power ' + bossPow(zv) + '+) in the boss portal in the middle of this area.', '#ffcf3a'); } }
   for (const f of floaters){ f.h += 22*dt; f.life -= dt; }
   floaters = floaters.filter(f => f.life > 0);
   for (const b of bolts) b.t -= dt;
