@@ -2154,6 +2154,11 @@ cv.addEventListener('touchstart', e => {
   e.preventDefault(); isTouch = true;
   for (const t of e.changedTouches){
     const p = toCanvas(t.clientX,t.clientY);
+    // the map on phones: tap the minimap to open it; on the open map tap an area to warp there, anywhere else to close
+    if (!paused()){ const hx = p.x/HUDK, hy = p.y/HUDK;
+      if (BIGMAP){ const row = MAP_ROWS.find(r => hy >= Math.min(r.y0, r.y1) && hy <= Math.max(r.y0, r.y1));
+        if (row && hx < 640/HUDK*0.62) warpTo(row.z); else BIGMAP = false; continue; }
+      if (Math.hypot(hx - (640/HUDK - 58), hy - 58) < 54){ BIGMAP = true; sfx('click'); continue; } }
     if (p.x < W/2 && !stick) stick = {id:t.identifier, ox:p.x, oy:p.y, x:p.x, y:p.y};
     else if (!look) look = {id:t.identifier, x:p.x, y:p.y};
   }
@@ -4886,7 +4891,7 @@ function labels(){
   for (const f of floaters){ const p = proj(f.x, f.h, f.y); if (!p) continue; ctx.globalAlpha = Math.min(1,f.life*2); text(f.text, p.x, p.y, f.col, f.size||8, 'center'); ctx.globalAlpha = 1; }
 }
 // ---------- radar minimap: turns with the camera (up = the way you face), and a full world map on N ----------
-let BIGMAP = false;
+let BIGMAP = false, MAP_ROWS = [];   // MAP_ROWS: each area's band on the big map, so a tap can warp there
 function mapWorld(ctx2, sc, lw){   // draws the world in world coordinates (caller sets the transform)
   ctx2.fillStyle = '#0b0e15'; ctx2.fillRect(-1e5, -1e5, 2e5, 2e5);
   for (let i=1;i<=NZ;i++){ const zn = ZONES[i-1]; ctx2.fillStyle = shade(zn.f1, 0.62); ctx2.fillRect(-Z/2, zTop(i), Z, Z);
@@ -4940,7 +4945,7 @@ function drawMinimap(){
   const label = ai ? 'BOSS ARENA' : zi ? 'Z' + zi + ' ' + ZONES[zi-1].n.toUpperCase() : (P.x > HUB.w/2+24 || P.x < -HUB.w/2-24) && FRIEND_SIDES.length ? plotName(Math.round(P.x/DX)) : 'BASE';
   const lc = ai ? '#ff8c7a' : zi ? ZONES[zi-1].acc : '#7ee08a';
   px(cx - 52, cy + R0 + 3, 104, 12, 'rgba(8,12,24,.7)'); text(label, cx, cy + R0 + 5, lc, 8, 'center');
-  text('N: MAP', cx + R0 - 2, cy + R0 - 10, 'rgba(255,255,255,.55)', 8, 'right');
+  text(isTouch ? 'TAP: MAP' : 'N: MAP', cx + R0 - 2, cy + R0 - 10, 'rgba(255,255,255,.55)', 8, 'right');
 }
 function drawBigMap(){
   const top = zTop(NZ) - 100, bot = HUB.y + HUB.h + 100, left = Math.min(-Z/2 - 200, Math.min(0, ...FRIEND_SIDES)*DX - HUB.w/2 - 200), right = Math.max(Z/2 + 3200 + 1300, Math.max(0, ...FRIEND_SIDES)*DX + HUB.w/2 + 200);
@@ -4949,6 +4954,8 @@ function drawBigMap(){
   ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc); ctx.beginPath(); ctx.rect(left, top, right-left, bot-top); ctx.clip();
   mapWorld(ctx, sc); mapThings(ctx, sc, 0); ctx.restore();
   const T = (x, y) => [ox + x*sc, oy + y*sc];
+  MAP_ROWS = [{z:0, y0:T(0, HUB.y)[1], y1:T(0, HUB.y + HUB.h)[1]}];
+  for (let i=1;i<=NZ;i++) MAP_ROWS.push({z:i, y0:T(0, zTop(i))[1], y1:T(0, zBottom(i))[1]});
   for (let i=1;i<=NZ;i++){ const [lx, ly] = T(-Z/2 - 30, zTop(i) + Z/2); const vis = (S.visited||{})[i];
     const lk = !unlocked(i);
     text((vis && !lk ? '[' + i + '] ' : '') + 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase() + (lk ? '  LOCKED: BEAT ' + BOSS_NAMES[i-2].toUpperCase() : ''), lx, ly - 3, lk ? '#ff8c7a' : vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
@@ -4957,7 +4964,7 @@ function drawBigMap(){
   { const [lx, ly] = T(HUB.x - 30, HUB.y + HUB.h/2); text('BASE', lx, ly - 3, '#7ee08a', 8, 'right'); }
   { const [mx2, my2] = T(P.x, P.y); ctx.save(); ctx.translate(mx2, my2); ctx.rotate(camYaw + Math.PI/2); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill(); ctx.restore();
     if (Math.floor(clock*3)%2){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx2, my2, 9, 0, 6.283); ctx.stroke(); } }
-  text('WORLD MAP   N: CLOSE   1-8: WARP TO AN OPEN ZONE YOU HAVE VISITED   0: WARP HOME', W/2, H - 14, '#c9d2e3', 8, 'center');
+  text(isTouch ? 'WORLD MAP   TAP AN AREA TO WARP THERE   TAP ELSEWHERE TO CLOSE' : 'WORLD MAP   N: CLOSE   1-8: WARP TO AN OPEN ZONE YOU HAVE VISITED   0: WARP HOME', W/2, H - 14, '#c9d2e3', 8, 'center');
 }
 let VIGNETTE = null;
 // ---------- animation helpers ----------
@@ -5645,6 +5652,10 @@ function tutNext(){
 function tutTick(){ const st = TUT[S.tut ?? 0]; if (st && st.done && st.done()) tutNext(); }
 let NOTES_BOTTOM = 74;   // where the message column ended last frame (the achievement banner goes under it when there's no room beside it)
 function drawNotes(){   // messages are drawn last so arrows and labels never print over them
+  if (BIGMAP){   // on the open world map only the newest message shows, small, above the hint line (so 'locked' replies to a warp are still seen)
+    const n = notes[notes.length-1]; if (!n || n.t < 0.2) return; ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
+    const tw = Math.min(W - 20, ctx.measureText(n.text).width + 12); ctx.globalAlpha = Math.min(1, n.t);
+    px(W/2 - tw/2, H - 34, tw, 13, 'rgba(8,12,24,.9)'); text(n.text.length > 110 ? n.text.slice(0, 107) + '...' : n.text, W/2, H - 32, n.col, 8, 'center'); ctx.globalAlpha = 1; return; }
   let ny = 74;
   ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
   const maxW = Math.min(296, W - 200);   // long messages wrap; narrow enough to stay clear of the guide arrow ahead and the minimap
