@@ -1240,7 +1240,7 @@ function updatePortals(){
 function spawnBoss(i){
   const a = ARENA(i), B = bosses[i];
   const e = makeEnemy('boss', i, a.x, a.y - 150, {home:{x:a.x, y:a.y}, hpm:35, dm:0.45, zone:i}   /* tested: at the suggested power a Scrap King fight lasts about half a minute */);
-  e.spd = 60; e.name = BOSS_NAMES[i-1]; e.zone = i; e.slamT = 5; e.sumT = 10; e.warn = 0; e.idle = 0;
+  e.spd = 60; e.name = BOSS_NAMES[i-1]; e.zone = i; e.slamT = 5; e.sumT = 10; e.warn = 0; e.idle = 0; e.bornT = clock;   // bornT: for personal best fight times
   B.alive = true; B.e = e; B.away = 0;
   note('BOSS: '+e.name+' has entered the arena! It '+BOSS_ATK_TXT[i]+'. Watch for red circles.', '#ff5d4a'); sfx('roar'); shake = 4;
 }
@@ -1256,6 +1256,10 @@ function bossDown(e){
   ring(e.x, e.y, '#ffffff', 320);
   for (const m of enemies) if (m.minion && !m.dead) despawn(m);
   S.kills++; mission('kill'); mission('boss');
+  // personal best: how fast you beat each boss (S.bossBest[zone], in seconds)
+  if (e.bornT !== undefined){ const secs = Math.round((clock - e.bornT)*10)/10; if (!S.bossBest) S.bossBest = {}; const old = S.bossBest[e.zone];
+    if (!old || secs < old){ S.bossBest[e.zone] = secs; setTimeout(() => note((old ? 'NEW BEST TIME! ' : 'Fight time: ') + e.name + ' in ' + secs + 's' + (old ? ' (was ' + old + 's)' : '. Beat it faster next time for a new best!'), '#ffd23f'), 3200); }
+    else setTimeout(() => note(e.name + ' beaten in ' + secs + 's. Your best is ' + old + 's.', '#c9d2e3'), 3200); }
   const z = e.zone, t = Math.min(NR, ZONE_RSTART[z-1] + 3), parts = rollParts(t, 3, false, z);
   if (R() < 0.5) parts.push(newPart(Math.min(NR, t+1), null, z));
   if (first){ parts.push(newPart(Math.min(NR, t+1), null, z)); setTimeout(() => note('FIRST CLEAR BONUS: an extra ' + TIERS[Math.min(NR, t+1)].r + ' part and a pet capsule!', '#ffd23f'), 1200); }
@@ -4978,7 +4982,7 @@ function drawBigMap(){
     const lk = !unlocked(i);
     text((vis && !lk ? '[' + i + '] ' : '') + 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase() + (lk ? '  LOCKED: BEAT ' + BOSS_NAMES[i-2].toUpperCase() : ''), lx, ly - 3, lk ? '#ff8c7a' : vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
     const a = ARENA(i), [bx, by] = T(a.x + a.r + 30, a.y); const won = (S.zBeat||0) >= i;
-    text((won ? 'BEATEN: ' : '') + BOSS_NAMES[i-1].toUpperCase() + (bosses[i] && bosses[i].alive ? '  (HERE NOW)' : bosses[i] && bosses[i].at > clock ? '  (BACK IN ' + fmt(bosses[i].at - clock) + ')' : ''), bx, by - 3, bosses[i] && bosses[i].alive ? '#ff6b6b' : won ? '#7ee08a' : '#7a8090', 8, 'left'); }
+    text((won ? 'BEATEN: ' : '') + BOSS_NAMES[i-1].toUpperCase() + (won && S.bossBest && S.bossBest[i] ? '  BEST ' + S.bossBest[i] + 'S' : '') + (bosses[i] && bosses[i].alive ? '  (HERE NOW)' : bosses[i] && bosses[i].at > clock ? '  (BACK IN ' + fmt(bosses[i].at - clock) + ')' : ''), bx, by - 3, bosses[i] && bosses[i].alive ? '#ff6b6b' : won ? '#7ee08a' : '#7a8090', 8, 'left'); }
   { const [lx, ly] = T(HUB.x - 30, HUB.y + HUB.h/2); text('BASE', lx, ly - 3, '#7ee08a', 8, 'right'); }
   { const [mx2, my2] = T(P.x, P.y); ctx.save(); ctx.translate(mx2, my2); ctx.rotate(camYaw + Math.PI/2); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill(); ctx.restore();
     if (Math.floor(clock*3)%2){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx2, my2, 9, 0, 6.283); ctx.stroke(); } }
