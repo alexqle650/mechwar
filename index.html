@@ -131,6 +131,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   .setgrid{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center;margin-top:8px}
   .setgrid .label{margin:0}
   .setgrid input[type=range]{width:100%;max-width:320px;accent-color:#ff7a2a}
+  @media (max-width:480px){ .setgrid{grid-template-columns:1fr;gap:2px} .setgrid .label{margin-top:8px} }   /* upright phones: label above its buttons */
 </style>
 </head>
 <body>
@@ -316,7 +317,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
           <p class="label">Text size</p><div class="btns"><button class="btn" id="txtBtn">Text: Normal</button></div>
-          <p class="label">Motion</p><div class="btns"><button class="btn" id="calmBtn">Screen shake &amp; flashes: On</button></div>
+          <p class="label">Motion</p><div class="btns"><button class="btn" id="calmBtn">Shake, flashes &amp; rumble: On</button></div>
           <p class="label">Hints</p><div class="btns"><button class="btn" id="hintBtn">Control hints: On</button><button class="btn" id="tutBtn">Restart guide</button></div>
         </div>
         <div class="btns" style="margin-top:10px"><button class="btn" id="admShow">Admin tools (for testing)</button></div>
@@ -5813,7 +5814,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('glowBtn').textContent = 'Glow: ' + (S.glow === false ? 'Off' : 'On') + (GFX.fast ? ' (off in Fast)' : '');
   $('fpsBtn').textContent = 'FPS counter: ' + (S.fps ? 'On' : 'Off');
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
-  $('calmBtn').textContent = 'Screen shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
+  $('calmBtn').textContent = 'Shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
   $('volSfx').value = Math.round((S.vol ?? 1)*100); $('volMus').value = Math.round((S.mvol ?? 0.6)*100);
 }
