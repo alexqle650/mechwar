@@ -101,6 +101,15 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 .touch .btn{min-width:66px;min-height:56px;font-size:.74rem;touch-action:none}
 .touch p{flex:1 1 100%;margin:0;color:var(--dim);font-size:.85rem}
 @media (pointer:coarse){.touch{display:flex}}
+/* phones held sideways: the game fills the screen height, the top bar shrinks, and the touch buttons float over the right edge of the game */
+@media (pointer:coarse) and (max-height:520px) and (orientation:landscape){
+  body{padding:4px 8px 12px}.wrap{gap:6px}
+  .top h1,.chips,.keys,.touch p{display:none}
+  .nav{gap:5px}.nav .btn{font-size:.6rem;padding:.4em .6em;min-height:30px}
+  .stage{max-width:calc((100svh - 8px) * 16 / 9)}
+  .touch{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:8px;z-index:20;width:auto;max-width:none;display:grid;grid-template-columns:repeat(2,54px);gap:6px;margin:0}
+  .touch .btn{min-width:0;min-height:42px;padding:0;font-size:.58rem;opacity:.82}
+}
 @media (max-width:640px){.bay{grid-template-columns:minmax(0,1fr)}.inv{max-height:none}.keys{display:none}}
 @media (min-width:1200px){.wrap{max-width:min(96vw,2400px)}.stage,.keys,.touch{max-width:max(960px,calc((100vh - 190px) * 16 / 9))}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
@@ -2334,7 +2343,9 @@ function toggleIndex(force){
 function showOv(id, on){ $(id).hidden = !on; if (on && document.pointerLockElement) { try { document.exitPointerLock(); } catch(e){} } }
 const paused = () => OVS.some(id => !$(id).hidden);
 $('playBtn').textContent = hadSave ? 'Continue' : 'Play';
-$('playBtn').addEventListener('click', () => showOv('ovStart', false));
+$('playBtn').addEventListener('click', () => { showOv('ovStart', false);
+  // on a sideways phone, bring the whole game into view
+  if (matchMedia('(pointer:coarse) and (max-height:520px) and (orientation:landscape)').matches) $('stage').scrollIntoView({block:'start', behavior:'smooth'}); });
 $('fightBtn').addEventListener('click', () => choose(true));
 $('fleeBtn').addEventListener('click', () => choose(false));
 $('yardBtn').addEventListener('click', () => choose('yard'));
