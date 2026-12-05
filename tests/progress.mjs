@@ -35,7 +35,7 @@ try {
   // ---- boss gates ----
   { const {ctx, p} = await start({viewport: {width: 960, height: 600}});
     await p.evaluate(() => { window.__mw.build(3, 1); window.__mw.ev('enemies.forEach(e => e.dead = true)'); });
-    const walk = async () => { await ev(p, "P.x = 0; P.y = zBottom(2) + 90; camYaw = -Math.PI/2; 1"); await p.keyboard.down('w'); await p.waitForTimeout(4000); await p.keyboard.up('w'); return ev(p, 'zoneAt(P.x, P.y)'); };
+    const walk = async () => { await ev(p, "P.x = 0; P.y = zBottom(2) + 50; camYaw = -Math.PI/2; 1"); await p.keyboard.down('w'); await p.waitForTimeout(5000); await p.keyboard.up('w'); return ev(p, 'zoneAt(P.x, P.y)'); };
     check(await ev(p, 'S.zBeat') === 0 && await ev(p, 'unlocked(1) && !unlocked(2)'), 'a new save has only the Scrapyard open');
     check(await walk() !== 2, 'the locked gate stops a new player walking north');
     check(await ev(p, "S.visited = {1:1, 2:1}; BIGMAP = true; warpTo(2); BIGMAP = false; zoneAt(P.x, P.y)") !== 2, 'warping into a locked area is refused');

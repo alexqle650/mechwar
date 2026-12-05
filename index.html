@@ -2106,7 +2106,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
-let camBossK = 1;
+let camBossK = 1, BOSS_UP = 0;
 let shiftLock = false, mouseIn = false, camDistK = 1, camDrag = false, camManualT = 0, camDistS = 0;
 const SENS = [['Slow',0.6],['Normal',1],['Fast',1.5],['Very fast',2.2]];
 let sensI = 1; try { const raw = localStorage.getItem('mechwars-sens'); const v = raw === null ? NaN : +raw; if (v >= 0 && v < SENS.length) sensI = v; } catch(err){}
@@ -4796,7 +4796,8 @@ function render3D(){
   camDistS = Dc < camDistS || !camDistS ? Dc : camDistS + (Dc - camDistS)*0.06;
   const Dd = camDistS, sideK = Dd/D;
   // in a boss fight the camera also rises and looks partway up the boss, so its body and attacks stay on screen (not just its legs)
-  const bk = clamp((camBossK - 1)/0.85, 0, 1), bossUp = bk*(bossFocus && bossFocus.kind === 'boss' ? 80 : 0);
+  const bk = clamp((camBossK - 1)/0.85, 0, 1), bnear = bossFocus && bossFocus.kind === 'boss' ? clamp((320 - dist(bossFocus, P))/220, 0, 1) : 0;   // a boss right next to you needs a higher look
+  BOSS_UP += ((bossFocus && bossFocus.kind === 'boss' ? 80*(1 + 0.8*bnear) : 0)*bk - BOSS_UP)*0.05; const bossUp = BOSS_UP;
   EYE = [P.x - fx*cp*Dd + ox*sideK, Math.max(4, CH + sp*Dd) + shk + (P.inMech ? P.lift||0 : (P.jh||0)*0.6) + bossUp*0.7, P.y - fz*cp*Dd + oz*sideK];
   const target = [P.x + fx*28 + ox*sideK, CH + 2 + shk + (P.inMech ? P.lift||0 : (P.jh||0)*0.6) + bossUp, P.y + fz*28 + oz*sideK];
   VP = mul(persp(1.05, W/H, 2, 3000), lookAt(EYE, target, [0,1,0]));
