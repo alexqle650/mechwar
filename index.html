@@ -4982,7 +4982,10 @@ function drawBigMap(){
   for (let i=1;i<=NZ;i++) MAP_ROWS.push({z:i, y0:T(0, zTop(i))[1], y1:T(0, zBottom(i))[1]});
   for (let i=1;i<=NZ;i++){ const [lx, ly] = T(-Z/2 - 30, zTop(i) + Z/2); const vis = (S.visited||{})[i];
     const lk = !unlocked(i);
-    text((vis && !lk ? '[' + i + '] ' : '') + 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase() + (lk ? '  LOCKED: BEAT ' + BOSS_NAMES[i-2].toUpperCase() : ''), lx, ly - 3, lk ? '#ff8c7a' : vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
+    // narrow screens (upright phones): fall back to shorter labels so they don't run off the left edge
+    const nm = 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase(), opts = lk ? [nm + '  LOCKED: BEAT ' + BOSS_NAMES[i-2].toUpperCase(), nm + ' (LOCKED)', 'Z' + i + ' LOCKED'] : [(vis ? '[' + i + '] ' : '') + nm, (vis ? '[' + i + '] ' : '') + 'Z' + i];
+    const lab = opts.find(t => t.length*5.4 <= lx - 6) || opts[opts.length - 1];
+    text(lab, lx, ly - 3, lk ? '#ff8c7a' : vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
     const a = ARENA(i), [bx, by] = T(a.x + a.r + 30, a.y); const won = (S.zBeat||0) >= i;
     text((won ? 'BEATEN: ' : '') + BOSS_NAMES[i-1].toUpperCase() + (won && S.bossBest && S.bossBest[i] ? '  BEST ' + S.bossBest[i] + 'S' : '') + (bosses[i] && bosses[i].alive ? '  (HERE NOW)' : bosses[i] && bosses[i].at > clock ? '  (BACK IN ' + fmt(bosses[i].at - clock) + ')' : ''), bx, by - 3, bosses[i] && bosses[i].alive ? '#ff6b6b' : won ? '#7ee08a' : '#7a8090', 8, 'left'); }
   { const [lx, ly] = T(HUB.x - 30, HUB.y + HUB.h/2); text('BASE', lx, ly - 3, '#7ee08a', 8, 'right'); }
@@ -5146,7 +5149,8 @@ function drawHUDInner(){
   // missions under the minimap
   // compact one-line summary unless you hold Tab or a mission just moved; it used to cover the base's labels
   const missFull = keys.Tab || MISS_TAP || missionFlash > 0 || clock < missionSeenT;
-  if (!missFull && !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150){ const mx = W-178, my = 148, done = S.missions.filter(m => m.have >= m.need).length;
+  if (BIGMAP){} // the missions panel stays hidden while the world map is open
+  else if (!missFull && !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150){ const mx = W-178, my = 148, done = S.missions.filter(m => m.have >= m.need).length;
     const D = S.daily, dl = D ? (D.done ? '  DAILY DONE' : '  DAILY ' + D.have + '/' + D.need) : '';
     px(mx-4, my-4, 176, 14, 'rgba(8,12,24,.58)'); text('MISSIONS ' + done + '/' + S.missions.length + dl + (isTouch ? '  (TAP)' : '  (TAB)'), mx, my-1, '#ffcf3a'); }
   else if (keys.Tab || MISS_TAP || !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-178, my = 148, D = S.daily, dy = D ? 22 : 0;
@@ -5682,9 +5686,9 @@ let NOTES_BOTTOM = 74;   // where the message column ended last frame (the achie
 function drawNotes(){   // messages are drawn last so arrows and labels never print over them
   if (BIGMAP || (keys.Tab && NET.status === 'online' && NET.RS.size)){   // on the open world map (or the room board) only the newest message shows, small, above the hint line (so 'locked' replies to a warp are still seen)
     const n = notes[notes.length-1]; if (!n || n.t < 0.2) return; ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
-    const tw = Math.min(W - 20, ctx.measureText(n.text).width + 12); ctx.globalAlpha = Math.min(1, n.t);
+    const MC = Math.floor((W - 40)/5.6), tw = Math.min(W - 20, ctx.measureText(n.text.length > MC ? n.text.slice(0, MC) : n.text).width + 12);   // cut to the screen width ctx.globalAlpha = Math.min(1, n.t);
     const ny1 = BIGMAP ? H - 34 : H - 56;   // above the NEXT line when the room board is open
-    px(W/2 - tw/2, ny1, tw, 13, 'rgba(8,12,24,.9)'); text(n.text.length > 110 ? n.text.slice(0, 107) + '...' : n.text, W/2, ny1 + 2, n.col, 8, 'center'); ctx.globalAlpha = 1; return; }
+    px(W/2 - tw/2, ny1, tw, 13, 'rgba(8,12,24,.9)'); text(n.text.length > MC ? n.text.slice(0, MC - 3) + '...' : n.text, W/2, ny1 + 2, n.col, 8, 'center'); ctx.globalAlpha = 1; return; }
   let ny = 74;
   ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace';
   const maxW = Math.min(296, W - 200);   // long messages wrap; narrow enough to stay clear of the guide arrow ahead and the minimap
