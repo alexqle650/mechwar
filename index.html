@@ -2437,9 +2437,11 @@ $('petBtn').addEventListener('click', () => togglePets());
 $('petClose').addEventListener('click', () => togglePets(false));
 $('fuseRow').addEventListener('click', e => { const b = e.target.closest('button[data-fuse]'); if (b){ const [k, t] = b.dataset.fuse.split(':').map(Number); fusePets(k, t); } });
 $('capGrid').addEventListener('click', e => { const b = e.target.closest('button[data-cap]'); if (b) buyCapsule(+b.dataset.cap); });
+let REL_ARM = {id:0, t:0};
 $('petGrid').addEventListener('click', e => { const b = e.target.closest('button[data-pet]'); if (!b) return; const id = +b.dataset.pet, p = S.pets.find(q => q.id === id); if (!p) return;
   if (b.dataset.act === 'eq'){ S.pet = S.pet === id ? null : id; sfx('equip'); petPos = null; }
-  if (b.dataset.act === 'rel'){ S.pets = S.pets.filter(q => q.id !== id); if (S.pet === id) S.pet = null; const v = petValue(p); S.scrap += v; note('Released '+petName(p)+' for '+v+' scrap.', '#c9d2e3'); sfx('coin'); }
+  if (b.dataset.act === 'rel' && (REL_ARM.id !== id || performance.now() > REL_ARM.t)){ REL_ARM = {id, t: performance.now() + 4000}; b.textContent = 'Click again to release'; sfx('click'); return; }   // releasing asks twice
+  if (b.dataset.act === 'rel'){ REL_ARM = {id:0, t:0}; S.pets = S.pets.filter(q => q.id !== id); if (S.pet === id) S.pet = null; const v = petValue(p); S.scrap += v; note('Released '+petName(p)+' for '+v+' scrap.', '#c9d2e3'); sfx('coin'); }
   afterGearChange(); renderPets(); });
 $('upBtnNav').addEventListener('click', () => toggleUp());
 $('upClose').addEventListener('click', () => toggleUp(false));
