@@ -5278,7 +5278,7 @@ function drawHUDInner(){
   if (!isTouch && !paused() && !P.dead){
     if (shiftLock){ px(W-104, H-20, 98, 14, 'rgba(8,12,24,.58)'); text('SHIFT LOCK ON', W-55, H-17, '#5fe0ff', 8, 'center');
       if (!locked) text('MOVE MOUSE LEFT / RIGHT TO TURN', W/2, H-14, '#c9d2e3', 8, 'center'); }
-    else if (clock < 60 && S.hints !== false) text('SHIFT: SHIFT LOCK   RIGHT-DRAG, Z/C OR 2-FINGER SWIPE: TURN', W/2+70, H-14, '#c9d2e3', 8, 'center');
+    else if (clock < 60 && S.hints !== false) text(padMode ? 'RIGHT STICK: TURN   RT: FIRE   VIEW: MAP' : 'SHIFT: SHIFT LOCK   RIGHT-DRAG, Z/C OR 2-FINGER SWIPE: TURN', W/2+70, H-14, '#c9d2e3', 8, 'center');
   }
   if (stick){
     ctx.globalAlpha = 0.35; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
