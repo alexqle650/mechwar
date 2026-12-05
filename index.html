@@ -5255,7 +5255,7 @@ function drawHUDInner(){
     if (e.kind === 'boss') for (const f of [0.5, 0.2]) px(bx + bw*f - 1, by+9, 2, 9, '#ffffff');   // phase marks
     // fight timer under the bar, with your best time (green while you're on pace for a new record)
     if (e.kind === 'boss' && e.bornT !== undefined && !e.dead){ const t = clock - e.bornT, best = S.bossBest && S.bossBest[e.zone];
-      text(t.toFixed(1) + 'S' + (best ? '  BEST ' + best + 'S' : ''), bx + bw, by+20, best ? (t < best ? '#7ee08a' : '#9aa6bd') : '#c9d2e3', 8, 'right'); }
+      text((best && t < best ? 'ON PACE  ' : '') + t.toFixed(1) + 'S' + (best ? '  BEST ' + best + 'S' : ''), bx + bw, by+20, best ? (t < best ? '#7ee08a' : '#9aa6bd') : '#c9d2e3', 8, 'right'); }
     if (e.warn > 0) text('SLAM INCOMING! GET AWAY!', W/2, by + (e.kind === 'boss' ? 32 : 22), '#ff3b3b', 8, 'center');
     else if (e.charge > 0) text('CHARGE! DODGE SIDEWAYS!', W/2, by+22, '#ff3b3b', 8, 'center'); }
   // hit marker
