@@ -143,7 +143,8 @@ details.how ul{margin:6px 0 0;padding-left:18px}
     {d:'2026-11-28', g:'The Index', t:'Search, filters, favorites, Continue and Surprise me'}];
   const GAMES = [
     {id:'mech', name:'Mech Wars: Crate Clash', blurb:'Build a mech from crates, fight bots and bosses, collect pets, and play online with up to 4 friends, each with their own base plot.', url:'/mechwar', col:'#ffb347', multi:true, players:'1–5 players', art:'mech',
-      how:['WASD to move, mouse to aim and shoot', 'E to open crates and buy parts, B for the Workshop, R to climb in', 'Space to jump, P for multiplayer, Y to ping a spot, Esc for settings']},
+      how:['WASD to move, mouse to aim and shoot', 'E to open crates and buy parts, B for the Workshop, R to climb in', 'Space to jump, P for multiplayer, Y to ping a spot, Esc for settings'],
+      touch:['Drag the left side to move, the right side to look around', 'Hold Fire to shoot, Open to open crates and buy parts, Bay for the Workshop, Mech to climb in', 'Tap the minimap for the world map. Turn your phone sideways for a bigger view']},
     {id:'knight', name:"Pixel Knight: Jester's Heist", blurb:'A pixel knight adventure across the realms. Multiplayer works here.', url:'/pixelknight', col:'#5fe0ff', multi:true, players:'Multiplayer', art:'knight'},
     {id:'ragdoll', name:'Ragdoll Powers Playground', blurb:'A ragdoll powers playground.', url:'https://claude.ai/artifact/NmWWDRoyDoUUaaXsPpMt3u', col:'#ff5cf0', multi:false, players:'Game', art:'ragdoll'},
     {id:'city', name:'Blockbuster: Empty City', blurb:'A blocky city game.', url:'https://claude.ai/artifact/6A3cZ3RieEuxuHpa5rSEhS', col:'#7ee08a', multi:false, players:'Game', art:'city'}];
@@ -200,7 +201,7 @@ details.how ul{margin:6px 0 0;padding-left:18px}
     $('feature').innerHTML = `<div class="fcab" style="--c:${F.col}"><div class="screen">${ART[F.art](F.col)}</div><div class="fside">
       <p class="kick">${lastG ? 'Pick up where you left off' : 'Start here'}</p><h2>${esc(F.name)}</h2><p class="blurb">${esc(F.blurb)}</p>
       ${F.id === 'mech' && mechProgress() ? '<div class="prog">' + mechProgress().map(([v, l]) => `<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('') + '</div>' : ''}
-      ${F.how ? '<ul>' + F.how.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : ''}
+      ${(() => { const list = (matchMedia('(pointer:coarse)').matches && F.touch) || F.how; return list ? '<ul>' + list.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : ''; })()}
       <div class="acts"><a class="bigplay" href="${esc(F.url)}" data-id="${F.id}"${ext(F) ? ' target="_blank" rel="noopener"' : ''}>${lastG ? 'Continue' : 'Play'} ▶</a>${ext(F) ? '<span class="tag">Opens on claude.ai</span>' : ''}</div></div></div>`;
   }
   // details inside a link: open the details instead of following the link
