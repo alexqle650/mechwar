@@ -2208,10 +2208,12 @@ addEventListener('gamepaddisconnected', () => {   // the controller ran out of b
   if (!padMode) return; padMode = false; padHeld = {}; if (padFire){ padFire = false; touchFire = false; } GP.lx = GP.ly = GP.rx = GP.ry = 0;
   if (!paused() && $('ovStart').hidden) toggleSet(true); note('Controller disconnected, so the game is paused. Reconnect it, or press Resume to play with the keyboard.', '#ffcf3a'); });
 // in menus the D-pad moves a yellow highlight between buttons, A presses it, B or Menu closes the menu
+let PAD_POS = {ov: '', i: 0};
 function padMenu(){ const open = OVS.filter(id => !$(id).hidden); return open.length ? $(open.includes('ovSet') ? 'ovSet' : open[open.length - 1]) : null; }
 function padMenuBtn(ov, i){
   const list = [...ov.querySelectorAll('button:not([disabled]), input, select')].filter(el => el.offsetParent !== null && !el.closest('[hidden]'));
   let cur = list.indexOf(document.querySelector('.padf'));
+  if (cur < 0 && PAD_POS.ov === ov.id && list.length){ cur = Math.min(PAD_POS.i, list.length - 1); list[cur].classList.add('padf'); }   // minigames redraw their buttons: keep the highlight where it was
   if (i === 1 || i === 9){ if (ov.id !== 'ovStart') padKey('Escape', true); else if (i === 9 && list[0]) list[0].click(); return; }
   if (i === 0){ const el = list[cur] || list[0]; if (el){ if (el.type === 'range') return; el.click(); } return; }
   const el = list[cur];
@@ -2219,7 +2221,7 @@ function padMenuBtn(ov, i){
   if (!list.length) return;
   cur = cur < 0 ? 0 : (cur + (i === 12 || i === 14 ? -1 : 1) + list.length) % list.length;
   document.querySelectorAll('.padf').forEach(e => e.classList.remove('padf'));
-  list[cur].classList.add('padf'); list[cur].focus({preventScroll: true}); list[cur].scrollIntoView({block: 'nearest'});
+  list[cur].classList.add('padf'); PAD_POS = {ov: ov.id, i: cur}; list[cur].focus({preventScroll: true}); list[cur].scrollIntoView({block: 'nearest'});
 }
 addEventListener('pointerdown', () => document.querySelectorAll('.padf').forEach(e => e.classList.remove('padf')));
 // on a touch screen, menu buttons drop their keyboard key, e.g. "Close (B)" -> "Close" (labels that change later too)

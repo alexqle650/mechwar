@@ -150,7 +150,10 @@ try {
     check(dc[0] && !dc[1] && !dc[2], 'losing the controller pauses the game and stops firing (' + dc.join(', ') + ')');
     await tapPad(9); const setOpen = await p.isVisible('#ovSet'); let hl = '';
     for (let k = 0; k < 30 && hl !== 'fpsBtn'; k++){ await tapPad(13); hl = await p.evaluate(() => { const e = document.querySelector('#ovSet .padf'); return e ? e.id : ''; }); }
-    const before = await ev(p, '!!S.fps'); await tapPad(0); const after = await ev(p, '!!S.fps'); await tapPad(1); const closed = !(await p.isVisible('#ovSet'));
+    const before = await ev(p, '!!S.fps'); await tapPad(0); const after = await ev(p, '!!S.fps');
+    await p.evaluate(() => document.querySelectorAll('.padf').forEach(e => e.classList.remove('padf')));   // like a minigame redrawing its buttons
+    await tapPad(13); const kept = await p.evaluate(() => { const e = document.querySelector('#ovSet .padf'); return e ? e.id : ''; });
+    check(kept === 'styleBtn', 'the controller highlight keeps its place when buttons are redrawn (' + kept + ')'); await tapPad(1); const closed = !(await p.isVisible('#ovSet'));
     check(setOpen && hl === 'fpsBtn' && before !== after && closed, 'in menus the D-pad highlights buttons, A presses one and B closes (' + [setOpen, hl, before !== after, closed].join(', ') + ')');
     await ctx.close(); }
 
