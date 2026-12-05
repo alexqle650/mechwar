@@ -235,7 +235,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <h2>Index <span id="idxCount" style="font-size:1rem;color:var(--dim)"></span></h2>
           <button class="btn" id="idxClose">Close (I)</button>
         </div>
-        <p class="body" style="margin:0">Every zone has 27 of its own parts: 4 for each body slot plus Jet Wings, 2 melee, 2 fast ranged and 2 slow ranged weapons. Each part can drop in 8 rarities (the little bars). Every new part and rarity you find pays scrap.</p>
+        <p class="body" style="margin:0">Every zone has 30 of its own parts: 4 for each body slot plus Jet Wings, and 3 melee, 3 fast ranged and 3 slow ranged weapons. Each part can drop in 8 rarities (the little bars). Every new part and rarity you find pays scrap.</p>
         <div id="idxTabs" class="btns"></div>
         <div id="idxBody" class="idx"></div>
         <p class="label" style="margin-top:6px">Achievements <span id="achCount"></span></p>
@@ -2496,7 +2496,7 @@ function renderIndex(){
   const got = ITEMS.filter(anyFound).length;
   $('idxCount').textContent = got+' / '+ITEMS.length+' parts found';
   $('idxTabs').innerHTML = ZONES.map((z, i) => { const t = i+1, n = ITEMS.filter(it => it.area===t && anyFound(it)).length;
-    return '<button class="btn" data-t="'+t+'" style="'+(t===idxTier?'--edge:'+z.acc+';color:'+z.acc:'')+'">'+z.n+' '+n+'/27</button>'; }).join('');
+    return '<button class="btn" data-t="'+t+'" style="'+(t===idxTier?'--edge:'+z.acc+';color:'+z.acc:'')+'">'+z.n+' '+n+'/'+ITEMS.filter(it => it.area === t).length+'</button>'; }).join('');
   const groups = [['Head','Head'],['Torso','Torso'],['Arms','Arms'],['Legs','Legs'],['Core','Core'],['Melee','Weapon'],['Fast ranged','Weapon'],['Slow ranged','Weapon']];
   let html = '';
   for (const [label, sl] of groups){
