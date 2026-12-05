@@ -80,8 +80,10 @@ try {
   check(await A.evaluate(() => window.__mw.plots().join() === '1,2,3,4' && window.__mw.links().join() === '0,1,2,3'), 'the host sees 4 plots east, all linked by open gates');
   check(await C.evaluate(() => window.__mw.plots().join() === '-2,-1,1,2' && window.__mw.links().join() === '-2,-1,0,1'), 'the middle player sees 2 plots each side');
   check(await B.evaluate(() => window.__mw.title(1)) === "PILOT C'S BASE", 'plot signs show whose base it is');
-  await D.bringToFront(); await D.evaluate(() => window.__mw.tp(-100, -1500)); await B.waitForTimeout(3000);
-  check(await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && R.seen && Math.abs(R.x - -100) < 5; }), 'positions in the zones line up for everyone');
+  await D.bringToFront(); await D.evaluate(() => window.__mw.tp(-100, -1500));
+  // relayed through the host: wait for it (up to 8s) instead of one fixed pause, which was flaky on slow runs
+  let lined = false; for (let t = 0; t < 16 && !lined; t++){ await B.waitForTimeout(500); lined = await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && R.seen && Math.abs(R.x - -100) < 5; }); }
+  check(lined, 'positions in the zones line up for everyone');
   await D.evaluate(() => window.__mw.tp(0, 300)); await B.waitForTimeout(3000);
   check(await B.evaluate(() => { const R = window.__mw.NET.RS.get(3); return !!R && Math.abs(R.x - 2*1800) < 5; }), 'a player in their base shows up on their own plot');
   // guest to guest: E steals from D (the host passes the messages along)
