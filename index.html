@@ -5280,7 +5280,7 @@ function drawHUDInner(){
   text('SCRAP '+shortN(S.scrap), 84, 22, '#c9d2e3');
   const zi = zoneAt(P.x,P.y);
   const ai = arenaAt(P.x,P.y);
-  text(ai ? (ST.power >= bossPow(ai) ? 'BOSS: POWER OK (' + bossPow(ai) + '+)' : 'BOSS: NEED ' + bossPow(ai) + '+ POWER') : zi ? 'ZONE '+zi+' '+ZONES[zi-1].n.toUpperCase() : 'BASE', 10, 33, ai ? (ST.power >= bossPow(ai) ? '#7ee08a' : '#ff5d4a') : zi ? ZONES[zi-1].acc : '#5fe0ff');
+  text(ai ? (ST.power >= bossPow(ai) ? 'BOSS: POWER OK (' + bossPow(ai) + '+)' : 'BOSS: NEED ' + bossPow(ai) + '+ POWER') : zi ? 'ZONE '+zi+': '+ZONES[zi-1].n.toUpperCase() : 'BASE', 10, 33, ai ? (ST.power >= bossPow(ai) ? '#7ee08a' : '#ff5d4a') : zi ? ZONES[zi-1].acc : '#5fe0ff');
   text('LV '+(S.lvl||1)+(S.rb ? '  REBIRTH '+S.rb : '')+'  SPEED LV '+(S.speedLvl||0)+' = X'+(trailMul()*trainMul()).toFixed(2)+(droneCount() ? '  DRONES '+droneCount() : ''), 10, 44, '#9aa6bd');
   px(10,65,142,3,'#0b1a22'); px(10,65,142*Math.min(1,(S.xp||0)/xpNeed(S.lvl||1)),3,'#ffd23f');
   const ms = !S.mechBuilt ? 'NO MECH YET: SEE NEXT STEP' : P.inMech ? (padMode ? 'IN MECH  (Y TO HOP OUT)' : isTouch ? 'IN MECH  (MECH: HOP OUT)' : 'IN MECH  (R TO HOP OUT)') : MECH.state === 'repair' ? 'MECH REPAIRING '+Math.ceil(MECH.repairT)+'S' : 'MECH PARKED '+Math.ceil(MECH.hp)+'/'+ST.maxhp;
