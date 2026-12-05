@@ -2531,7 +2531,8 @@ $('playBtn').addEventListener('click', () => { showOv('ovStart', false);
   // on a sideways phone, bring the whole game into view
   if (SIDEWAYS.matches) $('stage').scrollIntoView({block:'start', behavior:'smooth'}); });
 // turning the phone sideways mid-game: scroll the game back into full view (it was only done when pressing Play)
-SIDEWAYS.addEventListener('change', e => { if (e.matches && $('ovStart').hidden) setTimeout(() => $('stage').scrollIntoView({block:'start'}), 250); });
+{ const onTurn = e => { if (e.matches && $('ovStart').hidden) setTimeout(() => $('stage').scrollIntoView({block:'start'}), 250); };
+  try { SIDEWAYS.addEventListener('change', onTurn); } catch(e){ try { SIDEWAYS.addListener(onTurn); } catch(e2){} } }   // older Safari only has addListener
 $('fightBtn').addEventListener('click', () => choose(true));
 $('fleeBtn').addEventListener('click', () => choose(false));
 $('yardBtn').addEventListener('click', () => choose('yard'));
