@@ -78,6 +78,19 @@ try {
     check(box.btnLeft >= box.stageRight, 'held sideways, the touch buttons sit beside the game, not over it');
     await ctx.close(); }
 
+  // ---- no HUD text runs off the screen on an upright phone with Large text (the tightest layout) ----
+  { const {ctx, p} = await start({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+    await ev(p, `S.bigText = true; window.__off = []; const _t = text; text = function(t, x, y, col, size, align){
+      ctx.font = '600 ' + Math.round((size||8)*1.15) + 'px "Pixelify Sans", ui-monospace, monospace'; const w = ctx.measureText(String(t)).width, x0 = align === 'center' ? x - w/2 : align === 'right' ? x - w : x;
+      if ((x0 < -1 || x0 + w > W + 1) && y > -5 && y < H) window.__off.push(String(t).slice(0, 60)); return _t(t, x, y, col, size, align); }; 1`);
+    await p.evaluate(() => window.__mw.build(4, 2));
+    for (const s of ['S.tut = 0', 'S.tut = 3', 'S.tut = 6', "note('Neon Foundry is locked. Beat Frost Giant first, then come back and try again when you are stronger.')",
+      'MISS_TAP = true', 'MISS_TAP = false; BIGMAP = true', 'BIGMAP = false; P.x = 300; P.y = (zTop(2) + zBottom(2))/2', 'const a = ARENA(4); P.x = a.x; P.y = a.y + 200', 'P.x = 0; P.y = zBottom(2) + 200']){
+      await ev(p, s + '; 1'); await p.waitForTimeout(700); }
+    const off = await p.evaluate(() => [...new Set(window.__off)]);
+    check(off.length === 0, 'no HUD text runs off an upright phone screen' + (off.length ? ': ' + off.join(' | ') : ''));
+    await ctx.close(); }
+
   check(errors.length === 0, 'no errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 } finally { await browser.close(); server.close(); }
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
