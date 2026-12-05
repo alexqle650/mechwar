@@ -2190,7 +2190,7 @@ function padTick(){
   GP.lx = padDz(ax[0]||0); GP.ly = padDz(ax[1]||0); GP.rx = padDz(ax[2]||0); GP.ry = padDz(ax[3]||0); if (BIGMAP) GP.lx = GP.ly = 0;   // on the map the stick picks an area instead of walking
   let used = GP.lx || GP.ly || GP.rx || GP.ry;
   const choice = !$('ovChoice').hidden, menu = !choice && padMenu();
-  if (menu){ for (const i of [0, 1, 9, 12, 13, 14, 15]){ const d = on(i); if (d === !!padHeld[i]) continue; padHeld[i] = d; used = true; if (d) padMenuBtn(menu, i); }
+  if (menu){ for (const i of [0, 1, 9, 12, 13, 14, 15]){ const d = on(i); if (d === !!padHeld[i]) continue; padHeld[i] = d; used = true; if (d) padMenuBtn(menu, i); else if (i === 0 && PAD_HOLD){ const h = PAD_HOLD; PAD_HOLD = null; if (h.onpointerup) h.onpointerup(new PointerEvent('pointerup')); } }
     for (const i in PAD_KEYS) if (padHeld[i] && !on(+i)){ padHeld[i] = false; if (![0, 1, 9, 12, 13, 14, 15].includes(+i)) padKey(PAD_KEYS[i], false); }
     if (padFire){ padFire = false; touchFire = false; } return; }
   for (const i in PAD_KEYS){ const d = on(+i); if (d === !!padHeld[i]) continue; padHeld[i] = d; used = true;
@@ -2210,14 +2210,14 @@ addEventListener('gamepaddisconnected', () => {   // the controller ran out of b
   if (!padMode) return; padMode = false; padHeld = {}; if (padFire){ padFire = false; touchFire = false; } GP.lx = GP.ly = GP.rx = GP.ry = 0;
   if (!paused() && $('ovStart').hidden) toggleSet(true); note('Controller disconnected, so the game is paused. Reconnect it, or press Resume to play with the keyboard.', '#ffcf3a'); });
 // in menus the D-pad moves a yellow highlight between buttons, A presses it, B or Menu closes the menu
-let PAD_POS = {ov: '', i: 0};
+let PAD_POS = {ov: '', i: 0}, PAD_HOLD = null;
 function padMenu(){ const open = OVS.filter(id => !$(id).hidden); return open.length ? $(open.includes('ovSet') ? 'ovSet' : open[open.length - 1]) : null; }
 function padMenuBtn(ov, i){
   const list = [...ov.querySelectorAll('button:not([disabled]), input, select')].filter(el => el.offsetParent !== null && !el.closest('[hidden]'));
   let cur = list.indexOf(document.querySelector('.padf'));
   if (cur < 0 && PAD_POS.ov === ov.id && list.length){ cur = Math.min(PAD_POS.i, list.length - 1); list[cur].classList.add('padf'); }   // minigames redraw their buttons: keep the highlight where it was
   if (i === 1 || i === 9){ if (ov.id !== 'ovStart') padKey('Escape', true); else if (i === 9 && list[0]) list[0].click(); return; }
-  if (i === 0){ const el = list[cur] || list[0]; if (el){ if (el.type === 'range') return; el.click(); } return; }
+  if (i === 0){ const el = list[cur] || list[0]; if (el){ if (el.type === 'range') return; if (el.onpointerdown){ PAD_HOLD = el; el.onpointerdown(new PointerEvent('pointerdown')); } else el.click(); } return; }   // hold buttons (Fuel Pump) are held while A is held
   const el = list[cur];
   if (el && el.type === 'range' && (i === 14 || i === 15)){ el.value = +el.value + (i === 15 ? 1 : -1)*(+el.step || 1)*10; el.dispatchEvent(new Event('input', {bubbles: true})); return; }
   if (!list.length) return;
@@ -2740,7 +2740,8 @@ function mgStart(id){
   } else if (id === 'pump'){
     let fuel = 0, holding = false, tries = 0, score = 0, lo = 0.6, hi = 0.75;
     const draw = () => { B.innerHTML = '<p class="label">Tank '+(tries+1)+' / 4</p><div style="position:relative;width:80px;height:220px;background:#0b0e15;margin:10px auto"><div style="position:absolute;bottom:'+(lo*100)+'%;height:'+((hi-lo)*100)+'%;width:100%;background:rgba(47,158,68,.6)"></div><div id="fl" style="position:absolute;bottom:0;width:100%;height:0;background:#ff9a2e"></div></div><button class="btn primary" id="pmp" style="width:100%;height:70px">HOLD TO PUMP</button>';
-      const b = $('pmp'); b.onpointerdown = () => { holding = true; }; b.onpointerup = b.onpointerleave = () => { if (!holding) return; holding = false; release(); }; };
+      const b = $('pmp'); b.onpointerdown = () => { holding = true; }; b.onpointerup = b.onpointerleave = () => { if (!holding) return; holding = false; release(); };
+      b.onkeydown = e => { if (e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); holding = true; } }; b.onkeyup = e => { if ((e.code === 'Space' || e.code === 'Enter') && holding){ holding = false; release(); } }; b.focus(); };   // hold Space or Enter too
     const release = () => { const ok = fuel >= lo && fuel <= hi; if (ok){ score++; sfx('coin'); } else sfx('hit'); tries++; if (tries >= 4) return mgDone(id, score/4); fuel = 0; lo = 0.3 + Math.random()*0.5; hi = lo + Math.max(0.06, 0.15 - tries*0.02); draw(); };
     draw(); mgI(() => { if (holding){ fuel = Math.min(1, fuel + 0.012 + tries*0.003); const f = $('fl'); if (f) f.style.height = (fuel*100)+'%'; if (fuel >= 1){ holding = false; release(); } } }, 16);
   }

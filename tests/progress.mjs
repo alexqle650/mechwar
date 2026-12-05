@@ -210,6 +210,14 @@ try {
     check(r[0] === 60 && r[1] === 120 && r[2], 'a big inventory shows 60 parts at a time, with Show more (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- Fuel Pump can be played by holding Space (and a controller's A), not only a mouse ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await ev(p, "openGames(TREADS[0]); mgStart('pump'); 1"); await p.waitForTimeout(300);
+    await p.focus('#pmp'); await p.keyboard.down('Space'); await p.waitForTimeout(400); await p.keyboard.up('Space'); await p.waitForTimeout(200);
+    const lab = await p.evaluate(() => document.querySelector('#mgBody .label').textContent);
+    check(/Tank 2/.test(lab), 'Fuel Pump works by holding Space (' + lab + ')');
+    await ev(p, 'closeGames(); 1'); await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
