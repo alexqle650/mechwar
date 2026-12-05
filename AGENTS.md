@@ -44,6 +44,8 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 - Screen shake and full-screen flashes go through `calmMode()` (Settings > Motion, defaults on for reduce-motion devices). New shake or flash effects should respect it.
 - Every keyboard action needs a phone equivalent (touch button or a tap on the HUD line that names it). Show touch wording when `isTouch` is true.
 - Controllers go through `padTick()`: `PAD_KEYS` maps buttons to the same key codes, so a new key action can get a button there. Update the controller line in Settings (`#ctrlKeys`) to match, and give new on-screen prompts a `padMode` wording next to the `isTouch` one. On the world map and the crate choice the buttons are routed in `padTick()` instead of pressing keys.
+- `note()` messages go through `keyWords()`, which turns "press B" / "(N)" into the touch or controller button (`KEYN`). Canvas prompts drawn with `text()` need their own `padMode` / `isTouch` wording. On phones, menu buttons drop their "(K)" key hints automatically.
+- Layout: the game shrinks to fit short laptop windows (`100vh - 190px`), and sideways phones and tablets (coarse pointer, landscape, up to 900px tall) put the touch buttons beside the game. Check new UI at 390x844, 844x390, 1024x768 (touch) and 1366x657.
 - Only the newest open tab saves (`STALE_TAB`), and `save()` does nothing once `SAVE_OFF` is set before a reload. Keep both checks when changing how saving works.
 
 ## The claude.ai copy
