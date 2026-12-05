@@ -66,6 +66,16 @@ try {
     check(!r[0] && !r[1] && r[2] === 6, 'a barely stronger part of another rarity is not suggested or auto-equipped over a full set (prompt ' + r[0] + ', equipped ' + r[1] + ', set ' + r[2] + '/6)');
     await ctx.close(); }
 
+  // ---- permanent actions ask twice: rebirth, releasing a pet, scrapping a good part ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await p.evaluate(() => window.__mw.build(2, 1));
+    const r = await ev(p, `S.lvl = 50; S.scrap = 1e6; toggleUp(true); document.getElementById('rbGo').click(); const rb1 = S.rb || 0; toggleUp(false);
+      S.pets.push({id: S.petId++, k: 1, t: 6, lv: 1, xp: 0}); togglePets(true); const np = S.pets.length; document.querySelector('[data-act="rel"]').click(); const pet1 = S.pets.length === np; togglePets(false);
+      const e = newPart(5, 'Head', 1, 1); S.parts.push(e); toggleBay(true); document.querySelector('[data-sc="' + e.id + '"]').click(); const sc1 = !!partById(e.id); toggleBay(false);
+      [rb1 === 0, pet1, sc1]`);
+    check(r.every(Boolean), 'one click does not rebirth, release a pet or scrap a Legendary (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
