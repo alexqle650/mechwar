@@ -238,6 +238,8 @@ try {
       return [k1 < k0, Math.abs(yaw1 - yaw0) < 0.01, Math.abs(window.__mw.ev('camYaw') - yaw1) > 0.01]; });
     const hints = await p.evaluate(async () => { window.__mw.ev('toggleMute(); toggleMute(); 1'); await new Promise(r => setTimeout(r, 50)); return [...document.querySelectorAll('button')].map(b => b.textContent).filter(t => /\((Esc|Tab|[A-Z])\)\s*$/.test(t)); });
     check(!hints.length, 'phone menu buttons don\'t show keyboard keys (' + hints.slice(0, 3).join(' | ') + ')');
+    const kw = await ev(p, "note('Better Head! Press B to equip it.'); note('Use the world map (N) or press R.'); notes.slice(-2).map(n => n.text).join(' | ')");
+    check(/Tap Bay/.test(kw) && /\(tap the minimap\)/.test(kw) && /tap Mech/.test(kw), 'phone messages name the touch buttons (' + kw + ')');
     check(pz.every(Boolean), 'pinch zooms without turning the camera, and one finger still turns it (' + pz.join(', ') + ')');
     await p.locator('#tChat').tap(); await p.waitForTimeout(400);
     const cb = await ev(p, 'CHAT_BOX'); await tapHud(cb.x0 + 110 + 40, cb.y0 + cb.rh*1.5);

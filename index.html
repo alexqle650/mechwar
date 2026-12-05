@@ -1118,7 +1118,14 @@ function mission(t, n){
   });
 }
 let missionFlash = 0, hitMark = 0, dmgFlash = 0;
-function note(text, col){ notes.push({text, col:col||'#e8eef7', t:6}); if (notes.length>6) notes.shift(); }
+// messages name the touch button (phones) or controller button instead of the keyboard key
+const KEYN = {touch:{B:'Bay', R:'Mech', E:'Open', N:'tap the minimap', P:'Multiplayer', Q:'Pulse', X:'Skill', H:'Home', Y:'Ping'},
+  pad:{B:'D-pad up', R:'Y', E:'B', N:'View', P:'Multiplayer', Q:'X', X:'LB', T:'RB', H:'D-pad down', Y:'D-pad left'}};
+function keyWords(t){ let m; try { m = padMode ? KEYN.pad : isTouch ? KEYN.touch : null; } catch(e){ return t; } if (!m) return t;
+  const tap = m === KEYN.touch ? 'tap ' : 'press ';
+  return t.replace(/\b([Pp])ress ([A-Z])\b(?!-)/g, (w, p, k) => m[k] ? (p === 'P' ? tap[0].toUpperCase() + tap.slice(1) : tap) + m[k] : w)
+          .replace(/\(([A-Z])\)/g, (w, k) => m[k] ? '(' + m[k] + ')' : w).replace(/\bhold E\b/g, 'hold ' + m.E); }
+function note(text, col){ notes.push({text: keyWords(text), col:col||'#e8eef7', t:6}); if (notes.length>6) notes.shift(); }
 function floater(x,y,text,col,h,size){ const big = text[0] === '+';
   const m = big && /^\+(\d+) scrap$/i.exec(text);   // scrap popups close together add up into one, instead of stacking into an unreadable line
   if (m) for (const f of floaters) if (f.sum && f.life > 0.5 && Math.hypot(f.x - x, f.y - y) < 260){ f.sum += +m[1]; f.text = '+' + f.sum + ' SCRAP!'; f.life = 1.3; f.size = Math.min(24, 16 + Math.log2(f.n = (f.n||1) + 1)*2); return; }
@@ -3087,7 +3094,7 @@ function playerDie(){
   if (flee){ flee = null; for (const e of enemies) if (e.kind === 'chaser') despawn(e); note('They caught you. The crate is gone!', '#ff6b6b'); }
   const lost = Math.floor(S.scrap*0.1); S.scrap -= lost; save();
   $('deadBody').innerHTML = 'You dropped <b>'+lost+' scrap</b>. Your parts are safe. Rebuild at base and try again.';
-  const tip = lossTip(); if (tip){ const t = document.createElement('p'); t.style.color = '#ffcf3a'; t.textContent = 'Tip: ' + tip; $('deadBody').appendChild(t); }
+  const tip = lossTip(); if (tip){ const t = document.createElement('p'); t.style.color = '#ffcf3a'; t.textContent = 'Tip: ' + keyWords(tip); $('deadBody').appendChild(t); }
   setTimeout(() => showOv('ovDead', true), 900);
 }
 function respawn(){
