@@ -2033,10 +2033,10 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 7, NEWS = ['NEW: bots and bosses are much tougher. Each area\'s boss now guards the gate to the next area (areas you already reached stay open).',
-  'NEW: parts from farther areas are far stronger, and your far-area parts were boosted to match. A Cosmic Common now beats a Scrapyard Legendary.',
-  'NEW: boss portals show a suggested power, the map (N) shows locked areas and beaten bosses, and your first win over each boss gives a bonus part and pet.',
-  'NEW: plays better on phones, held sideways or upright.'];
+const NEWS_VER = 8, NEWS = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+  'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
+  'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
+  'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap.']
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
