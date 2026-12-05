@@ -1984,8 +1984,12 @@ if (S.zBeat === undefined) S.zBeat = 0;
 // Secret parts got stronger (now about 2.3x Cosmic): bring parts found before that up to the new range, once
 if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8) q.power = Math.round(q.power*1.42); ST = stats(); }
 // what's new: shown once after an update
-const NEWS_VER = 6, NEWS = 'NEW: bots and bosses are much tougher and hit harder. Each area\'s boss now guards the gate to the next area: beat it to go on (areas you already reached stay open). Parts from farther areas are far stronger, so a Common from Cosmic Station beats a Scrapyard Legendary, and your far-area parts were boosted to match.';
-if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) setTimeout(() => note(NEWS, '#5fe0ff'), 4500); S.newsSeen = NEWS_VER; }
+// what's new, shown once to returning players as a few short messages (one long one took over the screen)
+const NEWS_VER = 7, NEWS = ['NEW: bots and bosses are much tougher. Each area\'s boss now guards the gate to the next area (areas you already reached stay open).',
+  'NEW: parts from farther areas are far stronger, and your far-area parts were boosted to match. A Cosmic Common now beats a Scrapyard Legendary.',
+  'NEW: boss portals show a suggested power, the map (N) shows locked areas and beaten bosses, and your first win over each boss gives a bonus part and pet.',
+  'NEW: plays better on phones, held sideways or upright.'];
+if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
 const padRate = () => S.pads.reduce((a,id) => { const p = partById(id); return a + (p ? p.power/20 : 0); }, 0);
