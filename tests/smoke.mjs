@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // a test-only hook so the test can read and nudge game state (never shipped: added to the page in memory)
-const HOOK = `window.__mw = {P, S, NET, get R(){ return NET.RS.get(0) || NET.RS.values().next().value; }, rk:()=>rk(window.__mw.R), slots:()=>[...NET.RS.keys()].sort(), names:()=>[...NET.RS.values()].map(r => r.name).sort(), links:()=>[...PLOT_LINKS].sort((a,b)=>a-b), plots:()=>FRIEND_SIDES.slice().sort((a,b)=>a-b), title:k=>plotName(k), notes:()=>notes, pings:()=>PINGS.map(g => g.name), decor:id=>{ S.decor = S.decor || {}; S.decor[id] = 1; NET.baseT = 0; }, rdecor:s=>{ const R = NET.RS.get(s); return R && R.base ? R.base.decor.join() : ''; }, squad:()=>squadCount(), tp:(x,y)=>{P.x=x;P.y=y;},
+const HOOK = `window.__mw = {P, S, NET, calm:()=>{ for (const e of enemies) if (!e.dead) despawn(e); }, get R(){ return NET.RS.get(0) || NET.RS.values().next().value; }, rk:()=>rk(window.__mw.R), slots:()=>[...NET.RS.keys()].sort(), names:()=>[...NET.RS.values()].map(r => r.name).sort(), links:()=>[...PLOT_LINKS].sort((a,b)=>a-b), plots:()=>FRIEND_SIDES.slice().sort((a,b)=>a-b), title:k=>plotName(k), notes:()=>notes, pings:()=>PINGS.map(g => g.name), decor:id=>{ S.decor = S.decor || {}; S.decor[id] = 1; NET.baseT = 0; }, rdecor:s=>{ const R = NET.RS.get(s); return R && R.base ? R.base.decor.join() : ''; }, squad:()=>squadCount(), tp:(x,y)=>{P.x=x;P.y=y;},
   build:(tier,area)=>{ S.parts.length = 0; for (const sl of SLOTS){ const p = newPart(tier, sl, area, 1); if (sl === 'Weapon'){ const it = ITEMS.find(i => i.slot === 'Weapon' && i.k === 'Blaster'); p.name = it.name; p.area = it.area; } S.parts.push(p); S.eq[sl] = p.id; }   // a gun, not a random melee weapon
     S.mechBuilt = true; ST = stats(); MECH.state='parked'; MECH.x=P.x; MECH.y=P.y; enterMech(); MECH.hp = ST.maxhp; },
   fire:()=>{ const R = window.__mw.R; P.aim = Math.atan2(R.y - P.y, R.x - P.x); fire(); }, live:()=>pvpLive(window.__mw.R), emo:()=>{ const R = window.__mw.R; return R && R.emo && EMOTES[R.emo.i]; }, PADS, LOCK, pad:(i)=>{ const q = newPart(4, 'Head', 1, 1); S.parts.push(q); S.pads[i] = q.id; NET.baseT = 0; return q.name; }};
@@ -49,7 +49,8 @@ try {
   // PvP: both in Zone 1, A shoots B until B is knocked out
   await B.evaluate(() => window.__mw.tp(100, -1000)); await A.evaluate(() => window.__mw.tp(0, -1000));
   await A.waitForTimeout(2500);
-  for (let i = 0; i < 150 && !(await B.evaluate(() => (window.__mw.S.pvpDeaths||0) > 0)); i++){ await A.evaluate(() => window.__mw.live() && window.__mw.fire()); await A.waitForTimeout(200); }
+  // bots are tougher since the Dec 2026 rebalance and could knock B out first (not a PvP knockout), so clear them during the duel
+  for (let i = 0; i < 150 && !(await B.evaluate(() => (window.__mw.S.pvpDeaths||0) > 0)); i++){ if (i % 10 === 0){ await A.evaluate(() => window.__mw.calm()); await B.evaluate(() => window.__mw.calm()); } await A.evaluate(() => window.__mw.live() && window.__mw.fire()); await A.waitForTimeout(200); }
   for (let i = 0; i < 20 && !(await B.evaluate(() => (window.__mw.S.pvpDeaths||0) > 0)); i++) await A.waitForTimeout(250);   // hits are applied on the victim's side, a moment later
   check(await B.evaluate(() => (window.__mw.S.pvpDeaths||0) > 0), 'PvP hits land and knock the other player out');
   // quick chat: A holds V and presses 2, B sees "GG!"

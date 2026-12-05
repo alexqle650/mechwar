@@ -54,6 +54,7 @@ try {
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
     delete sv.areaV; delete sv.zBeat; sv.maxArea = 4; sv.visited = {1:1, 2:1, 3:1, 4:1};
     sv.parts.push({id: 9999, slot: 'Head', tier: 3, area: 8, size: 1, power: 100, name: 'Test'});
+    sv.parts.push({id: 9998, slot: 'Arms', tier: 3, area: 8, size: 1, power: 124, base: 100, plus: 2, name: 'Upgraded'});   // an upgraded far-area part
     const c2 = await browser.newContext(); await c2.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     await c2.addInitScript(s => { if (!sessionStorage.getItem('seeded')){ localStorage.setItem('mechwars-v2', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(sv));
     const q = await c2.newPage(); q.on('pageerror', e => errors.push(e.message)); await q.goto(URL_); await q.waitForTimeout(1500);
@@ -61,6 +62,8 @@ try {
     check(v.pw === Math.round(100 * Math.pow(1.55, 7) / 3.45) && v.zb === 3, 'an old save: far-area parts are boosted and areas already reached stay open');
     await ev(q, 'save()'); await q.reload(); await q.waitForTimeout(1500);
     check(await q.evaluate(() => window.__mw.S.parts.find(x => x.id === 9999).power) === v.pw, 'the save upgrade runs only once');
+    const up = await ev(q, "const u = S.parts.find(x => x.id === 9998), before = u.power; S.scrap = 1e7; showOv(\"ovStart\", false); S.mechBuilt = true; S.eq.Arms = u.id; afterGearChange(); toggleBay(true); document.querySelector('[data-upg=\"9998\"]').click(); toggleBay(false); [before, u.power]");
+    check(up[0] > 124 && up[1] > up[0], 'an upgraded far-area part from an old save gets stronger on its next upgrade (' + up[0] + ' -> ' + up[1] + ')');
     await c2.close(); }
 
   // ---- phones ----

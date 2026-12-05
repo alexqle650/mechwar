@@ -2000,6 +2000,9 @@ if (!S.areaV){ S.areaV = 1;
 if (S.zBeat === undefined) S.zBeat = 0;
 // Secret parts got stronger (now about 2.3x Cosmic): bring parts found before that up to the new range, once
 if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8) q.power = Math.round(q.power*1.42); ST = stats(); }
+// repair, every load: those boosts raised a part's power but not its saved 'base', so the next upgrade (power = base x (1 + 0.12 x plus))
+// would have shrunk an upgraded part back down. Rebuild 'base' from the power when they disagree; parts that already match are left alone.
+for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
 const NEWS_VER = 7, NEWS = ['NEW: bots and bosses are much tougher. Each area\'s boss now guards the gate to the next area (areas you already reached stay open).',
