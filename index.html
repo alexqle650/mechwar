@@ -110,6 +110,8 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 .touch .btn{min-width:66px;min-height:56px;font-size:.74rem;touch-action:none}
 .touch p{flex:1 1 100%;margin:0;color:var(--dim);font-size:.85rem}.touch p.rot{display:none;color:var(--amber,#ffcf3a)}
 @media (pointer:coarse){.touch{display:flex}}
+/* laptops and Chromebooks with short windows: shrink the game so it fits under the menu instead of running off the bottom */
+@media not all and (pointer:coarse){.stage{max-width:min(960px, max(560px, calc((100vh - 190px) * 16 / 9)))}}
 /* phones held upright: the game and its touch buttons come first, the menu buttons shrink and go below */
 @media (pointer:coarse) and (orientation:portrait){
   .stage{order:-2}.touch{order:-1}.chips{display:none}.top h1{font-size:1rem}
@@ -126,7 +128,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   .touch .btn{min-width:0;min-height:42px;padding:0;font-size:.58rem;opacity:.82}
 }
 @media (max-width:640px){.bay{grid-template-columns:minmax(0,1fr)}.inv{max-height:none}.keys{display:none}}
-@media (min-width:1200px){.wrap{max-width:min(96vw,2400px)}.stage,.keys,.touch{max-width:max(960px,calc((100vh - 190px) * 16 / 9))}}
+@media (min-width:1200px){.wrap{max-width:min(96vw,2400px)}.stage,.keys,.touch{max-width:max(560px,calc((100vh - 190px) * 16 / 9))}}   /* grows on tall screens, shrinks to fit short laptop windows */
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
   .setgrid{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center;margin-top:8px}
   .setgrid .label{margin:0}

@@ -182,6 +182,12 @@ try {
     check(r[0] <= r[1] && r[2], 'on a sideways tablet the touch buttons are on screen beside the game (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- a short laptop window (Chromebook with its toolbars): the whole game fits without scrolling ----
+  { const {ctx, p} = await start({viewport: {width: 1366, height: 657}});
+    const r = await p.evaluate(() => { scrollTo(0, 0); const c = document.getElementById('cv').getBoundingClientRect(); return [Math.round(c.bottom), innerHeight]; });
+    check(r[0] <= r[1], 'on a short laptop window the whole game fits on screen (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
