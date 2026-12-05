@@ -2356,6 +2356,7 @@ const codeKey = c => hash32('mw:' + c);
 const CODES = {'e545fa9f':{scrap:500, t:'+500 scrap'}, 'd909103e':{part:[4,6], t:'a free Epic Ember part'}, '3c87ebb7':{scrap:1500, t:'+1500 scrap'}, 'e7600012':{train:60, t:'+60 speed training'}, '7a453a2b':{part:[5,1], t:'a free Legendary Junk part'}, 'e4b6d266':{part:[6,8], t:'a free Mythic Star part'}};
 function redeem(){
   const c = $('codeIn').value.trim().toUpperCase(), d = CODES[codeKey(c)];
+  if (!d && c.startsWith('MW-')){ const r = boxRedeem(c); if (r){ $('codeMsg').textContent = r; return; } }
   if (!d){ $('codeMsg').textContent = 'That code does not exist.'; sfx('error'); return; }
   if (S.codes.includes(c)){ $('codeMsg').textContent = 'You already used that code.'; return; }
   S.codes.push(c);
@@ -2366,6 +2367,26 @@ function redeem(){
 }
 $('codeGo').addEventListener('click', redeem);
 $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') redeem(); });
+// Box Universal Shop link: the same code maker as the shop in Box
+const boxCodeFor = (pre, id) => { let h = 7; for (const ch of id + '|box-universal-shop') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return pre + '-' + id.split('-').slice(1).join('').slice(0, 8).toUpperCase() + '-' + h.toString(36).toUpperCase().slice(-4); };
+const boxOwned = () => { try { const w = JSON.parse(localStorage.getItem('box-wallet-v1') || 'null'); return (w && Array.isArray(w.items)) ? w.items : []; } catch (e) { return []; } };
+const BOX_ITEMS = {
+  'mw-scrap-mountain': {t: '+3000 scrap', give(){ S.scrap += 3000; }},
+  'mw-mythic-part': {t: 'a free Mythic part', give(){ const p = newPart(6, null, S.maxArea || 1); givePart(p); note('BOX PART: ' + p.name + ' (' + TIERS[p.tier].r + ')', TIERS[p.tier].c); }},
+  'mw-cosmic-part': {t: 'a free Colossal Cosmic part', give(){ const p = newPart(7, null, S.maxArea || 1, 4); givePart(p); note('BOX PART: ' + p.name + ' (' + TIERS[p.tier].r + ')', TIERS[p.tier].c); }}
+};
+function boxRedeem(c, auto){
+  for (const id in BOX_ITEMS){
+    const code = boxCodeFor('MW', id); if (code !== c) continue;
+    if (S.codes.includes(code)) return auto ? null : 'You already used that code.';
+    S.codes.push(code); BOX_ITEMS[id].give(); flash('#ffd23f', 0.4); sfx('loot'); save();
+    if (auto) note('From the Box shop: ' + BOX_ITEMS[id].t + '!', '#ffd23f');
+    return 'Redeemed ' + c + ' from the Box shop: ' + BOX_ITEMS[id].t + '!';
+  }
+  return null;
+}
+// if Box is on the same website, things bought there show up here by themselves
+setTimeout(() => { for (const id of boxOwned()) if (BOX_ITEMS[id]) boxRedeem(boxCodeFor('MW', id), true); }, 2500);
 function toggleCodes(force){
   if (!$('ovChoice').hidden || !$('ovDead').hidden || !$('ovStart').hidden) return;
   const on = force === undefined ? $('ovCodes').hidden : force;
