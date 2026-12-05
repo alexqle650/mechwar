@@ -779,7 +779,7 @@ function bossIntroHUD(dt){
   const b = BOSS_INTRO; if (!b) return; b.t -= dt; if (b.t <= 0){ BOSS_INTRO = null; return; }
   const k = Math.min(1, (2.8 - b.t)*4, b.t*2), y = H*0.46, sz = Math.min(22, Math.max(14, W/26));
   ctx.globalAlpha = k*0.85; px(0, y - 8, W, sz*1.15 + 26, 'rgba(8,4,8,.7)'); px(0, y - 8, W, 2, b.col); px(0, y + sz*1.15 + 16, W, 2, b.col);
-  ctx.globalAlpha = k; text(b.name, W/2, y, '#ff5d4a', sz, 'center'); text(b.sub, W/2, y + sz*1.15 + 4, '#e8eef7', 8, 'center'); ctx.globalAlpha = 1;
+  ctx.globalAlpha = k; text(b.name, W/2, y, b.win ? '#7ee08a' : '#ff5d4a', sz, 'center'); text(b.sub, W/2, y + sz*1.15 + 4, '#e8eef7', 8, 'center'); ctx.globalAlpha = 1;
 }
 function unlocked(i){ return i <= 1 || (S.zBeat||0) >= i-1; }
 const trainMul = () => 1 + 0.03*(S.speedLvl||0);
@@ -1268,6 +1268,7 @@ function bossDown(e){
   for (const m of enemies) if (m.minion && !m.dead) despawn(m);
   S.kills++; mission('kill'); mission('boss');
   // personal best: how fast you beat each boss (S.bossBest[zone], in seconds)
+  if (e.bornT !== undefined) BOSS_INTRO = {t:2.8, name:(e.name||'BOSS').toUpperCase() + ' DEFEATED', sub:'FIGHT TIME ' + (Math.round((clock - e.bornT)*10)/10) + 'S' + (e.zone < NZ && first ? '  -  THE GATE NORTH IS OPEN' : ''), col:'#7ee08a', win:true};
   if (e.bornT !== undefined){ const secs = Math.round((clock - e.bornT)*10)/10; if (!S.bossBest) S.bossBest = {}; const old = S.bossBest[e.zone];
     if (!old || secs < old){ S.bossBest[e.zone] = secs; setTimeout(() => note((old ? 'NEW BEST TIME! ' : 'Fight time: ') + e.name + ' in ' + secs + 's' + (old ? ' (was ' + old + 's)' : '. Beat it faster next time for a new best!'), '#ffd23f'), 3200); }
     else setTimeout(() => note(e.name + ' beaten in ' + secs + 's. Your best is ' + old + 's.', '#c9d2e3'), 3200); }
