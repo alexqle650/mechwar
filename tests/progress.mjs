@@ -222,6 +222,33 @@ try {
     check(/Tank 2/.test(lab), 'Fuel Pump works by holding Space (' + lab + ')');
     await ev(p, 'closeGames(); 1'); await ctx.close(); }
 
+  // ---- music: the menu theme, the new areas' songs, a theme for every boss, the original style in areas 1-8 ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const r = await p.evaluate(async () => { const ev = window.__mw.ev, out = []; ev('audioInit(); S.muted = false; S.mvol = 0.6; 1');
+      const at = async (src) => { ev(src + '; 1'); ev('musicTick(); 1'); await new Promise(r => setTimeout(r, 50)); ev('musicTick(); 1'); return ev('MUS.key'); };
+      if (ev("AC.state") !== 'running') return ['no audio'];
+      out.push(await at('toggleSet(true)'));
+      out.push(await at('toggleSet(false); P.x = 700; P.y = (zTop(11) + zBottom(11))/2'));
+      out.push(await at('P.x = 700; P.y = (zTop(3) + zBottom(3))/2'));
+      out.push(await at('const a = ARENA(10); P.x = a.x; P.y = a.y; bosses[10].alive = true'));
+      out.push(JSON.stringify(ev('bossSong(1).lead')) !== JSON.stringify(ev('bossSong(2).lead')));
+      ev('bosses[10].alive = false; P.x = 0; P.y = 1420'); return out; });
+    check(r.join() === 'menu,a11,c,b10,true', 'music: menu theme, new area song, original style, a boss theme, and bosses sound different (' + r.join(', ') + ')');
+    await ctx.close(); }
+
+  // ---- areas 9-12: gates open in order, 30 parts each, and every new boss fights (its attacks run without errors) ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await p.evaluate(() => window.__mw.build(6, 12));
+    const g = await ev(p, "S.zBeat = 8; const r = [NZ, ITEMS.length, unlocked(9), unlocked(10), ITEMS.filter(it => it.area === 12).length, BOSS_NAMES[11], ZONES[11].n]; r");
+    const hits = [];
+    for (const z of [9, 10, 11, 12]){
+      await ev(p, `S.adm = {spd:1, god:true, inst:false}; for (let i=1;i<=NZ;i++){ bosses[i].alive = false; bosses[i].at = 0; } const a = ARENA(${z}); P.x = a.x; P.y = a.y + 300; MECH.x = P.x; MECH.y = P.y; 1`);
+      await p.waitForTimeout(3500);
+      hits.push(await ev(p, `bosses[${z}].alive && bosses[${z}].e && bosses[${z}].e.name === BOSS_NAMES[${z}-1]`)); }
+    await ev(p, 'S.adm = {spd:1, god:false, inst:false}; for (let i=1;i<=NZ;i++){ if (bosses[i].e) despawn(bosses[i].e); bosses[i].alive = false; } P.x = 0; P.y = 1420; 1');
+    check(g.join() === '12,360,true,false,30,Storm Tyrant,Sky Islands' && hits.every(Boolean), 'areas 9-12: gates open in order, 30 parts each, and all four new bosses spawn and fight (' + g.join(', ') + ' / ' + hits.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();

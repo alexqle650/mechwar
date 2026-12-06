@@ -134,6 +134,7 @@ details.how ul{margin:6px 0 0;padding-left:18px}
   // To add a game: add an entry here. "art" is the scene drawn on its cabinet screen.
   // newest first; date is when it went live
   const NEWS = [
+    {d:'2026-12-06', g:'Mech Wars', t:'4 new areas past Cosmic Station (Crystal Caves, Deep Ocean, Toxic Swamp, Sky Islands) with new bots and bosses, a fight theme for every boss, songs for the new areas, and title and menu music'},
     {d:'2026-12-05', g:'Mech Wars', t:'Fits short laptop screens and sideways tablets, phones name the buttons you actually have, controllers work in menus, and a dropped online game rejoins by itself'},
     {d:'2026-12-05', g:'Mech Wars', t:'Your progress is safer: the game saves when you switch apps, two open tabs no longer erase each other, display pads earn in a background tab, and you can pinch to zoom on phones'},
     {d:'2026-12-05', g:'Mech Wars', t:'Game controllers work: left stick moves, right stick looks, RT fires, and every button has a job'},
@@ -187,7 +188,7 @@ details.how ul{margin:6px 0 0;padding-left:18px}
     try { const s = JSON.parse(localStorage.getItem('mechwars-v2')); if (!s || !Array.isArray(s.parts)) return null;
       const RAR = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Cosmic', 'Secret'];
       const best = s.parts.reduce((a, q) => Math.max(a, q.tier|0), 0), bestPow = s.parts.reduce((a, q) => Math.max(a, +q.power || 0), 0);
-      return [[s.lvl || 1, 'Level'], ['Zone ' + (s.maxArea || 1), 'Furthest'], [Math.round(bestPow).toLocaleString(), 'Best part power'], [(s.kills || 0).toLocaleString(), 'Bots'], [(s.zBeat || 0) + '/8', 'Bosses beaten'], [(s.pets || []).length, 'Pets'], s.playT ? [s.playT >= 3600 ? Math.floor(s.playT/3600) + 'h ' + Math.floor(s.playT%3600/60) + 'm' : Math.max(1, Math.floor(s.playT/60)) + 'm', 'Played'] : [s.rb || 0, 'Rebirths']]; }
+      return [[s.lvl || 1, 'Level'], ['Zone ' + (s.maxArea || 1), 'Furthest'], [Math.round(bestPow).toLocaleString(), 'Best part power'], [(s.kills || 0).toLocaleString(), 'Bots'], [(s.zBeat || 0) + '/12', 'Bosses beaten'], [(s.pets || []).length, 'Pets'], s.playT ? [s.playT >= 3600 ? Math.floor(s.playT/3600) + 'h ' + Math.floor(s.playT%3600/60) + 'm' : Math.max(1, Math.floor(s.playT/60)) + 'm', 'Played'] : [s.rb || 0, 'Rebirths']]; }
     catch(e){ return null; }
   }
   function played(g){ const p = store.get('played', {}); p[g.id] = Date.now(); store.set('played', p); }

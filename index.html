@@ -560,7 +560,7 @@ let W = 640, H = 360;   // HUD space; shrinks when Large text is on so everythin
 
 /* ================= config ================= */
 const DAY = 600, NIGHT = 60;            // 10 min day, 1 min night
-const NZ = 8, Z = 3000, B = 120, LANE = 240;   // number of zones, zone size, bridge length, half bridge width
+const NZ = 12, Z = 3000, B = 120, LANE = 240;   // number of zones, zone size, bridge length, half bridge width
 const CLAIM = 8, OPEN_TIME = 1.5, PULSE_CD = 6, WAVE_TIME = 90, MAX_INV = Infinity;
 const SLOTS = ['Head','Torso','Arms','Legs','Weapon','Core'];
 // 8 rarities with colours that read at a glance: grey, green, blue, purple, gold, red, pink, white
@@ -587,8 +587,8 @@ const KINDS = {
 const MELEE = ['Blade','Hammer','Spear','Claws','Drill','Whip'], FASTW = ['Blaster','Scatter Gun','Tesla Coil','Minigun','Laser','Flamethrower','Boomerang'], SLOWW = ['Rail Cannon','Rocket Pod','Mortar','Sniper','Grenade Launcher'];
 const weaponCat = k => MELEE.includes(k) ? 'Melee' : SLOWW.includes(k) ? 'Slow ranged' : 'Fast ranged';
 // every zone has its own 29 parts: 4 per body slot plus jet wings, and 3 melee, 3 fast and 3 slow weapons, each with a zone look
-const AREA_PREFIX = ['Junk','Vine','Dust','Frost','Chrome','Ember','Void','Star'];
-const AREA_KIDX = [[0,1,2,3],[0,3,4,5],[1,2,4,5],[0,2,3,5],[1,3,4,5],[0,1,4,5],[2,3,4,5],[0,1,2,5]];
+const AREA_PREFIX = ['Junk','Vine','Dust','Frost','Chrome','Ember','Void','Star','Crystal','Tide','Toxic','Sky'];
+const AREA_KIDX = [[0,1,2,3],[0,3,4,5],[1,2,4,5],[0,2,3,5],[1,3,4,5],[0,1,4,5],[2,3,4,5],[0,1,2,5],[1,2,3,5],[0,2,4,5],[0,1,3,4],[1,2,4,5]];
 const ITEMS = [], ITEM_BY_NAME = {};
 for (let a=1;a<=NZ;a++){
   for (const sl of ['Head','Torso','Arms','Legs','Core']) for (const i of AREA_KIDX[a-1]){ const k = KINDS[sl][i], name = AREA_PREFIX[a-1]+' '+k; const it = {name, slot:sl, area:a, k}; ITEMS.push(it); ITEM_BY_NAME[name] = it; }
@@ -657,7 +657,8 @@ function perkText(p){
 const WCD = {'Blaster':1, 'Rail Cannon':2.2, 'Scatter Gun':1.6, 'Rocket Pod':2, 'Tesla Coil':1.4, 'Minigun':0.38, 'Laser':0.9, 'Mortar':2.6, 'Sniper':3,
   'Blade':1.6, 'Hammer':3.2, 'Spear':2, 'Claws':0.9, 'Drill':0.9, 'Whip':1.8, 'Flamethrower':0.22, 'Boomerang':1.5, 'Grenade Launcher':1.7, 'Pilot':1};
 // bots: tougher and hit harder (Dec 2026), and they keep up with the stronger parts of each area
-const EN = [null,{hp:165,d:15},{hp:280,d:24},{hp:780,d:60},{hp:2000,d:105},{hp:6000,d:270},{hp:17000,d:450},{hp:46000,d:1300},{hp:120000,d:2000}];   // z6 and z8 damage checked against typical gear: a 3-bot pack takes ~4-6s to clear and you last ~10s
+const EN = [null,{hp:165,d:15},{hp:280,d:24},{hp:780,d:60},{hp:2000,d:105},{hp:6000,d:270},{hp:17000,d:450},{hp:46000,d:1300},{hp:120000,d:2000},
+  {hp:315000,d:5000},{hp:525000,d:7900},{hp:865000,d:12200},{hp:1420000,d:19000}];   // areas 9-12 keep the same pace against their boss power   // z6 and z8 damage checked against typical gear: a 3-bot pack takes ~4-6s to clear and you last ~10s
 // zones: each has its own look; softer, friendlier colours than before. Farther zones roll rarer crates.
 const ZONES = [
   {n:'Scrapyard',      f1:'#c7b48e', f2:'#bea983', acc:'#ffb347', wall:'#a8946c', deco:['pile','pile','car','tree','rock']},
@@ -667,8 +668,13 @@ const ZONES = [
   {n:'Neon Foundry',   f1:'#8c95aa', f2:'#838ca1', acc:'#5fe0ff', wall:'#949fb6', deco:['factory','pipe','pipe','rock']},
   {n:'Magma Works',    f1:'#7a554a', f2:'#714d43', acc:'#ff7a3a', wall:'#956a5e', deco:['spike','lava','rock','spike']},
   {n:'Void Rift',      f1:'#ab9fcd', f2:'#a194c3', acc:'#d07bff', wall:'#8b7fb2', deco:['crystal','crystal','rock','spike']},
-  {n:'Cosmic Station', f1:'#5a5f94', f2:'#53588c', acc:'#ff5cf0', wall:'#aeb3d4', deco:['dish','pipe','crystal','dish']}];
-const ZONE_RSTART = [1,1,2,2,3,3,4,4];
+  {n:'Cosmic Station', f1:'#5a5f94', f2:'#53588c', acc:'#ff5cf0', wall:'#aeb3d4', deco:['dish','pipe','crystal','dish']},
+  // areas 9-12 (Dec 2026); sky: [horizon, zenith, how much] tints the sky while you're in the area
+  {n:'Crystal Caves',  f1:'#5d6b86', f2:'#56637d', acc:'#8ff7ff', wall:'#4b5670', deco:['geode','geode','crystal','rock'], sky:[[0.36,0.42,0.6],[0.1,0.12,0.28],0.55]},
+  {n:'Deep Ocean',     f1:'#3f8a9c', f2:'#3a8193', acc:'#3fe0c8', wall:'#2f6d7d', deco:['coral','kelp','coral','rock'],    sky:[[0.22,0.62,0.72],[0.04,0.24,0.44],0.7]},
+  {n:'Toxic Swamp',    f1:'#6b7a44', f2:'#63713f', acc:'#9dff3a', wall:'#55603a', deco:['shroom','tree','shroom','rock'],   sky:[[0.62,0.72,0.42],[0.3,0.42,0.22],0.45]},
+  {n:'Sky Islands',    f1:'#b4cde4', f2:'#acc5dc', acc:'#ffe066', wall:'#a9c3db', deco:['pillar','tree','cloud','pillar'],  sky:[[0.95,0.97,1.0],[0.32,0.6,1.0],0.5]}];
+const ZONE_RSTART = [1,1,2,2,3,3,4,4,5,5,5,5];
 const ZONE_W = [[55,27,12,5,1],[38,30,19,10,3]];
 function rollRarity(zone, bonus){
   const st = ZONE_RSTART[zone-1], w = ZONE_W[(zone-1)%2];
@@ -683,7 +689,7 @@ const zTop = i => zBottom(i) - Z;
 const zoneRect = i => ({x:-Z/2, y:zTop(i), w:Z, h:Z});
 const zoneAt = (x,y) => { if (Math.abs(x) > Z/2) return 0; for (let i=1;i<=NZ;i++) if (y<=zBottom(i) && y>=zTop(i)) return i; return 0; };
 const HUB = {x:-800, y:0, w:1600, h:1600};
-const BOSS_NAMES = ['Scrap King','Vine Colossus','Canyon Crusher','Frost Giant','Neon Overlord','Magma Titan','Void Emperor','Star Devourer'];
+const BOSS_NAMES = ['Scrap King','Vine Colossus','Canyon Crusher','Frost Giant','Neon Overlord','Magma Titan','Void Emperor','Star Devourer','Crystal Golem','Abyss Leviathan','Sludge Hydra','Storm Tyrant'];
 const arenaC = i => ({x:0, y:zTop(i)+Z/2});                         // portal in the middle of each zone
 const ARENA = i => ({x:Z/2 + 3200, y:zTop(i)+Z/2, r:1100});         // the boss arena itself, off to the side
 const arenaAt = (x,y) => { for (let i=1;i<=NZ;i++){ const a = ARENA(i); if (Math.hypot(x-a.x, y-a.y) < a.r + 200) return i; } return 0; };
@@ -914,7 +920,7 @@ function buildWorld(){
     if (i<NZ){ wall(-Z/2-24,top-24,Z/2+24-LANE,24,wc); wall(LANE,top-24,Z/2+24-LANE,24,wc); }
     else wall(-Z/2-24,top-24,Z+48,24,wc);
     signs.push({x:0,y:top+Z/2+200,text:'BOSS PORTAL: '+BOSS_NAMES[i-1].toUpperCase(),col:'#ff5d4a',size:16, sub2:'SUGGESTED POWER '+bossPow(i)+'+' + (i < NZ ? '  -  BEAT IT TO OPEN '+ZONES[i].n.toUpperCase() : '')});
-    signs.push({x:0,y:bot-90,text:'ZONE '+i+': '+zn.n.toUpperCase(),col:zn.acc,size:16, sub2:TIERS[ZONE_RSTART[i-1]].r.toUpperCase()+' TO '+TIERS[ZONE_RSTART[i-1]+4].r.toUpperCase()+' CRATES'});
+    signs.push({x:0,y:bot-90,text:'ZONE '+i+': '+zn.n.toUpperCase(),col:zn.acc,size:16, sub2:TIERS[ZONE_RSTART[i-1]].r.toUpperCase()+' TO '+TIERS[Math.min(NR, ZONE_RSTART[i-1]+4)].r.toUpperCase()+' CRATES'});
     const rg = mulberry(1000+i*77);
     let placed = 0, tries = 0;
     while (placed < 42 && tries < 900){
@@ -930,7 +936,8 @@ function buildWorld(){
       else if (type==='rock' || type==='ice'){ w=rr(50,110,rg); h=rr(50,110,rg); }
       else if (type==='pipe'){ if (rg()<0.5){ w=rr(180,320,rg); h=30; } else { w=30; h=rr(180,320,rg); } }
       else if (type==='dish'){ w=h=rr(50,70,rg); }
-      else if (type==='tree' || type==='pine' || type==='cactus'){ w=h=rr(22,32,rg); }
+      else if (type==='tree' || type==='pine' || type==='cactus' || type==='kelp'){ w=h=rr(22,32,rg); }
+      else if (type==='pillar'){ w=h=rr(40,64,rg); }
       else { w=rr(34,60,rg); h=rr(34,60,rg); }
       const x = rr(-Z/2+60, Z/2-60-w, rg), y = rr(top+60, bot-60-h, rg);
       if (x+w > -LANE-80 && x < LANE+80 && (y < top+320 || y+h > bot-320)) continue;
@@ -1062,7 +1069,7 @@ addEventListener('pointerdown', audioInit); addEventListener('keydown', audioIni
 const MISSIONS = [
   {t:'kill',  text:'Defeat bots',               need:z => 10+z*5},
   {t:'crate', text:'Open crates',               need:z => 2+z},
-  {t:'buy',   text:'Buy parts off the conveyor',need:z => 2},
+  {t:'buy',   text:'Buy parts off the belt',need:z => 2},
   {t:'wave',  text:'Clear a fight wave',        need:z => 1},
   {t:'boss',  text:'Defeat a zone boss',        need:z => 1},
   {t:'yard',  text:'Open a crate in your yard', need:z => 1},
@@ -1070,7 +1077,7 @@ const MISSIONS = [
   {t:'streak', text:'Get a triple kill',         need:z => 1},
   {t:'elite', text:'Defeat special bots', need:z => 2+Math.floor(z/2)},
   {t:'event', text:'Win a world event', need:z => 1},
-  {t:'airkill', text:'Defeat bots while in the air', need:z => 3}];
+  {t:'airkill', text:'Defeat bots in the air', need:z => 3}];
 function newMission(skip){
   const z = S.maxArea || 1;
   const pool = MISSIONS.filter(m => !skip.includes(m.t));
@@ -1078,6 +1085,7 @@ function newMission(skip){
   return {t:m.t, text:m.text, need, have:0, reward: Math.round((50 + need*10) * z * z * (m.t === 'boss' ? 2.5 : 1))};
 }
 // daily challenge: one bigger mission a day, the same for everyone on that date, worth 3x a normal one
+const mText = m => (MISSIONS.find(q => q.t === m.t) || m).text;   // a mission's current wording (saves keep the text they were made with)
 function makeDaily(day){
   const z = S.maxArea || 1, pool = MISSIONS.filter(m => m.t !== 'event' && m.t !== 'yard' && m.t !== 'buy');
   const n = Math.floor(day/86400000), m = pool[((n*7919) % pool.length + pool.length) % pool.length], need = Math.max(2, Math.round(m.need(z)*2));
@@ -1312,7 +1320,7 @@ function bossDown(e){
   if (R() < 0.6 && S.core < 50){ S.core++; note('CORE CHIP from the boss! Core Lv '+S.core, '#ff4f93'); }
   giveLoot(parts, Math.round(80*z*z*(1+0.3*(z-1))*(P.inMech ? ST.scrapMul : 1)), 'BOSS DEFEATED: '+e.name+'! It comes back in 5 minutes.');
 }
-const MINI_NAMES = [null,'Scrap Brute','Jungle King','Canyon Stinger','Alpha Frostfang','Neon Overseer','Ember Wyrm','Void Stalker','Nova Strider'];
+const MINI_NAMES = [null,'Scrap Brute','Jungle King','Canyon Stinger','Alpha Frostfang','Neon Overseer','Ember Wyrm','Void Stalker','Nova Strider','Prism Beetle','Hammerhead Bot','Bog Lurker','Thunder Roc'];
 const minis = {};
 function updateMinis(){
   const zi = P.dead ? 0 : zoneAt(P.x, P.y); if (!zi || arenaAt(P.x, P.y)) return;
@@ -1340,16 +1348,17 @@ function updateBosses(dt){
   if (!bossFocus) for (const e of enemies) if (e.mini && !e.dead && dist(e,P) < 700){ bossFocus = e; break; }
 }
 // each boss has its own signature attack, fitting its weapon (bullets, lobbed shots with warning circles, spirals, homing orbs)
-const BOSS_ATK = [null, 'junk', 'vines', 'spikes', 'lances', 'spiral', 'lava', 'orbs', 'rockets'];
-const BOSS_ATK_TXT = [null, 'tosses junk', 'sweeps vines', 'sends rock spikes', 'throws ice lances', 'spins a laser spiral', 'rains lava', 'fires void orbs', 'fires a rocket barrage'];
-function bossLob(e, x, y, land, r, dmgK){ (e.lobs || (e.lobs = [])).push({x, y, t:0, land, r, dmg:e.dmg*dmgK*(isNight?1.5:1)}); }
+const BOSS_ATK = [null, 'junk', 'vines', 'spikes', 'lances', 'spiral', 'lava', 'orbs', 'rockets', 'shards', 'bubbles', 'sludge', 'lightning'];
+const BOSS_ATK_TXT = [null, 'tosses junk', 'sweeps vines', 'sends rock spikes', 'throws ice lances', 'spins a laser spiral', 'rains lava', 'fires void orbs', 'fires a rocket barrage', 'bursts into crystal shards', 'blows homing bubbles', 'spits toxic puddles', 'calls down lightning'];
+function bossLob(e, x, y, land, r, dmgK, o2){ (e.lobs || (e.lobs = [])).push(Object.assign({x, y, t:0, land, r, dmg:e.dmg*dmgK*(isNight?1.5:1)}, o2||{})); }   // o2.pool: a puddle that stays and hurts for that many seconds
 function bossSignature(e, dt, rage){
   const B = BOSS_MECH[e.zone] || BOSS_MECH[1], col = B.glow, nd = isNight ? 1.5 : 1, kind = BOSS_ATK[e.zone] || 'junk';
   const shoot = (a, sp, k, o2) => bullets.push(Object.assign({x:e.x+Math.cos(a)*e.r, y:e.y+Math.sin(a)*e.r, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:3.2, dmg:e.dmg*k*nd, from:'e', h:e.sc*12, src:e, col, r:7}, o2||{}));
   if (e.lobs){ for (const L of e.lobs){ L.t += dt; if (L.t >= L.land && !L.done){ L.done = true;
       burst(L.x, L.y, col, 22, 220); burst(L.x, L.y, '#555', 8, 100, true); ring(L.x, L.y, col, L.r); sfx('boom'); shake = Math.max(shake, 2);
-      if (!P.dead && Math.hypot(P.x - L.x, P.y - L.y) < L.r + P.r) hurtPlayer(L.dmg, e); } }
-    e.lobs = e.lobs.filter(L => !L.done || L.t < L.land + 0.05); }
+      if (!P.dead && Math.hypot(P.x - L.x, P.y - L.y) < L.r + P.r) hurtPlayer(L.dmg, e); }
+      if (L.done && L.pool && !P.dead && (L.tick = (L.tick||0) - dt) <= 0 && Math.hypot(P.x - L.x, P.y - L.y) < L.r*1.2 + P.r){ L.tick = 0.5; hurtPlayer(L.dmg*0.3, e); } }
+    e.lobs = e.lobs.filter(L => !L.done || L.t < L.land + (L.pool || 0.05)); }
   if (e.spT > 0){ e.spT -= dt; e.spK = (e.spK||0) - dt; if (e.spK <= 0){ e.spK = 0.07; e.spA = (e.spA||0) + 0.33; for (const o2 of [0, Math.PI]) shoot(e.spA + o2, 230, 0.7); } }
   if (e.fireT > 0 || e.warn > 0) return;
   e.fireT = (rage ? 1.3 : 2.1) + (kind === 'spiral' || kind === 'rockets' || kind === 'lava' ? 0.8 : 0);
@@ -1360,11 +1369,21 @@ function bossSignature(e, dt, rage){
   if (kind === 'spiral'){ e.spT = rage ? 2.2 : 1.5; e.spA = e.ang; sfx('zap'); }
   if (kind === 'lava'){ for (let k=0;k<(rage ? 9 : 6);k++){ const a = R()*6.283, r = rr(0, 220); bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 1 + R()*0.8, 50, 1.3); } sfx('boom'); }
   if (kind === 'orbs'){ for (let k=0;k<(rage ? 6 : 4);k++) shoot(e.ang + (k - 1.5)*0.6, 150, 1.4, {homing:1.3, life:5, r:10}); sfx('zap'); }
+  if (kind === 'shards'){ const n = rage ? 16 : 12, o = R()*6.283; for (let k=0;k<n;k++) shoot(o + k/n*6.283, 170, 0.9, {r:8, col:'#bff9ff'});
+    for (const sp of (rage ? [-0.22,-0.11,0,0.11,0.22] : [-0.12,0,0.12])) shoot(e.ang + sp, 470, 1.4, {r:7, col:'#8ff7ff', life:2.2}); sfx('zap'); }
+  if (kind === 'bubbles'){ const n = rage ? 7 : 5; for (let k=0;k<n;k++) shoot(e.ang + (k - (n-1)/2)*0.45, 115, 1.5, {homing:0.9, life:6, r:13, col:'#9ff3ff'}); sfx('zap'); }
+  if (kind === 'sludge'){ for (let k=0;k<(rage ? 6 : 4);k++){ const a = R()*6.283, r = k ? rr(60, 220) : 0; bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 1.1 + R()*0.6, 64, 1, {pool:4}); } sfx('boom'); }
+  if (kind === 'lightning'){ for (let w=0;w<(rage ? 3 : 2);w++) for (let k=0;k<(w ? 4 : 1);k++){ const a = R()*6.283, r = w ? rr(50, 200) : 0;
+      bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 0.85 + w*0.5, 46, 1.5, {bolt:1}); } sfx('zap'); }
   if (kind === 'rockets'){ const n = rage ? 10 : 8; for (let k=0;k<n;k++){ const a = k/n*6.283, r = k%2 ? 90 : 160; bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 1.2 + k*0.06, 48, 1.3); } bossLob(e, P.x, P.y, 1.9, 60, 1.6); sfx('rocket'); }
 }
 function drawBossLobs(bt, e){
   if (!e.lobs) return; const col = (BOSS_MECH[e.zone] || BOSS_MECH[1]).glow;
-  for (const L of e.lobs){ if (L.done) continue; const k = Math.min(1, L.t/L.land), on = Math.floor(clock*12)%2 === 0;
+  for (const L of e.lobs){
+    if (L.done){ if (L.pool){ const f = Math.min(1, (L.land + L.pool - L.t)*2); cyl(ALPHA, L.x, L.y, 0.5, L.r*2.4*f, 1, L.r*2.4*f, 0, '#7dff3a', 5);   // toxic puddle
+        for (let j=0;j<3;j++){ const b = (clock*1.3 + j/3 + L.x*0.01) % 1; sph(bt, L.x + Math.cos(j*2.1)*L.r*0.5, L.y + Math.sin(j*2.1)*L.r*0.5, b*14, 5*(1-b)+1, 5*(1-b)+1, 5*(1-b)+1, 0, '#b6ff6a', 1); } } continue; }
+    const k = Math.min(1, L.t/L.land), on = Math.floor(clock*12)%2 === 0;
+    if (L.bolt){ cyl(ALPHA, L.x, L.y, 0.6, L.r*2*k, 1, L.r*2*k, 0, '#ffe066', 5); if (on) cyl(bt, L.x, L.y, 0.4, 6, 1, 6, 0, '#ffe066', 1); if (L.land - L.t < 0.12) cyl(bt, L.x, L.y, 0, 7, 600, 7, 0, '#fff7c2', 1); continue; }   // lightning: a bolt from the sky
     cyl(ALPHA, L.x, L.y, 0.6, L.r*2*k, 1, L.r*2*k, 0, '#ff3b3b', 5); if (on) cyl(bt, L.x, L.y, 0.4, 6, 1, 6, 0, '#ff3b3b', 1);
     const hh = (1-k)*420 + 8; sph(bt, L.x, L.y, hh, 12, 12, 12, 0, col, 1); }
 }
@@ -2053,15 +2072,17 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 9, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 10, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
   'NEW: the game saves when you switch apps, display pads earn in a background tab, and two open tabs no longer erase each other\'s progress.',
   'NEW: game controllers work, menus too. Settings lists every button and can invert looking up and down.'],
-  NEWS = ['NEW: game controllers work in menus too, Settings can invert looking up and down, and a dropped online game rejoins by itself.',
-  'NEW: the game fits short laptop screens and sideways tablets, and phones name the buttons you actually have.'];   // v9: only what changed since v8
-if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], NEWS);   // players who skipped v7 still hear about the boss gates
+  NEWS9 = ['NEW: game controllers work in menus too, Settings can invert looking up and down, and a dropped online game rejoins by itself.',
+  'NEW: the game fits short laptop screens and sideways tablets, and phones name the buttons you actually have.'],
+  NEWS = ['NEW: 4 new areas past Cosmic Station: Crystal Caves, Deep Ocean, Toxic Swamp and Sky Islands, each with its own bots, boss and 30 parts.',
+  'NEW: music! Every boss has its own fight theme, the new areas have their own songs, and the title screen and menus have a calm theme.'];   // v10: areas 9-12 and music
+if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], (S.newsSeen||0) < 9 ? NEWS9 : [], NEWS);   // players who skipped v7 still hear about the boss gates
   if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
@@ -2155,7 +2176,9 @@ addEventListener('keydown', e => {
   if (e.code==='KeyU') toggleUp();
   if (e.code==='KeyM') toggleMute();
   if (e.code==='KeyN'){ BIGMAP = !BIGMAP; if (BIGMAP) MAP_SEL = Math.max(0, zoneAt(P.x, P.y) || 0); }
-  if (BIGMAP && /^Digit[0-8]$/.test(e.code)) warpTo(+e.code.slice(5));
+  if (BIGMAP && (e.code === 'ArrowUp' || e.code === 'ArrowDown')){ MAP_SEL = e.code === 'ArrowUp' ? Math.min(NZ, MAP_SEL + 1) : Math.max(0, MAP_SEL - 1); keys[e.code] = false; return; }   // pick an area on the map
+  if (BIGMAP && (e.code === 'Enter' || e.code === 'NumpadEnter')){ warpTo(MAP_SEL); return; }
+  if (BIGMAP && /^Digit[0-9]$/.test(e.code)) warpTo(+e.code.slice(5));
   else if (keys.KeyV && /^Digit[1-6]$/.test(e.code)) emote(+e.code.slice(5) - 1);
   else if (keys.Tab && /^Digit[1-3]$/.test(e.code)) swapMission(+e.code.slice(5) - 1);
   if (e.code==='KeyP') toggleNet();
@@ -2446,6 +2469,7 @@ const ACH = [
   ['streak5', 'Rampage', 'Get a 5-kill streak', () => (S.bestStreak||0) >= 5, 2500],
   ['boss1', 'Giant Slayer', 'Beat any boss', () => (S.bossKills||0) >= 1, 3000],
   ['boss8', 'Champion of the Stars', 'Beat 8 bosses', () => (S.bossKills||0) >= 8, 100000],
+  ['skyking', 'Top of the World', 'Beat the Storm Tyrant in Sky Islands', () => (S.zBeat||0) >= 12, 400000],
   ['gold', 'Jackpot', 'Catch a golden bot', () => (S.goldCaught||0) >= 1, 2000],
   ['meteor', 'Stargazer', 'Survive a meteor shower', () => (S.meteors||0) >= 1, 1000],
   ['set3', 'Matching Outfit', 'Get a set bonus', () => (ST && ST.setN >= 3), 800],
@@ -2508,7 +2532,7 @@ function renderIndex(){
   }
   $('idxBody').innerHTML = html;
   const st = ZONE_RSTART[idxTier-1];
-  $('idxCrates').innerHTML = '<div><b style="color:'+ZONES[idxTier-1].acc+'">'+ZONES[idxTier-1].n+' crates</b>Roll '+[0,1,2,3,4].map(k => '<span style="color:'+TIERS[st+k].c+'">'+TIERS[st+k].r+'</span>').join(', ')+'. Farther zones make rarer crates more common.</div>'+
+  $('idxCrates').innerHTML = '<div><b style="color:'+ZONES[idxTier-1].acc+'">'+ZONES[idxTier-1].n+' crates</b>Roll '+[...new Set([0,1,2,3,4].map(k => Math.min(NR, st+k)))].map(t => '<span style="color:'+TIERS[t].c+'">'+TIERS[t].r+'</span>').join(', ')+'. Farther zones make rarer crates more common.</div>'+
     '<div><b>Rarities</b>'+[1,2,3,4,5,6,7,8].map(t => '<span style="color:'+TIERS[t].c+'">'+TIERS[t].r+'</span>').join(' · ')+'</div>';
 }
 function toggleIndex(force){
@@ -3728,6 +3752,10 @@ function groundClutter(bt, i){
     if (i === 6){ if (r < 0.55){ for (let k=0;k<3;k++) box(bt, x + k*10*Math.cos(yw), y + k*10*Math.sin(yw), 0.15, 12*s, 0.4, 2, yw + (k%2 ? 0.6 : -0.6), '#ff6a2a', 1); } else box(bt, x, y, 0, 10*s, 7*s, 9*s, yw, '#3a2a26', 0, 0.2); }
     if (i === 7){ for (let k=0;k<3;k++) box(bt, x + rr(-6,6,rg), y + rr(-6,6,rg), 0, 2.6*s, rr(6,16,rg)*s, 2.6*s, yw + k, k ? '#d07bff' : '#f0c8ff', 1, rr(-0.3,0.3,rg)); }
     if (i === 8){ if (r < 0.55) box(bt, x, y, 0.15, 14*s, 0.4, 14*s, 0, ['#ff5cf0','#5fe0ff'][n%2], 1); else { cyl(bt, x, y, 0, 2, 18*s, 2, 0, '#9aa3b8'); sph(bt, x, y, 18*s, 2, 2, 2, 0, '#ff5cf0', 1); } }
+    if (i === 9){ if (r < 0.5) for (let k=0;k<3;k++) box(bt, x + rr(-5,5,rg), y + rr(-5,5,rg), 0, 2*s, rr(4,10,rg)*s, 2*s, yw + k, k ? '#8ff7ff' : '#d4b8ff', 1, rr(-0.3,0.3,rg)); else sph(bt, x, y, 0, 6*s, 3*s, 5*s, yw, '#3a4560'); }
+    if (i === 10){ if (r < 0.45) box(bt, x, y, 0.15, 20*s, 0.3, 2, yw, '#5fa6b6'); else if (r < 0.75) sph(bt, x, y, 0, 3*s, 1.4, 3*s, yw, ['#f08a5a','#ffd9a0'][n%2]); else for (let k=0;k<5;k++) box(bt, x, y, 0.3, 1.4*s, 0.6, 5*s, yw + k*1.256, '#ff9a6a'); }
+    if (i === 11){ if (r < 0.35) cyl(bt, x, y, 0.1, 14*s, 0.3, 10*s, yw, '#6aa82a', 1); else for (let k=0;k<4;k++) box(bt, x + k*2, y + rr(-3,3,rg), 0, 1, rr(8,16,rg)*s, 1, yw, k%2 ? '#556b2f' : '#6b7f3a', 0, rr(-0.25,0.25,rg)); }
+    if (i === 12){ if (r < 0.45) sph(bt, x, y, 0, 12*s, 4*s, 9*s, yw, '#ffffff'); else { for (let k=0;k<4;k++) box(bt, x + rr(-3,3,rg), y + rr(-3,3,rg), 0, 1, rr(4,8,rg)*s, 1, yw + k, '#9ed36a', 0, rr(-0.3,0.3,rg)); if (r > 0.8) sph(bt, x, y, 7*s, 2, 2, 2, 0, ['#ffe066','#ff9ad5','#ffffff'][n%3], 1); } }
   }
 }
 function buildZonesStatic(bt){
@@ -3791,6 +3819,19 @@ function buildZonesStatic(bt){
       cyl(bt,o.x+o.w-18,o.y+18,0,20,ht+40,20,0,'#9aa6bd'); cyl(bt,o.x+o.w-18,o.y+18,ht+40,23,3,23,0,o.acc,1); }
     else if (o.type==='spike'){ for (const s of o.subs){ const ht = s.s*rr(2.5,4,sr); box(bt,o.x+s.x+s.s/2,o.y+s.y+s.s/2,0,s.s,ht,s.s,rr(0,3,sr),'#7a5a52'); sph(bt,o.x+s.x+s.s/2,o.y+s.y+s.s/2,ht-2,s.s*0.6,6,s.s*0.6,0,'#ff8a3a',1); } }
     else if (o.type==='crystal'){ sph(bt,cx,cz,-3,o.w,10,o.h,0,'#9a8ac0'); for (const s of o.subs) sph(bt,o.x+s.x+s.s/4,o.y+s.y+s.s/2,rr(4,26,sr),s.s*0.6,s.s*2.4,s.s*0.6,rr(0,3,sr),o.acc,1); }
+    // areas 9-12
+    else if (o.type==='geode'){ sph(bt,cx,cz,-4,o.w,rr(16,26,sr),o.h,0,'#3a4560');
+      for (let k=0;k<6;k++) box(bt,o.x+rr(8,o.w-8,sr),o.y+rr(8,o.h-8,sr),0,rr(5,9,sr),rr(18,46,sr),rr(5,9,sr),rr(0,3,sr),k%3 ? '#8ff7ff' : '#d4b8ff',1,rr(-0.35,0.35,sr)); }
+    else if (o.type==='coral'){ const cc = ['#f08a5a','#ff6b9a','#ffd23f','#b46bff'][Math.floor(sr()*4)]; cyl(bt,cx,cz,0,o.w*0.45,8,o.h*0.45,0,shade(cc,0.75));
+      for (let k=0;k<7;k++){ const bx = cx+rr(-o.w/3,o.w/3,sr), bz = cz+rr(-o.h/3,o.h/3,sr), ht = rr(16,38,sr); box(bt,bx,bz,4,4,ht,4,rr(0,3,sr),cc,0,rr(-0.45,0.45,sr)); sph(bt,bx,bz,ht+2,4.4,4.4,4.4,0,shade(cc,1.25)); } }
+    else if (o.type==='kelp'){ for (let j=0;j<3;j++){ let bx = cx+rr(-8,8,sr), bz = cz+rr(-8,8,sr); const n = Math.floor(rr(6,10,sr));
+        for (let k=0;k<n;k++){ box(bt,bx,bz,k*11,3,12,6,rr(0,3,sr),k%2 ? '#2f8a4a' : '#3fa05a'); bx += rr(-2,2,sr); bz += rr(-2,2,sr); } sph(bt,bx,bz,n*11+2,4,4,4,0,'#7fd36e'); } }
+    else if (o.type==='shroom'){ const th = rr(30,60,sr); cyl(bt,cx,cz,0,o.w*0.22,th,o.w*0.22,0,'#d8d0b0'); sph(bt,cx,cz,th-4,o.w*0.75,o.w*0.32,o.h*0.75,0,'#7a4ab0');
+      for (let k=0;k<5;k++){ const an = k*1.256 + rr(0,1,sr); sph(bt,cx+Math.cos(an)*o.w*0.42,cz+Math.sin(an)*o.h*0.42,th+o.w*0.12,3.4,2,3.4,0,'#9dff3a',1); } }
+    else if (o.type==='pillar'){ const ht = rr(50,110,sr); box(bt,cx,cz,0,o.w*0.9,6,o.h*0.9,0,'#d6dde8'); cyl(bt,cx,cz,6,o.w*0.36,ht,o.w*0.36,0,'#f2f5fa');
+      for (let k=0;k<6;k++){ const an = k*1.047; box(bt,cx+Math.cos(an)*o.w*0.34,cz+Math.sin(an)*o.w*0.34,6,2,ht,2,-an,'#dfe5ee'); }
+      if (sr() < 0.6) cyl(bt,cx,cz,ht+6,o.w*0.5,6,o.w*0.5,0,'#e6ebf3'); else box(bt,cx+6,cz+4,0,o.w*0.4,10,o.w*0.3,0.6,'#e6ebf3',0,0.4); }   // marble column, some broken
+    else if (o.type==='cloud'){ for (let k=0;k<5;k++) sph(bt,o.x+rr(10,o.w-10,sr),o.y+rr(10,o.h-10,sr),rr(4,14,sr),rr(16,26,sr),rr(12,20,sr),rr(16,26,sr),0,'#ffffff'); }
   }
 }
 
@@ -3940,7 +3981,11 @@ const AREA_SKIN = [null,
   {pl:'#262c3c', tr:'#5fe0ff', gl:'#5fe0ff', k:0.6},   // Neon Foundry: dark steel, neon cyan trim
   {pl:'#2a1915', tr:'#ff5a1a', gl:'#ff6a2a', k:0.65},  // Magma Works: obsidian, lava trim
   {pl:'#33244f', tr:'#d07bff', gl:'#d07bff', k:0.6},   // Void Rift: deep violet
-  {pl:'#1c2550', tr:'#ff5cf0', gl:'#7fe8ff', k:0.6}];  // Cosmic Station: deep space navy, pink and cyan lights
+  {pl:'#1c2550', tr:'#ff5cf0', gl:'#7fe8ff', k:0.6},   // Cosmic Station: deep space navy, pink and cyan lights
+  {pl:'#3a4a6e', tr:'#8ff7ff', gl:'#b9fbff', k:0.6},   // Crystal Caves: slate blue, glowing crystal trim
+  {pl:'#1d5a6a', tr:'#f08a5a', gl:'#3fe0c8', k:0.6},   // Deep Ocean: sea teal, coral trim, aqua lights
+  {pl:'#4a5a2a', tr:'#7a4ab0', gl:'#9dff3a', k:0.6},   // Toxic Swamp: bog green, purple trim, toxic green lights
+  {pl:'#e8eef8', tr:'#ffc93a', gl:'#ffe066', k:0.55}]; // Sky Islands: cloud white, gold trim
 // mix two colours but keep their colourfulness: a plain half-and-half of purple and sandstone comes out a muddy pink
 const MIXK = new Map();
 function mixKeep(a, b, t){
@@ -4005,6 +4050,10 @@ function rig(bt, x, z, yaw, o){
       if (a === 6){ part(box,-0.4,hb+4.8,0,1.8,6,1.8,'#2a1915',0,-0.35); part(box,-2.1,hb+10,0,1.1,2.2,1.1,G_,1,-0.35); for (const sd of [-1,1]) part(box,-0.6,hb+4.6,sd*2.6,1.2,3.4,1.2,'#3a221c',0,-0.2,sd*0.5); }   // volcanic horn
       if (a === 7) for (let k=0;k<3;k++) part(box,-0.8,hb+4.4,(k-1)*2.2,1.3,4.8-Math.abs(k-1)*1.4,1.3,G_,1,-0.25,(k-1)*0.4);   // void crystal crown
       if (a === 8){ part(cyl,-0.6,hb+3.6,3.6,1.2,2.4,1.2,'#9aa3b8'); part(cyl,-0.6,hb+5.6,4.4,4,0.6,4,'#8790b0',0,0.5); part(cyl,-1,hb+4.6,-3.4,0.5,6,0.5,'#9aa3b8'); part(sph,-1,hb+10.4,-3.4,1,1,1,G_,1); }   // dish and antenna
+      if (a === 9) for (let k=0;k<4;k++) part(box,-0.8+Math.cos(k*1.57)*1.6,hb+4.6,Math.sin(k*1.57)*2,1.2,3.6+(k%2)*2.2,1.2,G_,1,-0.2,k*0.4);   // crystal cluster crown
+      if (a === 10){ part(box,-1.4,hb+4.8,0,4.4,4.4,0.6,'#1d5a6a',0,-0.5); part(cyl,-1,hb+3,3.4,0.8,5,0.8,'#f08a5a'); part(sph,-1,hb+8.2,3.4,1,1,1,G_,1); }   // fin crest and snorkel
+      if (a === 11){ part(cyl,-0.6,hb+4,0,0.9,2,0.9,'#d8d0b0'); part(sph,-0.6,hb+6,0,4.4,2,4.4,'#7a4ab0'); for (let k=0;k<3;k++) part(sph,-0.6+Math.cos(k*2.1)*2,hb+7,Math.sin(k*2.1)*2,0.7,0.7,0.7,G_,1); }   // glowing mushroom cap
+      if (a === 12){ part(cyl,-0.6,hb+7,0,3.6,0.3,3.6,'#ffe066',1); for (const sd of [-1,1]) part(box,-1.6,hb+3.2,sd*3.2,3.6,2.4,0.5,'#ffffff',0,-0.3,sd*0.4); }   // halo and helmet wings
     }
     if (sl === 'Torso'){ const ty_ = q.ty, F = 6.2;   // F: just in front of every design's chest
       // each area puts its own armour on the chest (front plate) and the back, so the chest reads as that area at a glance
@@ -4042,9 +4091,21 @@ function rig(bt, x, z, yaw, o){
         for (let k=0;k<4;k++) part0(box,F+0.9,ty_+5.6,-2.4+k*1.6,0.4,0.8,0.8,['#ff5d4a','#ffd23f','#7ee08a','#5fe0ff'][k],1);
         part0(box,F+0.8,ty_+5.6,3.6,0.4,2.4,1.6,'#d9a520');
         if (!q.wings) for (const sd of [-1,1]) part(box,-5.6,ty_+9,sd*7,0.5,6,7,'#2a4a9a',0,0.15,sd*0.35); }
+      if (a === 9){   // Crystal Caves: a dark geode chest cracked open, crystals growing out of it and from the back
+        part0(box,F,ty_+8.4,0,1.4,8,8.6,'#2e3650'); for (const [y2, z2, h2, tl] of [[9,-2.4,4.6,0.5],[10.6,2,5.4,-0.4],[6.6,0.2,3.6,0.1],[12.6,-0.2,3,-0.1]]) part0(box,F+1.2,ty_+y2,z2,1.2,h2,1.2,G_,1,0.35,tl);
+        for (let k=0;k<3;k++) part(box,-5,ty_+8+k,(k-1)*2.8,1.6,6.4-Math.abs(k-1)*1.6,1.6,G_,1,0.45,(k-1)*0.3); }
+      if (a === 10){   // Deep Ocean: diving-suit chest with a brass porthole, coral growing on it, air tanks on the back
+        part0(box,F,ty_+8.4,0,1.4,8,8.6,'#1d5a6a'); part0(cyl,F+1,ty_+10,0,3.4,0.6,3.4,'#c9a24a',0,Math.PI/2); part0(cyl,F+1.2,ty_+10,0,2.6,0.6,2.6,G_,1,Math.PI/2);
+        for (let k=0;k<4;k++) part0(box,F+0.8,ty_+4+k*1.4,-3.6+k*0.5,0.8,1.8,0.8,'#f08a5a',0,0.4*k); for (const sd of [-1,1]) part(cyl,-5.4,ty_+8,sd*2.6,2.2,9,2.2,'#c9a24a'); }
+      if (a === 11){   // Toxic Swamp: bark plates with moss, glowing toxic vials, a fungus growth on the back
+        part0(box,F,ty_+8.4,0,1.4,8.4,8.6,'#4a3a22'); for (let k=0;k<3;k++) part0(box,F+0.6,ty_+5+k*2.6,k%2 ? 2 : -2,0.6,1.2,3.4,'#3f8f3a');
+        for (const sd of [-1,1]) part0(cyl,F+1.2,ty_+7,sd*3,1,3.4,1,G_,1); part(sph,-5,ty_+10,0,4,4,4,'#5a3a7a'); part(sph,-5.6,ty_+12,1,1.2,1.2,1.2,G_,1); }
+      if (a === 12){   // Sky Islands: a white chest plate with a golden sun, small wings on the back
+        part0(box,F,ty_+8.4,0,1.4,8,8.6,'#f2f5fb'); part0(cyl,F+1,ty_+9.6,0,3,0.6,3,'#ffc93a',0,Math.PI/2); for (let k=0;k<8;k++) part0(box,F+1.2,ty_+9.6,0,0.4,4.6,0.6,'#ffe066',1,0,k*0.785);
+        if (!q.wings) for (const sd of [-1,1]) part(box,-5.6,ty_+11,sd*5.6,0.5,5,8,'#ffffff',0,0.4,sd*0.5); }
     }
     if (sl === 'Arms'){ const sy = q.sy + 2.2, lz = q.lz, ld = q.ld;   // grow out of the top of the shoulder
-      { const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a']}[a];
+      { const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a'], 9:['#3a4a6e','#5a6e9a'], 10:['#1d5a6a','#2a7a8a'], 11:['#4a5a2a','#5a3a7a'], 12:['#e8eef8','#cdd8ea']}[a];
         // forearm guard in the area's material on the outside of the arm, with the area's light on it for the glowing areas
         segAt(box,q.ex,q.ey,q.a2,1,0,4.6,4.8,1.2,lz+ld*2.6,TH[0]); segAt(box,q.ex,q.ey,q.a2,1.4,2.6,3.8,1,4.4,lz,TH[1]);
         if (a >= 5) segAt(box,q.ex,q.ey,q.a2,1.6,0,3.4,0.5,0.4,lz+ld*3.3,G_,1);
@@ -4060,6 +4121,10 @@ function rig(bt, x, z, yaw, o){
       if (a === 6) for (let k=0;k<2;k++){ part(box,-0.8+k*1.8,sy+0.8,lz+ld*1.8,1.8,4.4-k,1.8,'#2a1915',0,-0.2,ld*0.4); part(box,-1.6+k*1.8,sy+5,lz+ld*(1.8+ld*0),1,1.4,1,G_,1,-0.2,ld*0.4); }   // volcanic spikes
       if (a === 7) for (let k=0;k<2;k++) part(box,-0.6+k*1.6,sy+0.6,lz+ld*(1.8+k*0.6),1.3,4.6-k,1.3,G_,1,-0.25,ld*0.5);   // void crystals
       if (a === 8){ if (ld < 0){ part(cyl,-1,sy+0.6,lz+ld*1.6,1,3,1,'#9aa3b8'); part(cyl,-1,sy+3.2,lz+ld*1.6,4.4,0.6,4.4,'#8790b0',0,0.6); } else part(box,-2,sy+0.6,lz+ld*2.6,5,0.4,4,'#2a4a9a',0,0.4); }   // dish or solar panel
+      if (a === 9) for (let k=0;k<3;k++) part(box,-0.8+k*1.4,sy+0.6,lz+ld*(1.6+k*0.5),1.4,5.4-k*1.2,1.4,G_,1,-0.25,ld*0.5);   // crystal shards
+      if (a === 10){ part0(sph,0,sy+0.8,lz+ld*1.4,6,3,5.6,'#f08a5a'); for (let k=0;k<3;k++) part0(box,-1.6+k*1.6,sy+2.4,lz+ld*1.4,0.5,1,5,'#c0603a'); }   // scallop shell pauldron
+      if (a === 11){ part(cyl,0,sy+0.6,lz+ld*1.6,0.8,1.6,0.8,'#d8d0b0'); part(sph,0,sy+2.6,lz+ld*1.6,3.6,1.6,3.6,'#7a4ab0'); part(sph,0.8,sy+3.4,lz+ld*1.6,0.8,0.8,0.8,G_,1); }   // shoulder mushroom
+      if (a === 12) for (let k=0;k<3;k++) part(box,-1.2+k*1.2,sy+0.8,lz+ld*(1.8+k*0.5),1.2,5-k,0.4,'#ffffff',0,-0.5+k*0.2,ld*0.5);   // feathers
     }
     if (sl === 'Legs'){ const kx = q.kx, ky = q.ky, a2 = q.a2, lz = q.lz;
       if (a === 1){ segAt(box,kx,ky,a2,2.4,2.2,3,0.5,3.6,lz,'#86684a'); segAt(sph,kx,ky,a2,3,2.6,0.6,0.6,0.6,lz,'#8a8f99'); }   // welded patch
@@ -4070,10 +4135,14 @@ function rig(bt, x, z, yaw, o){
       if (a === 6) for (const t of [1.4,3.6]) segAt(box,kx,ky,a2,t,2.5,1.6,0.35,0.5,lz,G_,1,);   // lava cracks
       if (a === 7) part0(box,kx+1.4,ky-1.2,lz,1.3,4,1.3,G_,1,-0.6);   // knee crystal
       if (a === 8) segAt(box,kx,ky,a2,2,2.5,3.6,0.4,2.6,lz,T_);   // station stripe
+      if (a === 9) part0(box,kx+1.4,ky-1.2,lz,1.4,4.4,1.4,G_,1,-0.6);   // knee crystal
+      if (a === 10) segAt(box,kx,ky,a2,2,2.5,3,0.5,2.6,lz,'#f08a5a');   // coral on the shin
+      if (a === 11) segAt(box,kx,ky,a2,3,0,1.4,5,5.2,lz,'#3f8f3a');   // moss band
+      if (a === 12) segAt(box,kx,ky,a2,2,2.5,3.6,0.4,2.6,lz,'#ffc93a');   // gold stripe
       // every area also changes the feet and shins, so the legs look different too (big enough to see from the usual camera)
       const fx = q.fx, gy = q.gy, sd = q.sd, a1 = q.a1, hy = q.hipY;
       // thigh and shin armour in the area's style, over the front and outside of the leg
-      const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a']}[a];
+      const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a'], 9:['#3a4a6e','#5a6e9a'], 10:['#1d5a6a','#2a7a8a'], 11:['#4a5a2a','#5a3a7a'], 12:['#e8eef8','#cdd8ea']}[a];
       segAt(box,0,hy,a1,1.4,2.6,LEG1-3.2,1.2,5.2,lz,TH[0]); segAt(box,0,hy,a1,1.8,0,LEG1-3.8,4.6,1.1,lz+sd*2.8,TH[1]);   // thigh plates (front and outside)
       segAt(box,kx,ky,a2,1.2,2.5,LEG2-3.6,1.1,4.8,lz,TH[0]);                                                          // shin plate
       if (a === 2) segAt(box,0,hy,a1,3,3.3,1.6,0.4,1.6,lz,G_,1);                                                          // glowing glyph on the thigh
@@ -4088,6 +4157,10 @@ function rig(bt, x, z, yaw, o){
       if (a === 6){ for (let k=0;k<3;k++) segAt(box,kx,ky,a2,1+k*2.1,-3,2.6,2,2,lz,'#2a1915',0); part0(box,fx+1,gy+0.2,lz,11,0.8,8,G_,1); part0(box,kx+2.6,ky-2.4,lz,2.6,4.4,5,'#3a221c',0,0.2); segAt(box,kx,ky,a2,2,3,4.6,0.5,0.8,lz,G_,1); }   // shin spikes, lava sole, cracked rock knee
       if (a === 7){ segAt(box,kx,ky,a2,2,-3,6.6,1.8,1.8,lz,G_,1); for (let k=0;k<2;k++) part0(box,fx+(k ? 4.4 : -2.4),gy+5+Math.sin(clock*2+k+sd)*1,lz+sd*4.6,1.6,3.6,1.6,G_,1,0.5,k); }   // shin crystal and two floating shards
       if (a === 8) for (let k=0;k<3;k++) part0(cyl,fx+0.6,gy+1.6+k*2,lz,9-k*1.4,0.5,9-k*1.4,G_,1);   // magnetic boot rings
+      if (a === 9){ part0(box,fx+1,gy,lz,12,2,8,'#2e3650'); for (let k=0;k<3;k++) part0(box,fx+3-k*3,gy+2,lz+(k-1)*2.4,1,3+k,1,G_,1,0.3); }   // crystal boots
+      if (a === 10) part0(box,fx+5,gy,lz,14,0.8,9,'#f08a5a',0,0.05);   // flippers
+      if (a === 11){ part0(box,fx+1,gy+1,lz,11,4,8.4,'#4a3a22'); part0(box,fx+1,gy+4.2,lz,11.4,0.6,8.8,'#3f8f3a'); }   // bog boots
+      if (a === 12) part0(box,fx-2.6,gy+4.4,lz+sd*4.6,5,3.6,0.4,'#ffffff',0,0.35);   // winged boots
     }
   };
   const deco = (sl, lx, ly, lz, k) => {
@@ -4633,7 +4706,11 @@ const CREATURE = [null,
   {n:'Neon Sentry', body:'#3a3f5a', dark:'#1e2133', glow:'#5fe0ff'},
   {n:'Magma Dragon', body:'#6a2c22', dark:'#2a1714', glow:'#ff7a1a'},
   {n:'Void Wraith', body:'#33264c', dark:'#150f22', glow:'#c77dff'},
-  {n:'Star Walker', body:'#5a5f9a', dark:'#2a2d4e', glow:'#ff9df5'}];
+  {n:'Star Walker', body:'#5a5f9a', dark:'#2a2d4e', glow:'#ff9df5'},
+  {n:'Crystal Crawler', body:'#4a5a80', dark:'#26304a', glow:'#8ff7ff'},
+  {n:'Shark Bot', body:'#4f8aa0', dark:'#1f3d4a', glow:'#3fe0c8'},
+  {n:'Swamp Toad', body:'#5f7a32', dark:'#2f3a1a', glow:'#9dff3a'},
+  {n:'Storm Hawk', body:'#e4ecf6', dark:'#5a6a8a', glow:'#ffe066'}];
 function drawEnemyDyn(bt, e){
   if (Math.abs(e.x-P.x) > 1000 || Math.abs(e.y-P.y) > 1000) return;
   // warp in over 0.4s (a little overshoot), and pop slightly when hit
@@ -4669,7 +4746,11 @@ const BOSS_MECH = [null,
   {d:6, k:{Head:'Visor Unit', Torso:'Drone Bay', Arms:'Drone Arms', Legs:'Hover Legs', Core:'Fusion Core'}, w:'Laser', glow:'#ff4fd0', body:'#3a2f5a'},            // Neon Overlord
   {d:5, k:{Head:'Battle Helm', Torso:'Reactive Plate', Arms:'Rage Arms', Legs:'Thruster Legs', Core:'Fusion Core'}, w:'Flamethrower', glow:'#ff5a1a', body:'#8a2a14'}, // Magma Titan
   {d:7, k:{Head:'Crown Visor', Torso:'Vampire Frame', Arms:'Rage Arms', Legs:'Jet Wings', Core:'Singularity Core'}, w:'Tesla Coil', glow:'#b46bff', body:'#2a1a44'}, // Void Emperor
-  {d:8, k:{Head:'Lucky Helm', Torso:'Shield Frame', Arms:'Drone Arms', Legs:'Hover Legs', Core:'Singularity Core'}, w:'Rocket Pod', glow:'#ffd23f', body:'#0f3b36'}]; // Star Devourer
+  {d:8, k:{Head:'Lucky Helm', Torso:'Shield Frame', Arms:'Drone Arms', Legs:'Hover Legs', Core:'Singularity Core'}, w:'Rocket Pod', glow:'#ffd23f', body:'#0f3b36'}, // Star Devourer
+  {d:7, k:{Head:'Battle Helm', Torso:'Shield Frame', Arms:'Hydraulic Arms', Legs:'Tank Treads', Core:'Freeze Core'}, w:'Laser', glow:'#8ff7ff', body:'#3c5a7a'},       // Crystal Golem
+  {d:6, k:{Head:'Sensor Dome', Torso:'Vampire Frame', Arms:'Grip Arms', Legs:'Hover Legs', Core:'Singularity Core'}, w:'Spear', glow:'#3fe0c8', body:'#16455a'},     // Abyss Leviathan
+  {d:5, k:{Head:'Crown Visor', Torso:'Hull Plate', Arms:'Rage Arms', Legs:'Spider Legs', Core:'Drone Core'}, w:'Grenade Launcher', glow:'#9dff3a', body:'#3d5a22'}, // Sludge Hydra
+  {d:8, k:{Head:'Lucky Helm', Torso:'Shield Frame', Arms:'Servo Arms', Legs:'Jet Wings', Core:'Fusion Core'}, w:'Tesla Coil', glow:'#ffe066', body:'#3a4a7a'}];     // Storm Tyrant
 function drawBossMech(bt, e, zone){
   const B = BOSS_MECH[zone] || BOSS_MECH[1], rage = e.hp < e.max/2, fin = e.hp < e.max*0.2;
   const gl = fin ? '#ff3b3b' : rage ? mix(B.glow, '#ff3b3b', 0.4) : B.glow, d = B.d;
@@ -4799,6 +4880,46 @@ function drawCreature(bt, e, zone, boss){
       for (let k=0;k<5;k++){ const w = Math.sin(t*3 + i + k*0.8)*k*1.2; Sp(cx_ + Math.cos(an)*k*1.6 + w*0.5, cz_ + Math.sin(an)*k*1.6 + w, hv - k*2.4 - 1, 3.4-k*0.5, 3.4-k*0.5, 3.4-k*0.5, k===4?glow:dark, k===4?1:0); } }
     for (let k=0;k<3;k++){ const an = -t*1.4 + k*2.09; Sp(Math.cos(an)*16, Math.sin(an)*16, hv+16+Math.sin(t*3+k)*3, 2.6, 2.6, 2.6, glow, 1); }
     if (boss){ for (let k=0;k<5;k++) Rod(box,-1+(k-2)*0.6,(k-2)*2.4,hv+30,6,1.4,1.4,'#ffd23f',1,Math.PI); core(4,hv+12,3); }
+  } else if (zone === 9){ // crystal crawler: low beetle shell with crystals growing out of its back, six legs, glowing mandibles
+    Sp(0,0,6,22,9,16,body); B(0,0,12,16,1.2,12,shade(body,1.2));
+    for (const [f,sd,h,tl] of [[-4,-4,10,0.4],[0,3,13,-0.3],[4,-1,9,0.2],[-8,2,8,-0.5],[6,4,7,0.5]]) Rod(box,f,sd,14,h,2.6,2.6,glow,1,Math.PI+tl*0.4,tl);   // crystals
+    for (let i=0;i<3;i++) for (const sd of [-1,1]){
+      const sw = Math.sin(ph + i*2.1 + (sd>0?Math.PI:0))*2.4*amp, lift = Math.max(0, Math.cos(ph + i*2.1 + (sd>0?Math.PI:0)))*2*amp, f0 = -6 + i*6;
+      Rod(box,f0,sd*7,9,9,2,2,dark,0,Math.PI*0.62,sd*1.57); Rod(box,f0+sw,sd*15,11.6+lift,11.6+lift,1.6,1.6,dark,0,0.3,sd*1.57); }
+    Sp(12,0,7,8,6,9,dark); for (const sd of [-1,1]){ B(14,sd*2.4,9,1.4,1.4,1.4,glow,1); Rod(box,16,sd*3,6,6,1.4,1.4,glow,1,Math.PI/2+0.3,-sd*0.5); }
+    for (const sd of [-1,1]) rivets(6,12,4,3,sd*5); core(0,12.5,1.8);
+    if (boss){ for (let k=0;k<5;k++) Rod(box,(k-2)*2,0,16,8,1.6,1.6,'#ffd23f',1,Math.PI); bossBits(12,12,0); }
+  } else if (zone === 10){ // shark bot: sleek hovering body, dorsal fin, swaying tail, glowing gills and eyes
+    const hv = 16 + Math.sin(t*1.6)*2, sway = Math.sin(t*3)*0.35;
+    shadow(x, z, 18*s); Sp(0,0,hv,30,11,13,body); Sp(4,0,hv-3,22,6,10,shade(body,1.35));   // body and pale belly
+    Sp(14,0,hv,12,9,10,body); B(18,0,hv-3,6,1.4,7,dark);   // head and mouth
+    for (let k=0;k<4;k++) B(19.4,(k-1.5)*1.6,hv-2.2,1,1,0.8,'#e8eef7');   // teeth
+    for (const sd of [-1,1]){ B(15,sd*4.6,hv+2,1.6,1.6,1.4,glow,1); for (let k=0;k<3;k++) B(8-k*1.6,sd*6,hv,0.4,3,0.4,glow,1); Rod(box,2,sd*6,hv-2,10,1,5,dark,0,Math.PI/2+0.6,sd*0.9); }   // eyes, gills, side fins
+    Rod(box,0,0,hv+4,10,7,1.2,dark,0,Math.PI-0.5);   // dorsal fin
+    Rod(box,-14,0,hv,8,3,3,body,0,-Math.PI/2,sway); const [tf] = end(-14,hv,8,-Math.PI/2); Rod(box,tf-1,0,hv+6,12,1,6,dark,0,Math.PI-0.3,sway); Rod(box,tf-1,0,hv-2,9,1,5,dark,0,0.4,sway);   // tail
+    for (let k=0;k<3;k++){ const b = (t*0.8 + k/3) % 1; Sp(16 - k*3, 2, hv + 6 + b*18, 1.2+b, 1.2+b, 1.2+b, '#bff4ff', 1); }   // bubbles
+    if (boss){ for (let k=0;k<4;k++) Rod(box,6-k*3,0,hv+9,6,1.4,1.4,'#ffd23f',1,Math.PI); bossBits(14,hv+6,0); }
+  } else if (zone === 11){ // swamp toad: squat body, big round eyes on top, folded back legs, toxic sacs that pulse
+    const hop = Math.abs(Math.sin(ph*0.5))*4*amp, puff = 1 + Math.sin(t*4)*0.12;
+    Sp(0,0,8+hop,22,14,20,body); Sp(3,0,6+hop,18,8,16,shade(body,1.3));   // body and belly
+    for (const sd of [-1,1]){ Sp(8,sd*6,18+hop,6,6,6,dark); Sp(10,sd*6,19+hop,4.4,4.4,4.4,glow,1); Sp(11.6,sd*6,19.6+hop,1.6,1.6,1.6,'#15170f'); }   // eyes
+    B(13,0,9+hop,1,1.4,12,dark);   // wide mouth
+    for (const sd of [-1,1]){ Sp(-7,sd*10,6+hop*0.4,12,7,7,body); Sp(-2,sd*12,1,9,2.4,5,dark); Rod(cyl,8,sd*8,8+hop,8,3,3,dark,0,0.3); Sp(11,sd*9,0.6,5,1.6,4,dark); }   // back legs, feet, front arms
+    for (const sd of [-1,1]) Sp(4,sd*9,10+hop,5*puff,5*puff,5*puff,glow,1);   // toxic sacs
+    for (let k=0;k<4;k++) Sp(-6+k*4,(k%2?3:-3),15+hop,2.4,1.6,2.4,shade(glow,0.8));   // warts
+    core(-2,16+hop,1.6);
+    if (boss){ for (let k=0;k<5;k++) Rod(box,(k-2)*2.4,0,18+hop,6,1.4,1.4,'#ffd23f',1,Math.PI); bossBits(8,20+hop,0); }
+  } else if (zone === 12){ // storm hawk: hovering bird with big flapping wings, hooked beak, tail fan, talons, lightning eyes
+    const hv = 22 + Math.sin(t*2)*2.4, flap = Math.sin(t*6)*0.6;
+    shadow(x, z, 22*s); Sp(0,0,hv,16,11,11,body); Sp(3,0,hv-2,12,7,8,shade(body,0.92));   // body
+    Sp(10,0,hv+5,9,8,8,body); B(15,0,hv+4,5,2.4,2.4,'#ffc93a'); Rod(box,17,0,hv+4.6,3,1.6,1.6,'#ffc93a',0,0.8);   // head and hooked beak
+    for (const sd of [-1,1]){ B(12,sd*3.2,hv+6.6,1.4,1.4,1,glow,1);   // eyes
+      Rod(box,0,sd*5,hv+3,18,1.2,11,dark,0,Math.PI/2 + flap*sd*0 + 0.1,sd*(1.57 - flap*0.6));   // wing arm
+      Rod(box,-3,sd*5,hv+3,22,0.8,8,body,0,Math.PI/2 + 0.25,sd*(1.57 - flap*0.6));   // wing feathers
+      Rod(cyl,0,sd*3,hv-5,8,1.6,1.6,dark,0,0); Sp(1,sd*3,hv-14,3,1.4,3,'#ffc93a'); }   // legs and talons
+    for (let k=-2;k<=2;k++) Rod(box,-8,k*1.6,hv,10,0.6,2,k%2 ? body : dark,0,-Math.PI/2 - 0.3,k*0.18);   // tail fan
+    if (Math.floor(t*5) % 4 === 0) for (const sd of [-1,1]) Rod(box,0,sd*16,hv+4,8,0.6,0.6,glow,1,Math.PI/2 + 0.9);   // sparks off the wings
+    if (boss){ Cy(0,0,hv+14,16,1,16,'#ffd23f',1); bossBits(10,hv+10,0); }
   } else { // star walker: saucer body on three long legs, glass dome
     const bob = Math.sin(ph*0.5)*1.2*amp + Math.sin(t*1.5)*0.6, H0 = 26 + bob;
     for (let i=0;i<3;i++){ const an = i*2.094 + 0.5, lp = Math.sin(ph + i*2.094)*0.25*amp;
@@ -4993,6 +5114,8 @@ function render3D(){
   let horizon = mixA(mixA([0.66,0.83,0.98], acc, 0.08), [0.14,0.16,0.36], nightK);
   let zenith = mixA([0.13,0.42,0.9], [0.03,0.04,0.16], nightK);
   if (dusk){ horizon = mixA(horizon, [0.98,0.6,0.38], 0.45*dusk); zenith = mixA(zenith, [0.35,0.3,0.55], 0.4*dusk); }
+  { const zs = zi && ZONES[zi-1].sky; if (zs) SKY_T.c = zs; SKY_T.k += ((zs ? zs[2] : 0) - SKY_T.k)*0.03;   // underwater, crystal cave and high-sky tints
+    if (SKY_T.c && SKY_T.k > 0.005){ const nk = 1 - nightK*0.6; horizon = mixA(horizon, SKY_T.c[0], SKY_T.k*nk); zenith = mixA(zenith, SKY_T.c[1], SKY_T.k*nk); } }
   const fx = Math.cos(camYaw), fz = Math.sin(camYaw), cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   camZoom += ((P.inMech ? Math.max(1, mS()/1.45) : 0) - camZoom) * 0.08;   // bigger mechs (Big, Gigantic, Colossal parts) get a farther camera
   camBossK += ((bossFocus ? (bossFocus.kind === 'boss' ? 1.85 : 1.25) : 1) - camBossK)*0.03;   // pull back so big bosses fit on screen
@@ -5192,10 +5315,10 @@ function drawBigMap(){
   { const [lx, ly] = T(HUB.x - 30, HUB.y + HUB.h/2); text('BASE', lx, ly - 3, '#7ee08a', 8, 'right'); }
   { const [mx2, my2] = T(P.x, P.y); ctx.save(); ctx.translate(mx2, my2); ctx.rotate(camYaw + Math.PI/2); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill(); ctx.restore();
     if (Math.floor(clock*3)%2){ ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx2, my2, 9, 0, 6.283); ctx.stroke(); } }
-  if (padMode){ const r = MAP_ROWS[MAP_SEL]; if (r){ const y0 = Math.min(r.y0, r.y1), y1 = Math.max(r.y0, r.y1); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2; ctx.strokeRect(8, y0, W - 16, Math.max(6, y1 - y0)); } }
-  text(padMode ? 'WORLD MAP   D-PAD: PICK AN AREA   A: WARP THERE   B: CLOSE' : isTouch ? 'WORLD MAP   TAP AN AREA TO WARP THERE   TAP ELSEWHERE TO CLOSE' : 'WORLD MAP   N: CLOSE   1-8: WARP TO AN OPEN ZONE YOU HAVE VISITED   0: WARP HOME', W/2, H - 14, '#c9d2e3', 8, 'center');
+  if (padMode || !isTouch){ const r = MAP_ROWS[MAP_SEL]; if (r){ const y0 = Math.min(r.y0, r.y1), y1 = Math.max(r.y0, r.y1); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2; ctx.strokeRect(8, y0, W - 16, Math.max(6, y1 - y0)); } }
+  text(padMode ? 'WORLD MAP   D-PAD: PICK AN AREA   A: WARP THERE   B: CLOSE' : isTouch ? 'WORLD MAP   TAP AN AREA TO WARP THERE   TAP ELSEWHERE TO CLOSE' : 'WORLD MAP   N: CLOSE   UP/DOWN + ENTER OR 1-9: WARP TO AN AREA YOU HAVE VISITED   0: HOME', W/2, H - 14, '#c9d2e3', 8, 'center');
 }
-let VIGNETTE = null;
+let VIGNETTE = null; const SKY_T = {c:null, k:0};
 // ---------- animation helpers ----------
 const GHOSTS = []; let ghostT = 0;
 function animTick(dt){
@@ -5209,7 +5332,8 @@ function animTick(dt){
 }
 // zone weather: snow in Frost Peaks, rising embers in Magma Works, falling leaves in the jungle, blowing sand in the canyon, void sparks
 const WEATHER = {2:{col:['#6fbf4a','#4f9a35'], fall:18, n:0.22, sz:[4.4,0.6,2.8]}, 3:{col:['#d9a066','#c8834a'], fall:6, n:0.3, sz:[2,2,2], wind:60},
-  4:{col:['#ffffff','#dcecff'], fall:28, n:0.55, sz:[2.6,2.6,2.6], glow:1}, 6:{col:['#ff7a1a','#ffcf3a'], fall:-26, n:0.36, sz:[2.2,2.2,2.2], glow:1}, 7:{col:['#d07bff','#f0c8ff'], fall:-8, n:0.22, sz:[1.8,1.8,1.8], glow:1}};
+  4:{col:['#ffffff','#dcecff'], fall:28, n:0.55, sz:[2.6,2.6,2.6], glow:1}, 6:{col:['#ff7a1a','#ffcf3a'], fall:-26, n:0.36, sz:[2.2,2.2,2.2], glow:1}, 7:{col:['#d07bff','#f0c8ff'], fall:-8, n:0.22, sz:[1.8,1.8,1.8], glow:1},
+  9:{col:['#8ff7ff','#ffffff'], fall:-5, n:0.2, sz:[1.4,1.4,1.4], glow:1}, 10:{col:['#bff4ff','#e8fbff'], fall:-30, n:0.4, sz:[2.6,2.6,2.6]}, 11:{col:['#9dff3a','#c8ff8a'], fall:-10, n:0.28, sz:[2,2,2], glow:1}, 12:{col:['#ffffff','#e8f2ff'], fall:3, n:0.3, sz:[6,0.6,2], wind:140}};
 function drawWeather(bt){
   const zi = zoneAt(P.x, P.y), Wz = WEATHER[zi]; if (!Wz || GFX.fast) return;
   const C = 60, cx0 = Math.floor(P.x/C), cy0 = Math.floor(P.y/C), span = 100;
@@ -5358,17 +5482,17 @@ function drawHUDInner(){
   else if (keys.Tab || MISS_TAP || !zoneAt(P.x,P.y) && !arenaAt(P.x,P.y) && P.y > -150 || missionFlash > 0) { const mx = W-178, my = 148, D = S.daily, dy = D ? 22 : 0;
     px(mx-4, my-4, 176, 14 + S.missions.length*22 + dy, 'rgba(8,12,24,.58)');
     text('MISSIONS', mx, my-1, missionFlash > 0 ? '#7ee08a' : '#ffcf3a');
-    if (D){ const y = my + 11; text(D.done ? 'DAILY: DONE! NEW ONE TOMORROW' : 'DAILY: ' + D.text.toUpperCase(), mx, y, '#ffd23f');
+    if (D){ const y = my + 11; text(D.done ? 'DAILY DONE! NEW ONE TOMORROW' : 'DAILY ' + mText(D).toUpperCase(), mx, y, '#ffd23f');
       if (!D.done){ px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*D.have/D.need, 4, '#ffd23f'); text(D.have+'/'+D.need, mx+66, y+9, '#9aa6bd'); text('+'+shortN(D.reward), mx+168, y+9, '#ffd23f', 8, 'right'); } }
     if (keys.Tab) text('PRESS 1-3 TO SWAP', mx+168, my-1, '#9aa6bd', 8, 'right');
     else if (MISS_TAP && isTouch) text('TAP ONE TO SWAP IT', mx+168, my-1, '#9aa6bd', 8, 'right');
     S.missions.forEach((m, i) => { const y = my + 11 + dy + i*22;
-      text((keys.Tab ? (i+1) + ' ' : '') + m.text.toUpperCase(), mx, y, '#c9d2e3');
+      text((keys.Tab ? (i+1) + ' ' : '') + mText(m).toUpperCase(), mx, y, '#c9d2e3');
       px(mx, y+11, 62, 4, '#1d2333'); px(mx, y+11, 62*m.have/m.need, 4, '#7ee08a');
       text(m.have+'/'+m.need, mx+66, y+9, '#9aa6bd'); const armed = SWAP_ARM === i && clock < SWAP_ARM_T;
       text(armed ? 'SWAP FOR ' + swapCost(m) + '?' : keys.Tab ? 'SWAP: ' + swapCost(m) + ' SCRAP' : '+'+shortN(m.reward)+' SCRAP', mx+168, y+9, armed ? '#ff8c7a' : keys.Tab ? '#9aa6bd' : '#ffcf3a', 8, 'right'); }); }
   // boss health bar
-  if (bossFocus){ const e = bossFocus, bw = 260, bx = W/2 - bw/2, by = wave ? 56 : 28;
+  if (bossFocus && !BIGMAP){ const e = bossFocus, bw = 260, bx = W/2 - bw/2, by = wave ? 56 : 28;
     px(bx-3, by-3, bw+6, e.kind === 'boss' ? 33 : 24, 'rgba(40,8,8,.88)');
     text((e.mini ? 'MINI-BOSS: ' : '')+e.name.toUpperCase()+(e.kind === 'boss' ? (e.hp < e.max*0.2 ? '  (FINAL PHASE)' : e.hp < e.max/2 ? '  (PHASE 2)' : '  (PHASE 1)') : ''), W/2, by-1, e.mini ? '#ffb347' : '#ff8c7a', 8, 'center');
     px(bx, by+10, bw, 7, '#200'); px(bx, by+10, bw*Math.max(0,e.hp/e.max), 7, e.hp < e.max/2 ? '#ff3b3b' : '#ff8c3a');
@@ -5796,8 +5920,31 @@ renderNet();
 // ---------- music: a small looping track per zone that picks up in fights ----------
 // Each zone has its own key and mood; layers fade in with intensity (0 calm, 1 out in a zone, 2 fighting, 3 boss).
 const MUS = {g:null, next:0, step:0, int:0, zone:-1};
-const MUS_KEYS = [[57,'min'], [62,'dor'], [55,'min'], [64,'phr'], [60,'dor'], [52,'phr'], [59,'min'], [65,'maj'], [60,'maj']];  // base, zones 1..8
-const MODE = {maj:[0,2,4,5,7,9,11], min:[0,2,3,5,7,8,10], dor:[0,2,3,5,7,9,10], phr:[0,1,3,5,7,8,10]};
+const MUS_KEYS = [[57,'min'], [62,'dor'], [55,'min'], [64,'phr'], [60,'dor'], [52,'phr'], [59,'min'], [65,'maj'], [60,'maj'], [62,'lyd'], [50,'dor'], [55,'phr'], [67,'maj']];  // base, zones 1..12
+const MODE = {maj:[0,2,4,5,7,9,11], min:[0,2,3,5,7,8,10], dor:[0,2,3,5,7,9,10], phr:[0,1,3,5,7,8,10], lyd:[0,2,4,6,7,9,11], hmin:[0,2,3,5,7,8,11]};
+// songs with their own melody (Dec 2026): areas 9-12, the title/menus, and a fight theme for every boss. Areas 1-8 keep the original style.
+// lead: 32 sixteenth-steps (2 bars) of scale degrees from the key's root, null = rest. bass: pulse | walk | bounce | drive. drums: none | soft | rock | boss
+const _ = null;
+const SONGS = {
+  menu: {root:57, mode:'maj', bpm:[76,76], prog:[0,3,4,3], pad:['triangle',0.03], bass:'pulse', leadW:'sine', leadV:0.03, oct:12, echo:1, drums:'none', always:1,
+    lead:[4,_,_,_,2,_,4,_,7,_,_,_,5,_,4,_, 2,_,_,_,1,_,2,_,4,_,_,_,_,_,_,_]},
+  9:  {root:62, mode:'lyd', bpm:[84,124], prog:[0,4,1,4], pad:['sine',0.035], bass:'pulse', leadW:'sine', leadV:0.028, oct:24, echo:1, arp:1, drums:'soft',
+    lead:[7,_,_,9,_,_,7,_,4,_,_,_,6,_,_,_, 7,_,_,11,_,_,9,_,7,_,_,_,_,_,_,_]},   // Crystal Caves: twinkly bells
+  10: {root:50, mode:'dor', bpm:[70,118], prog:[0,3,0,4], pad:['sine',0.04], bass:'walk', leadW:'triangle', leadV:0.03, oct:12, echo:1, drums:'soft',
+    lead:[0,_,_,_,_,_,2,_,3,_,_,_,_,_,_,_, 4,_,_,_,3,_,2,_,0,_,_,_,_,_,_,_]},   // Deep Ocean: slow and deep
+  11: {root:55, mode:'phr', bpm:[100,132], prog:[0,1,0,3], pad:['triangle',0.025], bass:'bounce', leadW:'square', leadV:0.016, oct:12, drums:'soft',
+    lead:[0,_,1,_,_,0,_,_,3,_,_,1,_,0,_,_, 4,_,3,_,_,1,_,_,0,_,_,_,-1,_,0,_]},  // Toxic Swamp: bouncy and a bit sour
+  12: {root:67, mode:'maj', bpm:[108,140], prog:[0,4,5,3], pad:['triangle',0.03], bass:'pulse', leadW:'sine', leadV:0.03, oct:12, echo:1, arp:1, drums:'soft',
+    lead:[4,_,5,_,7,_,_,_,9,_,7,_,5,_,4,_, 2,_,4,_,5,_,_,_,4,_,2,_,0,_,_,_]}};  // Sky Islands: bright flute
+// a fight theme for each boss: fast, minor, its own melody made from the boss's number (so it's the same every time)
+function bossSong(z){
+  if (SONGS['b'+z]) return SONGS['b'+z];
+  const rg = mulberry(700 + z*31), lead = new Array(32).fill(null); let d = 0;
+  for (let i=0;i<32;i+=2){ if (rg() < (i % 8 === 0 ? 0.95 : 0.6)){ const r = rg(); d = r < 0.15 ? (rg() < 0.5 ? 4 : 7) : Math.max(-2, Math.min(9, d + [-2,-1,1,2][Math.floor(rg()*4)])); lead[i] = d; } }
+  lead[0] = 0; lead[16] = 0;
+  return SONGS['b'+z] = {root:(MUS_KEYS[z] || MUS_KEYS[1])[0] - 2, mode:['hmin','phr','min'][z % 3], bpm:[136 + (z % 3)*6, 136 + (z % 3)*6], prog:[0,5,3,4], pad:['sawtooth',0.016],
+    bass:'drive', leadW:'square', leadV:0.02, oct:12, drums:'boss', boss:1, lead};
+}
 const PROG = [0, 5, 3, 4];   // chord roots by scale degree, one per bar
 const midi = n => 440*Math.pow(2, (n-69)/12);
 function musicVolume(){ if (MUS.g) MUS.g.gain.value = S.muted ? 0 : 0.3*(S.mvol ?? 0.6); }
@@ -5814,15 +5961,45 @@ function musicTick(){
   if (S.muted || (S.mvol ?? 0.6) <= 0) { MUS.next = AC.currentTime + 0.1; return; }
   const zi = zoneAt(P.x, P.y), boss = arenaAt(P.x, P.y), near = enemies.some(e => !e.dead && Math.hypot(e.x-P.x, e.y-P.y) < 500);
   MUS.int = boss ? 3 : (wave || near) ? 2 : zi ? 1 : 0; MUS.zone = boss ? boss : zi;
+  // which song: the menu theme on the title screen and in menus, a boss's own theme while it's alive, the new areas' songs, else the original style
+  const menu = !$('ovStart').hidden || (paused() && $('ovChoice').hidden && $('ovDead').hidden), bossOn = boss && bosses[boss] && bosses[boss].alive;
+  const song = menu ? SONGS.menu : bossOn ? bossSong(boss) : SONGS[zi] || null, key = menu ? 'menu' : bossOn ? 'b' + boss : song ? 'a' + zi : 'c';
+  if (key !== MUS.key){ MUS.key = key; MUS.step = 0; MUS.next = Math.max(MUS.next, AC.currentTime + 0.05); }
+  if (MUS.next < AC.currentTime - 0.1) MUS.next = AC.currentTime + 0.05;   // back from a hidden tab: skip ahead instead of playing every missed note at once
+  if (song) return songTick(song, menu ? 0 : bossOn ? 3 : MUS.int);
   const [root, mode] = MUS_KEYS[MUS.zone] || MUS_KEYS[0], sc = MODE[mode], deg = d => root + sc[((d % 7) + 7) % 7] + 12*Math.floor(d/7);
   const spb = (MUS.int >= 2 ? 60/128 : 60/96)/4;   // a 16th note
-  if (MUS.next < AC.currentTime - 0.1) MUS.next = AC.currentTime + 0.05;   // back from a hidden tab: skip ahead instead of playing every missed note at once
   while (MUS.next < AC.currentTime + 0.25){
     const t = MUS.next, st = MUS.step % 16, bar = Math.floor(MUS.step/16) % 4, cr = PROG[bar];
     if (st === 0){ for (const d of [0, 2, 4]) mNote(midi(deg(cr + d)), t, spb*16, 'triangle', 0.035, 0.4); }   // pad chord
     if (st === 0 || st === 8 || (MUS.int >= 2 && (st === 6 || st === 14))) mNote(midi(deg(cr) - 24), t, spb*(MUS.int >= 2 ? 2 : 6), 'sawtooth', MUS.int >= 2 ? 0.05 : 0.03, 0.01);   // bass
     if (MUS.int >= 1 && st % 2 === 0){ const arp = [0, 2, 4, 7, 4, 2, 4, 2][(st/2) % 8]; if (MUS.int >= 2 || st % 4 === 0) mNote(midi(deg(cr + arp) + 12), t, spb*1.6, 'square', 0.012, 0.005); }   // arpeggio
     if (MUS.int >= 2){ if (st % 4 === 0) mHit(t, 0.18, 0.5, false); if (st % 2 === 1) mHit(t, 0.04, 0.08, true); if (MUS.int >= 3 && (st === 4 || st === 12)) mHit(t, 0.12, 0.25, true); }   // drums
+    MUS.next += spb; MUS.step++;
+  }
+}
+function songTick(S_, int){
+  const sc = MODE[S_.mode], deg = d => S_.root + sc[((d % 7) + 7) % 7] + 12*Math.floor(d/7);
+  const B = bossFocus && bossFocus.kind === 'boss' ? bossFocus : null, ph = !S_.boss || !B ? 0 : B.phase3 ? 2 : B.phase2 ? 1 : 0;   // a boss's theme gets busier in each phase
+  const spb = 60/(S_.bpm[int >= 2 ? 1 : 0]*(1 + ph*0.06))/4;
+  while (MUS.next < AC.currentTime + 0.25){
+    const t = MUS.next, st = MUS.step % 16, bar = Math.floor(MUS.step/16) % 4, cr = S_.prog[bar], li = MUS.step % 32;
+    if (st === 0) for (const d of [0, 2, 4]) mNote(midi(deg(cr + d)), t, spb*16, S_.pad[0], S_.pad[1], 0.4);   // pad chord
+    const bv = S_.boss ? 0.05 : int >= 2 ? 0.045 : 0.03, bw = S_.boss ? 'sawtooth' : 'triangle';
+    if (S_.bass === 'pulse' && (st === 0 || st === 8 || (int >= 2 && (st === 6 || st === 14)))) mNote(midi(deg(cr) - 24), t, spb*(int >= 2 ? 2 : 6), bw, bv, 0.01);
+    if (S_.bass === 'walk' && st % 4 === 0) mNote(midi(deg(cr + [0, 2, 4, 2][st/4]) - 24), t, spb*4, 'sine', bv*1.6, 0.05);
+    if (S_.bass === 'bounce' && (st === 0 || st === 3 || st === 8 || st === 11)) mNote(midi(deg(cr + (st > 5 ? 4 : 0)) - 24), t, spb*1.5, 'sawtooth', bv, 0.005);
+    if (S_.bass === 'drive' && st % 2 === 0) mNote(midi(deg(cr) - (st % 4 === 2 ? 12 : 24)), t, spb*1.8, 'sawtooth', bv, 0.005);
+    if (S_.arp && int >= 1 && st % 2 === 0){ const arp = [0, 2, 4, 7, 4, 2, 4, 2][(st/2) % 8]; if (int >= 2 || st % 4 === 0) mNote(midi(deg(cr + arp) + 12), t, spb*1.6, 'square', 0.01, 0.005); }
+    const ld = S_.lead[li];
+    if (ld !== null && ld !== undefined && (int >= 1 || S_.always)){
+      const f = midi(deg(ld) + S_.oct); mNote(f, t, spb*(S_.boss ? 1.8 : 3), S_.leadW, S_.leadV, S_.leadW === 'sine' ? 0.02 : 0.008);
+      if (S_.echo) mNote(f*2, t + spb*3, spb*3, 'sine', S_.leadV*0.35, 0.02);   // a soft echo an octave up
+      if (S_.boss && ph >= 1) mNote(f/2, t, spb*1.8, 'sawtooth', S_.leadV*0.6, 0.008);   // phase 2+: the melody doubles an octave down
+    }
+    if (S_.drums === 'soft' && int >= 1){ if (st === 0 || (int >= 2 && st === 8)) mHit(t, 0.14, 0.3, false); if (int >= 2 && st % 2 === 1) mHit(t, 0.03, 0.06, true); if (int < 2 && st === 8) mHit(t, 0.03, 0.05, true); }
+    if (S_.drums === 'boss'){ if (st % 4 === 0 || (ph >= 1 && st === 10)) mHit(t, 0.18, 0.55, false); if (st === 4 || st === 12) mHit(t, 0.14, 0.3, true);
+      if (ph >= 1 ? true : st % 2 === 0) mHit(t, 0.03, 0.07, true); }
     MUS.next += spb; MUS.step++;
   }
 }
