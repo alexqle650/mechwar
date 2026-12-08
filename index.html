@@ -2601,7 +2601,9 @@ $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') redeem(); 
 const boxCodeFor = (pre, id) => { let h = 7; for (const ch of id + '|box-universal-shop') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return pre + '-' + id.split('-').slice(1).join('').slice(0, 8).toUpperCase() + '-' + h.toString(36).toUpperCase().slice(-4); };
 const boxOwned = () => { try { const w = JSON.parse(localStorage.getItem('box-wallet-v1') || 'null'); return (w && Array.isArray(w.items)) ? w.items : []; } catch (e) { return []; } };
 const BOX_ITEMS = {
+  'mw-scrap-pile': {t: '+1000 scrap', give(){ S.scrap += 1000; }},
   'mw-scrap-mountain': {t: '+3000 scrap', give(){ S.scrap += 3000; }},
+  'mw-legend-part': {t: 'a free Big Legendary part', give(){ const p = newPart(5, null, S.maxArea || 1, 2); givePart(p); note('BOX PART: ' + p.name + ' (' + TIERS[p.tier].r + ')', TIERS[p.tier].c); }},
   'mw-mythic-part': {t: 'a free Mythic part', give(){ const p = newPart(6, null, S.maxArea || 1); givePart(p); note('BOX PART: ' + p.name + ' (' + TIERS[p.tier].r + ')', TIERS[p.tier].c); }},
   'mw-cosmic-part': {t: 'a free Colossal Cosmic part', give(){ const p = newPart(7, null, S.maxArea || 1, 4); givePart(p); note('BOX PART: ' + p.name + ' (' + TIERS[p.tier].r + ')', TIERS[p.tier].c); }}
 };
