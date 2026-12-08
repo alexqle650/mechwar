@@ -5307,7 +5307,7 @@ function drawBigMap(){
   for (let i=1;i<=NZ;i++){ const [lx, ly] = T(-Z/2 - 30, zTop(i) + Z/2); const vis = (S.visited||{})[i];
     const lk = !unlocked(i);
     // narrow screens (upright phones): fall back to shorter labels so they don't run off the left edge
-    const nm = 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase(), opts = lk ? [nm + '  LOCKED: BEAT ' + BOSS_NAMES[i-2].toUpperCase(), nm + ' (LOCKED)', 'Z' + i + ' LOCKED'] : [(vis ? '[' + i + '] ' : '') + nm, (vis ? '[' + i + '] ' : '') + 'Z' + i];
+    const nm = 'Z' + i + ' ' + ZONES[i-1].n.toUpperCase(), opts = lk ? [nm + '  LOCKED: BEAT ' + BOSS_NAMES[i-2].toUpperCase(), nm + ' (LOCKED)', 'Z' + i + ' LOCKED'] : [(vis && i <= 9 && !isTouch && !padMode ? '[' + i + '] ' : '') + nm, nm, 'Z' + i];   // [n] = its warp key, only where a number key reaches it
     const lab = opts.find(t => t.length*5.4 <= lx - 6) || opts[opts.length - 1];
     text(lab, lx, ly - 3, lk ? '#ff8c7a' : vis ? ZONES[i-1].acc : '#5a6070', 8, 'right');
     const a = ARENA(i), [bx, by] = T(a.x + a.r + 30, a.y); const won = (S.zBeat||0) >= i;

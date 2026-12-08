@@ -13,7 +13,7 @@ Open `index.html` in a browser to play. Progress saves in the browser's localSto
 - In multiplayer: E at another player's display pad steals the part, L locks your own base for 60 seconds
 
 ## What's in it
-- 8 zones with their own parts, enemies, mini-bosses and boss arenas (bosses have 3 phases)
+- 12 areas with their own parts, enemies, mini-bosses and boss arenas (bosses have 3 phases and their own music)
 - 8 rarities, each a completely different mech design; wear 3, 5 or 6 parts of the same rarity for a set bonus
 - Enemy roles from Zone 2 (shield, sniper, healer, bomber) and elite modifiers (Swift, Armored, Volatile, Regen)
 - Pets (J): 8 robot critters with perks, some fight; hatch capsules or win them from bosses
