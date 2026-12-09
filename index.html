@@ -2109,7 +2109,8 @@ const NEWS_VER = 11, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'NEW: the game fits short laptop screens and sideways tablets, and phones name the buttons you actually have.'],
   NEWS10 = ['NEW: 4 new areas past Cosmic Station: Crystal Caves, Deep Ocean, Toxic Swamp and Sky Islands, each with its own bots, boss and 30 parts.',
   'NEW: music! Every boss has its own fight theme, the new areas have their own songs, and the title screen and menus have a calm theme.'],   // v10: areas 9-12 and music
-  NEWS = ['NEW: 4 new pets from capsules: Crystal Bat (shards hit 3 bots), Tide Turtle (blocks hits), Bog Slug (slows bots near you) and Sky Hawk (faster mech).'];   // v11
+  NEWS = ['NEW: 4 new pets from capsules: Crystal Bat (shards hit 3 bots), Tide Turtle (blocks hits), Bog Slug (slows bots near you) and Sky Hawk (faster mech).',
+  'NEW: floating islands, crystal spires, giant kelp and dead swamp trees around the new areas, and achievements for visiting all 12 areas, finding every part and 10,000 bots.'];   // v11
 if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], (S.newsSeen||0) < 9 ? NEWS9 : [], (S.newsSeen||0) < 10 ? NEWS10 : [], NEWS);   // players who skipped v7 still hear about the boss gates
   if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -2493,6 +2494,7 @@ const ACH = [
   ['k10', 'Scrapper', 'Destroy 10 bots', () => S.kills >= 10, 150],
   ['k100', 'Bot Breaker', 'Destroy 100 bots', () => S.kills >= 100, 1500],
   ['k1000', 'Scrap Legend', 'Destroy 1,000 bots', () => S.kills >= 1000, 25000],
+  ['k10000', 'Bot Apocalypse', 'Destroy 10,000 bots', () => S.kills >= 10000, 300000],
   ['streak3', 'Triple Threat', 'Get a TRIPLE KILL', () => (S.bestStreak||0) >= 3, 400],
   ['streak5', 'Rampage', 'Get a 5-kill streak', () => (S.bestStreak||0) >= 5, 2500],
   ['boss1', 'Giant Slayer', 'Beat any boss', () => (S.bossKills||0) >= 1, 3000],
@@ -2505,6 +2507,8 @@ const ACH = [
   ['leg', 'Shiny!', 'Own a Legendary or better part', () => S.parts.some(p => p.tier >= 5), 2500],
   ['cel', 'Heavenly', 'Own a Secret part', () => S.parts.some(p => p.tier >= 8), 50000],
   ['idx50', 'Collector', 'Find 50 different parts', () => Object.keys(S.found||{}).length >= 50, 5000],
+  ['idxall', 'Completionist', 'Find every part in the Index', () => ITEMS.every(it => { for (let t=1;t<=NR;t++) if ((S.found||{})[it.name+'|'+t]) return true; return false; }), 1000000],
+  ['visit12', 'World Traveler', 'Visit all 12 areas', () => Object.keys(S.visited||{}).filter(k => +k >= 1 && +k <= NZ).length >= NZ, 50000],
   ['core20', 'Overcharged', 'Core level 20', () => (S.core||0) >= 20, 4000],
   ['rb1', 'Born Again', 'Rebirth once', () => (S.rb||0) >= 1, 0],
   ['pvp', 'Ambush!', 'Knock out a friend in PvP', () => (S.pvpKills||0) >= 1, 1000],
@@ -3815,6 +3819,21 @@ function buildZonesStatic(bt){
   const cr = mulberry(9);
   for (let k=0;k<70;k++){ const x = rr(-2600, 2600, cr), y = rr(-NZ*(Z+B)-800, 2200, cr), h = rr(420, 700, cr);
     for (let j=0;j<4;j++) sph(bt, x+rr(-60,60,cr), y+rr(-40,40,cr), h+rr(-15,15,cr), rr(90,170,cr), rr(40,70,cr), rr(80,140,cr), 0, '#ffffff', 1); }
+  // far scenery outside the walls of areas 9-12, so each one feels like its own place
+  for (let i = 9; i <= NZ; i++){ const fr = mulberry(500 + i), y0 = zTop(i), y1 = zBottom(i);
+    for (let k=0;k<16;k++){ const sd = k % 2 ? 1 : -1, x = sd*rr(1750, 2550, fr), y = rr(y0 + 150, y1 - 150, fr), s = rr(0.7, 1.4, fr);
+      if (i === 9){ sph(bt, x, y, -10, 160*s, 60*s, 140*s, 0, '#2e3650');   // giant crystal spires
+        for (let j=0;j<4;j++) box(bt, x + rr(-40,40,fr), y + rr(-40,40,fr), 0, rr(28,50,fr)*s, rr(140,340,fr)*s, rr(28,50,fr)*s, rr(0,3,fr), j%2 ? '#8ff7ff' : '#d4b8ff', 1, rr(-0.2,0.2,fr)); }
+      if (i === 10){ sph(bt, x, y, -20, 220*s, 90*s, 200*s, 0, ['#f08a5a','#ff6b9a','#b46bff'][k%3]);   // coral domes and giant kelp
+        for (let j=0;j<3;j++){ let kx = x + rr(-70,70,fr), ky = y + rr(-70,70,fr); for (let n=0;n<10;n++){ box(bt, kx, ky, n*34*s, 10*s, 36*s, 18*s, n*0.3, n%2 ? '#2f8a4a' : '#3fa05a'); kx += rr(-6,6,fr); ky += rr(-6,6,fr); } } }
+      if (i === 11){ const th = rr(220, 380, fr)*s; cyl(bt, x, y, 0, 26*s, th, 26*s, 0, '#3a3024');   // dead swamp trees and glowing pools
+        for (let j=0;j<4;j++) box(bt, x, y, th*rr(0.45,0.9,fr), 110*s, 9*s, 9*s, rr(0,3,fr), '#3a3024', 0, rr(-0.5,0.5,fr));
+        cyl(bt, x + rr(-90,90,fr), y + rr(-90,90,fr), 0.4, rr(90,160,fr)*s, 1, rr(70,120,fr)*s, 0, '#7dff3a', 1); }
+      if (i === 12){ const h = rr(120, 420, fr), w = rr(120, 220, fr)*s;   // floating islands over a sea of clouds
+        sph(bt, x, y, h - w*0.5, w, w*0.6, w*0.85, 0, '#8a7a6a'); cyl(bt, x, y, h, w*0.95, 8, w*0.8, 0, '#8fd36a');
+        cyl(bt, x + w*0.15, y, h + 8, 8, w*0.35, 8, 0, '#6b4a2a'); sph(bt, x + w*0.15, y, h + w*0.3, w*0.3, w*0.28, w*0.3, 0, '#5fbf5a');
+        for (let j=0;j<3;j++) sph(bt, x + rr(-200,200,fr), y + rr(-200,200,fr), -30, rr(200,320,fr), rr(50,90,fr), rr(160,260,fr), 0, '#ffffff'); }
+    } }
   for (const d of decals) if (d.type === 'lava'){ cyl(bt, d.x+d.w/2, d.y+d.h/2, 0, d.w, 0.6, d.h, 0, '#a8462a'); cyl(bt, d.x+d.w/2, d.y+d.h/2, 0.6, d.w-12, 0.3, d.h-12, 0, '#ff8a3a', 1); }
   for (const o of obs){
     const cx = o.x+o.w/2, cz = o.y+o.h/2, sr = mulberry(o.seed||7), zf = o.zone ? ZONES[o.zone-1].f1 : '#7fd36e';
