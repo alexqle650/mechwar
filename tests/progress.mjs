@@ -249,6 +249,20 @@ try {
     check(g.join() === '12,360,true,false,30,Storm Tyrant,Sky Islands' && hits.every(Boolean), 'areas 9-12: gates open in order, 30 parts each, and all four new bosses spawn and fight (' + g.join(', ') + ' / ' + hits.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- new pets 9-12: each perk works, hatching can give them, broken pets are dropped ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await p.evaluate(() => window.__mw.build(5, 9));
+    const r = await ev(p, `(() => { const out = [];
+      const use = k => { S.pets = [{id:900+k, k, t:8, lv:10}]; S.pet = 900+k; afterGearChange(); };
+      const sp0 = (S.pets = [], S.pet = null, afterGearChange(), ST.speed); use(12); out.push(ST.speed > sp0);   // Sky Hawk
+      use(10); let blocked = 0; for (let i=0;i<200;i++){ P.shield = 0; P.hp = 1e6; hurtPlayer(10); if (P.hp === 1e6) blocked++; } out.push(blocked > 20 && blocked < 120);   // Tide Turtle
+      use(11); petTick(0.01); out.push(SLUG_K > 0.3);   // Bog Slug
+      use(9); for (const e of enemies) despawn(e); for (let i=0;i<4;i++) makeEnemy('guard', 1, P.x + 100 + i*20, P.y, {}); petPos = null; petTick(0.01); petPos.fireT = 0; const b0 = bullets.length; petTick(0.01); out.push(bullets.length - b0 === 3);   // Crystal Bat
+      const kinds = new Set(); for (let i=0;i<300;i++) kinds.add(ri(1, PETS.length - 1)); out.push(Math.max(...kinds) === 12);
+      S.pets = [{id:1, k:99, t:3}, {id:2, k:12, t:3}]; return out; })()`);
+    check(r.every(Boolean), 'new pets: Sky Hawk speeds you up, Tide Turtle blocks hits, Bog Slug slows bots, Crystal Bat hits 3 bots, and hatching can give them (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();

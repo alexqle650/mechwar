@@ -658,7 +658,7 @@ const WCD = {'Blaster':1, 'Rail Cannon':2.2, 'Scatter Gun':1.6, 'Rocket Pod':2, 
   'Blade':1.6, 'Hammer':3.2, 'Spear':2, 'Claws':0.9, 'Drill':0.9, 'Whip':1.8, 'Flamethrower':0.22, 'Boomerang':1.5, 'Grenade Launcher':1.7, 'Pilot':1};
 // bots: tougher and hit harder (Dec 2026), and they keep up with the stronger parts of each area
 const EN = [null,{hp:165,d:15},{hp:280,d:24},{hp:780,d:60},{hp:2000,d:105},{hp:6000,d:270},{hp:17000,d:450},{hp:46000,d:1300},{hp:120000,d:2000},
-  {hp:315000,d:5000},{hp:525000,d:7900},{hp:865000,d:12200},{hp:1420000,d:19000}];   // areas 9-12 keep the same pace against their boss power   // z6 and z8 damage checked against typical gear: a 3-bot pack takes ~4-6s to clear and you last ~10s
+  {hp:315000,d:6000},{hp:525000,d:7900},{hp:865000,d:17500},{hp:1420000,d:26000}];   // areas 9-12: at the suggested power a boss needs about 45-60 hits and a bot about 20 to take you down, like area 8   // z6 and z8 damage checked against typical gear: a 3-bot pack takes ~4-6s to clear and you last ~10s
 // zones: each has its own look; softer, friendlier colours than before. Farther zones roll rarer crates.
 const ZONES = [
   {n:'Scrapyard',      f1:'#c7b48e', f2:'#bea983', acc:'#ffb347', wall:'#a8946c', deco:['pile','pile','car','tree','rock']},
@@ -1680,7 +1680,7 @@ function updateEnemies(dt){
       let dx = tx-e.x, dy = ty-e.y; const d = Math.hypot(dx,dy) || 1; dx/=d; dy/=d;
       if (e.strafeT > 0){ e.strafeT -= dt; const sx=-dy*e.sd, sy=dx*e.sd; dx=dx*0.25+sx; dy=dy*0.25+sy; }
       const ox=e.x, oy=e.y;
-      const sp = (e.slow ? e.spd*0.45 : e.spd) * (e.slowT > 0 ? 0.45 : 1); e.slow = false;
+      const sp = (e.slow ? e.spd*0.45 : e.spd) * (e.slowT > 0 ? 0.45 : 1) * (SLUG_K && !e.pvp && Math.hypot(e.x - P.x, e.y - P.y) < 300 ? 1 - SLUG_K : 1); e.slow = false;   // Bog Slug: bots near you are slower
       e.x += dx*sp*dt; e.y += dy*sp*dt;
       collide(e,false); arenaClamp(e);
       if (Math.hypot(e.x-ox,e.y-oy) < sp*dt*0.3){ e.stuckT += dt; if (e.stuckT > 0.35){ e.strafeT = 0.8; e.sd = R()<0.5?1:-1; e.stuckT = 0; } }
@@ -1733,7 +1733,11 @@ var PETS = [null,   // var, not const: stats() can run before this line on load
   {n:'Neon Cat',         perk:'zap', v:0.11, t:'zaps bots ({p}% of your damage)'},
   {n:'Magma Salamander', perk:'fire', v:0.2, t:'spits fireballs that splash ({p}% of your damage)'},
   {n:'Void Wisp',        perk:'luck', v:0.03, t:'+{p}% luck for rarer crate loot'},
-  {n:'Star Owl',         perk:'open', v:0.06, t:'opens crates {p}% faster'}];
+  {n:'Star Owl',         perk:'open', v:0.06, t:'opens crates {p}% faster'},
+  {n:'Crystal Bat',      perk:'shard', v:0.08, t:'shoots crystal shards at up to 3 bots ({p}% of your damage each)'},
+  {n:'Tide Turtle',      perk:'block', v:0.05, t:'{p}% chance to block a hit completely'},
+  {n:'Bog Slug',         perk:'slow', v:0.1, t:'bots near you move {p}% slower'},
+  {n:'Sky Hawk',         perk:'speed', v:0.05, t:'+{p}% mech speed'}];   // pets 9-12 come from the new areas (Dec 2026)
 const CAPS = [{n:'Basic capsule', cost:3000, w:[60,28,10,2,0,0,0,0]}, {n:'Rare capsule', cost:40000, w:[0,20,40,28,10,2,0,0]},
   {n:'Mythic capsule', cost:600000, w:[0,0,0,30,38,22,8,2]}, {n:'Secret capsule', cost:8000000, w:[0,0,0,0,25,40,25,10]}];
 function petMul(t, lv){ return (1 + (t-1)*0.32)*(1 + ((lv||1)-1)*0.06); }   // rarity, then level (up to 10)
@@ -1748,6 +1752,7 @@ function petApply(st){
   if (D.perk === 'resist') st.resist = 1 - (1 - (st.resist||0))*(1 - v);
   if (D.perk === 'luck') st.luck = (st.luck||0) + v;
   if (D.perk === 'open') st.openMul = (st.openMul||1)*(1 - Math.min(0.6, v));
+  if (D.perk === 'speed') st.speed *= 1 + v;
   return st;
 }
 function petKill(){
@@ -1763,7 +1768,7 @@ function fusePets(k, t){
   note('FUSED! 3 ' + TIERS[t].r + ' ' + PETS[k].n + 's became a ' + TIERS[t+1].r + ' one!', TIERS[t+1].c); save(); renderPets();
 }
 function hatch(tier, why){
-  const p = {id:S.petId++, k:ri(1, 8), t:tier}; S.pets.push(p); if (!S.pet) S.pet = p.id;
+  const p = {id:S.petId++, k:ri(1, PETS.length - 1), t:tier}; S.pets.push(p); if (!S.pet) S.pet = p.id;
   flash(TIERS[tier].c, 0.4); sfx('fanfare'); note((why || 'Hatched')+': '+petName(p)+'! It '+petPerk(p)+'.', TIERS[tier].c);
   afterGearChange(); save(); if (!$('ovPets').hidden) renderPets(); return p;
 }
@@ -1776,7 +1781,7 @@ function renderPets(){
   $('capGrid').innerHTML = CAPS.map((c, i) => '<div class="scard"><b>'+c.n+'</b><span class="label">'+c.w.map((w, t) => w ? TIERS[t+1].r+' '+w+'%' : '').filter(Boolean).join(' · ')+'</span>'+
     '<button class="btn" data-cap="'+i+'"'+(S.scrap < c.cost ? ' disabled' : '')+'>Hatch '+c.cost.toLocaleString()+'</button></div>').join('');
   const list = S.pets.slice().sort((a, b) => b.t - a.t || a.k - b.k);
-  $('petCount').textContent = S.pets.length + ' / 40 · ' + new Set(S.pets.map(p => p.k)).size + ' of 8 kinds';
+  $('petCount').textContent = S.pets.length + ' / 40 · ' + new Set(S.pets.map(p => p.k)).size + ' of ' + (PETS.length - 1) + ' kinds';
   const groups = {}; for (const p of S.pets) if (p.id !== S.pet && p.t < NR){ const g = p.k + ':' + p.t; groups[g] = (groups[g]||0) + 1; }
   const fuse = Object.entries(groups).filter(([, n]) => n >= 3).map(([g]) => g.split(':').map(Number));
   $('fuseRow').innerHTML = fuse.length ? fuse.map(([k, t]) => '<button class="btn" data-fuse="'+k+':'+t+'">Fuse 3 '+TIERS[t].r+' '+PETS[k].n+'s → '+TIERS[t+1].r+'</button>').join('') : '<span class="label">Have 3 of the same pet and rarity (not equipped) to fuse them into the next rarity.</span>';
@@ -1792,16 +1797,24 @@ function togglePets(force){
   showOv('ovPets', on); if (on) renderPets();
 }
 // follow, hop and fight
-let petPos = null;
+let petPos = null, SLUG_K = 0;
+const petV = perk => { const p = myPet(); return p && PETS[p.k] && PETS[p.k].perk === perk ? PETS[p.k].v*petMul(p.t, p.lv) : 0; };   // the active pet's perk strength, or 0
 function petTick(dt){
-  const p = myPet(); if (!p){ petPos = null; return; }
+  const p = myPet(); SLUG_K = 0; if (!p){ petPos = null; return; }
   const D = PETS[p.k], v = D.v*petMul(p.t, p.lv), big = P.inMech ? mS()/1.45 : 0.6;
+  if (D.perk === 'slow') SLUG_K = Math.min(0.5, v);
   const want = {x:P.x - Math.cos(P.face)*30*big + Math.cos(P.face + 1.57)*20*big, y:P.y - Math.sin(P.face)*30*big + Math.sin(P.face + 1.57)*20*big};
   if (!petPos || Math.hypot(petPos.x - P.x, petPos.y - P.y) > 600) petPos = {x:want.x, y:want.y, yaw:P.face, hop:0, fireT:1, walk:0};
   const dx = want.x - petPos.x, dy = want.y - petPos.y, d = Math.hypot(dx, dy), sp = Math.min(d*4, 520);
   if (d > 2){ petPos.x += dx/d*sp*dt; petPos.y += dy/d*sp*dt; petPos.yaw = Math.atan2(dy, dx); petPos.walk += sp*dt*0.15; }
   petPos.mv = Math.min(1, sp/120);
   if (D.perk === 'regen' && !P.dead){ const mx = CS().maxhp || 60; P.hp = Math.min(mx, P.hp + mx*v*dt); }
+  if (D.perk === 'shard' && !P.dead && (petPos.fireT -= dt) <= 0){   // Crystal Bat: a shard at each of the 3 closest bots
+    const near = enemies.filter(e => !e.dead && Math.hypot(e.x - petPos.x, e.y - petPos.y) < 360).sort((a, b) => Math.hypot(a.x - petPos.x, a.y - petPos.y) - Math.hypot(b.x - petPos.x, b.y - petPos.y)).slice(0, 3);
+    if (near.length){ petPos.fireT = 1.5; const base = Math.max(6, CS().dmg || 8)*v;
+      for (const e of near){ const a = Math.atan2(e.y - petPos.y, e.x - petPos.x); bullets.push({x:petPos.x, y:petPos.y, h:10, vx:Math.cos(a)*520, vy:Math.sin(a)*520, life:0.9, dmg:base, from:'p', col:'#8ff7ff', r:3, pet:true}); }
+      sfx('zap'); }
+  }
   if ((D.perk === 'ice' || D.perk === 'zap' || D.perk === 'fire') && !P.dead){
     petPos.fireT -= dt; if (petPos.fireT > 0) return;
     let best = null, bd = 340; for (const e of enemies) if (!e.dead){ const dd = Math.hypot(e.x - petPos.x, e.y - petPos.y); if (dd < bd){ bd = dd; best = e; } }
@@ -1836,6 +1849,19 @@ function drawPet(bt, x, z, yaw, k, t, walk, mv, sc){
   if (k === 8){ const f = 6 + Math.sin(clock*4)*1.6, fl = Math.sin(clock*12)*0.5; B(sph, 0, f, 0, 7.4, 8.6, 7, c1); B(sph, 1.4, f + 2.4, 0, 5, 4, 5, shade(c1, 1.25));
     for (const sd of [-1,1]){ B(sph, 3, f + 5.2, sd*1.7, 2.4, 2.4, 2.4, '#f4f8fc'); B(sph, 3.9, f + 5.4, sd*1.7, 1.2, 1.2, 1.2, gl, 1); B(box, 0, f + 8.4, sd*2.2, 1.2, 2.2, 1, c2, 0, -0.3); B(box, -1, f + 3, sd*4.4, 5.4, 0.6, 3, c2, 0, 0.3, sd*(0.4 + fl)); }
     B(box, 4, f + 3.6, 0, 1.6, 1.2, 1, '#ffcf3a', 0, 0.6); }
+  if (k === 9){ const f = 9 + Math.sin(clock*5 + x)*1.6, fl = Math.sin(clock*16)*0.7;   // Crystal Bat: hovers, flaps fast, crystal ears
+    B(sph, 0, f, 0, 5.6, 5, 5, c1); for (const sd of [-1,1]){ B(box, 0, f + 1, sd*5, 5, 0.5, 6, shade(c1, 0.8), 0, 0, sd*(0.2 + fl)); B(box, 1, f + 4.4, sd*1.6, 1.2, 3.4, 1.2, c2, 1, -0.3);
+      B(sph, 2.6, f + 1.4, sd*1.3, 1, 1, 1, gl, 1); } B(box, 3, f - 1.4, 0, 0.8, 1.2, 1.6, '#f4f8fc'); }
+  if (k === 10){ legs(4, 6, 3.4, 2.4, shade(c1, 0.7)); B(sph, 0, 2, 0, 9, 5.6, 8, c1);   // Tide Turtle: domed shell with plates, slow little legs
+    for (let i=0;i<5;i++) B(box, Math.cos(i*1.256)*3.6, 5.6, Math.sin(i*1.256)*3.6, 2.6, 0.8, 2.6, c2, 0, 0, i*1.256); B(box, 0, 6.4, 0, 3, 0.8, 3, gl, 1);
+    B(sph, 6.4, 3.4, 0, 3, 2.6, 2.6, shade(c1, 1.2)); for (const sd of [-1,1]) B(sph, 8, 4.2, sd*1.2, 0.7, 0.7, 0.7, '#1c1f26'); }
+  if (k === 11){ const sq = 1 + Math.sin(walk*3)*0.12*mv;   // Bog Slug: squishy body that stretches as it moves, glowing eye stalks
+    B(sph, 0, 1.6, 0, 11*sq, 3.6/sq, 5, c1); B(sph, -2, 3, 0, 6, 3, 4, shade(c1, 1.2)); for (const sd of [-1,1]){ B(cyl, 4.6, 3.4, sd*1.6, 0.5, 5, 0.5, c1, 0, -0.3); B(sph, 6.2, 8.2, sd*1.9, 1.3, 1.3, 1.3, gl, 1); }
+    for (let i=0;i<3;i++) B(sph, -3 + i*3, 4.6, (i%2 ? 1.4 : -1.4), 1, 1, 1, c2, 1); }
+  if (k === 12){ const f = 10 + Math.sin(clock*3)*1.4, fl = Math.sin(clock*7)*0.5;   // Sky Hawk: soars beside you, wings out, gold beak
+    B(sph, 0, f, 0, 7, 4.4, 4.4, c1); B(sph, 4.2, f + 1.6, 0, 3.6, 3.4, 3.4, c1); B(box, 6.8, f + 1.2, 0, 2.6, 1.2, 1.2, '#ffc93a', 0, 0.4);
+    for (const sd of [-1,1]){ B(box, -0.5, f + 1, sd*6, 4.4, 0.5, 9, c2, 0, 0, sd*fl); B(sph, 5.4, f + 2.6, sd*1.3, 0.8, 0.8, 0.8, gl, 1); }
+    B(box, -5.6, f + 0.6, 0, 4, 0.5, 4, shade(c1, 0.85), 0, 0.2); }
   if (t >= 5) B(cyl, 0, 0.2, 0, 14, 0.4, 14, gl, 5);   // a rarity glow under Legendary and better pets
 }
 function drawMyPet(bt){ const p = myPet(); if (p && petPos && !P.dead) drawPet(bt, petPos.x, petPos.y, petPos.yaw, p.k, p.t, petPos.walk, petPos.mv); }
@@ -2029,6 +2055,7 @@ const MECH = {x:HANGAR.x, y:HANGAR.y, face:Math.PI/2, hp:0, state:'none', repair
 const CS = () => P.inMech ? ST : PILOT;
 function ensureSave(){
   if (!Array.isArray(S.pets)) S.pets = []; if (S.pet === undefined) S.pet = null; if (!S.petId) S.petId = 1;
+  S.pets = S.pets.filter(q => q && PETS[q.k] && TIERS[q.t]); if (S.pet && !S.pets.some(q => q.id === S.pet)) S.pet = null;   // drop broken pets from damaged saves
   S.v = 2;   // save format version: bump it when the format changes, and upgrade older saves here
   if (S.tut === undefined) S.tut = S.mechBuilt && (S.kills||0) >= 20 ? 6 : 0;   // veterans skip the guide
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
@@ -2072,7 +2099,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 10, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 11, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2080,9 +2107,10 @@ const NEWS_VER = 10, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'NEW: game controllers work, menus too. Settings lists every button and can invert looking up and down.'],
   NEWS9 = ['NEW: game controllers work in menus too, Settings can invert looking up and down, and a dropped online game rejoins by itself.',
   'NEW: the game fits short laptop screens and sideways tablets, and phones name the buttons you actually have.'],
-  NEWS = ['NEW: 4 new areas past Cosmic Station: Crystal Caves, Deep Ocean, Toxic Swamp and Sky Islands, each with its own bots, boss and 30 parts.',
-  'NEW: music! Every boss has its own fight theme, the new areas have their own songs, and the title screen and menus have a calm theme.'];   // v10: areas 9-12 and music
-if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], (S.newsSeen||0) < 9 ? NEWS9 : [], NEWS);   // players who skipped v7 still hear about the boss gates
+  NEWS10 = ['NEW: 4 new areas past Cosmic Station: Crystal Caves, Deep Ocean, Toxic Swamp and Sky Islands, each with its own bots, boss and 30 parts.',
+  'NEW: music! Every boss has its own fight theme, the new areas have their own songs, and the title screen and menus have a calm theme.'],   // v10: areas 9-12 and music
+  NEWS = ['NEW: 4 new pets from capsules: Crystal Bat (shards hit 3 bots), Tide Turtle (blocks hits), Bog Slug (slows bots near you) and Sky Hawk (faster mech).'];   // v11
+if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], (S.newsSeen||0) < 9 ? NEWS9 : [], (S.newsSeen||0) < 10 ? NEWS10 : [], NEWS);   // players who skipped v7 still hear about the boss gates
   if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
@@ -2483,6 +2511,7 @@ const ACH = [
   ['steal', 'Sticky Fingers', 'Steal a part from a friend', () => (S.steals||0) >= 1, 1000],
   ['pet1', 'Best Friend', 'Get a pet', () => (S.pets||[]).length >= 1, 500],
   ['pet8', 'Zookeeper', 'Own all 8 kinds of pet', () => new Set((S.pets||[]).map(p => p.k)).size >= 8, 20000],
+  ['pet12', 'Master Zookeeper', 'Own all 12 kinds of pet', () => new Set((S.pets||[]).map(p => p.k)).size >= 12, 150000],
   ['cache', 'Treasure Hunter', 'Open a scrap cache', () => (S.caches||0) >= 1, 1500],
   ['daily', 'Daily Grind', 'Finish a daily challenge', () => (S.dailyDone||0) >= 1, 2000],
   ['daily7', 'Habit Forming', 'Finish 7 daily challenges', () => (S.dailyDone||0) >= 7, 15000],
@@ -3082,6 +3111,7 @@ function pulse(){
 }
 function hurtPlayer(d, src, pvp){
   if (P.dead || (S.adm && S.adm.god)) return;
+  if (!pvp && R() < Math.min(0.35, petV('block'))){ floater(P.x, P.y, 'BLOCKED', '#3fe0c8'); ring(P.x, P.y, '#3fe0c8', 30); return; }   // Tide Turtle
   if (P.inMech){
     d *= 1 - ST.resist;
     if (ST.thorns && src && !src.dead) hurtEnemy(src, d*ST.thorns);
@@ -5669,7 +5699,7 @@ function cleanLook(m){
   }
   return {A, K, Zn, T, show, wt:Math.round(num(m.wt, 1, NR, 1)), sc:num(m.sc, 0.5, 6, 1.45), m:cols(m.m, 3, SKINS[0].m), p:cols(m.p, 6, SKINS[0].p),
     built:!!m.built, pw:Math.round(num(m.pw, 0, 1e9, 0)), zb:Math.round(num(m.zb, 0, NZ, 0)), name:cleanName(m.name),
-    pet: Array.isArray(m.pet) ? [Math.round(num(m.pet[0], 1, 8, 1)), Math.round(num(m.pet[1], 1, NR, 1))] : null};
+    pet: Array.isArray(m.pet) ? [Math.round(num(m.pet[0], 1, PETS.length - 1, 1)), Math.round(num(m.pet[1], 1, NR, 1))] : null};
 }
 function myBase(){
   const now = Date.now(), part = id => { const p = partById(id); return p ? {slot:p.slot, tier:p.tier, name:p.name, area:p.area||1} : null; };
