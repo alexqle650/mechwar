@@ -4176,7 +4176,7 @@ function openFishing(){
   var ov=document.getElementById('fishOv');
   if(!ov){
     ov=document.createElement('div');ov.id='fishOv';
-    ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.82);display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.82);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     ov.innerHTML='<div class="px" style="padding:12px;max-width:680px;width:100%;background:#16122a;max-height:100%;overflow-y:auto;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Fishing</h3><button class="btn" id="fishX" type="button">Stop fishing (Esc)</button></div>'+
       '<canvas id="fishCv" width="320" height="200" style="width:100%;max-width:max(240px,calc((100vh - 110px)*1.6));margin:0 auto;image-rendering:pixelated;background:#1b1730;touch-action:none;display:block"></canvas>'+
       '<p class="label" id="fishMsg" style="margin:8px 0 0"></p></div>';
@@ -4283,7 +4283,7 @@ window.addEventListener('keyup',function(e){if(e.code==='Space'||e.code==='Enter
 function openTackle(){
   var ov=document.getElementById('tackleOv');
   if(!ov){ov=document.createElement('div');ov.id='tackleOv';
-    ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.82);display:flex;align-items:center;justify-content:center;padding:12px';
+    ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.82);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     document.body.appendChild(ov);
     ov.addEventListener('click',function(e){
       if(e.target.closest('#tkX')||e.target===ov){closeTackle();return;}
@@ -4308,7 +4308,7 @@ var MGO=null,MKEYS={};
 function mgBuild(){
   var ov=document.getElementById('mgOv');if(ov)return ov;
   ov=document.createElement('div');ov.id='mgOv';
-  ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.86);display:none;align-items:center;justify-content:center;padding:12px';
+  ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.86);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
   ov.innerHTML='<div class="px" style="padding:12px;max-width:700px;width:100%;background:#16122a;max-height:100%;overflow-y:auto;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0" id="mgTitle">Arcade</h3><button class="btn" id="mgX" type="button">Close (Esc)</button></div>'+
    '<div id="mgMenu" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>'+
    '<canvas id="mgCv" width="320" height="200" style="width:100%;max-width:max(240px,calc((100vh - 150px)*1.6));margin:0 auto;image-rendering:pixelated;background:#1b1730;touch-action:none;display:block"></canvas><p class="label" id="mgMsg" style="margin:8px 0 0"></p></div>';
@@ -4543,7 +4543,7 @@ function lvNew(){
 function lvBuild(){
   var ed=document.getElementById('lvEd');if(ed)return ed;
   ed=document.createElement('div');ed.id='lvEd';
-  ed.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.92);display:none;align-items:center;justify-content:center;padding:10px;overflow:auto';
+  ed.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.92);display:none;align-items:center;align-items:safe center;justify-content:center;padding:10px;overflow:auto';
   var biomes=BIOMES.map(function(b,i){return '<option value="'+i+'">'+(i+1)+'. '+b.name+'</option>';}).join('');
   ed.innerHTML='<div class="px" style="padding:12px;max-width:820px;width:100%;background:#16122a"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Level Studio</h3><button class="btn" data-lv="close" type="button">Close</button></div>'+
    '<div style="display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:8px"><label class="label">Slot <select data-lvf="slot"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></label>'+
@@ -4755,7 +4755,7 @@ openFromVillage=function(n){
 function hdOverlay(){
   var ov=document.getElementById('hdOv');
   if(!ov){ov=document.createElement('div');ov.id='hdOv';
-    ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.82);display:none;align-items:center;justify-content:center;padding:12px';
+    ov.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(8,6,16,.82);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     document.body.appendChild(ov);
     ov.addEventListener('click',function(e){
       if(e.target.closest('#hdX')||e.target===ov){closeHD();return;}
@@ -5473,7 +5473,7 @@ kbLoad();
     if(typeof G!=='undefined'&&G.state==='play'&&typeof togglePause==='function')togglePause();
     if(!ov){
       ov=document.createElement('div');ov.id='ctlOv';
-      ov.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(8,6,16,.86);display:none;align-items:center;justify-content:center;padding:12px';
+      ov.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(8,6,16,.86);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
       document.body.appendChild(ov);
       ov.addEventListener('click',function(e){
         if(e.target===ov||e.target.closest('[data-kx]')){close();return;}
@@ -6023,7 +6023,7 @@ var ATT_UI={tab:'gun'};
 function attOv(){
   var ov=document.getElementById('attOv');
   if(!ov){ov=document.createElement('div');ov.id='attOv';
-    ov.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.84);display:none;align-items:center;justify-content:center;padding:12px';
+    ov.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.84);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     document.body.appendChild(ov);
     ov.addEventListener('click',function(e){
       var b;
@@ -6603,7 +6603,7 @@ var _mpKE=killEnemy;killEnemy=function(e){
 function mpOv(){
   var ov=document.getElementById('mpOv');
   if(!ov){ov=document.createElement('div');ov.id='mpOv';
-    ov.style.cssText='position:fixed;inset:0;z-index:72;background:rgba(8,6,16,.84);display:none;align-items:center;justify-content:center;padding:12px';
+    ov.style.cssText='position:fixed;inset:0;z-index:72;background:rgba(8,6,16,.84);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     document.body.appendChild(ov);
     ov.addEventListener('click',function(e){
       var b;
@@ -7859,7 +7859,7 @@ function farmUseFruit(){if(FARM.fruit>0){FARM.fruit--;farmSave();}}
 function farmState(i){var p=FARM.plots[i];if(!p)return{s:'empty'};var left=p-Date.now();return left>0?{s:'grow',left:left,f:1-left/FARM_GROW}:{s:'ready'};}
 function farmOv(){
   var ov=document.getElementById('farmOv');
-  if(!ov){ov=document.createElement('div');ov.id='farmOv';ov.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.84);display:none;align-items:center;justify-content:center;padding:12px';document.body.appendChild(ov);
+  if(!ov){ov=document.createElement('div');ov.id='farmOv';ov.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.84);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';document.body.appendChild(ov);
     ov.addEventListener('click',function(e){var b;
       if(e.target.closest('#farmX')||e.target===ov){farmClose();return;}
       if((b=e.target.closest('[data-fplant]'))){var i=+b.dataset.fplant;if(!FARM.plots[i]&&S.gold>=FARM_SEED){S.gold-=FARM_SEED;FARM.plots[i]=Date.now()+FARM_GROW;farmSave();save();updateHeader();beep(520,.12,'square',.04,200);}farmRender();return;}
@@ -8826,7 +8826,7 @@ function mtFed(){return Date.now()<MT.fed;}
 
   /* ---- Stable and Chef screens ---- */
   var MODE='stable';
-  function ov(){var o=document.getElementById('mtOv');if(o)return o;o=document.createElement('div');o.id='mtOv';o.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.84);display:none;align-items:center;justify-content:center;padding:12px';document.body.appendChild(o);
+  function ov(){var o=document.getElementById('mtOv');if(o)return o;o=document.createElement('div');o.id='mtOv';o.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.84);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';document.body.appendChild(o);
     o.addEventListener('click',function(e){var b;if(e.target.closest('#mtX')||e.target===o){mtClose();return;}
       if((b=e.target.closest('[data-mbuy2]'))){var id=b.dataset.mbuy2;if(!MT.own[id]&&S.gold>=MOUNT_PRICE){S.gold-=MOUNT_PRICE;MT.own[id]=1;MT.eq=id;mtSave();save();updateHeader();beep(784,.2,'square',.05,300);}render();return;}
       if((b=e.target.closest('[data-mride]'))){MT.eq=b.dataset.mride;mtSave();beep(600,.1,'square',.04,200);render();return;}
@@ -9046,7 +9046,7 @@ function mechPaintSave(px){MECHPAINT=px;MPON=true;mpCache={};mechPaintStore();tr
   function addList(list){if(!list.length)return;var n=0;
     list.forEach(function(f){var key='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);MEM[key]=f;dbPut(key,f);PL.items.push({k:'file',name:f.name.replace(/\.[a-z0-9]+$/i,''),key:key});n++;});
     plSave();rlist();msg('Added '+n+' song'+(n>1?'s':'')+' to your playlist.');}
-  function ov(){var o=document.getElementById('songOv');if(o)return o;o=document.createElement('div');o.id='songOv';o.style.cssText='position:fixed;inset:0;z-index:74;background:rgba(8,6,16,.84);display:none;align-items:center;justify-content:center;padding:12px;overflow:auto';document.body.appendChild(o);
+  function ov(){var o=document.getElementById('songOv');if(o)return o;o=document.createElement('div');o.id='songOv';o.style.cssText='position:fixed;inset:0;z-index:74;background:rgba(8,6,16,.84);display:none;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';document.body.appendChild(o);
     o.addEventListener('click',function(e){var t=e.target;if(t===o||t.closest('#songX')){close();return;}
       var pb=t.closest('[data-pl]');if(pb){var i=+pb.dataset.i,a=pb.dataset.pl,it=PL.items;
         if(a==='play')playAt(i);
@@ -18158,7 +18158,7 @@ function hkWSfx(w){var c=hkSfxCtx();if(!c||!w)return false;try{var id=w.id|0,h=h
         CM.unsub=CM.db.collection('msgs').orderBy('t','desc').limit(150).onSnapshot(function(s){CM.list=s.docs.map(function(d){var o=d.data()||{};return {id:d.id,by:o.by||'',t:+o.t||0,text:String(o.text||'')};});CM.ready=true;badge();rend();},function(){CM.ready=true;rend();});});}).catch(function(){});}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
   function when(t){var d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
-  function openCm(){var d=document.getElementById('cmPanel');if(d){d.remove();return;}d=document.createElement('div');d.id='cmPanel';d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(8,6,16,.85);display:flex;align-items:center;justify-content:center;padding:12px';
+  function openCm(){var d=document.getElementById('cmPanel');if(d){d.remove();return;}d=document.createElement('div');d.id='cmPanel';d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(8,6,16,.85);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="padding:12px;max-width:560px;width:100%;background:#16122a;max-height:90vh;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Comments</h3><span style="display:flex;gap:6px"><button class="btn" type="button" data-cm="r" title="Load the newest comments">Refresh</button><button class="btn" type="button" data-cm="x">Close</button></span></div>'+
       '<p class="meta" style="margin:0">Leave a message for the people who play this. Friends can tell you about bugs, ideas or high scores while you are away.</p>'+
       '<div style="display:flex;gap:6px;align-items:flex-end"><textarea id="cmText" maxlength="400" rows="2" placeholder="Write a comment..." style="flex:1;min-width:0;background:#1b1730;color:inherit;border:1px solid #41386b;padding:6px;font:inherit;resize:vertical"></textarea><button class="btn primary" type="button" data-cm="send">Send</button></div>'+
@@ -19500,7 +19500,7 @@ function pkWCol(w){return w&&PKPAINT.w[w.id];}
   var _b=bowSprite;bowSprite=function(w){var c=_b.apply(this,arguments),col=pkWCol(w);return col?pkTint(c,col):c;};
 })();
 function pkPaintW(w,col){if(!w)return;if(col)PKPAINT.w[w.id]=col;else delete PKPAINT.w[w.id];pkPaintSave();try{delete iconCache[w.id];}catch(e){}try{upgInvalidate(w);}catch(e){}}
-function pkModal(id,html){var o=document.getElementById(id);if(!o){o=document.createElement('div');o.id=id;o.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(8,6,16,.86);display:flex;align-items:center;justify-content:center;padding:12px';document.body.appendChild(o);
+function pkModal(id,html){var o=document.getElementById(id);if(!o){o=document.createElement('div');o.id=id;o.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(8,6,16,.86);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';document.body.appendChild(o);
     o.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')o.remove();},true);o.addEventListener('keyup',function(e){e.stopPropagation();},true);}
   o.innerHTML='<div class="px" style="padding:12px;max-width:640px;width:100%;background:#16122a;max-height:92vh;overflow:auto">'+html+'</div>';o.style.display='flex';return o;}
 window.addEventListener('keydown',function(e){if(e.key!=='Escape')return;['pkWPaint','pkHPaint'].forEach(function(id){var o=document.getElementById(id);if(o){e.preventDefault();e.stopPropagation();o.remove();try{if(id==='pkHPaint'&&typeof renderHouse==='function'&&document.getElementById('hdOv')&&document.getElementById('hdOv').style.display==='flex')renderHouse();}catch(er){}}});},true);
@@ -21381,7 +21381,7 @@ function pkMenuOpen(){
   var m=document.getElementById('pkMenu');
   if(!m){
     m=document.createElement('div');m.id='pkMenu';
-    m.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(12,10,22,.94);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';
+    m.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(12,10,22,.94);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';
     m.innerHTML='<div class="px" role="dialog" aria-modal="true" aria-labelledby="pkMenuT" style="--edge:var(--gold);padding:22px 20px;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">'+
       '<p class="label">Main menu</p>'+
       '<h2 id="pkMenuT" style="margin:0;font-family:var(--f-label);font-size:clamp(1.1rem,4.6vw,1.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-wrap:balance">Pixel Knight: Jester\'s Heist</h2>'+
@@ -21501,7 +21501,7 @@ function pkXferParse(txt){
 function pkXferOpen(){
   var d=document.getElementById('pkXfer');
   if(!d){d=document.createElement('div');d.id='pkXfer';
-    d.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.88);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';
+    d.style.cssText='position:fixed;inset:0;z-index:73;background:rgba(8,6,16,.88);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';
     document.body.appendChild(d);
     d.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===d){pkXferClose();return;}if(!b)return;var a=b.dataset.px;
       if(a==='close')pkXferClose();
@@ -23051,7 +23051,7 @@ var PK_HOL=(function(){
   /* the picker: "Most explored" or any realm you have been to */
   function picker(title,cur,onPick){var old=document.getElementById('pkPicPick');if(old)old.remove();
     var o=document.createElement('div');o.id='pkPicPick';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title);
-    o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(12,10,22,.88);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';
+    o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(12,10,22,.88);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';
     var mh=mostHi(),list=avail();
     function tile(v,label,sub,hi){var on=String(cur==null?'auto':cur)===String(v);return '<button type="button" class="btn" data-pic="'+v+'" style="display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;min-width:0;'+(on?'border-color:#ffd36a;color:#ffd36a':'')+'"><canvas data-mini="'+hi+'" width="28" height="12" style="width:84px;height:36px;image-rendering:pixelated;flex:none;box-shadow:0 0 0 2px #c8902a"></canvas><span style="min-width:0"><b style="display:block;font-size:.72rem">'+label+'</b>'+(sub?'<span class="meta" style="font-size:.66rem">'+sub+'</span>':'')+'</span></button>';}
     var h='<div class="px" style="--edge:var(--gold);padding:16px;width:min(100%,560px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0;font-size:1rem">'+title+'</h3><button class="btn" type="button" data-pic="x">Close</button></div>'+
@@ -24841,7 +24841,7 @@ var PK_BANTER=[[['knight','Not this time, Jester. That treasure stays here.'],['
   var OPEN=null;
   function closeShop(q){var d=document.getElementById('pkWend');if(d)d.remove();if(OPEN){G.state=OPEN.st;OPEN=null;}if(q){try{txt(G.P.x+5,G.P.y-14,pick(BYE[q.k]),q.k==='wendell'?'#ff7ab0':'#cfe6ff');}catch(e){}}}
   function openShop(q){if(OPEN)return;OPEN={st:G.state,q:q};G.state='pkshop';var wd=q.k==='wendell';
-    var d=document.createElement('div');d.id='pkWend';d.style.cssText='position:fixed;inset:0;z-index:72;background:rgba(8,6,16,.82);display:flex;align-items:center;justify-content:center;padding:12px';
+    var d=document.createElement('div');d.id='pkWend';d.style.cssText='position:fixed;inset:0;z-index:72;background:rgba(8,6,16,.82);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<style>#pkWend .wgl{display:inline-block;animation:wgl .18s steps(2) infinite}@keyframes wgl{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}#pkWend .row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;background:#1b1730;border:1px solid #2e2650;padding:8px}#pkWend .row>div{min-width:0}#pkWend .row .btn{white-space:nowrap;flex:none}</style>'+
       '<div class="px" style="padding:12px;max-width:600px;width:100%;background:'+(wd?'#1e1030':'#16122a')+';max-height:90vh;display:flex;flex-direction:column;gap:8px;overflow:auto">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0;color:'+(wd?'#ff7ab0':'#cfe6ff')+'">'+(wd?glitch('WENDELL the WONDER-VENDOR'):'Barnaby the Butler')+'</h3><button class="btn" type="button" data-w="x">Leave</button></div>'+
@@ -25010,7 +25010,7 @@ function pkAmmoRow(){try{if(G.village)return 0;if(typeof mechOn==='function'&&me
   function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   /* ---- a small reusable window ---- */
   var MOD=null;
-  function modal(title,col,render,onClick){closeModal();MOD={st:G.state};G.state='pkmod';var d=document.createElement('div');d.id='pkMod';d.style.cssText='position:fixed;inset:0;z-index:72;background:rgba(8,6,16,.82);display:flex;align-items:center;justify-content:center;padding:12px';
+  function modal(title,col,render,onClick){closeModal();MOD={st:G.state};G.state='pkmod';var d=document.createElement('div');d.id='pkMod';d.style.cssText='position:fixed;inset:0;z-index:72;background:rgba(8,6,16,.82);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<style>#pkMod .row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;background:#1b1730;border:1px solid #2e2650;padding:8px}#pkMod .row>div{min-width:0}#pkMod .row .btn{white-space:nowrap;flex:none}#pkMod .tabs{display:flex;gap:6px;flex-wrap:wrap}</style><div class="px" style="padding:12px;max-width:600px;width:100%;background:#16122a;max-height:90vh;display:flex;flex-direction:column;gap:8px;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0;color:'+col+'">'+esc(title)+'</h3><button class="btn" type="button" data-m="x">Close</button></div><div id="pkModB" style="display:flex;flex-direction:column;gap:6px"></div><p id="pkModMsg" class="meta" style="margin:0;min-height:1em"></p></div>';
     document.body.appendChild(d);MOD.render=render;rerender();
     d.addEventListener('click',function(e){if(e.target===d){closeModal();return;}var b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='x'){closeModal();return;}var r=onClick(b.dataset.m);if(typeof r==='string')msg(r);rerender();});}
@@ -25132,7 +25132,7 @@ function pkAmmoRow(){try{if(G.village)return 0;if(typeof mechOn==='function'&&me
   if(typeof hkIconURL==='function'){var _hi=hkIconURL;hkIconURL=function(key,mk){var u=_hi.apply(this,arguments);try{var m=/^w(\d+)$/.exec(key);if(m&&u)URLW[u]=+m[1];}catch(e){}return u;};}
   if(typeof cardFor==='function'){var _cf=cardFor;cardFor=function(w){var el=_cf.apply(this,arguments);try{if(el&&w){el.dataset.pkw=w.id;var c=el.querySelector('canvas');if(c){c.style.cursor='zoom-in';c.title='Click for a big look';}}}catch(e){}return el;};}
   var PV=null;
-  function preview(id){var w=WEAPONS[id];if(!w)return;closePV();var d=document.createElement('div');d.id='pkPV';d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(8,6,16,.86);display:flex;align-items:center;justify-content:center;padding:12px';
+  function preview(id){var w=WEAPONS[id];if(!w)return;closePV();var d=document.createElement('div');d.id='pkPV';d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(8,6,16,.86);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     var c=(typeof TIER_COL!=='undefined'&&TIER_COL[w.tier])||'#ffd36a',rng=w.kind==='shield'?'Blocks':w.kind==='gun'||w.kind==='bow'||w.kind==='magic'?(w.rng+' tiles'):((w.reach/16).toFixed(1)+' tiles');
     d.innerHTML='<div class="px" style="padding:12px;max-width:560px;width:100%;background:#16122a;display:flex;flex-direction:column;gap:8px;max-height:100%;overflow-y:auto;box-sizing:border-box;--edge:'+c+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0;color:'+c+'">'+esc(w.name)+'</h3><button class="btn" type="button" data-pv="x">Close</button></div>'+
       '<canvas id="pkPVc" width="480" height="240" style="width:100%;max-width:max(200px,calc((100vh - 140px)*2));align-self:center;flex:none;image-rendering:pixelated;background:radial-gradient(circle at 50% 55%,#2a2448,#0d0b18 70%);border:1px solid #2e2650"></canvas>'+
@@ -25881,10 +25881,10 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;};
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-05a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["NEW MONSTER ART: almost every regular foe in all 43 realms is redrawn, each with two animation frames.", "EASIER JOINING: game codes are now 5 easy letters, like KTRMZ. On your own website, Copy invite link gives your friend a link that joins your game by itself.", "TOMES look like spell books now, not wands.", "PICK A CLASS: each class starts with 5 matching weapons and uses only its own weapon types. Neutral has no perks but can use every weapon.", "WEAPON JOBS: every weapon type is best at something (axes break armor, bows hit flyers, wands burn ghosts...). Hook and Parry are learned at shrines."];
+  var VER='2026-12-09a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["BOX SHOP CODES: codes from the Box website's shop now work. Type one into the code box on the main menu (or Gift codes). Weapon drops are always stronger than your best weapon.", "MENUS FIT: on phones and short screens the main menu no longer cuts off its title and picture. Tall menus start at the top and scroll.", "NEW MONSTER ART: almost every regular foe in all 43 realms is redrawn, each with two animation frames.", "EASIER JOINING: game codes are now 5 easy letters, like KTRMZ.", "PICK A CLASS: each class starts with 5 matching weapons and uses only its own weapon types."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
-    var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;justify-content:center;padding:12px';
+    var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
     document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d||e.target.id==='pkNewX')d.remove();});}
   window.pkWhatsNew=whatsNew;setTimeout(function(){whatsNew(false);},1200);
@@ -30087,7 +30087,7 @@ var pkRunsOpen;
       '<p class="label" id="pkRunsMsg" aria-live="polite" style="text-transform:none;letter-spacing:.03em;color:#cfe6ff;min-height:1.2em"></p></div>';}
   function ask(d,kind,id,text,name,hideName){d._ask={k:kind,id:id};document.getElementById('pkRunsAsk').hidden=false;document.getElementById('pkRunsAskT').textContent=text;var n=document.getElementById('pkRunsName');n.hidden=!!hideName;n.value=name||'';if(!hideName)setTimeout(function(){n.focus();n.select();},20);}
   pkRunsOpen=function(){var d=document.getElementById('pkRuns');
-    if(!d){d=document.createElement('div');d.id='pkRuns';d.style.cssText='position:fixed;inset:0;z-index:74;background:rgba(8,6,16,.88);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';document.body.appendChild(d);
+    if(!d){d=document.createElement('div');d.id='pkRuns';d.style.cssText='position:fixed;inset:0;z-index:74;background:rgba(8,6,16,.88);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';document.body.appendChild(d);
       d.addEventListener('click',function(e){if(e.target===d){d.hidden=true;return;}var b=e.target.closest('button');if(!b)return;var a=b.dataset.rn,id=b.dataset.id,R=runs(),c=cur();
         if(a==='close')d.hidden=true;
         else if(a==='new'){if(R.list.filter(function(r){return r.id!==c.id;}).length>=MAX-1){msg('You can keep up to '+MAX+' runs. Delete one first.');return;}ask(d,'new',null,'Start a new run from level 1? "'+c.name+'" is kept and you can come back to it. Name the new run:','Run '+(R.list.length+2));}
@@ -33812,7 +33812,7 @@ function pkHSave(){try{localStorage.setItem('pk_holfair',JSON.stringify(PKH));}c
 
   /* ---- a game window with a pixel canvas (320x200) ---- */
   var GAME=null;
-  function overlay(title,h,help){var st=G.state;G.state='pkmod';var d=document.createElement('div');d.id='pkHolG';d.style.cssText='position:fixed;inset:0;z-index:76;background:rgba(8,6,16,.86);display:flex;align-items:center;justify-content:center;padding:10px';
+  function overlay(title,h,help){var st=G.state;G.state='pkmod';var d=document.createElement('div');d.id='pkHolG';d.style.cssText='position:fixed;inset:0;z-index:76;background:rgba(8,6,16,.86);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:10px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:12px;max-width:680px;width:100%;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0;color:'+h.col+'">'+esc(title)+'</h3><button class="btn" type="button" data-hg="x">Close</button></div>'+
       '<canvas id="pkHolC" width="320" height="200" style="width:100%;image-rendering:pixelated;border:2px solid '+h.col+';touch-action:none;cursor:crosshair;background:#000"></canvas><p class="meta" style="margin:0">'+help+'</p></div>';
     document.body.appendChild(d);var c=document.getElementById('pkHolC');GAME={d:d,st:st,c:c,g:c.getContext('2d'),raf:0,keys:{},mx:160,my:100,down:false,tap:false};
@@ -36387,7 +36387,7 @@ HKGDX[22]={w:132,h:100,f:function(k){var i,g=k.g;g.save();g.translate(10,14);
   function show(){
     if(ov){ov.style.display='flex';return;}
     ov=document.createElement('div');ov.id='pkStale';
-    ov.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(8,6,16,.88);display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(8,6,16,.88);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:16px;overflow:auto';
     var box=document.createElement('div');box.className='px';box.style.cssText='max-width:460px;width:100%;padding:16px;background:#16122a';
     var h=document.createElement('h3');h.style.margin='0 0 8px';h.textContent='Playing in another tab';
     var p=document.createElement('p');p.style.cssText='margin:0;line-height:1.5;color:#d8d2ec';p.textContent='Your game was saved in another tab or window. To keep that progress safe, this tab has stopped saving. Reload to carry on here with your latest progress.';
@@ -38079,7 +38079,7 @@ function pkCmpTag(w){
   setInterval(maybeAsk,700);
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function openPick(free){if(document.getElementById('pkClsPick'))return;var paused=hkPause(),P=hkProg(),old=!!(P.cls)||S.owned.size>4,sel=P.cls||null;
-    var d=document.createElement('div');d.id='pkClsPick';d.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(10,8,20,.86);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));font:13px/1.35 system-ui,sans-serif;color:#eee';
+    var d=document.createElement('div');d.id='pkClsPick';d.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(10,8,20,.86);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));font:13px/1.35 system-ui,sans-serif;color:#eee;overflow:auto';
     function rend(){var h='<div style="background:#1a1630;border:2px solid #c070ff;border-radius:10px;max-width:880px;width:100%;max-height:100%;overflow:auto;padding:12px 14px">'+
       '<div style="font-size:18px;font-weight:bold;color:#c070ff;margin-bottom:4px">Choose your class</div><div style="color:#bbb;margin-bottom:8px">'+(old?'Classes now come with weapons. This pick is free. You keep everything you own, but you can only use your class\'s weapon types. ':'Each class starts with 5 weapons and can only use its own weapon types. ')+'Neutral has no perks but can use every weapon. Later you can change class at the Tower of Arts for '+pkClsCost().toLocaleString()+' gold (the price goes up as you beat guardians).</div>'+
       '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px">';
@@ -38324,6 +38324,87 @@ function pkCmpTag(w){
 
 /* ===== qzv: Rangers cannot use guns any more, so their perk text says bows (the bonus itself is unchanged) ===== */
 (function(){try{HKCLS.forEach(function(c){if(c.id==='ranger')c.d=c.d.replace('+16% damage with guns and bows','+16% damage with bows and crossbows');});}catch(e){}})();
+
+/* ===== qzw: Box shop codes. The Box website sells Pixel Knight items and hands out a code for each
+   (PK-XXXXXXXX-XXXX). Those codes now work here: type one into the Holiday code box on the main menu
+   or into Gift codes. Each code works once per save. ===== */
+(function(){
+  var ITEMS={
+    'pk-gold-pouch':{n:'Gold Pouch',gold:1000},
+    'pk-gold-chest':{n:'Gold Chest',gold:5000},
+    'pk-epic-weapon':{n:'Epic Weapon Drop',up:1},
+    'pk-legend-weapon':{n:'Legendary Weapon Drop',up:3},
+    'pk-mythic-weapon':{n:'Mythic Weapon Drop',up:6,gold:25000},
+    'pk-dragon-hoard':{n:"Dragon's Hoard",gold:10000000}
+  };
+  /* the same code the Box website makes for each item */
+  function boxCode(id){var h=7,s=id+'|box-universal-shop';for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+    return 'PK-'+id.split('-').slice(1).join('').slice(0,8).toUpperCase()+'-'+h.toString(36).toUpperCase().slice(-4);}
+  var BY={};Object.keys(ITEMS).forEach(function(id){BY[boxCode(id)]=id;});
+  function norm(v){return String(v||'').toUpperCase().replace(/\s+/g,'').replace(/[–—]/g,'-');}
+  function looksBox(v){return /^PK-[A-Z0-9]{2,8}-[A-Z0-9]{2,4}$/.test(norm(v));}
+  /* weapon tiers ordered by how strong their weapons usually are */
+  var LADDER=null;
+  function ladder(){if(LADDER)return LADDER;var g={};
+    WEAPONS.forEach(function(w){if(!w||w.quest||w.custom||w.meme||w.kind==='mech'||w.kind==='shield'||!(w.dps>0))return;(g[w.tier]=g[w.tier]||[]).push(w.dps);});
+    LADDER=Object.keys(g).map(function(k){var a=g[k].sort(function(x,y){return x-y;});return {t:+k,m:a[a.length>>1]};}).sort(function(a,b){return a.m-b.m;}).map(function(o){return o.t;});
+    return LADDER;}
+  function okW(w){return w&&!w.quest&&!w.custom&&!w.meme&&w.kind!=='mech'&&w.kind!=='shield'&&w.dps>0;}
+  function canUse(w){try{return typeof pkCanUse!=='function'||pkCanUse(w);}catch(e){return true;}}
+  function dropWeapon(up){var L=ladder(),best=null;
+    S.owned.forEach(function(id){var w=WEAPONS[id];if(okW(w)&&(!best||w.dps>best.dps))best=w;});
+    var i=best?L.indexOf(best.tier):0;if(i<0)i=0;
+    /* aim for the tier "up" steps above; then higher tiers, then the ones just below it. The drop is always stronger than your best weapon */
+    var want=Math.min(L.length-1,i+up),order=[want],floor=best?best.dps:0;for(var d=1;d<L.length;d++){if(want+d<L.length)order.push(want+d);}for(d=1;want-d>i;d++)order.push(want-d);
+    for(var k=0;k<order.length;k++){var t=L[order[k]],pool=WEAPONS.filter(function(w){return okW(w)&&w.tier===t&&!S.owned.has(w.id)&&w.dps>floor;});
+      var mine=pool.filter(canUse);if(mine.length)pool=mine;
+      if(pool.length)return pool[Math.floor(Math.random()*pool.length)];}
+    return null;}
+  /* one list of used codes, shared with the earlier Box code reader (pk_boxcodes), so nothing is given twice */
+  function oldList(){try{var a=JSON.parse(localStorage.getItem('pk_boxcodes')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+  function used(id){PKQ.boxUsed=PKQ.boxUsed&&typeof PKQ.boxUsed==='object'?PKQ.boxUsed:{};return !!PKQ.boxUsed[id]||oldList().indexOf(id)>=0;}
+  function mark(id){PKQ.boxUsed[id]=Date.now();pkQSave();var a=oldList();if(a.indexOf(id)<0){a.push(id);try{localStorage.setItem('pk_boxcodes',JSON.stringify(a));}catch(e){}}}
+  function redeem(v){var c=norm(v),id=BY[c];
+    if(!id)return {ok:false,msg:'That Box code is not right. Copy it again from the Box shop.'};
+    if(used(id))return {ok:false,msg:'That Box code was already used on this save.'};
+    var it=ITEMS[id],got=[];
+    if(it.up){var w=dropWeapon(it.up);
+      if(w){S.owned.add(w.id);try{addToHotbar(w.id);}catch(e){}got.push(w.name+' ('+(TIER_NAME[w.tier]||'tier '+w.tier)+')');}
+      else{S.gold+=50000*it.up;got.push((50000*it.up).toLocaleString('en-US')+' gold (you already own every stronger weapon)');}}
+    if(it.gold){S.gold+=it.gold;got.push(it.gold.toLocaleString('en-US')+' gold');}
+    mark(id);try{save();updateHeader();}catch(e){}
+    try{beep(880,.2,'sine',.05,400);}catch(e){}
+    return {ok:true,msg:it.n+': you got '+got.join(' and ')+'!'};}
+  window.pkBoxRedeem=function(c){return redeem(c).msg;};window.pkBoxCode=boxCode;
+  function note(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:99999;background:#16122a;color:#ffd36a;border:3px solid #ffd36a;padding:10px 16px;font:bold 14px monospace;border-radius:10px;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove();},4500);}
+  /* the BOX CODE button with a small box to type the code (first added by another chat on Dec 9, kept as it was) */
+  var bb=document.createElement('button');bb.type='button';bb.textContent='BOX CODE';bb.setAttribute('aria-label','Type a code from the Box shop');
+  bb.style.cssText='position:fixed;right:max(8px,env(safe-area-inset-right,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:9998;font:bold 11px monospace;padding:8px 10px;border-radius:8px;border:2px solid #ffd36a;background:#16122acc;color:#ffd36a;cursor:pointer';
+  var bp=document.createElement('div');bp.hidden=true;bp.style.cssText='position:fixed;right:8px;bottom:52px;z-index:9999;background:#16122a;border:3px solid #ffd36a;border-radius:12px;padding:12px;width:min(300px,90vw);color:#fff;font:14px monospace';
+  bp.innerHTML='<b style="color:#ffd36a">BOX SHOP CODE</b><p style="margin:6px 0">Buy things in the Box Universal Shop, then type the code here.</p><div style="display:flex;gap:6px"><input id="pkBoxIn" maxlength="24" placeholder="PK-..." autocomplete="off" spellcheck="false" style="flex:1;min-width:0;padding:8px;border-radius:6px;border:2px solid #5a4a8a;background:#0c0a18;color:#fff;font:inherit;text-transform:uppercase"><button id="pkBoxGo" type="button" style="padding:8px 10px;border-radius:6px;border:2px solid #ffd36a;background:#ffd36a;color:#000;font:bold 12px monospace;cursor:pointer">GO</button></div><p id="pkBoxMsg" style="margin:8px 0 0;color:#7dff9a;min-height:1em"></p>';
+  function bgo(){var inp=document.getElementById('pkBoxIn'),m=document.getElementById('pkBoxMsg'),r=redeem(inp.value);m.style.color=r.ok?'#7dff9a':'#ff8a8a';m.textContent=r.ok?r.msg+' Look in your weapons.':(looksBox(inp.value)?r.msg:'That code does not work. Codes from the Box shop start with PK-.');if(r.ok)inp.value='';}
+  /* if the Box is on the same website, items bought there arrive here by themselves */
+  function boxOwned(){try{var w=JSON.parse(localStorage.getItem('box-wallet-v1')||'null');return(w&&Array.isArray(w.items))?w.items:[];}catch(e){return [];}}
+  function bmount(){document.body.appendChild(bb);document.body.appendChild(bp);
+    bb.onclick=function(){bp.hidden=!bp.hidden;if(!bp.hidden)document.getElementById('pkBoxIn').focus();};
+    document.getElementById('pkBoxGo').onclick=bgo;
+    var inp=document.getElementById('pkBoxIn');['keydown','keyup','keypress'].forEach(function(t){inp.addEventListener(t,function(e){e.stopPropagation();if(t==='keydown'&&e.key==='Enter')bgo();if(t==='keydown'&&e.key==='Escape')bp.hidden=true;});});
+    setTimeout(function(){boxOwned().forEach(function(id){if(ITEMS[id]&&!used(id)){var r=redeem(boxCode(id));if(r.ok)note('From the Box shop: '+r.msg);}});},3000);}
+  if(document.body)bmount();else addEventListener('DOMContentLoaded',bmount);
+  /* main menu code box: Box codes go here as well as holiday names */
+  document.addEventListener('submit',function(e){var f=e.target;if(!f||f.id!=='pkHolF')return;var inp=f.querySelector('#pkHolIn');if(!inp||!looksBox(inp.value))return;
+    e.preventDefault();e.stopImmediatePropagation();var r=redeem(inp.value),msg=document.getElementById('pkHolMsg');
+    if(msg){msg.textContent=r.msg;msg.style.color=r.ok?'#9be37a':'#ff8a70';}if(r.ok)inp.value='';},true);
+  /* Gift codes window: the Redeem button takes Box codes too */
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-m="redeem"]');if(!b)return;var inp=document.getElementById('pkGiftIn');if(!inp||!looksBox(inp.value))return;
+    e.preventDefault();e.stopImmediatePropagation();var r=redeem(inp.value);if(r.ok)inp.value='';
+    var p=b.parentNode&&b.parentNode.querySelector('.pkBoxMsg');if(!p){p=document.createElement('p');p.className='meta pkBoxMsg';p.style.margin='0';b.parentNode.insertBefore(p,b.nextSibling);}
+    p.textContent=r.msg;p.style.color=r.ok?'#9be37a':'#ff8a70';},true);
+  /* say so in the boxes' hints */
+  setInterval(function(){try{var a=document.getElementById('pkHolIn');if(a&&a.placeholder!=='Holiday or Box shop code')a.placeholder='Holiday or Box shop code';
+    var l=document.querySelector('label[for="pkHolIn"]');if(l&&l.textContent!=='Holiday or Box shop code')l.textContent='Holiday or Box shop code';
+    var g=document.getElementById('pkGiftIn');if(g&&g.placeholder!=='Paste a PKGIFT1 or Box shop code')g.placeholder='Paste a PKGIFT1 or Box shop code';}catch(e){}},700);
+})();
 
 window.__pkq={Music:Music,startDuel:startDuel,killEnemy:killEnemy,damageEnemy:function(){return damageEnemy.apply(this,arguments);},openHouse:openHouse,houseBuild:houseBuild,renderHouse:renderHouse,openDuel:openDuel,drawHouseAt:drawHouseAt,upgInvalidate:upgInvalidate,doUpgrade:doUpgrade,wupCost:wupCost,PETS:PETS,petSprite:petSprite,mechInvalidate:mechInvalidate,ROSTER:ROSTER,enemySprites:enemySprites,BIOMES:BIOMES,WEAPONS:WEAPONS,AREAS:AREAS,S:S,G:G,startArea:startArea,bowSprite:bowSprite,drawMechAt:drawMechAt,mechIcon:mechIcon,startObby:startObby,genObby:genObby,obbyStyle:obbyStyle,finishObby:finishObby,update:update,render:render,showScreen:showScreen,KEYS:KEYS,JP:JP,genLevel:function(i){return(L=G.L=genLevel(i));},KNIGHT_FRAMES:KNIGHT_FRAMES,ARMOR:ARMOR,PETS:PETS,knightImg:knightImg,petSprite:petSprite,renderWardrobe:renderWardrobe,ROSTER:ROSTER,hurtPlayer:hurtPlayer,SH:SH,shopBuy:shopBuy,applyRune:applyRune,renderShop:renderShop,useConsumable:useConsumable,selectSlot:selectSlot,equipToSlot:equipToSlot,enemySprites:enemySprites,iconSprite:iconSprite,gunSprite:gunSprite,GUNART:GUNART,NAREAS:NAREAS,ATK:ATK,KIND:KIND,mkEnemy:mkEnemy,atkTick:atkTick};
 try{window.__pkq.mp=function(){return {MP:MP,L:L,G:G,S:S,MV:MV,lair:function(){mvStartLair();},arena:function(hi){var nl=hkArena(hi);L=G.L=nl;var P=G.P;P.x=nl.spawn.x;P.y=nl.spawn.y;return nl;},sc:function(lv){startCustom(lv);},W:WEAPONS,HKT:HKT,icon:function(w){return iconSprite(w);},wsp:function(w){return weaponSprite(w);},mechIcon:function(){return mechIcon(mechAid());},MCX:MCX,mcApply:function(){try{mcApply();}catch(e){}mcFrameCache={};},sa:function(){return startArea.apply(null,arguments);},pvp:function(to,d){mpSendPvp(to,d,1);},ki:function(f,a){return knightImg(f,a);},AR:ARMOR,dE:function(e,c){var o=ctx;ctx=c;try{drawEnemy(e);}catch(er){}ctx=o;},eh:function(){hkEnterHouse();},ohp:function(){pkOpenHPaint();},ps:function(i){return petSprite(i);},PETS:PETS,thm:function(x){PKPAINT.th=x;},fu:function(n){hkFurnUse(n);},HP:function(){return hkHP();},nth:function(){return PKTHEMES.length;},ex:function(){return EXL;},exoOn:function(){return hkExoOn();},fspots:function(){return hkFishSpots();},give:function(id){hkGive(WEAPONS[id]);},mat:function(i,n){hkMatAdd(i,n);},hmat:function(i){return hkMat(i);},HKW:HKW,wlab:function(w){return weaponLabel(w);},wm:function(w){return wupMult(w);},ofv:function(n){openFromVillage(n);},adm:function(v){ADM.on=v;},admR:function(){pkAdmEditRender();},merch:function(){return hkMerchHTML();},ev:function(src){return eval(src);}};};}catch(e){}
