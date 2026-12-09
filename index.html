@@ -323,7 +323,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Motion</p><div class="btns"><button class="btn" id="calmBtn">Shake, flashes &amp; rumble: On</button></div>
           <p class="label">Hints</p><div class="btns"><button class="btn" id="hintBtn">Control hints: On</button><button class="btn" id="tutBtn">Restart guide</button></div>
         </div>
-        <div class="btns" style="margin-top:10px"><button class="btn" id="admShow">Admin tools (for testing)</button></div>
+        <div class="btns" style="margin-top:10px"><button class="btn" id="admShow" hidden>Admin tools</button></div>
         <div id="admBox" hidden style="margin-top:8px;padding:10px;border:2px dashed #ff9a2e">
           <p class="label" style="color:#ff9a2e;margin:0 0 6px">Admin tools: for testing. They change your save.</p>
           <div class="btns">
@@ -337,7 +337,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <div class="btns" style="margin-top:6px">
             <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
-            <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button>
+            <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
           </div>
         </div>
@@ -2611,9 +2611,11 @@ $('upGrid').addEventListener('click', e => { const b = e.target.closest('button'
 // redeem codes are stored as hashes, so they can't simply be read from the page source (MECHWARS is the public starter code)
 const hash32 = t => { let h = 0x811c9dc5; for (const ch of unescape(encodeURIComponent(t))){ h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const codeKey = c => hash32('mw:' + c);
+const ADMIN = {key:'9f0fd052'};   // hash of the admin cheat code (never put the code itself in this repo): it unlocks Settings > Admin tools for this save
 const CODES = {'e545fa9f':{scrap:500, t:'+500 scrap'}, 'd909103e':{part:[4,6], t:'a free Epic Ember part'}, '3c87ebb7':{scrap:1500, t:'+1500 scrap'}, 'e7600012':{train:60, t:'+60 speed training'}, '7a453a2b':{part:[5,1], t:'a free Legendary Junk part'}, 'e4b6d266':{part:[6,8], t:'a free Mythic Star part'}};
 function redeem(){
   const c = $('codeIn').value.trim().toUpperCase(), d = CODES[codeKey(c)];
+  if (hash32('adm:' + c) === ADMIN.key){ S.admOn = true; $('admShow').hidden = false; $('codeMsg').textContent = 'Admin tools unlocked! Open Settings to use them.'; flash('#ff9a2e', 0.4); sfx('loot'); save(); return; }   // the admin code (only its hash is in the page)
   if (!d && c.startsWith('MW-')){ const r = boxRedeem(c); if (r){ $('codeMsg').textContent = r; return; } }
   if (!d){ $('codeMsg').textContent = 'That code does not exist.'; sfx('error'); return; }
   if (S.codes.includes(c)){ $('codeMsg').textContent = 'You already used that code.'; return; }
@@ -6038,6 +6040,8 @@ function songTick(S_, int){
 // ---------- settings + pause ----------
 // ---------- admin tools (testing): opened from Settings. Everything is local to this save; nothing secret here ----------
 const ADM = () => S.adm || (S.adm = {spd:1, god:false, inst:false});
+if (!S.admOn) S.adm = {spd:1, god:false, inst:false};   // admin tools need the admin code now: cheats left on from before are switched off
+$('admShow').hidden = !S.admOn;
 function renderAdm(){
   const A = ADM();
   if (!$('admTier').options.length){ $('admTier').innerHTML = TIERS.slice(1).map((t, i) => '<option value="'+(i+1)+'">'+t.r+'</option>').join('');
@@ -6061,6 +6065,7 @@ $('admBox').addEventListener('click', e => {
   if (k === 'night') phaseLeft = 1;
   if (k === 'ev'){ const z = zoneAt(P.x, P.y); if (!z) setTimeout(() => note('Go into a zone first, then start an event.', '#ff8c7a'), 50); else { if (EV.cur) endEvent(null); const ks = ['meteor', 'golden', 'cache']; EV.adm = ((EV.adm ?? -1) + 1) % 3; setTimeout(() => startEvent(ks[EV.adm], z), 50); } }
   if (k === 'kill') for (const en of enemies) if (en.kind !== 'boss') despawn(en);
+  if (k === 'lock'){ S.admOn = false; S.adm = {spd:1, god:false, inst:false}; $('admBox').hidden = true; $('admShow').hidden = true; note('Admin tools locked. Enter the admin code again to unlock them.', '#ff9a2e'); save(); return; }
   notes.length = 0; sfx('click'); afterGearChange(); save(); renderAdm();
 });
 function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = isTouch;

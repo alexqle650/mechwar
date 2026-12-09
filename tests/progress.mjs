@@ -263,6 +263,20 @@ try {
     check(r.every(Boolean), 'new pets: Sky Hawk speeds you up, Tide Turtle blocks hits, Bog Slug slows bots, Crystal Bat hits 3 bots, and hatching can give them (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- admin tools are hidden until the admin code is entered, and lock again ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const r = await p.evaluate(() => { const ev = window.__mw.ev, $ = id => document.getElementById(id), out = [];
+      out.push($('admShow').hidden); ev('toggleCodes(true); 1');
+      ev("ADMIN.key = hash32('adm:TEST-ADMIN-CODE'); 1");   // a stand-in code: the real one is never written in this repo
+      $('codeIn').value = 'test-admin'; $('codeGo').click(); out.push($('admShow').hidden);
+      $('codeIn').value = 'test-admin-code'; $('codeGo').click(); out.push(!$('admShow').hidden && ev('S.admOn') === true);
+      out.push(!/TEST-ADMIN-CODE/i.test(document.querySelector('script:not([src])').textContent.split('ADMIN = {key:')[0].slice(-50)));   // the page holds only a hash
+      ev('toggleCodes(false); 1'); $('admShow').click(); document.querySelector('[data-adm="god"]').click(); out.push(ev('S.adm.god') === true);
+      document.querySelector('[data-adm="lock"]').click(); out.push($('admShow').hidden && ev('S.adm.god') === false);
+      return out; });
+    check(r.every(Boolean), 'admin tools are hidden until the admin code is entered, and lock again (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
