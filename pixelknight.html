@@ -9958,6 +9958,8 @@ function hkPortrait(who){var c=document.createElement('canvas');c.width=40;c.hei
   return c;}
 function hkTalk(lines,done){
   if(!lines||!lines.length){if(done)done();return;}
+  /* a talk that starts while another is open waits its turn after it, so neither one's ending (like entering an arena) is lost */
+  if(HKD&&document.getElementById('hkDlg')){var pd=HKD.done;HKD.lines=HKD.lines.concat(lines);HKD.done=function(){if(pd)pd();if(done)done();};return;}
   var st=document.querySelector('.stage')||document.body;HKD={lines:lines,i:-1,done:done,prev:G.state};G.state='talk';
   var d=document.getElementById('hkDlg');if(!d){d=document.createElement('div');d.id='hkDlg';st.appendChild(d);
     d.addEventListener('click',function(e){e.stopPropagation();hkTalkNext();});}
@@ -9970,7 +9972,8 @@ function hkTalkNext(){if(!HKD)return;var d=document.getElementById('hkDlg');
   d.innerHTML='';var pc=hkPortrait(who);pc.style.cssText='width:56px;height:56px;image-rendering:pixelated;flex:0 0 auto;border:1px solid #3a3358';d.appendChild(pc);
   var box=document.createElement('div');box.style.cssText='flex:1;min-width:0';box.innerHTML=(nm?'<b style="color:'+(who==='jester'?'#ff7ad8':'#9fd8ff')+'">'+nm+'</b><br>':'')+'<span class="tx"></span><div style="opacity:.6;font-size:11px;margin-top:4px">'+((typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Tap to continue':'Click or press Enter / Space')+'</div>';d.appendChild(box);
   var tx=box.querySelector('.tx'),full=ln[1],k=0;HKD.full=full;HKD.typing=true;clearInterval(HKD.tm);
-  HKD.tm=setInterval(function(){k+=2;tx.textContent=full.slice(0,k);if(k%6===0&&who==='jester')beep(700+Math.random()*300,.03,'square',.015);if(k>=full.length){clearInterval(HKD.tm);if(HKD)HKD.typing=false;}},22);}
+  /* each typing timer only looks after its own line: an old one left running (a new talk started mid-line) used to cut the new line off and then throw every tick */
+  var myTm=HKD.tm=setInterval(function(){if(!HKD||HKD.tm!==myTm){clearInterval(myTm);return;}k+=2;tx.textContent=full.slice(0,k);if(k%6===0&&who==='jester')beep(700+Math.random()*300,.03,'square',.015);if(k>=full.length){clearInterval(myTm);HKD.typing=false;}},22);}
 window.addEventListener('keydown',function(e){if(!HKD)return;if(e.code==='Enter'||e.code==='Space'||e.code==='KeyJ'||e.code==='KeyZ'||e.code==='KeyX'||e.code==='KeyF'){e.preventDefault();e.stopPropagation();if(!e.repeat)hkTalkNext();}},true);
 
 /* ---- after a guardian falls ---- */
@@ -10064,7 +10067,7 @@ function hkBossAI(e,dt,pcx,pcy){var B=e.hkb,h=L.hk,bm=h.rooms[e.room],rx0=(bm.x0
 function hkDrawWorld(){var h=L.hk;if(!h)return;var t=G.time;
   h.benches.forEach(function(b){var x=Math.round(b.x-G.cam),y=Math.round(b.y);if(x<-60||x>VW+60||y<(G.camY||0)-60||y>(G.camY||0)+VH+60)return;ctx.fillStyle='#14121f';ctx.fillRect(x-1,y-1,30,6);ctx.fillRect(x+2,y+4,3,6);ctx.fillRect(x+23,y+4,3,6);ctx.fillRect(x-1,y-9,30,4);
     ctx.fillStyle='#8a5a35';ctx.fillRect(x,y,28,4);ctx.fillRect(x,y-8,28,2);ctx.fillStyle='#b88a5a';ctx.fillRect(x,y,28,1);ctx.fillStyle='#5a6678';ctx.fillRect(x+3,y+4,1,5);ctx.fillRect(x+24,y+4,1,5);ctx.fillRect(x+3,y-6,1,6);ctx.fillRect(x+24,y-6,1,6);
-    if(h.nearBench===b){ctx.globalAlpha=.5+.3*Math.sin(t*5);ctx.fillStyle='#ffe9a0';ctx.fillRect(x-2,y+10,32,2);ctx.globalAlpha=1;T('Down: rest   F: forge',x+14,y-16,'#ffe9a0','center',8);}});
+    if(h.nearBench===b){ctx.globalAlpha=.5+.3*Math.sin(t*5);ctx.fillStyle='#ffe9a0';ctx.fillRect(x-2,y+10,32,2);ctx.globalAlpha=1;if(!h.title)T('Down: rest   F: forge',x+14,y-16,'#ffe9a0','center',8);}});
   h.chests.forEach(function(c){var x=Math.round(c.x-G.cam),y=Math.round(c.y);if(x<-30||x>VW+30||y<(G.camY||0)-30||y>(G.camY||0)+VH+30)return;ctx.fillStyle='#14121f';ctx.fillRect(x-1,y-1,16,13);ctx.fillStyle=c.open?'#5a3a22':'#8a5a2a';ctx.fillRect(x,y,14,11);ctx.fillStyle=c.secret?'#c58bff':'#ffd36a';ctx.fillRect(x,y+4,14,1);ctx.fillRect(x+6,y+3,2,4);
     if(!c.open){ctx.globalAlpha=.25+.2*Math.sin(t*4+c.id);ctx.fillStyle=c.secret?'#c58bff':'#ffd36a';ctx.fillRect(x-3,y-3,20,17);ctx.globalAlpha=1;}});
   h.loot.forEach(function(l){if(l.got)return;var w=WEAPONS[l.id],x=Math.round(l.x-G.cam),y=Math.round(l.y+(l.ready?Math.sin(t*4+l.id)*1.5:0));hkDrawDrop(l,w,x,y,t);});
@@ -21133,8 +21136,8 @@ function drawHotbar(){
     T(keys[i],x+2,y+11,'#a9a1c2','left',8);T(String(cnt),x+15,y+11,cnt>0?'#ffffff':'#6a6480','right',8);if(bt>1)T(PTIER[bt-1].r,x+16,y+1,PTIER[bt-1].c,'right',7);
   }
   if(P){
-    var bx=92,by=17,bs=[['rageT','RAGE','#ff8a1a'],['swiftT','SWIFT','#7fe6ff'],['ironT','IRON','#d0d8e8']];
-    bs.forEach(function(b){if(P[b[0]]>0){T(b[1]+' '+Math.ceil(P[b[0]]),bx,by,b[2],'left',8);bx+=48;}});
+    /* buff timers sit under the spell name, clear of long weapon names */var bx=(typeof hkSpEq==='function'&&hkSpEq())?207:92,by=19,bs=[['rageT','RAGE','#ff8a1a'],['swiftT','SWIFT','#7fe6ff'],['ironT','IRON','#d0d8e8']];
+    bs.forEach(function(b){if(P[b[0]]>0){T(b[1]+' '+Math.ceil(P[b[0]]),bx,by,b[2],'left',8);bx+=44;}});
     if(G.goldMul>1)T('FORTUNE',bx,by,'#f2b84b','left',8);
   }
 }
@@ -25892,8 +25895,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;};
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-13a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["MORE REALM STORIES: the City, Cherry Blossom and the Eternal Forest now have four quadrants, each with its own miniboss, a quest giver, short scenes and clues that lead to the guardian.", "FIXES: reloading the page no longer hands out a free weapon, windows opened from Settings now show on top, and the mana bar no longer covers the realm map's title.", "The BOX CODE button no longer covers the Back to village button."];
+  var VER='2026-12-13b',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["MULTIPLAYER IS OFF FOR NOW: the Multiplayer buttons are hidden while it gets reworked. Your progress is not affected.", "TALK FIXES: story and villager lines no longer stop typing halfway, and two conversations that start together play one after the other.", "CLEANER SCREEN: quadrant names, bench prompts, tips and buff timers no longer cover each other, and quest giver names are easier to read."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -38329,7 +38332,7 @@ function pkCmpTag(w){
   window.pkInviteText=function(id){var c=pkCode(id);if(!c)return '';if(inC())return c;
     var u=location.href.split('#')[0];return 'Join my Pixel Knight game: '+u+'#join-'+c.toLowerCase()+' (game code '+c+')';};
   /* opened from an invite link: open Join and connect */
-  function auto(){try{var m=(location.hash||'').match(/^#join-([a-z0-9]{3,12})$/i);if(!m)return;var code=m[1];
+  function auto(){try{var m=(location.hash||'').match(/^#join-([a-z0-9]{3,12})$/i);if(!m)return;if(window.PK_MP_OFF){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}return;}/* multiplayer switched off: ignore invite links */var code=m[1];
       var tries=0;(function go(){tries++;if(typeof mpOpen!=='function'||typeof G==='undefined'||!G.screen){if(tries<40)setTimeout(go,500);return;}
         try{var pm=document.getElementById('pkMenu');if(pm)pm.style.display='none';}catch(e){}
         try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
@@ -38667,7 +38670,7 @@ function pkCmpTag(w){
       if(h.arena){if(pa.boss&&!s.end){s.end=1;sv();}return;}
       if(pa.boss&&s.gpre&&!s.endShown){if(say(D.end)){s.endShown=1;sv();}return;}
       if(!s.intro){if(say(D.intro)){s.intro=1;sv();}return;}
-      var q=quadOfRoom(h,h.cur);if(q!=null&&q!==h.pkLastQ){h.pkLastQ=q;h.pkBan={t:G.time,n:D.q[q].n};}
+      var q=quadOfRoom(h,h.cur);if(q!=null&&q!==h.pkLastQ){h.pkLastQ=q;h.pkBan={t:G.time,t0:G.time,n:D.q[q].n};}
       var r=h.cur,mbr=h.mbRooms||[];if(mbr.indexOf(r)>=0){var qi=h.rooms[r].pkQi;if(qi!=null&&!(pa.mb||{})[r]&&!s.pre[qi]){if(say(D.pre[qi])){s.pre[qi]=1;sv();}return;}}
       for(var j=0;j<mbr.length;j++){var rr=mbr[j],qq=h.rooms[rr].pkQi;if(qq!=null&&(pa.mb||{})[rr]&&!s.clue[qq]){if(G.state!=='play'||(typeof HKD!=='undefined'&&HKD))return;s.clue[qq]=1;sv();var n=0;for(var k=0;k<4;k++)if(s.clue[k])n++;
           try{hkToast('Clue '+n+' of 4',D.q[qq].n+' is clear',HKT[h.hi].col||'#ffd36a');}catch(e){}say([['narrator','Clue '+n+' of 4: '+D.clue[qq]]].concat(n===4?[[D.giver,"That's everything! The guardian's gate should be open now. Let's end this."]]:[]));return;}}
@@ -38678,12 +38681,13 @@ function pkCmpTag(w){
       return _ea.apply(this,arguments);};}
   /* the quest giver stands near the realm start; their name floats above, with a talk prompt when you are close */
   if(typeof obsDraw==='function'){var _od=obsDraw;obsDraw=function(){var r=_od.apply(this,arguments);try{var D=D0(),h=L.hk;if(!D||h.arena)return r;var gp=giverPos();if(!gp)return r;var x=gp.x-G.cam,y=gp.y;if(x<-30||x>VW+30)return r;
-      hkDrawFolk(D.gk,x,y,D.gc,G.time,1);ctx.font='7px monospace';ctx.textAlign='center';ctx.fillStyle='#ffd36a';ctx.fillText(D.giver,x,y-28);
+      hkDrawFolk(D.gk,x,y,D.gc,G.time,1);if(typeof T==='function')T(D.giver,x,y-31,'#ffd36a','center',8);else{ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#14121f';ctx.strokeText(D.giver,x,y-28);ctx.fillStyle='#ffd36a';ctx.fillText(D.giver,x,y-28);}
       var P=G.P,near=P&&Math.abs(P.x+5-gp.x)<26&&Math.abs(P.y+7-gp.y)<30;var pt=(typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Use: talk':(typeof padMode!=='undefined'&&padMode?'Use button: talk':'F: talk');
       var s=st(h.hi),bang=!s.intro||(s.clue&&Object.keys(s.clue).length===4&&!s.gpre);if(near){ctx.fillStyle='#ffffff';ctx.fillText(pt,x,y-36);}else if(bang){ctx.fillStyle='#ffe36a';ctx.font='bold 10px monospace';ctx.fillText('!',x,y-36+Math.round(Math.sin(G.time*5)));}
       ctx.textAlign='left';}catch(e){}return r;};}
   /* quadrant name banner when you walk into a new quadrant */
-  if(typeof drawHUD==='function'){var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{var h=L&&L.hk;if(h&&h.pkBan&&!G.hkMap&&G.time-h.pkBan.t<2.6){var a=Math.min(1,(2.6-(G.time-h.pkBan.t))/.6);ctx.globalAlpha=a;ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillStyle='rgba(10,8,20,.7)';var w=ctx.measureText(h.pkBan.n).width+20;ctx.fillRect(VW/2-w/2,44,w,16);ctx.fillStyle='#ffd36a';ctx.fillText(h.pkBan.n,VW/2,56);ctx.globalAlpha=1;ctx.textAlign='left';}}catch(e){}return r;};}
+  if(typeof drawHUD==='function'){var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{var h=L&&L.hk;if(h&&h.pkBan&&h.title)h.pkBan.t=G.time;/* wait for the realm title card */
+    if(h&&h.pkBan&&!h.title&&!G.hkMap&&G.time-h.pkBan.t<2.6){var a=Math.min(1,(2.6-(G.time-h.pkBan.t))/.6);ctx.globalAlpha=a;ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillStyle='rgba(10,8,20,.7)';var w=ctx.measureText(h.pkBan.n).width+20;var by=55;/* a tip box shows at y 58: sit just under the lowest one */if(typeof HKTOAST!=='undefined'&&HKTOAST.some(function(o){return o.life>0;}))by=104;ctx.fillRect(VW/2-w/2,by,w,16);ctx.fillStyle='#ffd36a';ctx.fillText(h.pkBan.n,VW/2,by+12);ctx.globalAlpha=1;ctx.textAlign='left';}}catch(e){}return r;};}
   /* the realm map shows the four quadrants and their names */
   if(typeof hkDrawMap==='function'){var _dm=hkDrawMap;hkDrawMap=function(){var r=_dm.apply(this,arguments);try{var h=L.hk,D=QD[h.hi];if(!D||h.secret||!h.C)return r;var cw=Math.min(40,Math.floor(380/h.C)),ch=Math.min(26,Math.floor(140/h.R)),ox=Math.round((VW-cw*h.C)/2),oy=24,mx=ox+Math.floor(h.C/2+.5)*cw,my=oy+Math.floor(h.R/2+.5)*ch;
       if(h.C%2)mx=ox+Math.ceil(h.C/2)*cw;if(h.R%2)my=oy+Math.ceil(h.R/2)*ch;
@@ -38697,6 +38701,15 @@ function pkCmpTag(w){
   /* portraits for the story characters */
   if(typeof hkPortrait==='function'){var _pp=hkPortrait;hkPortrait=function(who){var c=_pp.apply(this,arguments);try{var hit=null;Object.keys(QD).forEach(function(i){if(QD[i].giver===who)hit=QD[i];});
       if(hit){var g=c.getContext('2d');g.fillStyle='#0d0b18';g.fillRect(0,0,40,40);var oc=ctx;ctx=g;try{hkDrawFolk(hit.gk,20,37,hit.gc,0,1.5);}finally{ctx=oc;}}}catch(e){}return c;};}
+})();
+/* ===== qzm (296): multiplayer is switched off for now. The code stays; only the ways in are closed.
+   To bring it back, set PK_MP_OFF to false. ===== */
+var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
+(function(){if(!PK_MP_OFF)return;
+  try{var st=document.createElement('style');st.textContent='#btnMP,[data-pkm="multi"],#mpOv{display:none!important}';(document.head||document.documentElement).appendChild(st);}catch(e){}
+  /* the Multiplayer window, invite links and any old shortcut all go through mpOpen */
+  try{mpOpen=function(){try{if(typeof note==='function')note('Multiplayer is switched off for now.');}catch(e){}};}catch(e){}
+  try{var b=document.getElementById('btnMP');if(b)b.hidden=true;}catch(e){}
 })();
 /* ===== qzw: Box shop codes. The Box website sells Pixel Knight items and hands out a code for each
    (PK-XXXXXXXX-XXXX). Those codes now work here: type one into the Holiday code box on the main menu
