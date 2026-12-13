@@ -1307,6 +1307,7 @@ function bossDown(e){
   sfx('bigboom'); sfx('fanfare'); shake = 6;
   for (let k=0;k<8;k++) burst(e.x+rr(-80,80), e.y+rr(-80,80), k%2 ? '#ffb347' : ZONES[e.zone-1].acc, 34, 320);
   ring(e.x, e.y, '#ffffff', 320);
+  bossWreck(e);
   for (const m of enemies) if (m.minion && !m.dead) despawn(m);
   S.kills++; mission('kill'); mission('boss');
   // personal best: how fast you beat each boss (S.bossBest[zone], in seconds)
@@ -1493,6 +1494,16 @@ function killEnemy(e){
   if (e.mini){ minis[e.zone] = {at: clock + 180}; const z = e.zone; addXp(120*z); flash('#ff9a2e', 0.4);
     giveLoot([newPart(Math.min(NR, rollRarity(z) + 1), null, z), newPart(Math.min(NR, rollRarity(z) + 2), null, z)], 150*z*z, 'MINI-BOSS DOWN: '+e.name+'! It comes back in 3 minutes.'); }
   if (e.wave && wave === e.wave) onWaveKill();
+}
+// a beaten boss blows apart: a chain of blasts over about a second, and big chunks of its armour tumble out
+function bossWreck(e){
+  const M = BOSS_MECH[e.zone] || {}, body = M.body || '#8a8f99', glow = M.glow || '#ffb347', x = e.x, y = e.y, sc = e.sc;
+  if (debris.length > 80) debris.splice(0, 40);
+  for (let k=0;k<26;k++){ const a = R()*6.283, sp = rr(60, 240), sz = rr(3, 7)*Math.sqrt(sc);
+    debris.push({x:x + rr(-12, 12)*sc*0.3, y:y + rr(-12, 12)*sc*0.3, h:rr(10, 60)*sc*0.45, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, vh:rr(120, 300),
+      yaw:R()*6, pit:R()*6, sy:rr(-6,6), sp_:rr(-7,7), sx:sz, sz:sz*rr(0.5,1.2), sh:sz*rr(0.4,0.9), col:k%5 === 0 ? glow : k%3 === 0 ? '#3a3d44' : body, glow:k%5 === 0, t:0, life:rr(3.5, 5)}); }
+  for (let k=1;k<=4;k++) setTimeout(() => { if (paused()) return; const bx = x + rr(-30, 30)*sc*0.3, by = y + rr(-30, 30)*sc*0.3;
+    burst(bx, by, k%2 ? glow : '#ffdd88', 28, 260); burst(bx, by, '#555', 12, 120); ring(bx, by, glow, 90 + k*30); sfx('boom'); if (!calmMode()) shake = Math.max(shake, 3); }, k*220);
 }
 // debris: destroyed bots break into tumbling chunks that bounce and fade
 let debris = [];
@@ -4835,8 +4846,8 @@ function drawBossMech(bt, e, zone){
   bossExtras(bt, e, zone, s, gl, (B.k.Legs === 'Jet Wings' ? 22 : 0)*s/1.45);
   // boss crest: a glowing ring over the head, brighter in each phase
   const hy = (RIG_TY + 27)*s + (B.k.Legs === 'Jet Wings' ? 22 : 0)*s/1.45, k = 1 + Math.sin(clock*3)*0.05;
-  cyl(ALPHA, e.x, e.y, hy, 24*s*k, 1.2*s, 24*s*k, clock*0.5, gl, 5);
-  if (rage) for (let j=0;j<4;j++){ const a = clock*1.5 + j*1.571; sph(bt, e.x + Math.cos(a)*22*s, e.y + Math.sin(a)*22*s, 70*s/1.45 + Math.sin(clock*4 + j)*6*s, 3*s, 3*s, 3*s, 0, gl, 1); }   // phase 2: orbiting energy
+  for (let j=0;j<14;j++){ const an = clock*0.6 + j*0.449, r = 9*s*k; box(bt, e.x + Math.cos(an)*r, e.y + Math.sin(an)*r, hy + (j%2 ? 0 : 0.8*s), 3.6*s, (j%2 ? 0.9 : 2.2)*s, 1*s, an + 1.571, gl, 1); }   // a thin spiked halo instead of a flat disc
+  if (rage) for (let j=0;j<4;j++){ const a = clock*1.5 + j*1.571; sph(bt, e.x + Math.cos(a)*22*s, e.y + Math.sin(a)*22*s, hy - 14*s + Math.sin(clock*4 + j)*6*s, 3*s, 3*s, 3*s, 0, gl, 1); }   // phase 2: orbiting energy
 }
 // each boss gets its own signature pieces on top of its mech body (u = one unit of the mech's size; f = forward, sd = sideways, h = height)
 function bossExtras(bt, e, zone, s, gl, lift){
