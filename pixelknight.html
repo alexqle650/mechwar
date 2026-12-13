@@ -13961,7 +13961,7 @@ function hkSpellNext(){var own=HKSP.filter(function(s){return hkSpHas(s.id);});i
       else if(o.k==='meteor'&&!o.done){var k=1-o.t/o.T,mx=o.x-G.cam-60*(1-k),my=o.y-180*(1-k)-6;ctx.globalAlpha=.35;ctx.strokeStyle='#ff5a3a';ctx.beginPath();ctx.arc(o.x-G.cam,o.y-2,62*k,0,6.3);ctx.stroke();ctx.globalAlpha=1;
         ctx.fillStyle='#ffb03a';ctx.beginPath();ctx.arc(mx,my,8,0,6.3);ctx.fill();ctx.fillStyle='#ffe36a';ctx.beginPath();ctx.arc(mx+2,my+2,4,0,6.3);ctx.fill();ctx.strokeStyle='#ff7a1a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx-22,my-30);ctx.stroke();}
       else if(o.k==='rift'){var a=Math.min(1,o.t/.4,(o.T-o.t)/.3),x=o.x-G.cam;ctx.globalAlpha=a;for(var i=0;i<3;i++){ctx.strokeStyle=['#5a2a8a','#c070ff','#ffffff'][i];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,o.y,18-i*5,26-i*7,t*2+i,0,6.3);ctx.stroke();}ctx.fillStyle='#05030a';ctx.beginPath();ctx.ellipse(x,o.y,6,10,0,0,6.3);ctx.fill();ctx.globalAlpha=1;}});return r;};
-  var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments),P=G.P,id=hkSpEq();if(!P||!id||G.village)return r;var mx=hkManaMax(),m=P.mana==null?mx:P.mana,S0=hkSpDef(id),x=132,y=7;
+  var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments),P=G.P,id=hkSpEq();if(!P||!id||G.village||G.hkMap)return r;var mx=hkManaMax(),m=P.mana==null?mx:P.mana,S0=hkSpDef(id),x=132,y=7;
     ctx.fillStyle='#0b0814';ctx.fillRect(x-1,y-1,72,11);ctx.fillStyle='#1e1a40';ctx.fillRect(x,y,70,9);ctx.fillStyle=m>=S0.mana?'#5a6cff':'#4a3c8a';ctx.fillRect(x,y,Math.round(70*m/mx),9);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x,y,Math.round(70*m/mx),1);T('MP '+Math.floor(m)+'/'+mx,x+35,y+1,'#ffffff','center',8);
     T(S0.n+(S0.rt?' '+['I','II','III','IV','V'][S0.rt-1]:'')+(m>=S0.mana?'':' ·'),x+75,y,m>=S0.mana?S0.c:'#6a6480','left',8);return r;};})();
 window.addEventListener('keydown',function(e){if(e.repeat||G.screen!=='play'||G.state!=='play'||typeof actOf!=='function')return;var a=actOf(e.code);if(a==='cast'){hkCast();e.preventDefault();}else if(a==='spell'){hkSpellNext();e.preventDefault();}});
@@ -25869,6 +25869,10 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
       var pn=document.createElement('div');pn.id='pkSet';pn.hidden=true;pn.style.cssText='display:none;position:fixed;z-index:85;inset:0;background:rgba(8,6,16,.7);align-items:flex-start;justify-content:center;padding:max(60px,env(safe-area-inset-top,0px)) 12px 12px';
       pn.innerHTML='<div class="px" style="background:#16122a;padding:12px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Settings</h3><button class="btn" type="button" id="pkSetX">Close</button></div><div id="pkSetB" style="display:flex;gap:6px;flex-wrap:wrap"></div><b>Extras</b><div id="pkSetE" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>';
       document.body.appendChild(pn);function show(v){pn.hidden=!v;pn.style.display=v?'flex':'none';}window.pkSetShow=show;sb.addEventListener('click',function(){sb.blur();show(true);paintExtras();});pn.addEventListener('click',function(e){if(e.target===pn||e.target.id==='pkSetX')show(false);});
+      /* windows opened from Settings (Songs, Controls, Save code, Multiplayer) sit below it: close Settings so they show (merged from the Dec 10 test build) */
+      var PK_UNDER=['songOv','ctlOv','pkXfer','mpOv'],pkUnderWas=[];function pkUnderVis(){return PK_UNDER.filter(function(id){var o=document.getElementById(id);if(!o||o.hidden)return false;var cs=getComputedStyle(o);return cs.display!=='none'&&cs.visibility!=='hidden'&&o.offsetHeight>0;});}
+      pn.addEventListener('click',function(){pkUnderWas=pkUnderVis();},true);
+      pn.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('button'))return;var was=pkUnderWas;setTimeout(function(){if(pn.hidden)return;if(pkUnderVis().some(function(id){return was.indexOf(id)<0;}))show(false);},60);});
       window.addEventListener('keydown',function(e){if(!pn.hidden&&e.key==='Escape'){window.pkSetShow(false);e.preventDefault();e.stopImmediatePropagation();}},true);}
     var box=document.getElementById('pkSetB');if(!box)return;var MOVE=/^(Look:|Graphics:|View:|Knight:|Hard mode:|Music:|Songs|Controls|Quest tracker:|Sound|Save code|Multiplayer)/i;
     [].slice.call(nav.querySelectorAll('button')).forEach(function(b){if(b.id==='btnSet')return;if(MOVE.test((b.textContent||'').trim()))box.appendChild(b);});}
@@ -25888,8 +25892,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;};
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-12a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["REALM STORIES: Tower Isle, the Mountain and Kraken Bay now have four quadrants, each with its own miniboss, a quest giver, short scenes and clues that lead to the guardian.", "LEVIATHAN FIGHT: the view pulls back to show the abyss, so you can watch the Leviathan swim and charge up before it bursts out.", "EVERY SPELL IS DIFFERENT: each realm spell has its own special effect, like slowing, freezing, pulling or burning foes.", "WEAPON TRICKS: every weapon type has its own trick (axes sunder, maces daze, bows pin...), and the game tells you when a hotbar weapon is strong against a foe.", "STARTING WEAPONS: Mage, Ranger, Tinkerer, Necromancer and Berserker start with 3 weapons, the others with 5. The armory is much smoother."];
+  var VER='2026-12-13a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["MORE REALM STORIES: the City, Cherry Blossom and the Eternal Forest now have four quadrants, each with its own miniboss, a quest giver, short scenes and clues that lead to the guardian.", "FIXES: reloading the page no longer hands out a free weapon, windows opened from Settings now show on top, and the mana bar no longer covers the realm map's title.", "The BOX CODE button no longer covers the Back to village button."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -30302,6 +30306,8 @@ window.__pkq5=PKS;
   window.pkLootEquiv=equiv;
   var _pc=pickChestWeapon;pickChestWeapon=function(ai){var w=_pc.apply(this,arguments);if(bad(w)){var r=equiv(w);if(r)return r;}return w;};
   function sweep(){try{if(!S||!S.owned)return;var swapped=[];Array.from(S.owned).forEach(function(id){var w=WEAPONS[id];if(!bad(w))return;
+      /* weapon 0 is re-added on every load as a fallback: only swap it when it is actually equipped, or every reload would hand out a free weapon (merged from the Dec 10 test build) */
+      if(id===0&&S.equipped!==0&&(S.slots||[]).indexOf(0)<0)return;
       if(typeof ADM!=='undefined'&&ADM.on)return;var r=equiv(w);if(!r)return;S.owned.delete(id);S.owned.add(r.id);
       for(var i=0;i<S.slots.length;i++)if(S.slots[i]===id)S.slots[i]=r.id;if(S.equipped===id)S.equipped=r.id;swapped.push(w.name+' → '+r.name);});
     if(swapped.length){try{save();}catch(e){}try{hkToast('Old weapon swapped: '+swapped[0]+(swapped.length>1?' (+'+(swapped.length-1)+' more)':''));}catch(e){}}}catch(e){}}
@@ -38517,7 +38523,7 @@ function pkCmpTag(w){
     }catch(x){}
     return _dr.apply(this,arguments);};
 })();
-/* ===== qzq (286): the first three realms are split into four named quadrants, each with its own miniboss (four instead of two), tied together by a story:
+/* ===== qzq (286, 289): the first six realms are split into four named quadrants, each with its own miniboss (four instead of two), tied together by a story:
    a quest giver at the realm start explains the quadrants, a short scene plays before each miniboss and before the guardian, and each miniboss
    leaves a clue that builds up to the guardian. Talk to the quest giver again (F, or Use on a phone) for your next goal and the clues so far. ===== */
 (function(){if(typeof hkTalk!=='function')return;
@@ -38575,7 +38581,61 @@ function pkCmpTag(w){
       gpre:[['Captain Odette',"The pearl went back into the sea when the ship was swallowed. The Kraken has it, but it's still angry at everyone who came after it."],
         ['The Abyssal Kraken',"BLUUURRRBBB... THIEVES... ALL OF YOU..."],
         ['Captain Odette',"Show it we mean no harm. Well, after you knock some sense into it!"]],
-      end:[['Captain Odette',"The water's calm! The Kraken is sinking back to its nest with its pearl."],['Captain Odette',"Ships can sail again. You've got a friend in every port, knight."]]}};
+      end:[['Captain Odette',"The water's calm! The Kraken is sinking back to its nest with its pearl."],['Captain Odette',"Ships can sail again. You've got a friend in every port, knight."]]},
+   3:{giver:'Detective Vee',gk:'punk',gc:'#ff3aa8',
+      q:[{n:'The Rooftops',ob:23},{n:'City Hall',ob:88},{n:'The Subway',ob:29},{n:'Neon Arcade',ob:44}],
+      intro:[['Detective Vee',"Hey, knight. Keep your voice down. This city has ears, and most of them work for Kingpin Rex."],
+        ['Detective Vee',"Last week the city's Power Core vanished from the station. Since then the lights flicker, the trains run wild and nobody can call for help."],
+        ['Detective Vee',"Four parts of town are acting strange: the Rooftops, City Hall, the Subway and the Neon Arcade. Each one has a heavy hitter guarding it."],
+        ['Detective Vee',"Take them down and Rex will have to face you himself. Find out what he did with the Core. Talk to me (F) when you need a lead."]],
+      pre:[[['Thunderlord',"You want light? I'LL GIVE YOU LIGHTNING."],['Detective Vee',"He's pulling power off the city lines to charge himself. Somebody gave him a key to the grid."]],
+           [['Mayor Automaton',"CITIZEN. PLEASE RETURN HOME. EVERYTHING IS FINE. EVERYTHING IS FINE."],['Detective Vee',"That's not the mayor! The real mayor hasn't been seen in weeks."]],
+           [['Mecha Overlord',"THE TRAINS ARE MINE. THE TUNNELS ARE MINE. YOU ARE IN MY WAY."],['Detective Vee',"So that's who's been running the trains off their tracks. Shut it down!"]],
+           [['Arcade Overlord',"Insert coin to continue... oh wait, you're out of lives! HA HA HA!"],['Detective Vee',"Every game in this arcade is rigged, and every coin goes somewhere. Let's find out where."]]],
+      clue:["A grid key in the Thunderlord's sparks, stamped with a red 'R'. Rex gave him the run of the power lines.",
+            "Inside the fake mayor: a remote control, and a note: 'Keep them calm. Keep them indoors. -R'",
+            "The Mecha Overlord's route map: every train was sent past one tower, the tallest in the city.",
+            "The arcade's coin pipe runs straight up that same tower. Rex built a machine up there, and the Power Core is inside it."],
+      gpre:[['Detective Vee',"Every trail leads to the tower. Rex stole the Core so his machine could run the whole city, every light and every train, all his."],
+        ['Kingpin Rex',"This city was a mess before me. Now it does what I say. Why would I ever give that up?"],
+        ['Detective Vee',"Because it's not yours, Rex. Knight, get that Core back where it belongs!"]],
+      end:[['Detective Vee',"Look at that. Every light in the city, all on at once. The real mayor's out of hiding, too."],['Detective Vee',"Case closed, knight. This city owes you a big one."]]},
+   4:{giver:'Sensei Hana',gk:'ninja',gc:'#ff7ab0',
+      q:[{n:'Bamboo Grove',ob:53},{n:'Fox Shrine',ob:77},{n:'Jade Temple',ob:15},{n:'The Oni Gate',ob:25}],
+      intro:[['Sensei Hana',"Welcome, traveller. You've come at a strange time. The great cherry tree has been in bloom for a hundred days and not one petal has fallen."],
+        ['Sensei Hana',"The Spirit Bell rings when the seasons should change. Someone took it, and without it the valley is stuck in an endless spring that is slowly wilting."],
+        ['Sensei Hana',"The valley has four sacred places: the Bamboo Grove, the Fox Shrine, the Jade Temple and the Oni Gate. Something bad watches over each."],
+        ['Sensei Hana',"Clear all four and the Shogun's gate will open. Find the bell. Come to me (F) whenever you need guidance."]],
+      pre:[[['Bamboo Warlord',"The grove is closed by order of the Shogun. Leave, or be cut down like the reeds."],['Sensei Hana',"The Warlord serves the Shogun. Why would the Shogun close a grove?"]],
+           [['Fox Spirit Elder',"Clever little knight... can you tell which of me is real?"],['Sensei Hana',"The foxes guard secrets. If anyone saw who took the bell, it was them. Strike the true one!"]],
+           [['Jade Idol',"..."],['Sensei Hana',"The idol has woken. It only wakes when something has been hidden in the temple."]],
+           [['Shogun Oni',"NO ONE PASSES. THE SHOGUN HAS ORDERED IT. SPRING WILL NOT END."],['Sensei Hana',"The Shogun's own guard. We're close now."]]],
+      clue:["The Warlord was told to close the grove so no one would hear the bell rope being cut. The order carries the Shogun's crest.",
+            "The true fox, beaten, tells you: 'The Shogun carried the bell away himself, weeping, on the night the old master died.'",
+            "Behind the Jade Idol: the bell's broken rope, and a letter. 'Master, if spring never ends, you will never truly be gone.'",
+            "The Shogun Oni drops a petal that never fell. It is the last blossom the old master planted, kept alive by the bell's silence."],
+      gpre:[['Sensei Hana',"I understand now. The Shogun silenced the bell because when spring ends, he has to say goodbye to his master."],
+        ['The Blossom Shogun',"As long as the blossoms stay, he stays. I will not let the petals fall. Not for you, not for anyone."],
+        ['Sensei Hana',"Grief can't hold back the seasons. Help him let go, knight. Ring the bell."]],
+      end:[['Sensei Hana',"Listen... the bell! And look, the petals are finally falling. The Shogun is watching them, smiling."],['Sensei Hana',"Spring can end, so spring can come again. Thank you, traveller."]]},
+   5:{giver:'Fern the Dryad',gk:'flower',gc:'#7aff6a',
+      q:[{n:'The Canopy',ob:28},{n:'Thornwood',ob:98},{n:'Mushroom Hollow',ob:48},{n:'The Elder Grove',ob:1}],
+      intro:[['Fern the Dryad',"Oh! A visitor. Please be careful where you step. The forest is sick, and it's getting worse every day."],
+        ['Fern the Dryad',"Young trees are drying up overnight, as if something is drinking the life right out of them. The Seed of Renewal, which keeps the forest young, is gone."],
+        ['Fern the Dryad',"The forest has four hearts: the Canopy, Thornwood, Mushroom Hollow and the Elder Grove. Each one has been taken over."],
+        ['Fern the Dryad',"Free all four and the way to the Undying Elder will open. Find the Seed. Come back to me (F) any time."]],
+      pre:[[['Witch Queen',"Such fresh, young leaves up here... a pity they're all mine now."],['Fern the Dryad',"The Witch Queen! She's been brewing something from the canopy's sap."]],
+           [['Bramble Tyrant',"GROW. GROW. GROW OVER EVERYTHING."],['Fern the Dryad',"These thorns spread out of nowhere. Something is feeding them a terrible amount of life."]],
+           [['Sporemother',"Rest, little knight... everything rots in the end... let it happen..."],['Fern the Dryad',"Don't breathe in the spores! Her mushrooms grow on the dried-up trees."]],
+           [['Elder Treant',"Turn back... the oldest one... does not want... to be disturbed..."],['Fern the Dryad',"The Treant guards the oldest tree in the forest. It sounds afraid."]]],
+      clue:["The Witch Queen's cauldron holds sap from a hundred young trees. Her recipe card says: 'Delivery for the Undying Elder.'",
+            "At the centre of Thornwood, a vine as thick as a river runs underground, carrying life away to the north.",
+            "The Sporemother only grows where the life has been drained. Her rings point the same way, to the Elder Grove.",
+            "The Elder Treant whispers: 'The Undying Elder swallowed the Seed. It feared its own winter. Now it drinks the forest to stay alive.'"],
+      gpre:[['Fern the Dryad',"The Undying Elder was the very first tree here. Every tree grows old one day, but it was too scared to let go, so it took the Seed for itself."],
+        ['The Undying Elder',"I WAS HERE FIRST. I WILL BE HERE LAST. LET THE SAPLINGS WITHER INSTEAD OF ME."],
+        ['Fern the Dryad',"An old tree becomes the soil that new trees grow from. Help it remember, knight. Free the Seed!"]],
+      end:[['Fern the Dryad',"Oh, look! New sprouts everywhere, all at once! And the Elder... it's resting, peacefully, with a little sapling at its roots."],['Fern the Dryad',"The forest will remember you, knight. So will I."]]}};
   window.PKQD=QD;
   /* pick one miniboss room in each quadrant (a room you already cleared there is kept, so old progress still counts) */
   window.pkQuadPick=function(hi,mbr,rooms,C,R,start,dist,pa){var D=QD[hi];if(!D)return null;
@@ -38705,7 +38765,10 @@ function pkCmpTag(w){
     setTimeout(function(){boxOwned().forEach(function(id){if(ITEMS[id]&&!used(id)){var r=redeem(boxCode(id));if(r.ok)note('From the Box shop: '+r.msg);}});},3000);}
   /* while you play, the button would sit on the touch buttons (Jump on phones), so it only shows outside play */
   setInterval(function(){try{var sp=document.getElementById('s-play'),mn=document.getElementById('pkMenu'),play=!!(sp&&!sp.hidden&&sp.offsetParent!==null&&!(mn&&!mn.hidden));
-    bb.style.display=play?'none':'';if(play)bp.hidden=true;}catch(e){}},400);
+    bb.style.display=play?'none':'';if(play)bp.hidden=true;
+    /* the "Back to village" button sits in the same corner: lift this button (and its code box) above it while it shows (merged from another chat, Dec 13) */
+    var vb=document.getElementById('vback'),up=0;if(vb&&!vb.hidden&&getComputedStyle(vb).display!=='none'){var r=vb.getBoundingClientRect();if(r.height)up=Math.round(innerHeight-r.top+8);}
+    bb.style.bottom=up?up+'px':'max(8px,env(safe-area-inset-bottom,0px))';bp.style.bottom=(up?up+44:52)+'px';}catch(e){}},400);
   if(document.body)bmount();else addEventListener('DOMContentLoaded',bmount);
   /* main menu code box: Box codes go here as well as holiday names */
   document.addEventListener('submit',function(e){var f=e.target;if(!f||f.id!=='pkHolF')return;var inp=f.querySelector('#pkHolIn');if(!inp||!looksBox(inp.value))return;
