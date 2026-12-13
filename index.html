@@ -316,6 +316,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Graphics</p><div class="btns"><button class="btn" id="gfxFancy">Fancy</button><button class="btn" id="gfxFast">Fast</button></div>
           <p class="label">Glow</p><div class="btns"><button class="btn" id="glowBtn">Glow: On</button><button class="btn" id="fpsBtn">FPS counter: Off</button></div>
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
+          <p class="label">Mech look</p><div class="btns"><button class="btn" id="matchBtn">Matching look: Off</button></div>
           <p class="label">Camera</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button><button class="btn" id="invBtn">Up/down: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
@@ -2099,7 +2100,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 11, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 12, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2109,9 +2110,11 @@ const NEWS_VER = 11, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'NEW: the game fits short laptop screens and sideways tablets, and phones name the buttons you actually have.'],
   NEWS10 = ['NEW: 4 new areas past Cosmic Station: Crystal Caves, Deep Ocean, Toxic Swamp and Sky Islands, each with its own bots, boss and 30 parts.',
   'NEW: music! Every boss has its own fight theme, the new areas have their own songs, and the title screen and menus have a calm theme.'],   // v10: areas 9-12 and music
-  NEWS = ['NEW: 4 new pets from capsules: Crystal Bat (shards hit 3 bots), Tide Turtle (blocks hits), Bog Slug (slows bots near you) and Sky Hawk (faster mech).',
-  'NEW: floating islands, crystal spires, giant kelp and dead swamp trees around the new areas, and achievements for visiting all 12 areas, finding every part and 10,000 bots.'];   // v11
-if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], (S.newsSeen||0) < 9 ? NEWS9 : [], (S.newsSeen||0) < 10 ? NEWS10 : [], NEWS);   // players who skipped v7 still hear about the boss gates
+  NEWS11 = ['NEW: 4 new pets from capsules: Crystal Bat (shards hit 3 bots), Tide Turtle (blocks hits), Bog Slug (slows bots near you) and Sky Hawk (faster mech).',
+  'NEW: floating islands, crystal spires, giant kelp and dead swamp trees around the new areas, and achievements for visiting all 12 areas, finding every part and 10,000 bots.'],   // v11
+  NEWS = ['NEW: every bot and boss got a makeover: new models, moving parts and boss signatures like the Sludge Hydra\'s extra heads and the Scrap King\'s crown.',
+  'NEW: Settings > Mech look > Matching look dresses every part in the look of the area you have the most parts from. Looks only: stats stay the same.'];   // v12
+if (S.newsSeen !== NEWS_VER){ const list = ((S.newsSeen||0) < 7 ? ['NEW: bots and bosses are much tougher, and each area\'s boss now guards the gate to the next area (areas you already reached stay open).'] : []).concat((S.newsSeen||0) < 8 ? NEWS8 : [], (S.newsSeen||0) < 9 ? NEWS9 : [], (S.newsSeen||0) < 10 ? NEWS10 : [], (S.newsSeen||0) < 11 ? NEWS11 : [], NEWS);   // players who skipped v7 still hear about the boss gates
   if (S.mechBuilt) list.forEach((t, k) => setTimeout(() => note(t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
 if (S.mechBuilt){ MECH.state = 'parked'; MECH.hp = ST.maxhp; }
@@ -4067,6 +4070,7 @@ const PRISM = Array.from({length:24}, (_, i) => { const h = i/24*6, f = h - Math
   return '#' + v.map(c => Math.round(110 + c*145).toString(16).padStart(2, '0')).join(''); });
 const prism = t => PRISM[Math.floor(((t % 24) + 24) % 24)];
 const weaponGlow = wt => { wt = Math.max(1, Math.min(8, wt || 3)); return wt === 8 ? prism(clock*6) : DSG[wt].gl; };   // a weapon's glowing trim: its rarity's light (Secret: rainbow)
+let RIG_TY = 16;
 function rig(bt, x, z, yaw, o){
   const c = Math.cos(yaw), sn = Math.sin(yaw), s = o.s, sh = o.show || ALLSHOW, A = o.armor || {}, K = o.kinds || {};
   const amp = o.amp || 0, ph = o.walk || 0, hover = sh.Legs && K.Legs === 'Hover Legs';
@@ -4093,7 +4097,7 @@ function rig(bt, x, z, yaw, o){
   const part0 = part;
   // area kits: every area also changes the mech's SHAPE. Each piece starts inside the body part it grows from, so nothing floats.
   const kit = (sl, q) => {
-    const a = ZN[sl]; if (!a || o.ghost) return; const S_ = AREA_SKIN[a], T_ = S_.tr, G_ = S_.gl;
+    const a = ZN[sl]; if (!a || o.ghost) return; const S_ = AREA_SKIN[a], T_ = S_.tr, G_ = S_.gl, C9 = '#3fb4e6';   // C9: crystal pieces glow a deeper blue so big shards don't bloom white
     const part = (fn,lx,ly,lz,sx,sy,sz,...r) => part0(fn,lx,ly,lz,sx*1.6,sy*1.6,sz*1.6,...r);   // kit pieces are big enough to change the silhouette
     if (sl === 'Head'){ const hb = q.hb;
       if (a === 1){ for (const sd of [-1,1]){ part(cyl,-1.2,hb+1.6,sd*3.4,1.1,3.4,1.1,'#4a3a2c',0,0,0); part(cyl,-1.2,hb+5,sd*3.4,1.4,0.5,1.4,'#2a2018'); } part(box,-2.6,hb+3.4,0,1.2,2.4,3.6,'#86684a'); }   // scrap ear pipes and a bolted-on back plate (it used to add a second pair of eyes)
@@ -4104,7 +4108,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 6){ part(box,-0.4,hb+4.8,0,1.8,6,1.8,'#2a1915',0,-0.35); part(box,-2.1,hb+10,0,1.1,2.2,1.1,G_,1,-0.35); for (const sd of [-1,1]) part(box,-0.6,hb+4.6,sd*2.6,1.2,3.4,1.2,'#3a221c',0,-0.2,sd*0.5); }   // volcanic horn
       if (a === 7) for (let k=0;k<3;k++) part(box,-0.8,hb+4.4,(k-1)*2.2,1.3,4.8-Math.abs(k-1)*1.4,1.3,G_,1,-0.25,(k-1)*0.4);   // void crystal crown
       if (a === 8){ part(cyl,-0.6,hb+3.6,3.6,1.2,2.4,1.2,'#9aa3b8'); part(cyl,-0.6,hb+5.6,4.4,4,0.6,4,'#8790b0',0,0.5); part(cyl,-1,hb+4.6,-3.4,0.5,6,0.5,'#9aa3b8'); part(sph,-1,hb+10.4,-3.4,1,1,1,G_,1); }   // dish and antenna
-      if (a === 9) for (let k=0;k<4;k++) part(box,-0.8+Math.cos(k*1.57)*1.6,hb+4.6,Math.sin(k*1.57)*2,1.2,3.6+(k%2)*2.2,1.2,G_,1,-0.2,k*0.4);   // crystal cluster crown
+      if (a === 9) for (let k=0;k<4;k++) part(box,-0.8+Math.cos(k*1.57)*1.6,hb+4.6,Math.sin(k*1.57)*2,1.2,3.6+(k%2)*2.2,1.2,C9,1,-0.2,k*0.4);   // crystal cluster crown
       if (a === 10){ part(box,-1.4,hb+4.8,0,4.4,4.4,0.6,'#1d5a6a',0,-0.5); part(cyl,-1,hb+3,3.4,0.8,5,0.8,'#f08a5a'); part(sph,-1,hb+8.2,3.4,1,1,1,G_,1); }   // fin crest and snorkel
       if (a === 11){ part(cyl,-0.6,hb+4,0,0.9,2,0.9,'#d8d0b0'); part(sph,-0.6,hb+6,0,4.4,2,4.4,'#7a4ab0'); for (let k=0;k<3;k++) part(sph,-0.6+Math.cos(k*2.1)*2,hb+7,Math.sin(k*2.1)*2,0.7,0.7,0.7,G_,1); }   // glowing mushroom cap
       if (a === 12){ part(cyl,-0.6,hb+7,0,3.6,0.3,3.6,'#ffe066',1); for (const sd of [-1,1]) part(box,-1.6,hb+3.2,sd*3.2,3.6,2.4,0.5,'#ffffff',0,-0.3,sd*0.4); }   // halo and helmet wings
@@ -4146,8 +4150,8 @@ function rig(bt, x, z, yaw, o){
         part0(box,F+0.8,ty_+5.6,3.6,0.4,2.4,1.6,'#d9a520');
         if (!q.wings) for (const sd of [-1,1]) part(box,-5.6,ty_+9,sd*7,0.5,6,7,'#2a4a9a',0,0.15,sd*0.35); }
       if (a === 9){   // Crystal Caves: a dark geode chest cracked open, crystals growing out of it and from the back
-        part0(box,F,ty_+8.4,0,1.4,8,8.6,'#2e3650'); for (const [y2, z2, h2, tl] of [[9,-2.4,4.6,0.5],[10.6,2,5.4,-0.4],[6.6,0.2,3.6,0.1],[12.6,-0.2,3,-0.1]]) part0(box,F+1.2,ty_+y2,z2,1.2,h2,1.2,G_,1,0.35,tl);
-        for (let k=0;k<3;k++) part(box,-5,ty_+8+k,(k-1)*2.8,1.6,6.4-Math.abs(k-1)*1.6,1.6,G_,1,0.45,(k-1)*0.3); }
+        part0(box,F,ty_+8.4,0,1.4,8,8.6,'#2e3650'); for (const [y2, z2, h2, tl] of [[9,-2.4,4.6,0.5],[10.6,2,5.4,-0.4],[6.6,0.2,3.6,0.1],[12.6,-0.2,3,-0.1]]) part0(box,F+1.2,ty_+y2,z2,1.2,h2,1.2,C9,1,0.35,tl);
+        for (let k=0;k<3;k++) part(box,-5,ty_+8+k,(k-1)*2.8,1.6,6.4-Math.abs(k-1)*1.6,1.6,C9,1,0.45,(k-1)*0.3); }
       if (a === 10){   // Deep Ocean: diving-suit chest with a brass porthole, coral growing on it, air tanks on the back
         part0(box,F,ty_+8.4,0,1.4,8,8.6,'#1d5a6a'); part0(cyl,F+1,ty_+10,0,3.4,0.6,3.4,'#c9a24a',0,Math.PI/2); part0(cyl,F+1.2,ty_+10,0,2.6,0.6,2.6,G_,1,Math.PI/2);
         for (let k=0;k<4;k++) part0(box,F+0.8,ty_+4+k*1.4,-3.6+k*0.5,0.8,1.8,0.8,'#f08a5a',0,0.4*k); for (const sd of [-1,1]) part(cyl,-5.4,ty_+8,sd*2.6,2.2,9,2.2,'#c9a24a'); }
@@ -4175,7 +4179,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 6) for (let k=0;k<2;k++){ part(box,-0.8+k*1.8,sy+0.8,lz+ld*1.8,1.8,4.4-k,1.8,'#2a1915',0,-0.2,ld*0.4); part(box,-1.6+k*1.8,sy+5,lz+ld*(1.8+ld*0),1,1.4,1,G_,1,-0.2,ld*0.4); }   // volcanic spikes
       if (a === 7) for (let k=0;k<2;k++) part(box,-0.6+k*1.6,sy+0.6,lz+ld*(1.8+k*0.6),1.3,4.6-k,1.3,G_,1,-0.25,ld*0.5);   // void crystals
       if (a === 8){ if (ld < 0){ part(cyl,-1,sy+0.6,lz+ld*1.6,1,3,1,'#9aa3b8'); part(cyl,-1,sy+3.2,lz+ld*1.6,4.4,0.6,4.4,'#8790b0',0,0.6); } else part(box,-2,sy+0.6,lz+ld*2.6,5,0.4,4,'#2a4a9a',0,0.4); }   // dish or solar panel
-      if (a === 9) for (let k=0;k<3;k++) part(box,-0.8+k*1.4,sy+0.6,lz+ld*(1.6+k*0.5),1.4,5.4-k*1.2,1.4,G_,1,-0.25,ld*0.5);   // crystal shards
+      if (a === 9) for (let k=0;k<3;k++) part(box,-0.8+k*1.4,sy+0.6,lz+ld*(1.6+k*0.5),1.4,5.4-k*1.2,1.4,C9,1,-0.25,ld*0.5);   // crystal shards
       if (a === 10){ part0(sph,0,sy+0.8,lz+ld*1.4,6,3,5.6,'#f08a5a'); for (let k=0;k<3;k++) part0(box,-1.6+k*1.6,sy+2.4,lz+ld*1.4,0.5,1,5,'#c0603a'); }   // scallop shell pauldron
       if (a === 11){ part(cyl,0,sy+0.6,lz+ld*1.6,0.8,1.6,0.8,'#d8d0b0'); part(sph,0,sy+2.6,lz+ld*1.6,3.6,1.6,3.6,'#7a4ab0'); part(sph,0.8,sy+3.4,lz+ld*1.6,0.8,0.8,0.8,G_,1); }   // shoulder mushroom
       if (a === 12) for (let k=0;k<3;k++) part(box,-1.2+k*1.2,sy+0.8,lz+ld*(1.8+k*0.5),1.2,5-k,0.4,'#ffffff',0,-0.5+k*0.2,ld*0.5);   // feathers
@@ -4189,7 +4193,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 6) for (const t of [1.4,3.6]) segAt(box,kx,ky,a2,t,2.5,1.6,0.35,0.5,lz,G_,1,);   // lava cracks
       if (a === 7) part0(box,kx+1.4,ky-1.2,lz,1.3,4,1.3,G_,1,-0.6);   // knee crystal
       if (a === 8) segAt(box,kx,ky,a2,2,2.5,3.6,0.4,2.6,lz,T_);   // station stripe
-      if (a === 9) part0(box,kx+1.4,ky-1.2,lz,1.4,4.4,1.4,G_,1,-0.6);   // knee crystal
+      if (a === 9) part0(box,kx+1.4,ky-1.2,lz,1.4,4.4,1.4,C9,1,-0.6);   // knee crystal
       if (a === 10) segAt(box,kx,ky,a2,2,2.5,3,0.5,2.6,lz,'#f08a5a');   // coral on the shin
       if (a === 11) segAt(box,kx,ky,a2,3,0,1.4,5,5.2,lz,'#3f8f3a');   // moss band
       if (a === 12) segAt(box,kx,ky,a2,2,2.5,3.6,0.4,2.6,lz,'#ffc93a');   // gold stripe
@@ -4211,7 +4215,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 6){ for (let k=0;k<3;k++) segAt(box,kx,ky,a2,1+k*2.1,-3,2.6,2,2,lz,'#2a1915',0); part0(box,fx+1,gy+0.2,lz,11,0.8,8,G_,1); part0(box,kx+2.6,ky-2.4,lz,2.6,4.4,5,'#3a221c',0,0.2); segAt(box,kx,ky,a2,2,3,4.6,0.5,0.8,lz,G_,1); }   // shin spikes, lava sole, cracked rock knee
       if (a === 7){ segAt(box,kx,ky,a2,2,-3,6.6,1.8,1.8,lz,G_,1); for (let k=0;k<2;k++) part0(box,fx+(k ? 4.4 : -2.4),gy+5+Math.sin(clock*2+k+sd)*1,lz+sd*4.6,1.6,3.6,1.6,G_,1,0.5,k); }   // shin crystal and two floating shards
       if (a === 8) for (let k=0;k<3;k++) part0(cyl,fx+0.6,gy+1.6+k*2,lz,9-k*1.4,0.5,9-k*1.4,G_,1);   // magnetic boot rings
-      if (a === 9){ part0(box,fx+1,gy,lz,12,2,8,'#2e3650'); for (let k=0;k<3;k++) part0(box,fx+3-k*3,gy+2,lz+(k-1)*2.4,1,3+k,1,G_,1,0.3); }   // crystal boots
+      if (a === 9){ part0(box,fx+1,gy,lz,12,2,8,'#2e3650'); for (let k=0;k<3;k++) part0(box,fx+3-k*3,gy+2,lz+(k-1)*2.4,1,3+k,1,C9,1,0.3); }   // crystal boots
       if (a === 10) part0(box,fx+5,gy,lz,14,0.8,9,'#f08a5a',0,0.05);   // flippers
       if (a === 11){ part0(box,fx+1,gy+1,lz,11,4,8.4,'#4a3a22'); part0(box,fx+1,gy+4.2,lz,11.4,0.6,8.8,'#3f8f3a'); }   // bog boots
       if (a === 12) part0(box,fx-2.6,gy+4.4,lz+sd*4.6,5,3.6,0.4,'#ffffff',0,0.35);   // winged boots
@@ -4258,6 +4262,7 @@ function rig(bt, x, z, yaw, o){
   const hipY = biped ? Math.max(...LEGS.map(l => l.reach)) : !mech ? 10 : K.Legs === 'Tank Treads' ? 11 : hover ? 11 : K.Legs === 'Spider Legs' ? 13 : 16;
   HIP = hipY;
   const ty = biped ? hipY + (1-amp)*Math.sin(clock*2.2)*0.3 : hipY + (mech ? bob : bob);
+  RIG_TY = ty;   // boss extras sit on the body at the right height for any legs
   // a box or cylinder hanging from a joint at angle a: 'start' along the limb, 'off' to the front of it
   const segAt = (fn, x0, y0, a, start, off, len, w, d, lz, col, md) => {
     const qx = x0 + Math.sin(a)*start + Math.cos(a)*off, qy = y0 - Math.cos(a)*start + Math.sin(a)*off;
@@ -4701,9 +4706,18 @@ function partModel(bt, x, z, base, p, yaw, k){
   }
   for (let i=0;i<p.tier;i++){ const an = i/p.tier*6.283 + yaw; fn_pip(bt, x + Math.cos(an)*9*k, z + Math.sin(an)*9*k, base - 3*k, k, col); }
 }
+// Matching look: the area most of your equipped parts come from (ties go to the torso's area, then the farther area)
+function matchArea(Zn){
+  if (!S.matchLook) return 0;
+  const n = {}; for (const sl of SLOTS) if (Zn[sl]) n[Zn[sl]] = (n[Zn[sl]] || 0) + 1;
+  let best = 0, bn = 0; for (const k in n){ const a = +k, c = n[k]; if (c > bn || (c === bn && (a === Zn.Torso || (best !== Zn.Torso && a > best)))){ best = a; bn = c; } }
+  return best;
+}
+function mechLook0(){ const Zn = {}; for (const sl of SLOTS){ const p = partById(S.eq[sl]); Zn[sl] = p ? (p.area || (ITEM_BY_NAME[p.name]||{}).area || 1) : 0; } return Zn; }
 function mechLook(){
   const A = {}, show = {}, K = {}, Zn = {}, T = {};
   for (const sl of SLOTS){ const p = partById(S.eq[sl]); A[sl] = p ? TIERS[p.tier].c : null; T[sl] = p ? p.tier : 0; show[sl] = !!p; K[sl] = kindOf(p); Zn[sl] = p ? (p.area || (ITEM_BY_NAME[p.name]||{}).area || 1) : 0; }
+  const ml = matchArea(Zn); if (ml) for (const sl of SLOTS) if (Zn[sl]) Zn[sl] = ml;   // Settings > Matching look: every part wears the area you have the most parts from (looks only)
   const wt = (partById(S.eq.Weapon)||{tier:1}).tier;
   return {A, show, K, wt, Zn, T};
 }
@@ -4739,6 +4753,9 @@ function drawPlayerDyn(bt){
       walk:P.fly ? 0 : P.walk, amp:P.fly ? 0 : P.amp, lift:P.lift||0, flying:P.fly, hit, dashing: P.dashT > 0 || P.fly, swing: P.swingT > 0 ? P.swingT/P.swingMax : 0, shield: (P.shieldHitT > 0 || P.odT > 0) && P.shield > 0,
       lean:leanP, recoil:P.recoilK||0});
     mechDamageFx(P.x, P.y, (P.lift||0) + (P.jh||0), mS(), P.hp/(ST.maxhp||1));
+    if (!paused() && !GFX.fast && !P.fly && (P.amp||0) > 0.4 && !(P.lift > 2) && R() < 0.22){   // dust kicked up by the mech's feet as it walks
+      const sc = mS()/1.45, an = P.face + (R() < 0.5 ? 1.57 : -1.57), zi_ = zoneAt(P.x, P.y), gcol = zi_ ? ZONES[zi_-1].f1 : '#cfc6b4';
+      parts.push({x:P.x + Math.cos(an)*6*sc - Math.cos(P.face)*4*sc, y:P.y + Math.sin(an)*6*sc - Math.sin(P.face)*4*sc, h:1, vh:rr(8, 20), vx:rr(-14, 14) - Math.cos(P.face)*20, vy:rr(-14, 14) - Math.sin(P.face)*20, life:0.6, max:0.6, col:shade(gcol, 0.85), s:1.6*sc}); }
     { const top = Math.max(...SLOTS.map(sl => L.T[sl] || 0));   // Legendary and up: a faint stream of motes in the mech's light colour
       if (top >= 5 && !paused() && !GFX.fast && R() < (top - 4)*0.07){ const sc = mS()/1.45, an = R()*6.283, rr2 = rr(8, 18)*sc;
         parts.push({x:P.x + Math.cos(an)*rr2, y:P.y + Math.sin(an)*rr2, h:(P.lift||0) + rr(4, 30)*sc, vh:rr(18, 34), vx:0, vy:0, life:1.4, max:1.4, col:top === 8 ? prism(clock*6) : GL, s:0.8*sc}); } }
@@ -4815,10 +4832,89 @@ function drawBossMech(bt, e, zone){
   rig(bt, e.x, e.y, e.ang, {s, body:B.body, dark:'#16181e', head:shade(B.body, 1.1), visor:gl, light:gl, glow:gl, kinds:B.k, tiers:T, zones:Zs,
     gun:{kind:B.w, aim:e.ang, col:gl, tier:d, flash:e.fireFx > 0}, walk:e.walk, amp:e.amp||0, lean:(e.amp||0)*0.35 + (e.charge > 0 ? 0.35 : 0),
     spikes:true, hit:e.hitT > 0, antenna:zone === 1, lift:(B.k.Legs === 'Jet Wings' ? 22 : 0)*s/1.45, recoil:e.slamT !== undefined && e.warn > 0 ? 0.6 : 0});
+  bossExtras(bt, e, zone, s, gl, (B.k.Legs === 'Jet Wings' ? 22 : 0)*s/1.45);
   // boss crest: a glowing ring over the head, brighter in each phase
-  const hy = 128*s/1.45, k = 1 + Math.sin(clock*3)*0.05;
+  const hy = (RIG_TY + 27)*s + (B.k.Legs === 'Jet Wings' ? 22 : 0)*s/1.45, k = 1 + Math.sin(clock*3)*0.05;
   cyl(ALPHA, e.x, e.y, hy, 24*s*k, 1.2*s, 24*s*k, clock*0.5, gl, 5);
   if (rage) for (let j=0;j<4;j++){ const a = clock*1.5 + j*1.571; sph(bt, e.x + Math.cos(a)*22*s, e.y + Math.sin(a)*22*s, 70*s/1.45 + Math.sin(clock*4 + j)*6*s, 3*s, 3*s, 3*s, 0, gl, 1); }   // phase 2: orbiting energy
+}
+// each boss gets its own signature pieces on top of its mech body (u = one unit of the mech's size; f = forward, sd = sideways, h = height)
+function bossExtras(bt, e, zone, s, gl, lift){
+  const u = s/1.45, a = e.ang, C = Math.cos(a), Sn = Math.sin(a), t = clock + e.x*0.001, hit = e.hitT > 0 && Math.floor(e.hitT*30)%2 === 0, L = lift/u, DH = (RIG_TY - 18.5)*1.45, Hh = h => (h + L + (h > 12 ? DH : 0))*u;
+  const W2 = (f,sd) => [e.x + (f*C - sd*Sn)*u, e.y + (f*Sn + sd*C)*u];
+  const Bx = (f,sd,h,lx,ly,lz,cl,md,pt,yo) => { const [px,pz] = W2(f,sd); box(bt, px, pz, Hh(h), lx*u, ly*u, lz*u, a+(yo||0), hit ? '#ffffff' : cl, md, pt); };
+  const Sx = (f,sd,h,lx,ly,lz,cl,md) => { const [px,pz] = W2(f,sd); sph(bt, px, pz, Hh(h), lx*u, ly*u, lz*u, a, hit && md !== 5 ? '#ffffff' : cl, md); };
+  const Cx = (f,sd,h,lx,ly,lz,cl,md,pt,yo) => { const [px,pz] = W2(f,sd); cyl(bt, px, pz, Hh(h), lx*u, ly*u, lz*u, a+(yo||0), hit ? '#ffffff' : cl, md, pt); };
+  const Rx = (fn,f,sd,h,len,w,d,cl,md,pt,yo) => { const [px,pz] = W2(f,sd); fn(bt, px, pz, Hh(h) - len*u, w*u, len*u, d*u, a+(yo||0), hit ? '#ffffff' : cl, md, pt); };
+  const end = (f,h,len,pt) => [f + Math.sin(pt)*len, h - Math.cos(pt)*len];
+  const puff = (f,sd,h,col,rate,size,rise) => { const b = (t*rate) % 1; Sx(f,sd,h + b*rise,size*(0.6+b),size*(0.6+b),size*(0.6+b),col,5); };
+  if (zone === 1){ // Scrap King: spiked gold crown, scrap backpack with smokestacks, bolted-on scrap plates
+    for (let k=0;k<6;k++){ const an = k*1.047 + 0.5; Rx(box,Math.cos(an)*5,Math.sin(an)*5,62,5+(k%2)*2.5,1.6,1.6,'#ffcf3a',0,Math.PI,an); }
+    Cx(0,0,60.4,11,2,11,'#ffcf3a'); Sx(4.6,0,61,2.6,2.6,2.6,'#ff3b3b',1);
+    Bx(-9,0,30,8,14,16,'#6a5236'); Bx(-13.2,0,32,0.6,9,12,'#8a6a3c');
+    for (const sd of [-5,5]){ Cx(-11,sd,40,3.4,12,3.4,'#3a3a40'); Cx(-11,sd,51.6,4.4,1.4,4.4,'#22252b'); puff(-11,sd,54,'#5a5a60',0.6+Math.abs(sd)*0.02,4,14); }
+    for (const [f,sd,h,yo,c] of [[3,-14,50,0.5,'#9a5a2a'],[-1,15,47,-0.4,'#7a7f8a'],[6,8,34,0.3,'#a8763c']]) Bx(f,sd,h,6,5,1.2,c,0,0.25,yo);
+  } else if (zone === 2){ // Vine Colossus: vines wrapped round its body, leaves, glowing flowers, hanging creepers
+    for (let k=0;k<4;k++) Cx(0,0,26+k*6,27-Math.abs(k-1.5)*1.5,1.8,25-Math.abs(k-1.5)*1.5,k%2?'#2f6a24':'#3f8a30',0,0.14*(k%2?1:-1));
+    for (const sd of [-1,1]){
+      for (let k=0;k<3;k++) Bx(-1+k*3,sd*(16+k*0.8),47+k*0.6,11,1,7,'#4fa83a',0,0.5-k*0.2,sd*(0.6+k*0.5));
+      Sx(3,sd*15,47.6,5,3.4,5,'#ff6ab0',1); Sx(3.4,sd*15,49.2,2,1.8,2,'#ffe066',1);
+      for (let k=0;k<3;k++){ const sw = Math.sin(t*1.6 + k + sd)*0.18; Rx(box,-2+k*2.4,sd*(16+k*0.5),40-k*3,10+k*3,0.9,0.9,'#3a7a2a',0,sw); }
+    }
+    Sx(-2,3,58,3.6,2.6,3.6,'#ff6ab0',1); Sx(-2,3,59,1.4,1.4,1.4,'#ffe066',1);
+  } else if (zone === 3){ // Canyon Crusher: boulders on its shoulders, rock spikes down its back, dust at its feet
+    for (const sd of [-1,1]){ Sx(-1,sd*15,48,11,9,10,'#9a6a40'); Sx(1,sd*16,53,6,5,6,'#b07a48'); Bx(2,sd*17,51,1,3,4,'#ff9a2e',1,0,0.4); }
+    for (let k=0;k<4;k++) Rx(box,-8,0,52-k*7,8-k,3.4-k*0.4,3.4-k*0.4,'#7a5232',0,Math.PI+0.9);
+    if (e.amp > 0.1) for (const sd of [-6,6]) puff(0,sd,0,'#d8b48a',1.4,6,4);
+  } else if (zone === 4){ // Frost Giant: ice crown, icicle beard, ice spikes on shoulders and back, frost mist
+    for (let k=0;k<5;k++){ const an = (k-2)*0.45; Rx(box,1+Math.cos(an)*3,Math.sin(an)*5,62,6-Math.abs(k-2)*1.4,2,2,'#bff4ff',1,Math.PI-0.1,an); }
+    for (let k=0;k<5;k++) Rx(box,6,(k-2)*1.6,54,4+(k%2)*2.4,1,1,'#dff8ff',5,0.1);
+    for (const sd of [-1,1]) for (let k=0;k<3;k++) Rx(box,-1+k*2,sd*(14+k),50,7+k*2,2.6,2.6,'#9be7ff',1,Math.PI-0.25,sd*(1.2+k*0.5));
+    for (let k=0;k<3;k++) Rx(box,-8,(k-1)*4,46-k*2,10-k*2,2.4,2.4,'#7fe3ff',1,Math.PI+0.5);
+    for (let k=0;k<6;k++){ const an = k*1.047 + 0.3; Rx(box,Math.cos(an)*17,Math.sin(an)*17,0,4+(k%3)*1.6,2,2,'#bff4ff',1,Math.PI-0.25,an); }   // ice shards round its feet
+  } else if (zone === 5){ // Neon Overlord: halo rings that spin round its head, floating holo screens, neon tubes
+    for (let k=0;k<3;k++) Cx(0,0,57+k*3,22-k*4,0.6,22-k*4,k%2?'#ff4fd0':'#5fe0ff',1,Math.sin(t*1.5+k)*0.3,t*(k%2?-1:1));
+    for (let k=0;k<3;k++){ const an = t*0.8 + k*2.09; Bx(Math.cos(an)*24,Math.sin(an)*24,40+Math.sin(t*2+k)*3,0.4,9,12,k%2?'#ff4fd0':'#5fe0ff',5,0,an+Math.PI/2); Bx(Math.cos(an)*24,Math.sin(an)*24,44+Math.sin(t*2+k)*3,0.5,0.8,9,'#ffffff',1,0,an+Math.PI/2); }
+    for (const sd of [-4,0,4]) Rx(cyl,-8,sd,50,16,1.6,1.6,sd ? '#ff4fd0' : '#5fe0ff',1,Math.PI);
+  } else if (zone === 6){ // Magma Titan: flaming horns, lava cracks, smoking shoulders, fire at its feet
+    for (const sd of [-1,1]){ Rx(box,1,sd*4,60,8,2.6,2.6,'#2a1714',0,Math.PI-0.35,sd*0.4); Rx(box,1,sd*5.2,66,5+Math.sin(t*9+sd)*1.2,1.8,1.8,'#ff9a2e',1,Math.PI-0.5,sd*0.4);
+      puff(-2,sd*15,52,'#3a2a26',0.7,5,16); for (let k=0;k<3;k++) Bx(6.2,sd*(2+k*2.4),30+k*5,0.6,4,0.8,'#ffb347',1,0.4*sd,0); }
+    for (let k=0;k<5;k++){ const an = k*1.257 + t; const fl = 4 + Math.sin(t*10+k*2)*2; Rx(box,Math.cos(an)*12,Math.sin(an)*12,fl,fl,2.4,2.4,k%2?'#ff7a1a':'#ffd23f',1,Math.PI); }
+    { const b = (t*1.2) % 1; Sx(4,8,34-b*34,2,2.8,2,'#ff7a1a',1); }
+  } else if (zone === 7){ // Void Emperor: a long void cape, floating crown shards, dark orbs
+    for (let k=0;k<5;k++){ const sw = Math.sin(t*2 + k*0.7)*0.12; Rx(box,-8,(k-2)*4.6,50,44-Math.abs(k-2)*4,0.8,5,k%2?'#1a0f2a':'#2a1a44',0,-0.12+sw); }
+    Rx(box,-7.6,0,50.4,40,0.4,23,'#c77dff',5,-0.12);
+    for (let k=0;k<5;k++){ const an = t*0.9 + k*1.257; Rx(box,Math.cos(an)*7,Math.sin(an)*7,70+Math.sin(t*3+k)*1.4,5,1.6,1.6,'#c77dff',1,Math.PI,an); }
+    for (let k=0;k<3;k++){ const an = -t*1.2 + k*2.09; Sx(Math.cos(an)*22,Math.sin(an)*22,30+Math.sin(t*2+k)*6,5,5,5,'#120a1e'); Sx(Math.cos(an)*22,Math.sin(an)*22,29+Math.sin(t*2+k)*6,7,7,7,'#c77dff',5); }
+  } else if (zone === 8){ // Star Devourer: little planets orbit it, a swirling vortex in its chest, sparkling stars
+    for (let k=0;k<3;k++){ const an = t*(0.5+k*0.2) + k*2.09, r = 22 + k*4, h = 34 + k*9; const col = ['#ff9a4a','#7fd3ff','#c79bff'][k];
+      Sx(Math.cos(an)*r,Math.sin(an)*r,h,6-k,6-k,6-k,col); if (k !== 1) Cx(Math.cos(an)*r,Math.sin(an)*r,h+2.6-k*0.5,11-k*2,0.4,11-k*2,'#ffe7a8',1,0.4); }
+    for (let k=0;k<3;k++) Cx(6.6+k*0.3,0,38-k*0,10-k*3,0.5,10-k*3,k%2?'#ff5cf0':'#ffd23f',1,Math.PI/2,t*3*(k%2?-1:1));
+    for (let k=0;k<6;k++){ const an = t*0.4 + k*1.047, tw = (Math.sin(t*6+k*3)+1)/2; Sx(Math.cos(an)*30,Math.sin(an)*30,20+k*7,1+tw*1.6,1+tw*1.6,1+tw*1.6,'#ffffff',1); }
+  } else if (zone === 9){ // Crystal Golem: crystal clusters bursting out of its back and shoulders, glowing crystal fists
+    const cr = '#8ff7ff';
+    for (const [f,sd,h,len,w,pt,yo] of [[-7,0,48,16,5,Math.PI+0.35,0],[-7,5,46,12,3.4,Math.PI+0.5,0.5],[-7,-5,46,12,3.4,Math.PI+0.5,-0.5],[-6,2,38,9,3,Math.PI+0.8,0.3],[0,15,52,10,3.6,Math.PI-0.1,0.6],[0,-15,52,10,3.6,Math.PI-0.1,-0.6],[1,17,51,6,2.4,Math.PI-0.5,0.9],[1,-17,51,6,2.4,Math.PI-0.5,-0.9]]){
+      Rx(box,f,sd,h,len,w,w,cr,1,pt,yo); Rx(box,f,sd,h,len*0.7,w*1.35,w*1.35,'#3c7a9a',0,pt,yo); }   // bright tip over a darker crystal base
+  } else if (zone === 10){ // Abyss Leviathan: dorsal fins, tentacles that sway behind it, a glowing lure, bubbles
+    for (let k=0;k<3;k++) Rx(box,-7-k*1.6,0,48-k*8,12-k*2.4,1,9-k*2,'#0e3a4a',0,Math.PI+0.5);
+    for (let i=0;i<4;i++){ let f = -8, h = 34, sd = (i-1.5)*5; for (let k=0;k<6;k++){ const pt = 0.5 + k*0.08 + Math.sin(t*2 + i + k*0.6)*0.25; Rx(cyl,f,sd,h,5,3.4-k*0.4,3.4-k*0.4,k%2?'#16455a':'#1f5a70',0,-pt); [f,h] = end(f,h,5,-pt); } Sx(f-1,sd,h-1.6,2,2,2,'#3fe0c8',1); }
+    Rx(cyl,0,0,66,10,0.9,0.9,'#2a3a44',0,Math.PI-0.7); { const [lf,lh] = end(0,66,10,Math.PI-0.7); Rx(cyl,lf,0,lh,5,0.7,0.7,'#2a3a44',0,0.8); Sx(lf+3.6,0,lh-6.6+Math.sin(t*3)*0.6,4,4,4,'#3fe0c8',1); Sx(lf+3.2,0,lh-7.8,7,7,7,'#3fe0c8',5); }
+    for (let k=0;k<3;k++){ const b = (t*0.5 + k/3) % 1; Sx(5+k*3,-6+k*5,40+b*30,1.4+b*2,1.4+b*2,1.4+b*2,'#bff4ff',5); }
+  } else if (zone === 11){ // Sludge Hydra: two more snake heads rising from its shoulders, a toxic tank, dripping sludge
+    for (const sd of [-1,1]){ let f = -2, h = 50, sdd = sd*12;
+      for (let k=0;k<5;k++){ const pt = Math.PI - 0.5 + k*0.16 + Math.sin(t*1.6 + sd)*0.1; Rx(cyl,f,sdd,h,5,5.4-k*0.4,5.4-k*0.4,k%2?'#3d5a22':'#4f7a2c',0,pt,sd*0.5); [f,h] = end(f,h,5,pt); sdd += sd*1.6; }
+      const jaw = Math.max(0, Math.sin(t*2.4 + sd*1.5))*2.4;
+      Sx(f+1,sdd,h-3,9,6.4,7,'#4f7a2c'); Bx(f+6,sdd,h-2-jaw,6,1.6,5,'#2a3a1a'); Bx(f+6,sdd,h+0.6,6.4,2,5.4,'#3d5a22');
+      for (const ey of [-1.8,1.8]) Sx(f+4,sdd+ey,h+1.6,1.8,1.8,1.8,'#9dff3a',1);
+      if (jaw > 1) Sx(f+7,sdd,h-1.4,3,jaw,3,'#9dff3a',1);
+      Rx(box,f-1,sdd,h+3,4,1.2,1.2,'#9dff3a',1,Math.PI+0.8); }
+    Cx(-10,0,28,9,16,9,'#2a2e36'); Cx(-10,0,30,7,12,7,'#9dff3a',5); Cx(-10,0,44,10,1.4,10,'#9aa3b2');
+    { const b = (t*0.9) % 1; Sx(5,-7,30-b*30,2.4,3.4,2.4,'#9dff3a',5); Sx(-4,10,24-((b+0.4)%1)*24,2,3,2,'#9dff3a',5); }
+  } else if (zone === 12){ // Storm Tyrant: storm clouds circling its head, lightning rods on its shoulders, bolts
+    for (let k=0;k<5;k++){ const an = t*0.7 + k*1.257; Sx(Math.cos(an)*18,Math.sin(an)*18,72+Math.sin(t+k)*2,14,7,11,k%2?'#5a6378':'#7a8498',5); }
+    for (const sd of [-1,1]){ Rx(cyl,-2,sd*14,64,14,1.2,1.2,'#c58b3a',0,Math.PI,0); Sx(-2,sd*14,64,3,3,3,'#ffe066',1); }
+    if (Math.floor(t*7) % 4 === 0) for (let j=0;j<4;j++){ const an = j*1.57 + Math.floor(t*14); let f = Math.cos(an)*14, sd = Math.sin(an)*14, h = 74; for (let k=0;k<3;k++){ const yo = an + (k%2?0.6:-0.6); Rx(box,f,sd,h,9,0.8,0.8,'#fff7b0',1,0.5,yo); f += Math.cos(yo)*4.4; sd += Math.sin(yo)*4.4; h -= 7.8; } }
+  }
 }
 function drawCreature(bt, e, zone, boss){
   const s = e.sc, a = e.ang, C = Math.cos(a), Sn = Math.sin(a), x = e.x, z = e.y;
@@ -4855,6 +4951,7 @@ function drawCreature(bt, e, zone, boss){
       const [hf] = end(ef,eh,10,-0.15+sw*sd); Sp(hf,sd*11.5,0,8,6,8,dark); B(hf+2,sd*11.5,3,2,1.2,6,glow,1);
     }
     Sp(9,0,22+bob,8,7,8,body); B(12.6,0,24+bob,1,2,7,glow,1); Sp(11.5,0,20+bob,5,3,7,dark); B(12.2,0,19.5+bob,1.2,2,6,metal);
+    for (const sd of [-1,1]){ Sp(2,sd*10.4,27+bob,9.4,3.6,9.4,shade(dark,1.5)); for (const k of [-2,2]) Rod(box,2+k,sd*10.4,30+bob,4,1.4,1.4,metal,0,Math.PI+k*0.12,sd*0.3); }   // shoulder armour
     antenna(8,-2,28+bob,6); pipes(-8,22+bob,4); for (const sd of [-1,1]){ joint(3,sd*11.5,24+bob,4.4); rivets(6,19+bob,3,2.6,sd*6); }
     for (let k=0;k<4;k++) Sp(-2+k*3,(k%2?3:-3),27+bob-k,3,2,3,glow,1); // moss glow
     if (boss){ for (let k=0;k<5;k++) Rod(box,8,(k-2)*2.4,27+bob,4,1.2,1.2,'#ffd23f',1,Math.PI); core(9,16+bob,3.4); bossBits(9,28+bob,0); }
@@ -4873,21 +4970,36 @@ function drawCreature(bt, e, zone, boss){
     let tf = -9, th = 6;
     for (let k=0;k<7;k++){ const ang = 2.7 - k*0.36 + Math.sin(t*2)*0.05, len = 5.2 - k*0.35; tf += Math.cos(ang)*len; th += Math.sin(ang)*len;
       const r_ = 5.6 - k*0.45; Sp(tf,0,th-r_/2,r_,r_,r_,k%2?body:shade(body,0.85)); }
-    Sp(tf+2,0,th+1,4,6,4,glow,1); Rod(box,tf+4,0,th+4,4,1,1,'#ffffff',1,Math.PI*0.8);
+    Sp(tf+2,0,th+1,4,6,4,glow,1); Rod(box,tf+4,0,th+4,4,1,1,'#ffffff',1,Math.PI*0.8); { const b = (t*1.1) % 1; Sp(tf+3,0,th-b*12,1.2,1.8,1.2,glow,1); }   // venom drip
     if (boss){ for (const sd of [-1,0,1]) Rod(box,0,sd*5,12,6,1.4,1.4,'#ffd23f',1,Math.PI); bossBits(10,12,0); }
-  } else if (zone === 4){ // frost wolf: four legs, long snout, ears, ice spikes, tail
-    const sw = Math.sin(ph)*0.55*amp, bob = Math.abs(Math.sin(ph))*1.2*amp;
-    for (const [f,sd,p0] of [[7,4,0],[7,-4,Math.PI],[-7,4,Math.PI],[-7,-4,0]]){ const pt = Math.sin(ph+p0)*0.55*amp;
-      Rod(cyl,f,sd,13+bob,7,3.6,3.6,body,0,pt); const [kf,kh] = end(f,13+bob,7,pt); Rod(cyl,kf,sd,kh,7,2.6,2.6,dark,0,-pt*0.4); const [ff] = end(kf,kh,7,-pt*0.4); Sp(ff+1,sd,0,4.4,2,3.6,dark); }
-    Sp(0,0,11+bob,24,10,11,body); B(0,0,19.6+bob,18,1,4,glow,1);
-    for (let k=0;k<4;k++) Rod(box,-6+k*4,0,20+bob,4-Math.abs(k-1.5),1.6,1.6,'#bff4ff',1,Math.PI);
-    Rod(cyl,10,0,18+bob,7,6,6,body,0,Math.PI-0.9); Sp(15,0,19+bob,9,8,8,body); Sp(20,0,18+bob,8,4.4,5,shade(body,0.92));
-    B(23.6,0,20+bob,1.6,1.6,2.6,'#262a31'); B(16,2.6,22+bob,1.6,1.4,1.4,glow,1); B(16,-2.6,22+bob,1.6,1.4,1.4,glow,1);
-    for (const sd of [-2.6,2.6]) Rod(box,13,sd,24+bob,4,1.6,2.6,dark,0,Math.PI-0.2);
-    B(20,0,15.6+bob,7,1.6,4.6,metal); for (const [f,sd] of [[7,4],[7,-4],[-7,4],[-7,-4]]) joint(f,sd,13+bob,3.8); antenna(13,0,24+bob,6); pipes(-9,19+bob,2.6);
-    for (const sd of [-1,1]) rivets(8,13+bob,5,4,sd*5.6);
-    const tw = Math.sin(t*4)*0.4; Rod(cyl,-12,0,16+bob,10,3,3,body,0,Math.PI*0.25+tw*0.2,tw); Sp(-17,0,9+bob,5,5,5,'#bff4ff',1);
-    if (boss){ for (let k=0;k<6;k++) Rod(box,-8+k*3,0,21+bob,7,2,2,'#7fe3ff',1,Math.PI); core(12,12+bob,2.6); bossBits(15,25+bob,0); }
+  } else if (zone === 4){ // frost wolf: chest and hips, ice-shard mane, long muzzle that snaps, pointed ears, back-bent hind legs, crystal tail, frosty breath
+    const bob = Math.abs(Math.sin(ph))*1.2*amp, ice = hit ? '#ffffff' : '#bff4ff', jaw = Math.max(0, Math.sin(t*2.6))*1.6;
+    for (const [f,sd,p0,back] of [[8,4.6,0,0],[8,-4.6,Math.PI,0],[-8,4.2,Math.PI,1],[-8,-4.2,0,1]]){ const pt = Math.sin(ph+p0)*0.55*amp, u0 = back ? -0.45 : 0.1, l0 = back ? 0.55 : -0.1;
+      Sp(f-1,sd,10.5+bob,7.4,7.4,6.6,body);   // shoulder / thigh
+      Rod(cyl,f,sd,14+bob,7,4.4,4.4,body,0,pt+u0); const [kf,kh] = end(f,14+bob,7,pt+u0);
+      Sp(kf,sd,kh-1.7,3.4,3.4,3.4,metal);
+      Rod(cyl,kf,sd,kh,kh-1.2,2.8,2.8,dark,0,-pt*0.4+l0); const [ff] = end(kf,kh,kh-1.2,-pt*0.4+l0);
+      Sp(ff+1,sd,0,5,2.4,4.4,dark); for (const cz of [-1.3,0,1.3]) B(ff+3.6,sd+cz,0.2,1.6,1,0.7,ice,1); }   // paws with glowing ice claws
+    Sp(5,0,10+bob,17,12,13,body); Sp(-6,0,11+bob,15,9.5,11,body); Sp(0,0,9.6+bob,20,4,8,dark);   // chest, hips, belly
+    for (let k=0;k<5;k++){ const dh = Math.abs(k-1.5)*0.5; B(-8+k*3.8,0,19.2+bob-dh,3.4,1.6,8.4-dh*2,shade(body,1.18)); B(-8+k*3.8,0,20.8+bob-dh,0.6,0.5,6-dh*2,glow,1); }   // armoured back plates with glow seams
+    for (const sd of [-1,1]) Sp(7,sd*6.2,15+bob,7,4.4,3.6,shade(body,1.22));   // shoulder pads
+    for (let k=0;k<7;k++){ const an = -1.2 + k*0.4; Rod(box,8.4,Math.sin(an)*4.6,20+bob+Math.cos(an)*1.2,5.6-Math.abs(k-3)*0.6,1.6,1.6,ice,1,Math.PI+0.6,an*0.7); }   // ice-shard mane
+    Rod(cyl,9,0,18+bob,6,6.4,6.4,body,0,Math.PI-1.0); const nk = 14, nh = 17.5+bob;
+    Sp(nk,0,nh,9.4,8.4,8.4,body);   // skull
+    B(nk+4.6,0,nh+1.6,7.4,3.4,4.6,shade(body,1.08));   // upper muzzle
+    Sp(nk+7.8,0,nh+4.1,2.4,1.8,2.6,'#1e232b');   // nose
+    B(nk+4.2,0,nh+0.3-jaw,6.6,1.4,3.8,dark);   // lower jaw snaps open
+    for (const sd of [-1.3,1.3]){ B(nk+7.2,sd,nh+0.6,0.8,1.3,0.8,'#eef7ff'); B(nk+6.4,sd,nh+1.7-jaw,0.8,1.1,0.8,'#eef7ff'); }   // fangs
+    if (jaw > 0.6) Sp(nk+5.6,0,nh+1-jaw*0.4,3,jaw,2.6,glow,1);   // cold glow in the mouth
+    for (const sd of [-1,1]){ B(nk+2.8,sd*2.8,nh+5.2,1.8,1.2,1.3,glow,1,0,sd*0.3); B(nk+2.4,sd*3,nh+6.4,2.8,0.6,1.8,dark,0,0,sd*0.3);   // eyes under a brow
+      Rod(box,nk-1,sd*2.6,nh+7.4,5,1.4,2.8,dark,0,Math.PI+0.2); Rod(box,nk-0.8,sd*2.6,nh+7,3.4,0.7,1.4,glow,1,Math.PI+0.2); }   // ears
+    Sp(nk-2.6,0,nh+0.2,6,5.4,8.6,shade(body,0.9));   // cheek fur
+    { const b = (t*0.9) % 1; if (b < 0.6) Sp(nk+10+b*7,0,nh+2+b*2,2+b*5,2+b*4,2+b*5,'#eafcff',5); }   // frosty breath
+    let tf = -12, th = 15+bob; const tw = Math.sin(t*3.4)*0.25;   // tail: segments curving up and back, ice crystal at the tip
+    for (let k=0;k<5;k++){ const pt = -2.7 + k*0.22, r_ = 4.6 - k*0.5; Rod(cyl,tf,0,th,4,r_,r_,k%2?shade(body,1.12):body,0,pt,tw*(k+1)*0.3); const [a2,b2] = end(tf,th,4,pt); tf = a2; th = b2; }
+    Rod(box,tf,0,th,5,2.2,2.2,ice,1,-1.6,tw*1.5);
+    antenna(11,0,nh+6,5); pipes(-9,19+bob,2.8); for (const sd of [-1,1]) rivets(9,12+bob,4,3.6,sd*6.2);
+    if (boss){ for (let k=0;k<6;k++) Rod(box,-8+k*3,0,21+bob,7,2,2,'#7fe3ff',1,Math.PI); core(12,12+bob,2.6); bossBits(nk,nh+8,0); }
   } else if (zone === 5){ // neon sentry: hovering core, spinning ring, twin cannons
     const hv = 14 + Math.sin(t*2.4)*1.6;
     Cy(0,0,0.2,14,0.4,14,glow,1); Cy(0,0,0,12,3,12,dark); Cy(0,0,3,8,2,8,shade(dark,1.3));   // heavy base plate
@@ -4896,6 +5008,8 @@ function drawCreature(bt, e, zone, boss){
     const r0 = t*2.5; for (let k=0;k<8;k++){ const an = r0 + k*0.785; Sp(Math.cos(an)*13,Math.sin(an)*13,hv+6,3,3,3,k%2?glow:'#ff4fd0',1); }
     Sp(7.6,0,hv+5,5,6,8,'#15171c'); B(9.6,0,hv+7,1,2,5,glow,1);
     for (const sd of [-1,1]){ B(0,sd*11,hv+5,8,5,4,dark); Rod(cyl,4,sd*11,hv+7.5,10,2.4,2.4,'#9aa3b2',0,Math.PI/2); Sp(14,sd*11,hv+6.3,2.4,2.4,2.4,glow,1); }
+    Rod(box,9.8,0,hv+7.6,26,0.5,0.5,'#ff4fd0',1,1.15,Math.sin(t*1.3)*0.6);   // scanning beam sweeps side to side
+    Cy(0,0,hv+19+Math.sin(t*2)*1.2,24,0.4,24,glow,5); Cy(0,0,hv+21.5+Math.sin(t*2+1)*1.2,16,0.4,16,'#ff4fd0',5);   // hologram rings
     if (boss){ Cy(0,0,hv+16,20,1,20,'#ffd23f',1); bossBits(0,hv+9,0); }
   } else if (zone === 6){ // magma dragon: four legs, long neck, horned head, wings, tail, lava belly
     const bob = Math.abs(Math.sin(ph))*1.4*amp, flap = Math.sin(t*3)*0.5;
@@ -4922,26 +5036,53 @@ function drawCreature(bt, e, zone, boss){
       const [a2,b2] = end(tf,th,6,-pt); tf = a2; th = b2; }
     Sp(tf-1,0,th-3,5,6,2,'#ff7a1a',1);
     for (const [f,sd] of [[8,6],[8,-6],[-8,6],[-8,-6]]) joint(f,sd,15+bob,4.6); pipes(-6,22+bob,4.5); core(13.6,15+bob,2.4);
+    for (const sd of [-1,1]) for (let k=0;k<3;k++) B(-6+k*6,sd*7.4,13+bob+(k%2)*2,4.6,0.7,0.6,'#ffb347',1,0,sd*0.3*(k-1));   // lava cracks on the flanks
+    { const b = (t*0.8)%1; for (const sd of [-1.4,1.4]) Sp(nf+12+b*2,sd,nh+1+b*8,1.6+b*3,1.6+b*3,1.6+b*3,'#4a3a36',5); }   // smoke from the nostrils
+    { const b = (t*1.3)%1; Sp(2,0,12+bob-b*12,1.8,2.4,1.8,'#ff9a2e',1); }   // lava drip
+    for (let k=0;k<3;k++) Rod(box,nf+1-k*1.6,0,nh+5,5-k,1.2,1.2,'#e8d8c0',0,Math.PI+0.9+k*0.15);   // horn crest
     B(nf+7,0,nh-0.4,7,1.2,7.4,metal); for (const sd of [-1,1]) rivets(6,12+bob,5,3.6,sd*7.4);
     if (boss){ for (let k=0;k<4;k++) Rod(box,nf+(k-1.5)*2,(k%2?2:-2),nh+5,7,1.6,1.6,'#ffd23f',1,Math.PI-0.4); bossBits(nf+2,nh+4,0); }
-  } else if (zone === 7){ // void wraith: floating hooded shape, one big eye, waving tentacles
-    const hv = 10 + Math.sin(t*1.8)*2;
-    for (let k=0;k<4;k++) Sp(0,0,hv+k*6,22-k*4,9,22-k*4,k%2?body:shade(body,0.85));
-    Sp(-1,0,hv+22,11,12,12,dark); Sp(4.4,0,hv+24,6.5,6.5,6.5,'#ffffff',1); Sp(6.4,0,hv+25.4,3.6,3.6,3.6,glow,1);
-    Cy(0,0,hv+19,26,0.8,26,glow,1); Cy(0,0,hv+17.5,20,2,20,metal); for (let k=0;k<8;k++){ const an = k*0.785; Sp(Math.cos(an)*9.6,Math.sin(an)*9.6,hv+18,1.4,1.4,1.4,bolt); }
-    antenna(-2,3,hv+27,7); antenna(-2,-3,hv+27,5); Cy(-6,0,hv+20,3,5,3,metal);
-    for (let i=0;i<6;i++){ const an = i*1.047 + 0.3, cx_ = Math.cos(an)*8, cz_ = Math.sin(an)*8;
-      for (let k=0;k<5;k++){ const w = Math.sin(t*3 + i + k*0.8)*k*1.2; Sp(cx_ + Math.cos(an)*k*1.6 + w*0.5, cz_ + Math.sin(an)*k*1.6 + w, hv - k*2.4 - 1, 3.4-k*0.5, 3.4-k*0.5, 3.4-k*0.5, k===4?glow:dark, k===4?1:0); } }
-    for (let k=0;k<3;k++){ const an = -t*1.4 + k*2.09; Sp(Math.cos(an)*16, Math.sin(an)*16, hv+16+Math.sin(t*3+k)*3, 2.6, 2.6, 2.6, glow, 1); }
-    if (boss){ for (let k=0;k<5;k++) Rod(box,-1+(k-2)*0.6,(k-2)*2.4,hv+30,6,1.4,1.4,'#ffd23f',1,Math.PI); core(4,hv+12,3); }
-  } else if (zone === 9){ // crystal crawler: low beetle shell with crystals growing out of its back, six legs, glowing mandibles
-    Sp(0,0,6,22,9,16,body); B(0,0,12,16,1.2,12,shade(body,1.2));
-    for (const [f,sd,h,tl] of [[-4,-4,10,0.4],[0,3,13,-0.3],[4,-1,9,0.2],[-8,2,8,-0.5],[6,4,7,0.5]]) Rod(box,f,sd,14,h,2.6,2.6,glow,1,Math.PI+tl*0.4,tl);   // crystals
+  } else if (zone === 7){ // void wraith: hooded robe tapering up from a tattered hem, one big eye in a dark hood, long clawed sleeves, rune belt
+    const hv = 8 + Math.sin(t*1.8)*2, rob = body;
+    for (let i=0;i<10;i++){ const an = i*0.628, sw = Math.sin(t*3 + i*1.3)*0.3, len = 6 + (i*7 % 4);
+      Rod(box,Math.cos(an)*9.5,Math.sin(an)*9.5,hv+3,len,4.4,1.2,i%2?rob:shade(rob,0.8),0,sw,an+Math.PI/2); }   // tattered hem strips
+    for (let k=0;k<6;k++){ const w = 21 - k*2.3; Cy(0,0,hv+k*3.6,w,3.8,w,k%2?shade(rob,0.88):rob); }   // robe tapers upward
+    Cy(0,0,hv+9,19.4,1,19.4,glow,1);   // glowing rune belt
+    for (let k=0;k<6;k++){ const an = t*1.2 + k*1.047; B(Math.cos(an)*12.5,Math.sin(an)*12.5,hv+9+Math.sin(t*3+k)*1.2,2,2.6,0.6,glow,1,0,an); }   // runes circling the belt
+    for (const sd of [-1,1]){ Sp(0.5,sd*7.4,hv+18,8,7,8,rob); Rod(box,-0.5,sd*8.6,hv+24.5,5,1.4,1.4,glow,1,Math.PI,sd*0.5);   // shoulders with spikes
+      const sw = 0.95 + Math.sin(t*2.2 + sd)*0.18;
+      Rod(cyl,1.5,sd*8.6,hv+21,9,4.6,4.6,rob,0,sw); const [ef,eh] = end(1.5,hv+21,9,sw);
+      Rod(cyl,ef,sd*8.6,eh,7,5.8,5.8,shade(rob,0.85),0,sw+0.5); const [hf,hh] = end(ef,eh,7,sw+0.5);   // sleeve flares at the cuff
+      Sp(hf-1.4,sd*8.6,hh-1.6,3.4,3.4,3.4,dark);
+      for (const c of [-1,0,1]) Rod(box,hf,sd*8.6+c*1.3,hh,4.6,0.8,0.8,glow,1,sw+0.9+Math.sin(t*4)*0.15); }   // glowing claws
+    Cy(0,0,hv+17.4,15,1.6,15,metal); for (let k=0;k<8;k++){ const an = k*0.785; Sp(Math.cos(an)*7.4,Math.sin(an)*7.4,hv+18,1.3,1.3,1.3,bolt); }   // collar
+    Sp(-1.4,0,hv+19,13,14,13,dark); Sp(0.6,0,hv+20,11.4,12.4,11.4,rob);   // hood
+    Rod(cyl,-3.6,0,hv+31,6,4.4,4.4,rob,0,Math.PI+0.75); Rod(cyl,-7.2,0,hv+34.6,4,2.4,2.4,rob,0,Math.PI+1.3);   // hood point droops back
+    Sp(4,0,hv+21.6,6,8,7,'#05030a');   // dark face hollow
+    Sp(5.4,0,hv+24.2,4.4,4.4,4.4,'#ffffff',1); Sp(6.8,0,hv+25,2.6,2.6,2.6,glow,1); Sp(7.6,0,hv+25.6,1.2,1.2,1.2,'#14051f');   // the eye
+    for (const sd of [-1,1]) Sp(6,sd*2.6,hv+22.6,1.2,1.2,1.2,glow,1);   // two small eyes below
+    antenna(-3,2.6,hv+29,5);
+    for (let k=0;k<3;k++){ const b = (t*0.7 + k/3) % 1; Sp(Math.sin(k*2.1)*6,Math.cos(k*2.1)*6,hv-2-b*6,4-b*3,4-b*3,4-b*3,mix(glow,'#000000',0.3),5); }   // void wisps drip below
+    for (let k=0;k<3;k++){ const an = -t*1.4 + k*2.09; Sp(Math.cos(an)*17, Math.sin(an)*17, hv+16+Math.sin(t*3+k)*3, 2.6, 2.6, 2.6, glow, 1); }
+    if (boss){ for (let k=0;k<5;k++) Rod(box,-1+(k-2)*0.6,(k-2)*2.4,hv+33,6,1.4,1.4,'#ffd23f',1,Math.PI); core(4,hv+12,3); }
+  } else if (zone === 9){ // crystal crawler: plated beetle shell with crystal clusters, horned head, snapping mandibles, six legs with glowing tips, tail spike
+    const snap = Math.max(0, Math.sin(t*3.2))*0.5, cr = hit ? '#ffffff' : glow;
     for (let i=0;i<3;i++) for (const sd of [-1,1]){
       const sw = Math.sin(ph + i*2.1 + (sd>0?Math.PI:0))*2.4*amp, lift = Math.max(0, Math.cos(ph + i*2.1 + (sd>0?Math.PI:0)))*2*amp, f0 = -6 + i*6;
-      Rod(box,f0,sd*7,9,9,2,2,dark,0,Math.PI*0.62,sd*1.57); Rod(box,f0+sw,sd*15,11.6+lift,11.6+lift,1.6,1.6,dark,0,0.3,sd*1.57); }
-    Sp(12,0,7,8,6,9,dark); for (const sd of [-1,1]){ B(14,sd*2.4,9,1.4,1.4,1.4,glow,1); Rod(box,16,sd*3,6,6,1.4,1.4,glow,1,Math.PI/2+0.3,-sd*0.5); }
-    for (const sd of [-1,1]) rivets(6,12,4,3,sd*5); core(0,12.5,1.8);
+      Rod(box,f0,sd*7,9,9,2.4,2.4,dark,0,Math.PI*0.62,sd*1.57); Sp(f0,sd*14.4,9+lift*0.5,3.4,3.4,3.4,metal);
+      Rod(box,f0+sw,sd*15,11.6+lift,11.6+lift,1.8,1.8,dark,0,0.3,sd*1.57); B(f0+sw,sd*18.2,0,1.4,2.4,1.4,cr,1); }   // legs, knee joints, glowing tips
+    Sp(-1,0,3.6,24,8,17,dark);   // underside
+    for (let k=0;k<3;k++) Sp(-8+k*6,0,6+k*0.3,11,8.4,16.4-k,k%2?body:shade(body,1.14));   // overlapping shell plates
+    for (let k=0;k<2;k++) B(-5+k*6,0,14.2,0.8,0.6,11,cr,1);   // glowing seams between the plates
+    for (const [f,sd,h,tl,w] of [[-3,0,13,0,4],[-5,4,9,0.5,2.6],[-6,-4,8,-0.5,2.6],[2,3,7,0.4,2],[1,-3,8,-0.4,2.2],[-9,1,6,0.2,2]]){
+      Rod(box,f,sd,12.6,h,w,w,cr,1,Math.PI-0.15,tl); Rod(box,f,sd,12.6,h*1.08,w*1.7,w*1.7,mix(cr,'#ffffff',0.3),5,Math.PI-0.15,tl); }   // crystal cluster: bright core in a clear shell
+    Sp(10.5,0,4.4,10,8,11,body); B(11.5,0,11.6,6,1,7,shade(body,1.2));   // head
+    Rod(box,13,0,11.6,7,2,2,cr,1,Math.PI-0.6); Rod(box,13,0,11.6,7.6,3.4,3.4,mix(cr,'#ffffff',0.3),5,Math.PI-0.6);   // horn crystal
+    for (const sd of [-1,1]){ for (const ey of [-1.2,1.2]) Sp(15,sd*2.6,7.4+ey,1.7,1.7,1.7,cr,1);   // four eyes
+      Rod(box,15,sd*3.2,6.2,7,1.8,1.8,dark,0,Math.PI/2+0.2,-sd*(0.35+snap)); Rod(box,15,sd*3.2,6.2,7.4,0.9,0.9,cr,1,Math.PI/2+0.25,-sd*(0.35+snap)); }   // mandibles snap
+    let tf = -12, th = 5; for (let k=0;k<3;k++){ Sp(tf-3,0,th,6-k,5-k,7-k,k%2?body:shade(body,0.9)); tf -= 4; th += 0.8; }
+    Rod(box,tf+1,0,th+3,6,1.6,1.6,cr,1,-2.3+Math.sin(t*2)*0.1);   // tail spike
+    for (const sd of [-1,1]) rivets(6,13.4,4,3,sd*6); core(0,13.6,1.6);
     if (boss){ for (let k=0;k<5;k++) Rod(box,(k-2)*2,0,16,8,1.6,1.6,'#ffd23f',1,Math.PI); bossBits(12,12,0); }
   } else if (zone === 10){ // shark bot: sleek hovering body, dorsal fin, swaying tail, glowing gills and eyes
     const hv = 16 + Math.sin(t*1.6)*2, sway = Math.sin(t*3)*0.35;
@@ -4950,8 +5091,11 @@ function drawCreature(bt, e, zone, boss){
     for (let k=0;k<4;k++) B(19.4,(k-1.5)*1.6,hv-2.2,1,1,0.8,'#e8eef7');   // teeth
     for (const sd of [-1,1]){ B(15,sd*4.6,hv+2,1.6,1.6,1.4,glow,1); for (let k=0;k<3;k++) B(8-k*1.6,sd*6,hv,0.4,3,0.4,glow,1); Rod(box,2,sd*6,hv-2,10,1,5,dark,0,Math.PI/2+0.6,sd*0.9); }   // eyes, gills, side fins
     Rod(box,0,0,hv+4,10,7,1.2,dark,0,Math.PI-0.5);   // dorsal fin
-    Rod(box,-14,0,hv,8,3,3,body,0,-Math.PI/2,sway); const [tf] = end(-14,hv,8,-Math.PI/2); Rod(box,tf-1,0,hv+6,12,1,6,dark,0,Math.PI-0.3,sway); Rod(box,tf-1,0,hv-2,9,1,5,dark,0,0.4,sway);   // tail
+    Rod(box,-13,0,hv+0.5,8,4,4,body,0,-Math.PI/2,sway); const tf = -21, tsd = -Math.sin(sway)*8; Sp(tf-1,tsd,hv-1.5,5,5,5,dark); Rod(box,tf,tsd,hv+1,11,1.2,5,dark,0,-2.35,sway); Rod(box,tf,tsd,hv,8,1.2,4.4,dark,0,-0.75,sway);   // tail with a forked fin
     for (let k=0;k<3;k++){ const b = (t*0.8 + k/3) % 1; Sp(16 - k*3, 2, hv + 6 + b*18, 1.2+b, 1.2+b, 1.2+b, '#bff4ff', 1); }   // bubbles
+    Rod(cyl,13,0,hv+8,7,0.8,0.8,metal,0,Math.PI-0.9); { const [lf,lh] = end(13,hv+8,7,Math.PI-0.9); Rod(cyl,lf,0,lh,4,0.6,0.6,metal,0,0.9); Sp(lf+3.1,0,lh-4.2+Math.sin(t*3)*0.4,3,3,3,glow,1); Sp(lf+2.4,0,lh-4.9,4.2,4.2,4.2,glow,5); }   // glowing lure
+    for (const sd of [-1,1]){ Rod(cyl,4,sd*7.4,hv+0.6,10,3.2,3.2,dark,0,Math.PI/2); Sp(13.4,sd*7.4,hv-1,3.2,3.2,3.2,'#ff5a3a',1); B(15.9,sd*4.8,hv+2.3,0.7,0.8,0.6,'#081418'); }   // torpedo tubes and pupils
+    for (let k=0;k<3;k++) B(-4+k*4.5,0,hv+9.4,2.4,1.3,11-k*1.6,shade(body,0.82));   // armour bands
     if (boss){ for (let k=0;k<4;k++) Rod(box,6-k*3,0,hv+9,6,1.4,1.4,'#ffd23f',1,Math.PI); bossBits(14,hv+6,0); }
   } else if (zone === 11){ // swamp toad: squat body, big round eyes on top, folded back legs, toxic sacs that pulse
     const hop = Math.abs(Math.sin(ph*0.5))*4*amp, puff = 1 + Math.sin(t*4)*0.12;
@@ -4962,18 +5106,35 @@ function drawCreature(bt, e, zone, boss){
     for (const sd of [-1,1]) Sp(4,sd*9,10+hop,5*puff,5*puff,5*puff,glow,1);   // toxic sacs
     for (let k=0;k<4;k++) Sp(-6+k*4,(k%2?3:-3),15+hop,2.4,1.6,2.4,shade(glow,0.8));   // warts
     core(-2,16+hop,1.6);
+    if ((t % 3.3) < 0.15) for (const sd of [-1,1]) Sp(9.6,sd*6,18.6+hop,5.4,5.4,5.4,shade(body,0.9));   // blink
+    { const q = (t % 2.6) / 0.35, tg = q < 1 ? Math.sin(q*Math.PI)*16 : 0; if (tg > 0.5){ B(13+tg/2,0,8.4+hop,tg,1,2.4,'#ff6aa8'); Sp(12+tg,0,7.6+hop,3.4,2.6,3.4,'#ff4f90'); } }   // tongue flicks out
+    { const pf = 1 + Math.max(0, Math.sin(t*2.2))*0.35; Sp(10,0,3.4+hop,8*pf,6*pf,9*pf,mix(glow,'#ffffff',0.25),1); }   // throat sac swells
+    for (const [f,sd,hg,r] of [[-4,-5,4,6],[-7,4,3,4.6],[-1,6,2.4,3.4]]){ Cy(f,sd,19+hop,1.6,hg,1.6,'#e8e0c8'); Sp(f,sd,18.4+hop+hg,r,r*0.55,r,'#c23a5a'); Sp(f+r*0.2,sd,18.6+hop+hg+r*0.4,r*0.25,r*0.15,r*0.25,'#ffffff'); }   // mushrooms on its back
+    Cy(-9,0,13+hop,6,7,6,'#2a2e36'); Cy(-9,0,14+hop,4.6,5,4.6,glow,1); Cy(-9,0,20+hop,6.6,1,6.6,metal);   // toxic tank on its back
+    { const b = (t*1.1) % 1; Sp(4,7,8+hop-b*8,1.4,2,1.4,glow,5); Sp(-2,-8,6+hop-((b+0.5)%1)*6,1.2,1.8,1.2,glow,5); }   // slime drips
     if (boss){ for (let k=0;k<5;k++) Rod(box,(k-2)*2.4,0,18+hop,6,1.4,1.4,'#ffd23f',1,Math.PI); bossBits(8,20+hop,0); }
-  } else if (zone === 12){ // storm hawk: hovering bird with big flapping wings, hooked beak, tail fan, talons, lightning eyes
-    const hv = 22 + Math.sin(t*2)*2.4, flap = Math.sin(t*6)*0.6;
-    shadow(x, z, 22*s); Sp(0,0,hv,16,11,11,body); Sp(3,0,hv-2,12,7,8,shade(body,0.92));   // body
-    Sp(10,0,hv+5,9,8,8,body); B(15,0,hv+4,5,2.4,2.4,'#ffc93a'); Rod(box,17,0,hv+4.6,3,1.6,1.6,'#ffc93a',0,0.8);   // head and hooked beak
-    for (const sd of [-1,1]){ B(12,sd*3.2,hv+6.6,1.4,1.4,1,glow,1);   // eyes
-      Rod(box,0,sd*5,hv+3,18,1.2,11,dark,0,Math.PI/2 + flap*sd*0 + 0.1,sd*(1.57 - flap*0.6));   // wing arm
-      Rod(box,-3,sd*5,hv+3,22,0.8,8,body,0,Math.PI/2 + 0.25,sd*(1.57 - flap*0.6));   // wing feathers
-      Rod(cyl,0,sd*3,hv-5,8,1.6,1.6,dark,0,0); Sp(1,sd*3,hv-14,3,1.4,3,'#ffc93a'); }   // legs and talons
-    for (let k=-2;k<=2;k++) Rod(box,-8,k*1.6,hv,10,0.6,2,k%2 ? body : dark,0,-Math.PI/2 - 0.3,k*0.18);   // tail fan
-    if (Math.floor(t*5) % 4 === 0) for (const sd of [-1,1]) Rod(box,0,sd*16,hv+4,8,0.6,0.6,glow,1,Math.PI/2 + 0.9);   // sparks off the wings
-    if (boss){ Cy(0,0,hv+14,16,1,16,'#ffd23f',1); bossBits(10,hv+10,0); }
+  } else if (zone === 12){ // storm hawk: big wings that really flap (inner arm, outer arm, fanned feathers), crest, armoured chest with a lightning mark, tesla coil, talons
+    const hv = 22 + Math.sin(t*2)*2.4, flap = Math.sin(t*6), beakC = hit ? '#ffffff' : '#ffc93a';
+    shadow(x, z, 24*s);
+    Sp(-1,0,hv-1,17,12,12,body); Sp(4,0,hv-3,11,9,9,shade(body,0.92));   // body and belly
+    B(5.4,0,hv,3,7.4,7,dark); for (const [dh,dd] of [[5.6,0.9],[3.8,-0.7],[2,0.8]]) B(7,dd,hv+dh,0.6,1.7,1.5,glow,1);   // chest plate with a zigzag
+    Sp(9.6,0,hv+5,9,8.4,8,body); Sp(12,0,hv+5.4,5,5,6,shade(body,1.08));   // head
+    B(14.8,0,hv+5.8,4.6,2.6,2.6,beakC); Rod(box,16.8,0,hv+7.4,3.4,1.8,1.8,beakC,0,0.7);   // hooked beak
+    for (const sd of [-1,1]){ B(12.6,sd*3.3,hv+7.2,1.6,1.4,1.1,glow,1); B(12.4,sd*3.2,hv+8.6,3.4,0.8,1.6,dark,0,0,-sd*0.2); }   // eyes and brows
+    for (let k=0;k<3;k++) Rod(box,8.4-k*1.4,0,hv+12.4,6-k,0.7,2.4-k*0.4,k===0?glow:dark,k===0?1:0,Math.PI+0.7+k*0.25);   // crest
+    for (const sd of [-1,1]){
+      const p1 = Math.PI/2 + 0.15 + flap*0.55, p3 = p1 - 0.25 - flap*0.3;   // the outer arm lags the inner one, so the wing whips
+      Rod(box,0,sd*5,hv+5,13,2.2,9,dark,0,p1,sd*1.57);
+      const s1 = sd*(5 + Math.sin(p1)*13), h1 = hv+5 - Math.cos(p1)*13;
+      Rod(box,-1,s1,h1,12,1.6,7,body,0,p3,sd*1.57);
+      const s2 = s1 + sd*Math.sin(p3)*12, h2 = h1 - Math.cos(p3)*12;
+      for (let k=0;k<5;k++) Rod(box,-2-k*0.8,s2 - sd*k*1.2,h2,10-k*0.7,0.6,2.8,k%2?body:mix(body,glow,0.3),0,Math.PI/2 + (p3-Math.PI/2)*0.8,sd*(1.57 + 0.25 + k*0.22));   // primary feathers fan back
+      for (let k=0;k<4;k++){ const d = 3 + k*3.2; Rod(box,-3.6,sd*(5 + Math.sin(p1)*d),hv+5 - Math.cos(p1)*d,7.4,0.6,2.6,k%2?body:shade(body,0.85),0,Math.PI/2,sd*2.9); }   // secondary feathers trail behind the arm
+      Rod(cyl,1,sd*3,hv-4,6,1.8,1.8,dark,0,0.2); for (const c of [-1,0,1]) Rod(box,2.4,sd*3+c*1.1,hv-9.6,3,0.8,0.8,beakC,0,1.0+c*0.1); }   // legs and talons
+    for (let k=-2;k<=2;k++) Rod(box,-9,k*1.6,hv,11,0.6,2.2,k%2 ? body : dark,0,-Math.PI/2 - 0.25,k*0.2);   // tail fan
+    Cy(-5,0,hv+9,3,4,3,metal); for (let k=0;k<3;k++) Cy(-5,0,hv+10+k*1.7,4.6-k,0.8,4.6-k,'#c58b3a'); Sp(-5,0,hv+15,3.6,3.6,3.6,glow,1);   // tesla coil on its back
+    if (Math.floor(t*6) % 3 === 0) for (let j=0;j<3;j++){ const yw = j*2.09 + Math.floor(t*12); Rod(box,-5,0,hv+17,5,0.5,0.5,glow,1,Math.PI/2 + 0.4,yw); }   // sparks off the coil
+    if (boss){ Cy(0,0,hv+15,16,1,16,'#ffd23f',1); bossBits(9,hv+11,0); }
   } else { // star walker: saucer body on three long legs, glass dome
     const bob = Math.sin(ph*0.5)*1.2*amp + Math.sin(t*1.5)*0.6, H0 = 26 + bob;
     for (let i=0;i<3;i++){ const an = i*2.094 + 0.5, lp = Math.sin(ph + i*2.094)*0.25*amp;
@@ -4982,7 +5143,11 @@ function drawCreature(bt, e, zone, boss){
       const kx = Math.cos(an)*(9+kf), kz = Math.sin(an)*(9+kf); Sp(kx,kz,kh-2.6,5.6,5.6,5.6,shade(dark,1.2)); Sp(kx,kz,kh-1.4,3,3,3,glow,1);
       Rod(cyl,kx,kz,kh,kh,3.8,3.8,body,0,-0.25,an); Rod(box,kx,kz,kh-3,kh*0.55,1.6,4.8,shade(body,1.12),0,-0.25,an); /* thicker shin with an armour plate */ Sp(kx+Math.cos(an)*(-Math.sin(0.25)*kh),kz+Math.sin(an)*(-Math.sin(0.25)*kh),0,5,1.6,5,dark); }
     Cy(0,0,H0-3,30,4,30,body); Cy(0,0,H0+1,24,2,24,shade(body,0.85)); Cy(0,0,H0-4,22,1.2,22,glow,1);
-    Sp(0,0,H0+1,15,12,15,'#9be7ff',5 ); Sp(0,0,H0+3,8,7,8,glow,1);
+    Sp(0,0,H0+1,15,12,15,'#9be7ff',5 ); { const lk = Math.sin(t*0.9)*1.2; Sp(0,0,H0+2.4,8,8,8,'#f2f4ff',1); Sp(3.4,lk,H0+4.4,3.6,3.6,3.6,glow,1); Sp(4.8,lk*1.2,H0+5.4,1.6,1.6,1.6,'#160b26'); }   // big eye in the dome
+    Sp(0,0,H0-11,17,9,17,dark); Cy(0,0,H0-12.4,8,1.6,8,glow,1); { const b = (t*2) % 1; Cy(0,0,H0-13-b*6,7-b*4,0.8,7-b*4,glow,5); }   // belly hull and thruster
+    for (const sd of [-1,1]){ B(6,sd*4,H0-8.6,6,3,3,shade(dark,1.3)); Rod(cyl,8,sd*4,H0-7,9,1.8,1.8,metal,0,Math.PI/2); Sp(16.6,sd*4,H0-7.9,2,2,2,glow,1); }   // twin cannons under the saucer
+    for (let k=0;k<3;k++){ const an = k*2.094 + 0.5 + Math.PI/3; Rod(box,Math.cos(an)*13,Math.sin(an)*13,H0+1,6,1,4,shade(body,1.15),0,Math.PI+0.6,an); }   // fins on the rim
+    Rod(cyl,-7,5,H0+12,7,0.8,0.8,metal,0,Math.PI-0.3); Cy(-5.6,5,H0+11.4,6,1,6,metal,0,0.7); Sp(-5,5,H0+12.6,1.6,1.6,1.6,Math.sin(t*5)>0?'#ff3b3b':glow,1);   // dish antenna
     for (let k=0;k<6;k++){ const an = t*2 + k*1.047; Sp(Math.cos(an)*14,Math.sin(an)*14,H0-1,2.4,2.4,2.4,k%2?'#ffffff':glow,1); }
     if (boss){ Cy(0,0,H0+14,18,1,18,'#ffd23f',1); bossBits(0,H0+8,0); }
   }
@@ -6094,6 +6259,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('fpsBtn').textContent = 'FPS counter: ' + (S.fps ? 'On' : 'Off');
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
   $('calmBtn').textContent = 'Shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
+  { const ma = matchArea(mechLook0()); $('matchBtn').textContent = 'Matching look: ' + (S.matchLook ? 'On' + (ma ? ' (' + AREA_PREFIX[ma-1] + ')' : '') : 'Off'); $('matchBtn').title = 'Every part wears the look of the area you have the most parts from. Looks only: stats stay the same.'; }
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
   $('volSfx').value = Math.round((S.vol ?? 1)*100); $('volMus').value = Math.round((S.mvol ?? 0.6)*100);
 }
@@ -6105,6 +6271,7 @@ $('gfxFast').addEventListener('click', () => { S.gfx = 'fast'; S.gfxSet = true; 
 $('glowBtn').addEventListener('click', () => { S.glow = S.glow === false; applyGfx(); save(); renderSet(); });
 $('txtBtn').addEventListener('click', () => { S.bigText = !S.bigText; save(); renderSet(); });
 $('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); renderSet(); });
+$('matchBtn').addEventListener('click', () => { S.matchLook = !S.matchLook; save(); renderSet(); note(S.matchLook ? 'Matching look on: every part wears your most-used area\'s look (stats stay the same)' : 'Matching look off: each part shows its own area'); });
 $('fpsBtn').addEventListener('click', () => { S.fps = !S.fps; save(); renderSet(); });
 $('hintBtn').addEventListener('click', () => { S.hints = S.hints === false; save(); renderSet(); });
 $('tutBtn').addEventListener('click', () => { S.tut = 0; S.tutK = 0; save(); toggleSet(false); note('Guide restarted. Follow NEXT at the top of the screen.', '#ffcf3a'); });

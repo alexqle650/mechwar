@@ -277,6 +277,22 @@ try {
     check(r.every(Boolean), 'admin tools are hidden until the admin code is entered, and lock again (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- matching look: every part wears the most-used area's look, stats unchanged; new bot and boss models draw without errors ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const r = await p.evaluate(() => { const ev = window.__mw.ev, $ = id => document.getElementById(id), out = [];
+      ev(`const A = [9,9,9,4,6,9]; SLOTS.forEach((sl, i) => { const np = newPart(5, sl, A[i], 1); S.parts.push(np); S.eq[sl] = np.id; }); afterGearChange(); 1`);
+      const pw0 = ev('ST.power'), z0 = ev('JSON.stringify(mechLook().Zn)');
+      out.push(JSON.parse(z0).Legs === 4 && $('matchBtn').textContent.endsWith('Off'));
+      $('matchBtn').click(); ev('renderSet(); 1');
+      const z1 = JSON.parse(ev('JSON.stringify(mechLook().Zn)'));
+      out.push(Object.values(z1).every(a => a === 9), ev('ST.power') === pw0, /On \(Crystal\)/.test($('matchBtn').textContent));
+      out.push(ev(`(() => { const z = {Head:3, Torso:5, Arms:3, Legs:5, Weapon:1, Core:0}; S.matchLook = true; return matchArea(z); })()`) === 5);   // a tie goes to the torso's area
+      $('matchBtn').click(); out.push(JSON.parse(ev('JSON.stringify(mechLook().Zn)')).Legs === 4);
+      out.push(ev(`(() => { const bt = {b:[],c:[],s:[],cS:[],sS:[]}; for (let z=1; z<=NZ; z++){ const g = makeEnemy('guard', z, P.x, P.y - 200, {zone:z}); const b = makeEnemy('boss', z, P.x, P.y - 300, {zone:z}); for (let i=0;i<3;i++){ clock += 0.37; drawEnemyBody(bt, g); drawEnemyBody(bt, b); } despawn(g); despawn(b); } return bt.b.length + bt.c.length + bt.s.length > 1000; })()`));
+      return out; });
+    check(r.every(Boolean), 'matching look puts every part in the most-used area\'s look without changing stats, and every bot and boss draws (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
