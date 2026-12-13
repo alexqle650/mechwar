@@ -293,6 +293,14 @@ try {
     check(r.every(Boolean), 'matching look puts every part in the most-used area\'s look without changing stats, and every bot and boss draws (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- multiplayer is switched off for now: no button, P does nothing, no mention in the help ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    await p.keyboard.press('KeyP'); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const $ = id => document.getElementById(id);
+      return [window.__mw.ev('MP_OFF') === true, $('netBtn').hidden, $('ovNet').hidden, ![...document.querySelectorAll('kbd')].some(k => k.textContent === 'P' && !k.parentNode.hidden && /multiplayer/i.test(k.parentNode.textContent)), !/friends/.test([...document.querySelectorAll('li')].map(l => l.textContent).join(' '))]; });
+    check(r.every(Boolean), 'multiplayer is switched off: no button, P does nothing, the help doesn\'t mention it (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();

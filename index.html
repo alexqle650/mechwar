@@ -699,6 +699,7 @@ const REPAIR = {x:300, y:1380};
 const TREADS = [{x:430, y:1180, rate:2, need:0, n:'Basic'}, {x:560, y:1180, rate:5, need:10, n:'Pro'}, {x:690, y:1180, rate:12, need:25, n:'Turbo'}];
 const FOUNTAIN = {x:0, y:820};
 const HANGAR = {x:-470, y:950};
+const MP_OFF = !/[?&]mp=1/.test(location.search);   // multiplayer is switched off for now (the code stays); add ?mp=1 to the address to turn it back on
 // multiplayer: up to 5 plots side by side, DX apart. Everyone sees their own plot at x=0 and the others in room order,
 // joined by gates in the side walls
 const DX = 1800, DOOR_Y0 = 540, DOOR_Y1 = 760;
@@ -2224,7 +2225,7 @@ addEventListener('keydown', e => {
   if (BIGMAP && /^Digit[0-9]$/.test(e.code)) warpTo(+e.code.slice(5));
   else if (keys.KeyV && /^Digit[1-6]$/.test(e.code)) emote(+e.code.slice(5) - 1);
   else if (keys.Tab && /^Digit[1-3]$/.test(e.code)) swapMission(+e.code.slice(5) - 1);
-  if (e.code==='KeyP') toggleNet();
+  if (e.code==='KeyP' && !MP_OFF) toggleNet();
   if (e.code==='KeyF') choose(true);
   if (e.code==='KeyG') choose(false);
   if (e.code==='KeyH'){ if (!$('ovChoice').hidden) choose('yard'); else goHome(); }
@@ -2595,7 +2596,7 @@ if (isTouch){   // the title screen names the touch buttons instead of keys
   const st = $('startSteps').children;
   st[0].innerHTML = '<b>Build a mech.</b> Buy parts off the conveyor (tap Open), fill all 6 slots at the Mech Workshop (Bay), then climb in (Mech).';
   st[1].innerHTML = '<b>Crack crates.</b> Head north, beat the guard bots, hold <b>Open</b> to open. Fight the wave after for bonus loot, or flee with it.';
-  st[3].innerHTML = '<b>Show off.</b> Spare parts on display pads earn scrap. Play with up to 4 friends (Multiplayer, below the game) to ambush, steal and team up.';
+  st[3].innerHTML = MP_OFF ? '<b>Show off.</b> Spare parts on display pads earn scrap while you play.' : '<b>Show off.</b> Spare parts on display pads earn scrap. Play with up to 4 friends (Multiplayer, below the game) to ambush, steal and team up.';
   $('startKeys').textContent = 'Drag the left side to move, the right side to look. Fire, Jump, Skill and Pulse are buttons. Progress saves in this browser.'; }
 const SIDEWAYS = matchMedia('(pointer:coarse) and (max-height:900px) and (orientation:landscape)');
 $('playBtn').addEventListener('click', () => { showOv('ovStart', false);
@@ -3847,6 +3848,30 @@ function buildZonesStatic(bt){
         sph(bt, x, y, h - w*0.5, w, w*0.6, w*0.85, 0, '#8a7a6a'); cyl(bt, x, y, h, w*0.95, 8, w*0.8, 0, '#8fd36a');
         cyl(bt, x + w*0.15, y, h + 8, 8, w*0.35, 8, 0, '#6b4a2a'); sph(bt, x + w*0.15, y, h + w*0.3, w*0.3, w*0.28, w*0.3, 0, '#5fbf5a');
         for (let j=0;j<3;j++) sph(bt, x + rr(-200,200,fr), y + rr(-200,200,fr), -30, rr(200,320,fr), rr(50,90,fr), rr(160,260,fr), 0, '#ffffff'); }
+    } }
+  // far scenery outside the walls of areas 1-8 too: junk mountains, jungle giants, mesas, snowy peaks, a neon skyline, volcanoes, floating void rocks, planets
+  for (let i = 1; i <= 8; i++){ const fr = mulberry(700 + i), y0 = zTop(i), y1 = zBottom(i), zc = ZONES[i-1];
+    for (let k=0;k<14;k++){ const sd = k % 2 ? 1 : -1, x = sd*rr(1750, 2550, fr), y = rr(y0 + 150, y1 - 150, fr), s = rr(0.7, 1.4, fr);
+      if (i === 1){ for (let j=0;j<7;j++){ const w = rr(60,130,fr)*s; box(bt, x + rr(-90,90,fr), y + rr(-90,90,fr), j < 4 ? 0 : rr(25,60,fr)*s, w, rr(40,90,fr)*s, w*rr(0.6,1.2,fr), rr(0,3,fr), ['#8a6a4a','#6a5a50','#9a5a3a','#7a7f8a'][j%4], 0, rr(-0.3,0.3,fr)); }   // junk mountains
+        if (k % 3 === 0){ box(bt, x, y, 0, 16*s, 360*s, 16*s, 0, '#e0a030'); box(bt, x + sd*-80*s, y, 350*s, 220*s, 14*s, 14*s, 0, '#e0a030'); box(bt, x + sd*-170*s, y, 250*s, 4, 100*s, 4, 0, '#3a3a40'); } }   // a crane
+      if (i === 2){ if (k % 3 === 0){ for (let j=0;j<5;j++){ const w = (240 - j*44)*s; box(bt, x, y, j*44*s, w, 44*s, w, 0, j%2 ? '#b8ad8a' : '#a89d7a'); } box(bt, x, y, 220*s, 40*s, 40*s, 40*s, 0, '#6fae5a'); }   // stepped temple
+        else { const th = rr(260,420,fr)*s; cyl(bt, x, y, 0, 40*s, th, 40*s, 0, '#6b4a2a'); sph(bt, x, y, th - 60*s, 300*s, 150*s, 280*s, 0, '#2f7a2a'); sph(bt, x + 60*s, y, th + 20*s, 180*s, 100*s, 180*s, 0, '#3f9a3a'); } }   // jungle giants
+      if (i === 3){ const w = rr(220,380,fr)*s, h = rr(160,320,fr)*s;   // layered mesas
+        for (let j=0;j<4;j++) cyl(bt, x, y, j*h/4, w*(1 - j*0.06), h/4, w*(0.8 - j*0.05), 0, ['#b8653a','#c87a48','#a8552e','#d08a58'][j]); cyl(bt, x, y, h, w*0.8, 6, w*0.62, 0, '#8a9a4a'); }
+      if (i === 4){ const w = rr(400,640,fr)*s, h = rr(380,620,fr)*s;   // snowy peaks
+        for (let j=0;j<16;j++){ const k2 = 1 - j/16; cyl(bt, x, y, j*h/16, w*k2, h/16 + 1, w*k2*0.85, 0, j >= 10 ? '#f4fbff' : mix('#6f86a0', '#a8bccf', j/10)); } }
+      if (i === 5){ const n = 3 + (k%3); for (let j=0;j<n;j++){ const bx = x + (j - n/2)*90*s, h = rr(200,520,fr)*s, w = rr(50,80,fr)*s;   // neon skyline
+        box(bt, bx, y, 0, w, h, w, 0, '#1c2030'); for (let q=1;q<6;q++) box(bt, bx, y, h*q/6, w + 2, 4, w + 2, 0, q%2 ? '#5fe0ff' : '#ff4fd0', 1); sph(bt, bx, y, h, 8, 8, 8, 0, '#ff3b3b', 1); } }
+      if (i === 6){ const w = rr(420,620,fr)*s, h = rr(300,460,fr)*s;   // volcanoes with glowing tops and smoke
+        for (let j=0;j<12;j++){ const k2 = 1 - j/14.4; cyl(bt, x, y, j*h/12, w*k2, h/12 + 1, w*k2, 0, mix('#4a342c', '#2e2220', j/12)); }
+        cyl(bt, x, y, h, w*0.18, 6, w*0.18, 0, '#ff7a1a', 1); for (let j=0;j<4;j++) box(bt, x + rr(-w*0.3,w*0.3,fr), y + rr(-w*0.3,w*0.3,fr), 0, 14*s, h*rr(0.5,0.9,fr), 14*s, rr(0,3,fr), '#ff9a2e', 1, 0.5*sd);
+        for (let j=0;j<3;j++) sph(bt, x + j*30*s, y, h + 60*s + j*90*s, (120 + j*60)*s, (70 + j*30)*s, (120 + j*60)*s, 0, '#5a4a48'); }
+      if (i === 7){ const h = rr(140,460,fr), w = rr(120,240,fr)*s;   // floating void rocks with glowing cracks
+        sph(bt, x, y, h, w, w*0.7, w*0.9, rr(0,3,fr), '#4a3a6a'); sph(bt, x, y, h - w*0.35, w*0.55, w*0.6, w*0.5, 0, '#2e2448');
+        box(bt, x, y, h + w*0.35, w*0.8, 4, 6, rr(0,3,fr), '#c77dff', 1); for (let j=0;j<3;j++) box(bt, x + rr(-w,w,fr), y + rr(-w,w,fr), h + rr(-w,w,fr)*0.6, 18*s, 26*s, 18*s, rr(0,3,fr), '#c77dff', 1, rr(-1,1,fr)); }
+      if (i === 8){ if (k % 3 === 0){ const r = rr(260,480,fr)*s, col = ['#ff9a4a','#7fd3ff','#c79bff','#ffd23f'][k%4]; sph(bt, x*1.2, y, 500*s, r, r, r, 0, col);   // planets on the horizon
+          if (k % 2 === 0) cyl(bt, x*1.2, y, 500*s + r*0.5, r*2.2, 8, r*2.2, 0, '#ffe7a8', 1, 0.35); }
+        else { cyl(bt, x, y, 0, 14*s, 160*s, 14*s, 0, '#c8d0dc'); sph(bt, x, y, 150*s, 140*s, 46*s, 140*s, 0, '#e8eef7'); sph(bt, x, y, 196*s, 12, 12, 12, 0, '#ff5cf0', 1); } }   // radio dishes
     } }
   for (const d of decals) if (d.type === 'lava'){ cyl(bt, d.x+d.w/2, d.y+d.h/2, 0, d.w, 0.6, d.h, 0, '#a8462a'); cyl(bt, d.x+d.w/2, d.y+d.h/2, 0.6, d.w-12, 0.3, d.h-12, 0, '#ff8a3a', 1); }
   for (const o of obs){
@@ -6134,11 +6159,15 @@ function renderNet(){
   $('netBtn').textContent = NET.status === 'online' ? 'Online: ' + (netCount() + 1) + '/' + MAX_PLAYERS + ' (P)' : NET.status === 'waiting' ? 'Hosting ' + NET.code + ' (P)' : 'Multiplayer (P)';
 }
 function toggleNet(force){
+  if (MP_OFF) return;
   const on = force === undefined ? $('ovNet').hidden : force;
   if (on){ $('netName').value = S.name; renderNet(); }
   showOv('ovNet', on);
 }
 $('netBtn').addEventListener('click', () => toggleNet());
+if (MP_OFF){ $('netBtn').hidden = true;   // hide every mention of multiplayer while it's switched off
+  for (const k of document.querySelectorAll('kbd')) if (k.textContent === 'P' && /multiplayer/i.test(k.parentNode.textContent)) k.parentNode.hidden = true;
+  for (const li of document.querySelectorAll('li')) if (/Play with up to 4 friends/.test(li.textContent)) li.innerHTML = '<b>Show off.</b> Spare parts on display pads earn scrap while you play.'; }
 $('netClose').addEventListener('click', () => toggleNet(false));
 $('netName').addEventListener('change', () => { S.name = cleanName($('netName').value); $('netName').value = S.name; NET.lookKey = ''; NET.lookT = 0; save(); });
 $('netHostBtn').addEventListener('click', () => { audioInit(); netHost(); });

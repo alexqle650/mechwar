@@ -25,6 +25,8 @@ Settings (Esc) has **Admin tools** for testing: scrap, full sets of any rarity, 
 `npm test` runs a headless smoke test (see `tests/smoke.mjs`).
 
 ## Multiplayer (online, up to 5 players)
+**Switched off for now.** To try it anyway, add `?mp=1` to the game's address (for example `https://alexqle650.github.io/mechwar/?mp=1`).
+
 1. One player presses **P → Host and get a code** and sends the 6-character code to up to 4 friends.
 2. Each friend opens the same page, presses **P**, types the code and presses **Join**.
 3. Everyone gets their own base plot, side by side like a server of plots. You always see your own base in the middle of your map; the others are through the gates in your side walls, in room order (the host's plot is furthest west). Plot signs show whose base is whose, and a plot whose player left becomes an empty plot.

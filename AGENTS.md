@@ -60,6 +60,7 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 
 ## Multiplayer
 
+- Multiplayer is **switched off for now** at the user's request: `MP_OFF` hides the Multiplayer button, the P key and its mentions. The code stays; adding `?mp=1` to the address turns it on (tests/smoke.mjs loads the page that way). Remove `MP_OFF` when the user wants it back.
 - Online play uses PeerJS (loaded on demand from unpkg, with jsDelivr as a fallback) and the free PeerJS cloud signaling server. It needs no keys; keep it that way.
 - Never add a TURN server username/password or any other credential to `index.html`. If a relay is needed, it must hand out short-lived credentials from a server.
 - Everything received from the other player is untrusted: run it through the `clean*` functions, and show it with canvas text or `textContent`, never `innerHTML`.

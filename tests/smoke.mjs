@@ -19,7 +19,7 @@ const server = http.createServer((req, res) => {
   if (req.url === '/' || req.url.startsWith('/index.html')){ res.writeHead(200, {'content-type': 'text/html'}); return res.end(page); }
   res.writeHead(404); res.end();
 }).listen(0);
-const URL_ = `http://localhost:${server.address().port}/`;
+const URL_ = `http://localhost:${server.address().port}/index.html?mp=1`;   // multiplayer is switched off by default for now; ?mp=1 turns it on for this test
 
 let failed = 0;
 const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failed++; };
