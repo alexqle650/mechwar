@@ -336,7 +336,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="set">Equip a full set</button><button class="btn" data-adm="parts">+10 random parts</button><button class="btn" data-adm="all">One of every part</button>
           </div>
           <div class="btns" style="margin-top:6px">
-            <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
+            <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="blue" id="admBlue">Blue Speed Mech: Off</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
@@ -3235,10 +3235,11 @@ function updatePlayer(dt){
   else P.fuel = Math.min(1, P.fuel + dt/5);
   P.flyL = (P.flyL||0) + ((P.fly ? 46 : 0)*mS()/1.45 - (P.flyL||0))*Math.min(1, dt*3.5);
   jumpTick(dt); P.lift = P.flyL + (P.jh||0);
-  const spdMul = ((S.adm && S.adm.spd) || 1) * (P.odT > 0 && P.inMech ? 1.2 : 1) * trailMul() * trainMul() * (P.fly ? 1.35 : 1) * (P.carry ? STEAL_SLOW : 1);
-  P.x += mx*cs.speed*9*spdMul*dt; P.y += my*cs.speed*9*spdMul*dt;
-  if (P.dashT > 0){ const dsp = (P.inMech ? 3.2 : 2.6)*cs.speed*9; P.x += P.dvx*dsp*dt; P.y += P.dvy*dsp*dt; if (P.inMech) burst(P.x, P.y, '#ffb347', 1, 30); }
-  if (!(P.lift > 18)) collide(P,true); else collideWalls(P); arenaClamp(P);
+  const spdMul = (blueMech() && P.inMech ? 6 : (S.adm && S.adm.spd) || 1) * (P.odT > 0 && P.inMech ? 1.2 : 1) * trailMul() * trainMul() * (P.fly ? 1.35 : 1) * (P.carry ? STEAL_SLOW : 1);
+  let mvx = mx*cs.speed*9*spdMul*dt, mvy = my*cs.speed*9*spdMul*dt;
+  if (P.dashT > 0){ const dsp = (P.inMech ? 3.2 : 2.6)*cs.speed*9; mvx += P.dvx*dsp*dt; mvy += P.dvy*dsp*dt; if (P.inMech) burst(P.x, P.y, '#ffb347', 1, 30); }
+  { const n = Math.min(12, Math.max(1, Math.ceil(Math.hypot(mvx, mvy)/10)));   // very fast moves go in small steps so walls still stop you
+    for (let i=0;i<n;i++){ P.x += mvx/n; P.y += mvy/n; if (!(P.lift > 18)) collide(P,true); else collideWalls(P); arenaClamp(P); } }
   // speed gym: walking on a treadmill keeps you in place and trains speed
   P.onTread = null;
   for (const t of TREADS) if (Math.abs(P.x-t.x) < 34 && Math.abs(P.y-t.y) < 56){ P.onTread = t; break; }
@@ -4281,6 +4282,7 @@ function rig(bt, x, z, yaw, o){
   const TT = o.tiers || {}, tr = sl => Math.max(1, Math.min(8, TT[sl] || 3));
   const DS = sl => { const d = tr(sl), q = DSG[d];
     if (o.enemyLook) return {d, pl:o.body, hi:shade(o.body,1.16), lo:shade(o.body,0.74), tr:shade(o.body,1.4), gl:G};
+    if (o.paint) return {d, pl:o.paint, hi:shade(o.paint,1.16), lo:shade(o.paint,0.74), tr:'#cfeeff', gl:G};   // one paint for the whole mech (the admin Blue Speed Mech)
     const ar = AREA_SKIN[ZN[sl]];   // the area this part came from sets most of its colour; rarity sets its shape
     // the area paints the plates (mixing two strong colours half and half went muddy, like purple + sandstone = pink);
     // the rarity shows in the trim, the shape and the lights. Cosmic and Secret keep more of their own colours.
@@ -4750,10 +4752,12 @@ function matchArea(Zn){
   return best;
 }
 function mechLook0(){ const Zn = {}; for (const sl of SLOTS){ const p = partById(S.eq[sl]); Zn[sl] = p ? (p.area || (ITEM_BY_NAME[p.name]||{}).area || 1) : 0; } return Zn; }
+const blueMech = () => !!(S.admOn && S.adm && S.adm.blue);
 function mechLook(){
   const A = {}, show = {}, K = {}, Zn = {}, T = {};
   for (const sl of SLOTS){ const p = partById(S.eq[sl]); A[sl] = p ? TIERS[p.tier].c : null; T[sl] = p ? p.tier : 0; show[sl] = !!p; K[sl] = kindOf(p); Zn[sl] = p ? (p.area || (ITEM_BY_NAME[p.name]||{}).area || 1) : 0; }
-  const ml = matchArea(Zn); if (ml) for (const sl of SLOTS) if (Zn[sl]) Zn[sl] = ml;   // Settings > Matching look: every part wears the area you have the most parts from (looks only)
+  const ml = matchArea(Zn); if (ml) for (const sl of SLOTS) if (Zn[sl]) Zn[sl] = ml;
+  if (blueMech()) for (const sl of SLOTS){ if (A[sl]) A[sl] = '#3a8cff'; Zn[sl] = 0; }   // admin Blue Speed Mech: plain bright blue armour   // Settings > Matching look: every part wears the area you have the most parts from (looks only)
   const wt = (partById(S.eq.Weapon)||{tier:1}).tier;
   return {A, show, K, wt, Zn, T};
 }
@@ -4782,9 +4786,10 @@ function drawPlayerDyn(bt){
     if (g.mech) rig(ALPHA, g.x, g.y, g.face, {s:mS(), body:'#000000', dark:'#000000', head:'#000000', visor:'#000000', armor:L.A, tiers:L.T, kinds:L.K, zones:{}, show:ALLSHOW, ghost:gc, noShadow:true, walk:g.walk, amp:g.amp, lean:1.5});
     else rig(ALPHA, g.x, g.y, g.face, {s:PILOT_S, pilot:true, body:'#000', dark:'#000', head:'#000', pack:'#000', visor:'#000', accent:'#000', ghost:gc, noShadow:true, walk:g.walk, amp:g.amp, lean:1.5}); }
   if (P.inMech){
-    const SM = skin().m;
-    const GL = (AREA_SKIN[L.Zn.Core] || DSG[Math.max(1, Math.min(8, L.T.Core || 3))]).gl;   // one glow colour for the whole mech, from the core's area
-    rig(bt, P.x, P.y, P.face, {s:mS(), body:SM[0], dark:SM[1], head:SM[2], visor:GL, light:GL, glow:GL,
+    const BLUE = blueMech(), SM = BLUE ? ['#2f7cf0', '#163c8c', '#5aa0ff'] : skin().m;
+    const GL = BLUE ? '#7fe8ff' : (AREA_SKIN[L.Zn.Core] || DSG[Math.max(1, Math.min(8, L.T.Core || 3))]).gl;
+    if (BLUE && P.moving && !paused() && R() < 0.7){ const sc = mS()/1.45; parts.push({x:P.x + rr(-6, 6)*sc, y:P.y + rr(-6, 6)*sc, h:(P.lift||0) + rr(4, 26)*sc, vh:0, vx:0, vy:0, life:0.45, max:0.45, col:R() < 0.5 ? '#5fb4ff' : '#bff0ff', s:1.6*sc}); }   // a blue streak behind the speed mech   // one glow colour for the whole mech, from the core's area
+    rig(bt, P.x, P.y, P.face, {s:mS(), body:SM[0], dark:SM[1], head:SM[2], visor:GL, light:GL, glow:GL, paint: BLUE ? '#2f7cf0' : null,
       armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, antenna:true, gun:{kind:L.K.Weapon, tier:L.wt, aim:P.aim, col:weaponGlow(L.wt), flash: clock < (P.flashT||0)},
       walk:P.fly ? 0 : P.walk, amp:P.fly ? 0 : P.amp, lift:P.lift||0, flying:P.fly, hit, dashing: P.dashT > 0 || P.fly, swing: P.swingT > 0 ? P.swingT/P.swingMax : 0, shield: (P.shieldHitT > 0 || P.odT > 0) && P.shield > 0,
       lean:leanP, recoil:P.recoilK||0});
@@ -6271,7 +6276,7 @@ function renderAdm(){
   const A = ADM();
   if (!$('admTier').options.length){ $('admTier').innerHTML = TIERS.slice(1).map((t, i) => '<option value="'+(i+1)+'">'+t.r+'</option>').join('');
     $('admArea').innerHTML = ZONES.map((z, i) => '<option value="'+(i+1)+'">'+z.n+' parts</option>').join(''); $('admTier').value = NR; }
-  $('admSpd').textContent = 'Speed: x' + A.spd; $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
+  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Blue Speed Mech: ' + (A.blue ? 'On' : 'Off'); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
 }
 $('admShow').addEventListener('click', () => { $('admBox').hidden = !$('admBox').hidden; renderAdm(); });
 $('admBox').addEventListener('click', e => {
@@ -6284,6 +6289,10 @@ $('admBox').addEventListener('click', e => {
   if (k === 'parts') for (let i=0;i<10;i++) givePart(newPart(t, null, a));
   if (k === 'all') for (const it of ITEMS){ const p = newPart(t, it.slot, it.area, 1); p.name = it.name; givePart(p); }
   if (k === 'spd') A.spd = A.spd === 1 ? 2 : A.spd === 2 ? 4 : 1;
+  if (k === 'blue'){ A.blue = !A.blue;   // a bright blue mech that runs 6 times as fast, for zooming round the whole world
+    if (A.blue && !S.mechBuilt) setTimeout(() => note('Build your mech first (or press Equip a full set), then the Blue Speed Mech can zoom.', '#ff8c7a'), 50);
+    else if (A.blue){ if (!P.inMech && !P.dead){ MECH.x = P.x; MECH.y = P.y; MECH.state = 'parked'; MECH.hp = Math.max(MECH.hp||0, 1); enterMech(); }
+      setTimeout(() => note('BLUE SPEED MECH: your mech is blue and runs 6x as fast. Turn it off in the admin tools.', '#5fb4ff'), 50); } }
   if (k === 'god') A.god = !A.god;
   if (k === 'inst') A.inst = !A.inst;
   if (k === 'yard') for (const y of S.yard) if (y) y.start = Date.now() - y.dur - 1;
