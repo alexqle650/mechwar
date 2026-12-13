@@ -273,7 +273,7 @@ try {
       out.push(!/TEST-ADMIN-CODE/i.test(document.querySelector('script:not([src])').textContent.split('ADMIN = {key:')[0].slice(-50)));   // the page holds only a hash
       ev('toggleCodes(false); 1'); $('admShow').click(); document.querySelector('[data-adm="god"]').click(); out.push(ev('S.adm.god') === true);
       ev("for (const sl of SLOTS){ const q = newPart(4, sl, 2, 1); givePart(q); S.eq[sl] = q.id; } S.mechBuilt = true; MECH.state = 'parked'; MECH.x = P.x; MECH.y = P.y; 1");
-      document.querySelector('[data-adm="blue"]').click(); out.push(ev('S.adm.blue && P.inMech') === true && Object.values(ev('mechLook().A')).every(c => c === '#3a8cff') && /On/.test($('admBlue').textContent));   // Blue Speed Mech
+      document.querySelector('[data-adm="blue"]').click(); out.push(ev('S.adm.blue && P.inMech') === true && Object.values(ev('mechLook().A')).every(c => c === '#3a8cff') && /On/.test($('admBlue').textContent));   // Huss Mech
       document.querySelector('[data-adm="lock"]').click(); out.push($('admShow').hidden && ev('S.adm.god') === false && !ev('blueMech()'));
       return out; });
     check(r.every(Boolean), 'admin tools are hidden until the admin code is entered, and lock again (' + r.join(', ') + ')');

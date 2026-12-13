@@ -336,7 +336,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="set">Equip a full set</button><button class="btn" data-adm="parts">+10 random parts</button><button class="btn" data-adm="all">One of every part</button>
           </div>
           <div class="btns" style="margin-top:6px">
-            <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="blue" id="admBlue">Blue Speed Mech: Off</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
+            <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="blue" id="admBlue">Huss Mech: Off</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
@@ -3256,6 +3256,7 @@ function updatePlayer(dt){
   { const zi = zoneAt(P.x, P.y); if (zi > (S.maxArea||1)){ S.maxArea = zi; note('NEW ZONE DISCOVERED: '+ZONES[zi-1].n+'! Its parts can now show up on your conveyor.', ZONES[zi-1].acc); sfx('fanfare'); save(); } }
   const moved = Math.hypot(P.x-ox, P.y-oy);
   P.moving = moved > 0.2;
+  if (blueMech() && P.inMech && P.moving){ P.hussT = (P.hussT ?? 0) - dt; if (P.hussT <= 0){ P.hussT = 2.6; for (let i=0;i<3;i++) hussSnd(i*0.38); floater(P.x, P.y, 'HUSS HUSS HUSS', '#5fb4ff', 60*mS()/1.45, 13); } }   // Huss Mech: pants as it runs
   // walk cycle follows real distance so feet plant instead of sliding
   P.walk += moved * 6.283 / (P.inMech ? 36 : 15);
   P.trailT = (P.trailT || 0) - dt;
@@ -4282,7 +4283,7 @@ function rig(bt, x, z, yaw, o){
   const TT = o.tiers || {}, tr = sl => Math.max(1, Math.min(8, TT[sl] || 3));
   const DS = sl => { const d = tr(sl), q = DSG[d];
     if (o.enemyLook) return {d, pl:o.body, hi:shade(o.body,1.16), lo:shade(o.body,0.74), tr:shade(o.body,1.4), gl:G};
-    if (o.paint) return {d, pl:o.paint, hi:shade(o.paint,1.16), lo:shade(o.paint,0.74), tr:'#cfeeff', gl:G};   // one paint for the whole mech (the admin Blue Speed Mech)
+    if (o.paint) return {d, pl:o.paint, hi:shade(o.paint,1.16), lo:shade(o.paint,0.74), tr:'#cfeeff', gl:G};   // one paint for the whole mech (the admin Huss Mech)
     const ar = AREA_SKIN[ZN[sl]];   // the area this part came from sets most of its colour; rarity sets its shape
     // the area paints the plates (mixing two strong colours half and half went muddy, like purple + sandstone = pink);
     // the rarity shows in the trim, the shape and the lights. Cosmic and Secret keep more of their own colours.
@@ -4753,11 +4754,36 @@ function matchArea(Zn){
 }
 function mechLook0(){ const Zn = {}; for (const sl of SLOTS){ const p = partById(S.eq[sl]); Zn[sl] = p ? (p.area || (ITEM_BY_NAME[p.name]||{}).area || 1) : 0; } return Zn; }
 const blueMech = () => !!(S.admOn && S.adm && S.adm.blue);
+// the Huss Mech (admin): like the "huss huss huss" meme, it trains while everyone else is out partying:
+// a red sweatband, sweat flying off, breath puffs, and a basketball it keeps dribbling
+function hussLook(bt){
+  const s = mS(), c = Math.cos(P.face), sn = Math.sin(P.face), L0 = (P.lift||0) + (P.jh||0), hy = (RIG_TY + 17.6)*s + L0;
+  const W2 = (f, sd) => [P.x + f*c*s - sd*sn*s, P.y + f*sn*s + sd*c*s];
+  { const [hx, hz] = W2(0.4, 0); cyl(bt, hx, hz, hy, 9.6*s, 1.3*s, 9.6*s, P.face, '#ff3b3b'); cyl(bt, hx, hz, hy + 1.3*s, 9.7*s, 0.35*s, 9.7*s, P.face, '#ffffff'); }   // sweatband
+  const dr = Math.abs(Math.sin(clock*(P.moving ? 9 : 6))), [bx, bz] = W2(9, 6.5);
+  sph(bt, bx, bz, 0.4*s + dr*10*s + L0*0.2, 5*s, 5*s, 5*s, clock*4, '#e8742a');   // the basketball, dribbled beside the mech
+  cyl(bt, bx, bz, 2.85*s + dr*10*s + L0*0.2, 5.15*s, 0.3*s, 5.15*s, clock*4, '#3a1c0c');
+  if (!paused()){ const b = (clock*2.6) % 1, [mx, mz] = W2(7 + b*6, 0); if (b < 0.5) sph(ALPHA, mx, mz, hy - 2*s + b*3*s, (2 + b*4)*s, (2 + b*4)*s, (2 + b*4)*s, 0, '#ffffff', 5);   // a breath puff each huss
+    if (P.moving && R() < 0.35){ const sd = R() < 0.5 ? -1 : 1, [sx, sz] = W2(0, sd*5); parts.push({x:sx, y:sz, h:hy, vh:rr(40, 90), vx:-sn*sd*rr(30, 70) - c*30, vy:c*sd*rr(30, 70) - sn*30, life:0.5, max:0.5, col:'#bff0ff', s:1.1*s}); } }   // sweat flies off
+}
+// "huss, huss, huss": a breathy puff (band-passed noise with a little voice under it) and then a hiss
+function hussSnd(d){
+  if (!AC || S.muted || !NOISE) return; const t = AC.currentTime + (d||0);
+  const n = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = NOISE; bp.type = 'bandpass'; bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(900, t); bp.frequency.linearRampToValueAtTime(1400, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.24, t + 0.03); g.gain.exponentialRampToValueAtTime(0.02, t + 0.14); g.gain.linearRampToValueAtTime(0.0001, t + 0.16);
+  n.connect(bp); bp.connect(g); g.connect(MASTER); n.start(t); n.stop(t + 0.18);
+  const o = AC.createOscillator(), og = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(175, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.13);
+  og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.05, t + 0.025); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.14); o.connect(og); og.connect(MASTER); o.start(t); o.stop(t + 0.16);
+  const h = AC.createBufferSource(), hp = AC.createBiquadFilter(), hg = AC.createGain(); h.buffer = NOISE; hp.type = 'highpass'; hp.frequency.value = 4500;
+  hg.gain.setValueAtTime(0.0001, t + 0.1); hg.gain.linearRampToValueAtTime(0.15, t + 0.14); hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+  h.connect(hp); hp.connect(hg); hg.connect(MASTER); h.start(t + 0.1); h.stop(t + 0.36);
+}
 function mechLook(){
   const A = {}, show = {}, K = {}, Zn = {}, T = {};
   for (const sl of SLOTS){ const p = partById(S.eq[sl]); A[sl] = p ? TIERS[p.tier].c : null; T[sl] = p ? p.tier : 0; show[sl] = !!p; K[sl] = kindOf(p); Zn[sl] = p ? (p.area || (ITEM_BY_NAME[p.name]||{}).area || 1) : 0; }
   const ml = matchArea(Zn); if (ml) for (const sl of SLOTS) if (Zn[sl]) Zn[sl] = ml;
-  if (blueMech()) for (const sl of SLOTS){ if (A[sl]) A[sl] = '#3a8cff'; Zn[sl] = 0; }   // admin Blue Speed Mech: plain bright blue armour   // Settings > Matching look: every part wears the area you have the most parts from (looks only)
+  if (blueMech()) for (const sl of SLOTS){ if (A[sl]) A[sl] = '#3a8cff'; Zn[sl] = 0; }   // admin Huss Mech: plain bright blue armour   // Settings > Matching look: every part wears the area you have the most parts from (looks only)
   const wt = (partById(S.eq.Weapon)||{tier:1}).tier;
   return {A, show, K, wt, Zn, T};
 }
@@ -4793,6 +4819,7 @@ function drawPlayerDyn(bt){
       armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, antenna:true, gun:{kind:L.K.Weapon, tier:L.wt, aim:P.aim, col:weaponGlow(L.wt), flash: clock < (P.flashT||0)},
       walk:P.fly ? 0 : P.walk, amp:P.fly ? 0 : P.amp, lift:P.lift||0, flying:P.fly, hit, dashing: P.dashT > 0 || P.fly, swing: P.swingT > 0 ? P.swingT/P.swingMax : 0, shield: (P.shieldHitT > 0 || P.odT > 0) && P.shield > 0,
       lean:leanP, recoil:P.recoilK||0});
+    if (BLUE) hussLook(bt);
     mechDamageFx(P.x, P.y, (P.lift||0) + (P.jh||0), mS(), P.hp/(ST.maxhp||1));
     if (!paused() && !GFX.fast && !P.fly && (P.amp||0) > 0.4 && !(P.lift > 2) && R() < 0.22){   // dust kicked up by the mech's feet as it walks
       const sc = mS()/1.45, an = P.face + (R() < 0.5 ? 1.57 : -1.57), zi_ = zoneAt(P.x, P.y), gcol = zi_ ? ZONES[zi_-1].f1 : '#cfc6b4';
@@ -6276,7 +6303,7 @@ function renderAdm(){
   const A = ADM();
   if (!$('admTier').options.length){ $('admTier').innerHTML = TIERS.slice(1).map((t, i) => '<option value="'+(i+1)+'">'+t.r+'</option>').join('');
     $('admArea').innerHTML = ZONES.map((z, i) => '<option value="'+(i+1)+'">'+z.n+' parts</option>').join(''); $('admTier').value = NR; }
-  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Blue Speed Mech: ' + (A.blue ? 'On' : 'Off'); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
+  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
 }
 $('admShow').addEventListener('click', () => { $('admBox').hidden = !$('admBox').hidden; renderAdm(); });
 $('admBox').addEventListener('click', e => {
@@ -6290,9 +6317,9 @@ $('admBox').addEventListener('click', e => {
   if (k === 'all') for (const it of ITEMS){ const p = newPart(t, it.slot, it.area, 1); p.name = it.name; givePart(p); }
   if (k === 'spd') A.spd = A.spd === 1 ? 2 : A.spd === 2 ? 4 : 1;
   if (k === 'blue'){ A.blue = !A.blue;   // a bright blue mech that runs 6 times as fast, for zooming round the whole world
-    if (A.blue && !S.mechBuilt) setTimeout(() => note('Build your mech first (or press Equip a full set), then the Blue Speed Mech can zoom.', '#ff8c7a'), 50);
+    if (A.blue && !S.mechBuilt) setTimeout(() => note('Build your mech first (or press Equip a full set), then the Huss Mech can zoom.', '#ff8c7a'), 50);
     else if (A.blue){ if (!P.inMech && !P.dead){ MECH.x = P.x; MECH.y = P.y; MECH.state = 'parked'; MECH.hp = Math.max(MECH.hp||0, 1); enterMech(); }
-      setTimeout(() => note('BLUE SPEED MECH: your mech is blue and runs 6x as fast. Turn it off in the admin tools.', '#5fb4ff'), 50); } }
+      setTimeout(() => note('HUSS MECH: your mech is blue and runs 6x as fast. Turn it off in the admin tools.', '#5fb4ff'), 50); } }
   if (k === 'god') A.god = !A.god;
   if (k === 'inst') A.inst = !A.inst;
   if (k === 'yard') for (const y of S.yard) if (y) y.start = Date.now() - y.dur - 1;
