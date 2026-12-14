@@ -303,6 +303,21 @@ try {
     check(r.every(Boolean), 'multiplayer is switched off: no button, P does nothing, the help doesn\'t mention it (' + r.join(', ') + ')');
     await ctx.close(); }
 
+  // ---- endgame, smarter bots, events, missions, controls taught a few at a time ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}});
+    const r = await p.evaluate(() => { const ev = window.__mw.ev, out = [];
+      out.push(ev(`[...document.querySelectorAll('.keys span[data-k]')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.dataset.k).sort().join(',')`) === 'aim,b,e,jump,move,r');   // a new player sees 6 controls
+      ev('S.allCtl = true; ctlStrip(); 1'); out.push(ev(`[...document.querySelectorAll('.keys span[data-k]')].filter(e => getComputedStyle(e).display !== 'none').length`) >= 20); ev('S.allCtl = false; ctlStrip(); 1');
+      out.push(ev(`(() => { const old = S.ctl; delete S.ctl; S.kills = 50; S.mechBuilt = true; ensureSave(); const ok = S.ctl.q === 1 && S.ctl.tab === 1; S.ctl = old; return ok; })()`));   // players from before already know the keys
+      out.push(ev(`(() => { const r = []; for (let z=1; z<=NZ; z++){ const e = makeEnemy('guard', z, P.x + 400, P.y - 400, {zone:z}); setSp(e, SP_ZONE[z]); r.push(!!SP_NAME[e.sp]); despawn(e); } return r.every(Boolean); })()`));
+      out.push(ev(`(() => { const r = []; for (let z=1; z<=NZ; z++){ const a = ARENA(z), e = makeEnemy('boss', z, a.x, a.y - 150, {home:{x:a.x, y:a.y}, hpm:35, dm:0.45, zone:z}); e.zone = z; const nb = bullets.length; bossP2(e); for (let i=0;i<20;i++) bossP2Tick(e, 0.1); r.push(bullets.length > nb || (e.lobs||[]).length > 0 || e.spT > 0 || e.warn > 0); despawn(e); } bullets.length = 0; return r.every(Boolean); })()`));
+      out.push(ev(`(() => { P.x = 0; P.y = zBottom(2) - 600; startEvent('rain', 2); const a = EV.cur && EV.cur.kind === 'rain'; endEvent(null); startEvent('convoy', 2); const b = EV.cur && EV.cur.bots.length === 5; for (const q of EV.cur.bots){ q.hp = 0; killEnemy(q); } eventTick(0.1); return a && b && EV.cur === null; })()`));
+      out.push(ev(`(() => { const seen = {}; for (let i=0;i<400;i++){ S.maxArea = 1 + (i%12); seen[newMission([]).t] = 1; } return Object.keys(seen).length >= 19; })()`));
+      out.push(ev(`(() => { P.x = PORT_RUSH.x; P.y = PORT_RUSH.y; S.zBeat = 0; notes.length = 0; tryEndgamePortal(); return /Storm Tyrant/.test(notes.map(n => n.text).join(' ')) && !RUSH.on; })()`));   // locked until area 12 is beaten
+      return out; });
+    check(r.every(Boolean), 'controls are taught a few at a time, every area has its special bot, every boss has a phase 2 attack, Crate Rain and Bot Convoy run, 19 mission kinds, endgame portals locked until area 12 (' + r.join(', ') + ')');
+    await ctx.close(); }
+
   // ---- one-time save upgrade ----
   { const {ctx, p} = await start();
     await ev(p, 'save()'); const sv = JSON.parse(await p.evaluate(() => localStorage.getItem('mechwars-v2'))); await ctx.close();
