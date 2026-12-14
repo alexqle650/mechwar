@@ -18467,15 +18467,15 @@ if(typeof HKBGART!=='undefined')HKBGART[HKACID]=function(g,cam,t,K){var GY=176;f
     else if(r<.8){g.strokeStyle='#d8d0b8';g.lineWidth=2;for(var rb=0;rb<5;rb++){g.beginPath();g.arc(x2+40,GY+2,10+rb*4,Math.PI*1.1,Math.PI*1.9);g.stroke();}g.lineWidth=1;C('#d8d0b8',x2+64,GY-4,5);R('#14121f',x2+62,GY-6,2,2);}
     else{for(var f=0;f<4;f++){var p=(t*.3+f*.25+r2)%1;g.globalAlpha=.35*(1-p);C('#9aff3a',x2+40+p*10,GY-10-p*60,4+p*10);}g.globalAlpha=1;}}};
 /* ================= REALMS EDITION: secret-area rumors — take the quest at a realm's village and a hint circle (about a third of the map) shows where the hidden door is; other quests are marked on the map too ================= */
-function hkSQ(hi){var pa=hkPA(hi);return pa.sq||0;}
+/* renamed from hkSQ: the old name hid the Chronicle storyline lookup hkSQ(id), so Chronicle battles could not start or finish */function hkSQv(hi){var pa=hkPA(hi);return pa.sq||0;}
 (function(){
   /* the village square gets a Rumor Board */
-  var _ch=hkCotHTML;hkCotHTML=function(hi,v){var h=_ch.apply(this,arguments)||'';try{var st=hkSQ(hi),rw=Math.round((HKGOLD[hi]||30)*40);
+  var _ch=hkCotHTML;hkCotHTML=function(hi,v){var h=_ch.apply(this,arguments)||'';try{var st=hkSQv(hi),rw=Math.round((HKGOLD[hi]||30)*40);
       h+='<div class="hkforge" style="flex-wrap:wrap;gap:6px"><div style="flex:1 1 100%"><b>Rumor Board</b><div class="meta">'+(st===2?'You found the secret area of '+HKT[hi].n+'. The board has nothing new.':st===1?'Rumor taken: the hidden door is somewhere inside the circle on your map (M).':'"Somewhere in '+HKT[hi].n+' there is a door nobody can find..."  Reward: '+rw.toLocaleString()+' gold and a rare material.')+'</div></div>'+
         (st===0?'<button class="btn primary" type="button" data-vl="cotxsq">Take the rumor</button>':'')+'</div>';}catch(er){}return h;};
   var _ca=hkCotAct;hkCotAct=function(k,hi,v){if(k!=='cotxsq')return _ca.apply(this,arguments);var pa=hkPA(hi);if(pa.sq)return;pa.sq=1;pa.sqc=null;hkSave();hkToast('Rumor taken','A circle on your map (M) marks where the secret door might be.','#c58bff');beep(660,.12,'square',.04,200);};
   /* finishing it: step into the secret area */
-  var _es=hkEnterSecret;hkEnterSecret=function(){var h=L&&L.hk,hi=h&&h.hi,before=L;var r=_es.apply(this,arguments);try{if(L!==before&&hi!=null&&hkSQ(hi)===1){var pa=hkPA(hi);pa.sq=2;var g=Math.round((HKGOLD[hi]||30)*40);S.gold+=g;hkMatAdd(hi*3+2,1);hkSave();save();updateHeader();hkToast('Rumor true!','You found the secret area. +'+g.toLocaleString()+' gold and a '+hkMatDef(hi*3+2)[0]+'.','#c58bff');}}catch(er){}return r;};
+  var _es=hkEnterSecret;hkEnterSecret=function(){var h=L&&L.hk,hi=h&&h.hi,before=L;var r=_es.apply(this,arguments);try{if(L!==before&&hi!=null&&hkSQv(hi)===1){var pa=hkPA(hi);pa.sq=2;var g=Math.round((HKGOLD[hi]||30)*40);S.gold+=g;hkMatAdd(hi*3+2,1);hkSave();save();updateHeader();hkToast('Rumor true!','You found the secret area. +'+g.toLocaleString()+' gold and a '+hkMatDef(hi*3+2)[0]+'.','#c58bff');}}catch(er){}return r;};
   /* the hint circle: covers about a third of the map, with the door somewhere inside (never in the middle) */
   function circ(h,pa){if(!h.sdoor)return null;var C=h.C,R=h.R,rad=Math.sqrt(C*R/3/Math.PI),m=h.rooms[h.sdoor.room];if(!m)return null;
     if(!pa.sqc){var a=Math.random()*6.283,d=rad*(.25+Math.random()*.5);pa.sqc={x:Math.max(0,Math.min(C,m.c+.5+Math.cos(a)*d)),y:Math.max(0,Math.min(R,m.r+.5+Math.sin(a)*d*.7))};hkSave();}return {x:pa.sqc.x,y:pa.sqc.y,r:rad};}
@@ -18483,7 +18483,7 @@ function hkSQ(hi){var pa=hkPA(hi);return pa.sq||0;}
       /* faint outline of the rooms you have not seen, so marks have a place */
       ctx.save();ctx.strokeStyle='rgba(138,180,216,.13)';ctx.lineWidth=1;h.rooms.forEach(function(m){if(!pa.seen[m.i])ctx.strokeRect(ox+m.c*cw+2.5,oy+m.r*ch+2.5,cw-5,ch-5);});ctx.restore();
       ctx.save();ctx.beginPath();ctx.rect(ox,oy,cw*h.C,ch*h.R);ctx.clip();
-      if(hkSQ(h.hi)===1){var c=circ(h,pa);if(c){ctx.save();ctx.globalAlpha=.16+.05*Math.sin(t*3);ctx.fillStyle='#c58bff';ctx.beginPath();ctx.ellipse(ox+c.x*cw,oy+c.y*ch,c.r*cw,c.r*ch,0,0,6.283);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e0c0ff';ctx.setLineDash([4,3]);ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+      if(hkSQv(h.hi)===1){var c=circ(h,pa);if(c){ctx.save();ctx.globalAlpha=.16+.05*Math.sin(t*3);ctx.fillStyle='#c58bff';ctx.beginPath();ctx.ellipse(ox+c.x*cw,oy+c.y*ch,c.r*cw,c.r*ch,0,0,6.283);ctx.fill();ctx.globalAlpha=.8;ctx.strokeStyle='#e0c0ff';ctx.setLineDash([4,3]);ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
         ctx.font='7px monospace';ctx.textAlign='center';ctx.fillStyle='#e0c0ff';ctx.fillText('? secret door',ox+c.x*cw,oy+c.y*ch+2);ctx.restore();}}
       ctx.restore();
       /* the current quest's target, even in rooms you have not seen yet */
@@ -21041,7 +21041,7 @@ function renderArmory(keep){
   function armBottom(q0){var l=grid.lastElementChild;if(!l)return 0;var se=document.scrollingElement,r=l.getBoundingClientRect();return r.bottom-(q0===se?0:q0.getBoundingClientRect().top)+q0.scrollTop;}
   function armScOk(){var se=document.scrollingElement;return ARM.sc.every(function(q){return armBottom(q[0])>=q[1]+(q[0]===se?innerHeight:q[0].clientHeight)+40;});}
   function armNear(){var l=grid.lastElementChild;if(!l||grid.offsetParent===null)return grid.offsetParent!==null;return l.getBoundingClientRect().top<innerHeight*2.5;}
-  (function step(){if(armTok!==ARM_TOK)return;ARM_MORE=null;var n=0;while(ai2<list.length&&n<14){addOne(list[ai2++]);n++;}
+  (function step(){if(armTok!==ARM_TOK)return;ARM_MORE=null;var n=0;var tb=performance.now();/* a small time budget per frame (about 6 ms), so building cards never causes a stutter */while(ai2<list.length&&n<14&&(n<2||performance.now()-tb<6)){addOne(list[ai2++]);n++;}
     if(ARM.sc&&(ai2>=list.length||armScOk())){var sc0=ARM.sc;ARM.sc=null;grid.style.minHeight='';sc0.forEach(function(q){q[0].scrollTop=q[1];});}
     if(ai2<list.length){if(ARM.sc||armNear())requestAnimationFrame(step);else ARM_MORE=function(){if(armTok===ARM_TOK&&armNear()){ARM_MORE=null;requestAnimationFrame(step);}};}})();
 }
@@ -21136,7 +21136,7 @@ function drawHotbar(){
     T(keys[i],x+2,y+11,'#a9a1c2','left',8);T(String(cnt),x+15,y+11,cnt>0?'#ffffff':'#6a6480','right',8);if(bt>1)T(PTIER[bt-1].r,x+16,y+1,PTIER[bt-1].c,'right',7);
   }
   if(P){
-    /* buff timers sit under the spell name, clear of long weapon names */var bx=(typeof hkSpEq==='function'&&hkSpEq())?207:92,by=19,bs=[['rageT','RAGE','#ff8a1a'],['swiftT','SWIFT','#7fe6ff'],['ironT','IRON','#d0d8e8']];
+    /* buff timers sit under the spell name, clear of long weapon names */var bx=(typeof hkSpEq==='function'&&hkSpEq())?132:92,by=19,bs=[['rageT','RAGE','#ff8a1a'],['swiftT','SWIFT','#7fe6ff'],['ironT','IRON','#d0d8e8']];
     bs.forEach(function(b){if(P[b[0]]>0){T(b[1]+' '+Math.ceil(P[b[0]]),bx,by,b[2],'left',8);bx+=44;}});
     if(G.goldMul>1)T('FORTUNE',bx,by,'#f2b84b','left',8);
   }
@@ -25895,8 +25895,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=drawHUD;drawHUD=function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;};
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-13b',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["MULTIPLAYER IS OFF FOR NOW: the Multiplayer buttons are hidden while it gets reworked. Your progress is not affected.", "TALK FIXES: story and villager lines no longer stop typing halfway, and two conversations that start together play one after the other.", "CLEANER SCREEN: quadrant names, bench prompts, tips and buff timers no longer cover each other, and quest giver names are easier to read."];
+  var VER='2026-12-13c',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["SIX MORE REALM STORIES: Hell, Heaven, God's Gardens, Devil's Barrens, the Sands of Time and Cogwork now have a quest giver, four quadrants with a miniboss each, scenes and clues.", "THE JESTER MOVES IN: beat the Nightmare Jester and the Totally Normal House becomes his house. Its bosses turn into friendly NPCs and the Jester waits in every room.", "CHRONICLE BATTLES WORK: War of Wings, The Clockwork Uprising and The Sleeping Forest start and finish properly again.", "FOUR GUARDIANS REDRAWN: Thunderclaw, Coralyn, Ignis and Zephyra have new pixel art."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -38526,7 +38526,7 @@ function pkCmpTag(w){
     }catch(x){}
     return _dr.apply(this,arguments);};
 })();
-/* ===== qzq (286, 289): the first six realms are split into four named quadrants, each with its own miniboss (four instead of two), tied together by a story:
+/* ===== qzq (286, 289, 298, 299): the first twelve realms are split into four named quadrants, each with its own miniboss (four instead of two), tied together by a story:
    a quest giver at the realm start explains the quadrants, a short scene plays before each miniboss and before the guardian, and each miniboss
    leaves a clue that builds up to the guardian. Talk to the quest giver again (F, or Use on a phone) for your next goal and the clues so far. ===== */
 (function(){if(typeof hkTalk!=='function')return;
@@ -38638,7 +38638,115 @@ function pkCmpTag(w){
       gpre:[['Fern the Dryad',"The Undying Elder was the very first tree here. Every tree grows old one day, but it was too scared to let go, so it took the Seed for itself."],
         ['The Undying Elder',"I WAS HERE FIRST. I WILL BE HERE LAST. LET THE SAPLINGS WITHER INSTEAD OF ME."],
         ['Fern the Dryad',"An old tree becomes the soil that new trees grow from. Help it remember, knight. Free the Seed!"]],
-      end:[['Fern the Dryad',"Oh, look! New sprouts everywhere, all at once! And the Elder... it's resting, peacefully, with a little sapling at its roots."],['Fern the Dryad',"The forest will remember you, knight. So will I."]]}};
+      end:[['Fern the Dryad',"Oh, look! New sprouts everywhere, all at once! And the Elder... it's resting, peacefully, with a little sapling at its roots."],['Fern the Dryad',"The forest will remember you, knight. So will I."]]},
+   6:{giver:'Pip the Imp',gk:'imp',gc:'#ff4a1a',
+      q:[{n:'The Ash Spires',ob:68},{n:'Obsidian Peaks',ob:22},{n:'Magma Rivers',ob:6},{n:'Cinder Jungle',ob:96}],
+      intro:[['Pip the Imp',"Psst! Up here, knight! Don't worry, I'm one of the nice imps. There are about three of us."],
+        ['Pip the Imp',"Something terrible happened. The Ember Crown, the old seal that keeps Hell's fire down here where it belongs, has been taken off its pedestal."],
+        ['Pip the Imp',"Without it, the flames are creeping upward. Give it a week and the world above will be toast. Literally."],
+        ['Pip the Imp',"Four bosses guard the four corners of Hell: the Ash Spires, Obsidian Peaks, the Magma Rivers and the Cinder Jungle. Beat them and Duke Vorag's gate opens. Find me (F) if you need a hint!"]],
+      pre:[[['Abbot of Ash',"Kneel, little knight. The fire climbs, and so shall we."],['Pip the Imp',"The Abbot's been preaching about the fire 'going up' for weeks. He knows something."]],
+           [['Obsidian Behemoth',"..."],['Pip the Imp',"That's the Behemoth. It doesn't talk, but it's guarding something shiny. Shiny like a crown-shaped hole."]],
+           [['Magma Lord',"THE RIVERS RISE! THE RIVERS RISE!"],['Pip the Imp',"The lava's higher than I've ever seen it. Someone is pumping it up toward the surface!"]],
+           [['Magma Jaguar',"Grrrrr..."],['Pip the Imp',"Careful! That cat is fast, and it's been carrying things for the Duke all week."]]],
+      clue:["The Abbot's sermon scroll: 'When the Duke wears the Crown, the fire will rise and Hell will rule the sky.'",
+            "Behind the Behemoth: the empty pedestal, and claw marks that lead off toward the Duke's palace.",
+            "A pump room under the Magma Rivers. Each pipe is stamped with the Duke's mark and runs straight up.",
+            "The Jaguar drops a velvet cushion, still warm. The kind you carry a crown on."],
+      gpre:[['Pip the Imp',"It was Duke Vorag all along! He's wearing the Ember Crown so the fire rises with him, all the way to the surface."],
+        ['Infernal Duke Vorag',"Why should I rule a pit when I could rule the whole world? The Crown makes the flames obey ME now."],
+        ['Pip the Imp',"Get that Crown back on its pedestal, knight! Before everything above us burns!"]],
+      end:[['Pip the Imp',"The Crown's back where it belongs, and the fire's sinking down again! Phew. The world above can keep its trees."],['Pip the Imp',"You're alright, knight. For a non-imp."]]},
+   7:{giver:'Sister Lumen',gk:'angel',gc:'#ffe36a',
+      q:[{n:'The Storm Halls',ob:8},{n:'Sky Throne Gate',ob:32},{n:'Aurora Meadow',ob:95},{n:'Bell Cathedral',ob:47}],
+      intro:[['Sister Lumen',"A visitor from below? How did you... the Sky Gates have been locked for days. No one has come up, and no one has gone down."],
+        ['Sister Lumen',"Seraph Aureon gave the order himself. He says the world below has become too dangerous, and that the clouds must be sealed forever."],
+        ['Sister Lumen',"But something doesn't feel right. The Seraph has never been afraid of anything. And the guardians of our four great halls have started acting strangely."],
+        ['Sister Lumen',"The Storm Halls, the Sky Throne Gate, Aurora Meadow and the Bell Cathedral. Please find out what's going on. Speak with me (F) whenever you need."]],
+      pre:[[['Storm Roc',"SKREEEE! NO ONE FROM BELOW! THE SERAPH COMMANDS IT!"],['Sister Lumen',"The Roc used to carry travellers up to us. Now it attacks them."]],
+           [['Sky Sovereign',"Turn back, ground-walker. Your kind brings only chaos to the clouds."],['Sister Lumen',"'Chaos'... that's a strange word for the Sovereign to use. It's never said it before."]],
+           [['Aurora Stag',"..."],['Sister Lumen',"The Stag is upset. The Aurora won't shine while the Gates stay shut."]],
+           [['Vesper Bishop',"The bells ring for the end of the world below. Did you not hear the message?"],['Sister Lumen',"What message? Ask him, knight, after you've calmed him down."]]],
+      clue:["Tied to the Roc's leg: a letter warning that 'monsters from below are coming to steal the sky.' It isn't signed.",
+            "The Sovereign's copy of the same letter has a tiny drawing in the corner: a grinning jester's hat.",
+            "The Aurora Stag's antlers glow on a hidden ink. Under the light, the letter reads: 'Lock them in, and the Jester can take the world below in peace.'",
+            "In the Cathedral's bell tower: a stack of the same letters, a jester's bell, and a feather from the Seraph's wing. Aureon read every one of them."],
+      gpre:[['Sister Lumen',"The Jester tricked the Seraph! He sent fake warnings so Aureon would lock the heavens, and nobody up here would help the world below."],
+        ['Seraph Aureon',"I have read the warnings. The world below is lost. I will not let its darkness reach my people."],
+        ['Sister Lumen',"Show him the truth, knight! Even if you have to knock some sense into him first."]],
+      end:[['Sister Lumen',"The Gates are open! Seraph Aureon read the letters again... he feels terrible. He's already sending help down below."],['Sister Lumen',"The heavens owe you a great debt. And the Jester owes you a great deal of trouble."]]},
+   8:{giver:'Old Bramblewick',gk:'tree',gc:'#7aff6a',
+      q:[{n:"Lion's Terrace",ob:30},{n:'The Greenhouse',ob:64},{n:'Mushroom Cellar',ob:20},{n:'Harvest Fields',ob:40}],
+      intro:[['Old Bramblewick',"Ah, a knight! Just in time. Welcome to God's Gardens, home of the Great Harvest Fair. Or it was, until yesterday."],
+        ['Old Bramblewick',"Someone poured a whole bottle of Growth Elixir onto the prize tomato. One drop makes a pumpkin twice as big. A whole bottle..."],
+        ['Old Bramblewick',"Now that tomato is the size of a castle, it's grumpy, and it's rolling around flattening everything. And the garden keepers have all gone a bit wild too."],
+        ['Old Bramblewick',"Check Lion's Terrace, the Greenhouse, the Mushroom Cellar and the Harvest Fields. Find out who did this. Come chat with me (F) any time."]],
+      pre:[[['Lion Lord',"ROAAAR! Who dares trample the Terrace?"],['Old Bramblewick',"The Lion Lord's been in a mood ever since the tomato rolled over his flower beds."]],
+           [['Gardener Queen',"My Elixir! Somebody stole my Elixir! Was it YOU?"],['Old Bramblewick',"So the Elixir came from the Greenhouse. Calm her down and ask her who was here."]],
+           [['Myconid King',"Spores, spores, beautiful spores... grow, grow, grow..."],['Old Bramblewick',"Even the mushrooms are bigger than usual. A splash of that Elixir must have got down there too."]],
+           [['Harvest King',"THE FAIR IS RUINED! RUINED! SOMEONE WILL PAY!"],['Old Bramblewick',"The Harvest King runs the Fair. He'll know who was near the prize tomato."]]],
+      clue:["The Lion Lord's flower beds are covered in giant tomato tracks... and small, curly-toed footprints.",
+            "The Gardener Queen remembers a 'very funny visitor' in a pointy hat who asked lots of questions about the Elixir.",
+            "In the Mushroom Cellar: the empty Elixir bottle, with a little bell tied around its neck.",
+            "The Harvest King's guest list for the Fair: one name is written in rainbow ink. 'The Nightmare Jester (just visiting!)'."],
+      gpre:[['Old Bramblewick',"The Jester again! He made the tomato huge just to wreck the Fair and watch everyone panic. Now the poor thing doesn't know what to do with itself."],
+        ['The Tomato Titan',"TOOOOMAAAATOOOOO!"],
+        ['Old Bramblewick',"Knock it down to size, knight! Gently, if you can. It's still a prize tomato."]],
+      end:[['Old Bramblewick',"It's shrunk back down! Still the biggest tomato at the Fair, mind you. It's going to win first prize."],['Old Bramblewick',"The Great Harvest Fair is back on, all thanks to you. Have a sandwich on me."]]},
+   9:{giver:'Gravedigger Moss',gk:'skull',gc:'#a04aff',
+      q:[{n:'The Bat Spires',ob:27},{n:'The Hollow Crown',ob:9},{n:'The Bone Pits',ob:31},{n:'Blight Marsh',ob:62}],
+      intro:[['Gravedigger Moss',"Heh. A living visitor. Don't see many of those out here. Mind the bones, they bite."],
+        ['Gravedigger Moss',"These Barrens weren't always dry, you know. There used to be rain, and green, and even frogs. Then the Rain Stone went missing, and not a drop has fallen since."],
+        ['Gravedigger Moss',"And here's the odd part: the drier it gets, the more skeletons climb out of the ground. Somebody likes it that way."],
+        ['Gravedigger Moss',"Four nasty things rule the four corners: the Bat Spires, the Hollow Crown, the Bone Pits and Blight Marsh. Clear them and King Malgoth's gate will open. Come find me (F) if you get stuck."]],
+      pre:[[['Vampire Lord',"Ah, fresh blood in the Barrens. How delightfully rare."],['Gravedigger Moss',"The Vampire Lord hates rain. Ruins his cape. I bet he's in on it."]],
+           [['The Hollow King',"I was king here once... before the land dried... before HE came..."],['Gravedigger Moss',"Poor old Hollow King. He ruled the Barrens when they were green. Hear him out, after you've beaten him."]],
+           [['Bone Colossus',"CLATTER. CLATTER. MORE BONES. MORE."],['Gravedigger Moss',"Look at the size of it! It's built out of every skeleton that's crawled out this month."]],
+           [['Blight Mother',"Dry, dry, everything dry... my marsh is dust..."],['Gravedigger Moss',"The Marsh was the last wet place in the Barrens. If it's dried up too, we're running out of time."]]],
+      clue:["The Vampire Lord's diary: 'The King promised: no more rain, ever. My cape thanks him.'",
+            "The Hollow King remembers: 'Malgoth came with a black jar. He put the Rain Stone in it, and the clouds left.'",
+            "Inside the Bone Colossus: a royal order. 'Dry bones last forever. Raise them all. Build my army.' Signed, Malgoth.",
+            "At the bottom of the dried-up Marsh: a crack of light, and the faint sound of rain trapped inside a jar. The trail leads to Malgoth's keep."],
+      gpre:[['Gravedigger Moss',"So that's his plan. Malgoth keeps the Barrens bone-dry so the dead never rot away, and his skeleton army grows and grows."],
+        ['Barren King Malgoth',"Rain washes everything away. Without it, my army is eternal. Why would I ever let it fall again?"],
+        ['Gravedigger Moss',"Break that jar, knight! Let the rain come home."]],
+      end:[['Gravedigger Moss',"Do you hear that? Rain! Real rain! The skeletons are lying back down, nice and peaceful."],['Gravedigger Moss',"I might even have to retire. Heh. Thank you, knight."]]},
+   10:{giver:'Nefra the Scribe',gk:'mummy',gc:'#ffd36a',
+      q:[{n:'Sphinx Plateau',ob:46},{n:'Clock Tower Ruins',ob:38},{n:"Pharaoh's Tomb",ob:4},{n:'Hall of Hours',ob:90}],
+      intro:[['Nefra the Scribe',"Welcome, traveller. Or welcome back? Forgive me, I can't tell anymore. I have written this greeting in my scroll forty-one times today."],
+        ['Nefra the Scribe',"The Hourglass of Ages keeps time flowing in the Sands. Someone drained its sand, and now the same afternoon keeps happening over and over."],
+        ['Nefra the Scribe',"The four ancient sites have gone strange as well: Sphinx Plateau, the Clock Tower Ruins, the Pharaoh's Tomb and the Hall of Hours."],
+        ['Nefra the Scribe',"Clear them and the way to the guardian will open. I'll write down everything you find. Talk to me (F) any time, as many times as it takes."]],
+      pre:[[['Sphinx Queen',"Answer my riddle, knight: what walks into the same afternoon forty-one times? ...You do!"],['Nefra the Scribe',"The Sphinx thinks the time loop is funny. She must know where it started."]],
+           [['Chrono Titan',"TICK. TOCK. TICK. TOCK. TICK. TICK. TICK."],['Nefra the Scribe',"Its gears are stuck on the same second. Something is wrong with time itself."]],
+           [['Sand Pharaoh',"Who disturbs my rest? Again? Didn't you just disturb it a moment ago?"],['Nefra the Scribe',"Even the Pharaoh can feel the loop. He's been woken up a hundred times today."]],
+           [['Timekeeper Pharaoh',"The hours are MINE to keep! The sand is gone, so time is mine to rewind!"],['Nefra the Scribe',"The Timekeeper guards the Hourglass. If anyone knows where the sand went, he does."]]],
+      clue:["The Sphinx laughs: 'Something BIG came up out of the dunes and drank the Hourglass dry. Slurp!'",
+            "In the Clock Tower's gears: grains of glowing sand, the Hourglass kind, and the slimy trail of something huge.",
+            "The Pharaoh's tomb has a new tunnel dug straight through the wall, wide as a river, leading toward the deep dunes.",
+            "The Timekeeper confesses: 'The Devourer swallowed every grain. Without the sand, time spins in circles and the Devourer never grows old.'"],
+      gpre:[['Nefra the Scribe',"The Dune Devourer swallowed the sand of ages! As long as it keeps the sand inside, time loops, and it lives forever."],
+        ['The Dune Devourer',"GRRRRRRRRRRRRR..."],
+        ['Nefra the Scribe',"Make it give the sand back, knight. Then I can finally write a new page."]],
+      end:[['Nefra the Scribe',"The Hourglass is full and flowing again! It's... it's tomorrow! I haven't seen tomorrow in weeks!"],['Nefra the Scribe',"I'll write your name at the very top of the new page, knight. Just once."]]},
+   11:{giver:'Tinker Bolt',gk:'robot',gc:'#ffb03a',
+      q:[{n:'The Gear Lofts',ob:12},{n:'The Foundry',ob:42},{n:'Steam Sewers',ob:70},{n:'Golem Yard',ob:3}],
+      intro:[['Tinker Bolt',"BEEP. Oh! Sorry. Hello, knight. I am Tinker Bolt, repair unit seven. Everything in Cogwork is running slower and slower, and nobody can fix it."],
+        ['Tinker Bolt',"The Master Spring powers the whole city: every gear, every lift, every one of us. It has been removed. Without it, Cogwork will wind down and stop forever."],
+        ['Tinker Bolt',"Four districts have gone haywire: the Gear Lofts, the Foundry, the Steam Sewers and the Golem Yard. Each has a big machine guarding it."],
+        ['Tinker Bolt',"Clear them and the Grand Cog Colossus's gate will open. Talk to me (F) for help. Please hurry. My battery is at sixty-two percent."]],
+      pre:[[['Clockwork Colossus',"WINDING DOWN... WINDING... DOWN... INTRUDER... DETECTED..."],['Tinker Bolt',"The Clockwork Colossus is running on its last turns. Something drained its spring."]],
+           [['Forgemaster',"You there! Have you seen my best spring? Big one. Gold. Very important!"],['Tinker Bolt',"The Forgemaster built the Master Spring. He'll know who had the tools to take it out."]],
+           [['Copper Kraken',"Glub... glub... CLANK."],['Tinker Bolt',"Something heavy was dragged through these pipes. The Kraken has been guarding the tunnel ever since."]],
+           [['Iron Golem',"DO. NOT. SCRAP. ME."],['Tinker Bolt',"The old golems are scared. Someone told them they would all be scrapped soon."]]],
+      clue:["Inside the Clockwork Colossus: a note. 'Every machine runs down one day. Not me. Not ever.'",
+            "The Forgemaster's toolbox is missing one tool: the giant spring key. Only something huge could even lift it.",
+            "Scratched into the sewer pipes, a giant cog pattern, leading toward the city's highest tower.",
+            "The Iron Golem whispers: 'The Grand Cog was afraid of being turned off. It took the Spring to wind itself up forever.'"],
+      gpre:[['Tinker Bolt',"The Grand Cog Colossus took the Master Spring. It is so afraid of stopping that it would let the whole city stop instead."],
+        ['Grand Cog Colossus',"ALL MACHINES END. I WILL NOT END. THE SPRING IS MINE. I WILL TURN FOREVER."],
+        ['Tinker Bolt',"Get the Spring back, knight. Then we can all keep turning, together."]],
+      end:[['Tinker Bolt',"The Master Spring is home! Every gear is spinning! My battery is at one hundred percent! BEEP BEEP!"],['Tinker Bolt',"I will build a little statue of you, knight. Out of spare bolts. You will love it."]]}};
   window.PKQD=QD;
   /* pick one miniboss room in each quadrant (a room you already cleared there is kept, so old progress still counts) */
   window.pkQuadPick=function(hi,mbr,rooms,C,R,start,dist,pa){var D=QD[hi];if(!D)return null;
@@ -38710,6 +38818,317 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
   /* the Multiplayer window, invite links and any old shortcut all go through mpOpen */
   try{mpOpen=function(){try{if(typeof note==='function')note('Multiplayer is switched off for now.');}catch(e){}};}catch(e){}
   try{var b=document.getElementById('btnMP');if(b)b.hidden=true;}catch(e){}
+})();
+/* ===== qzj (300): after the Nightmare Jester falls, the Totally Normal House becomes the Jester's house.
+   Its bosses stop fighting and stand around as friendly NPCs, the Jester waits in every room, and the rooms
+   wear his purple, teal and gold. The basement fight (Landlord, roommates, The House Itself) stays a fight until
+   the house has been evicted once, because that fight is how the admin tools unlock. ===== */
+(function(){
+  function jhBeat(){try{return !!hkPA(14).boss||(typeof PKS!=='undefined'&&(PKS.jester|0)>0);}catch(e){return false;}}
+  function jhEvicted(){try{return localStorage.getItem('pkq_admknown')==='1'||(typeof ADM!=='undefined'&&!!ADM.on);}catch(e){return false;}}
+  function jhOn(){return typeof MV!=='undefined'&&MV.on&&MV.mode==='lair'&&jhBeat();}
+  window.pkJesterHouse=function(){return jhBeat();};
+  /* the basement boss leads to the final fight: only friendly once the house has been evicted */
+  function calm(k){return !!k&&(k!=='lair'||jhEvicted());}
+  var NAMES={m0:"Jester's Foyer",m1:"Jester Portrait Hall",m2:"Jester's Pie Kitchen",m3:"Whoopee Stairwell",m4:"Joke Library",m5:"Bunny Roommate Attic",m6:"Borrowed Stuff Cellar",m7:"Jester's Basement",m8:"Jester's Upstairs",vk:"Jester's Hollow"};
+  var JL={m0:["Welcome to MY house, knight! You beat me fair and square, so I moved somewhere cozy. Wipe your boots!","Don't worry, the bosses here work for me now. Well, 'work'. They mostly nap."],
+    m1:["I swapped every painting for a portrait of me. Gorgeous, right? Don't answer that.","The Haunted Portrait wanted a nicer frame. I got it one with bells on."],
+    m2:["Tonight's menu: pie. Tomorrow's menu: pie. The Chef says it's 'unbalanced'. I say it's delicious.","Want a slice? It's cream. It's ALWAYS cream."],
+    m3:["Careful on step seven. That's where I keep the whoopee cushion.","The Stair Goblin used to charge a toll. Now he charges giggles. Much fairer."],
+    m4:["Every book in here is a joke book now. The Librarian has laughed out loud nine times. NINE.","There's one real book left: the one about how you beat me. I keep it on the top shelf. It's a bestseller."],
+    m5:["The dust bunnies are my roommates now. Terrible at rent, wonderful at cuddles.","Achoo! ...I may be a little allergic to my roommates."],
+    m6:["This is where I kept everything I stole. It's all been returned! I promise! Mostly! Okay, entirely.","The Laundry Monster does my washing now. Every sock has a little bell on it. Jingle!"],
+    m7:["The Landlord tried to evict me. I paid my rent in confetti. We're square.","If you hear the house rumbling, that's just the House Itself. It snores."],
+    m8:["Nothing up here. Except me! Surprise!","Wendell keeps trying to sell me a 'slightly haunted kazoo'. I bought three."],
+    vk:["Even down here? Yes. I get everywhere. It's my best trick.","Shh. The little knight down here is shy."]};
+  var JL2=["Thanks for not being too mad about the whole 'stealing every weapon in the world' thing.","You know, being beaten was the best thing that ever happened to me. Now I have a house!","Come back any time. My door is always open. Mostly because I took it off its hinges for a prank."];
+  var BL={paint:"The Jester hung me in a nicer frame. I've stopped punching people. Mostly. My fists still follow you, but in a friendly way.",
+    chef:"The Jester only eats pie. Cream pie. Three times a day. I am a classically trained chef. I am losing my mind. ...Want some pie?",
+    stair:"The Jester said tolls are rude, so now I hand out free steps. Here, take seven. Ugh. Kindness. It burns.",
+    libr:"Shh... Shhh... SHHHHH. Sorry. The Jester swapped all my books for joke books and I can't stop giggling. It's very embarrassing.",
+    dust:"The Jester made us bunnies the official pillow fluff of the house. Best job I've ever had. Squeak!",
+    laund:"I'm the Jester's laundry now. Four hundred socks, all with bells on. Jingle, jingle. I've never been cleaner.",
+    lair:"The Jester pays his rent in whoopee cushions and confetti. I've decided to accept it. It's easier than arguing.",
+    lairFinal:"I AM THE HOUSE. THE JESTER REPAINTED ME PURPLE. I LOOK FABULOUS."};
+  var CAP={paint:'The Haunted Portrait',chef:'The Head Chef',stair:'The Stair Goblin',libr:'The Librarian',dust:'The Dust Bunny King',laund:'The Laundry Monster',lair:'The Landlord',lairFinal:'The House Itself'};
+  function floorAt(L0,col){col=Math.max(1,Math.min(L0.W-2,col|0));for(var y=L0.H-2;y>=3;y--){var s=L0.tiles[y*L0.W+col],a=L0.tiles[(y-1)*L0.W+col],b=L0.tiles[(y-2)*L0.W+col];if((s===1||s===2)&&a!==1&&b!==1)return y*16;}return (L0.H-2)*16;}
+  /* rooms: bosses become NPCs, the regular foes move out */
+  if(typeof mvBuild==='function'){var _mb=mvBuild;mvBuild=function(id){
+    var on=jhOn(),R=MV.rooms&&MV.rooms[id],k=R&&R.boss,peace=on&&calm(k),had=null;
+    if(peace){had=mvS().boss[k];mvS().boss[k]=1;}
+    var res=_mb.apply(this,arguments);
+    try{if(on&&res&&res.mv){
+      var basementFight=k==='lair'&&!peace;
+      if(!basementFight)res.enemies=res.enemies.filter(function(e){return !!e.mvBoss;});
+      if(peace){var kx=-1,ky=-1;for(var y=0;y<R.r.length&&kx<0;y++){var c=R.r[y].indexOf('K');if(c>=0){kx=c;ky=y;}}
+        if(kx>=0){var B=mvBoss(k),bb=mvBI(B.b),e=mkEnemy('boss',kx*16-6,(ky+1)*16,G.area),d=B.def||ROSTER[bb].boss,bot=(ky+1)*16;
+          e.def=d;e.sc=B.sc;e.w=Math.round(d.w*B.sc);e.h=Math.round(d.h*B.sc);e.y=bot-e.h;e.y0=e.y;e.x=kx*16-e.w/2;e.x0=e.x;e.name=B.n;e.skey=B.def?'hdef'+B.n:'mvb'+bb;e.mvBi=bb;e.fly=false;e.dir=-1;
+          res.mv.jhNpc={e:e,k:k};}}
+      var jx=Math.round(res.W*(id==='m0'?.62:.3));res.mv.jhJ={x:jx*16+8,y:floorAt(res,jx)};
+    }}catch(err){}
+    if(peace&&had===undefined){/* keep the flag: the room really is clear while the Jester owns the house */}
+    return res;};}
+  /* names on the room cards */
+  if(typeof mvEnter==='function'){var _me=mvEnter;mvEnter=function(id){
+    if(jhOn()&&MV.rooms===LAIR_ROOMS){var o={};Object.keys(LAIR_ROOMS).forEach(function(r){var c={};for(var q in LAIR_ROOMS[r])c[q]=LAIR_ROOMS[r][q];if(NAMES[r])c.n=NAMES[r];o[r]=c;});MV.rooms=o;}
+    var r=_me.apply(this,arguments);
+    try{if(jhOn()&&G.B){var B={},q;for(q in G.B)B[q]=G.B[q];
+      B.sky=['#2a1046','#5a1a6a'];B.far='#3a1a5a';B.mid='#4a2270';B.top='#2ad8b0';B.ground='#5a2a8a';B.gdark='#3a1a5a';B.plat='#2ad8b0';B.accent='#ffd36a';
+      G.B=B;G.tex=buildTex(G.B,900+G.area+777);
+      try{var gr=ctx.createLinearGradient(0,0,0,VH);gr.addColorStop(0,B.sky[0]);gr.addColorStop(1,B.sky[1]);G.sky=gr;}catch(e2){}}}catch(e){}
+    return r;};}
+  function near(x,y,w){var P=G.P;return P&&Math.abs(P.x+5-x)<(w||26)&&Math.abs(P.y+7-y)<34;}
+  function npcSpot(n){var e=n.e;return {x:e.x+e.w/2,y:e.y+e.h};}
+  function prompt(){return (typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Use: talk':(typeof padMode!=='undefined'&&padMode?'Use button: talk':'F: talk');}
+  var jtalk={};
+  /* talking (F / Use) */
+  if(typeof update==='function'){var _up=update;update=function(dt){
+    try{if(jhOn()&&G.state==='play'&&MV.useP&&G.L&&G.L.mv&&!(typeof HKD!=='undefined'&&HKD)){var mv=G.L.mv,id=mv.id;
+      if(mv.jhJ&&near(mv.jhJ.x,mv.jhJ.y-10)){MV.useP=false;var n=jtalk[id]|0;jtalk[id]=n+1;var ls=JL[id]||JL.m0,line=n<ls.length?ls[n]:JL2[(n-ls.length)%JL2.length];hkTalk([['jester',line]]);}
+      else if(mv.jhNpc){var s=npcSpot(mv.jhNpc);if(near(s.x,s.y-10,Math.max(30,mv.jhNpc.e.w/2+14))){MV.useP=false;hkTalk([[CAP[mv.jhNpc.k]||mv.jhNpc.e.name,BL[mv.jhNpc.k]||'...']]);}}}}catch(e){}
+    return _up.apply(this,arguments);};}
+  /* drawing: purple-teal-gold bunting, the friendly boss and the Jester */
+  if(typeof obsDraw==='function'){var _od=obsDraw;obsDraw=function(){var r=_od.apply(this,arguments);
+    try{if(!jhOn()||!G.L||!G.L.mv)return r;var mv=G.L.mv,L0=G.L,cols=['#7a2ac8','#2ad8b0','#ffd36a'];
+      /* bunting under the ceiling */
+      var y0=42;for(var bx=8;bx<L0.W*16-8;bx+=14){var sx=bx-G.cam;if(sx<-16||sx>VW+16)continue;var sag=Math.sin((bx/((L0.W*16)/3))*Math.PI)*6;ctx.fillStyle=cols[(bx/14|0)%3];ctx.beginPath();ctx.moveTo(sx,y0+sag);ctx.lineTo(sx+10,y0+sag);ctx.lineTo(sx+5,y0+sag+9);ctx.closePath();ctx.fill();}
+      ctx.fillStyle='#14121f';ctx.fillRect(Math.round(8-G.cam),y0-1,L0.W*16-16,1);
+      if(mv.jhNpc){var e=mv.jhNpc.e;e.dir=(G.P&&G.P.x+5<e.x+e.w/2)?-1:1;e.t=(e.t||0)+.016;var oy=e.y0;e.y=oy+Math.round(Math.sin(G.time*2)*1);drawEnemy(e);e.y=oy;
+        var s=npcSpot(mv.jhNpc),nx=s.x-G.cam,ny=e.y-6;if(typeof T==='function')T(CAP[mv.jhNpc.k]||e.name,nx,ny,'#2ad8b0','center',8);
+        if(near(s.x,s.y-10,Math.max(30,e.w/2+14))){ctx.font='8px monospace';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(prompt(),nx,ny-10);ctx.textAlign='left';}}
+      if(mv.jhJ){var j=mv.jhJ,f=Math.floor(G.time*3)%2;hkDrawJester(j.x,j.y,f,1,1);var jx=j.x-G.cam;if(typeof T==='function')T('The Jester',jx,j.y-40,'#ff9ae6','center',8);
+        if(near(j.x,j.y-10)){ctx.font='8px monospace';ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.fillText(prompt(),jx,j.y-50);ctx.textAlign='left';}
+        else if(!(jtalk[mv.id]|0)){ctx.fillStyle='#ffe36a';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('!',jx,j.y-50+Math.round(Math.sin(G.time*5)));ctx.textAlign='left';}}
+    }catch(e){}return r;};}
+})();
+/* ===== qzt (301): Test areas (admin only). Try the Final Arena and the three Chronicle storylines with the gear and level
+   you would normally have when you get there, without unlocking anything for real. While a test runs, nothing is written
+   to this browser's storage (so the save, and the cloud backup made from it, stay exactly as they were); "End test"
+   reloads the game with your real progress. ===== */
+(function(){
+  var TESTS=[
+    {id:'arena',n:'The Final Arena',realm:16,d:'3 waves, 3 random guardians, then the Power Burger Jester. Normally opens after the Jester.'},
+    {id:'wings',n:'War of Wings',realm:7,sq:'wings',d:'Chronicle storyline (after Heaven). Battle at the Golden Gate.'},
+    {id:'clock',n:'The Clockwork Uprising',realm:13,sq:'clock',d:'Chronicle storyline (after Exo Armaments). Siege of the Great Clock.'},
+    {id:'dream',n:'The Sleeping Forest',realm:14,sq:'dream',d:'Chronicle storyline (after the Nightmare Crypt). The Dreaming Wood.'}];
+  function lvFor(R){return Math.min(MAXLV,10+R*7);}
+  function realmName(R){try{return HKT[R].n;}catch(e){return 'realm '+(R+1);}}
+  /* while testing, storage writes do nothing */
+  var SP=Storage.prototype,_set=SP.setItem,_rem=SP.removeItem,_clr=SP.clear;
+  function block(){window.PK_TEST=true;SP.setItem=function(k,v){if(window.PK_TEST&&this===window.localStorage)return;return _set.apply(this,arguments);};
+    SP.removeItem=function(k){if(window.PK_TEST&&this===window.localStorage)return;return _rem.apply(this,arguments);};
+    SP.clear=function(){if(window.PK_TEST&&this===window.localStorage)return;return _clr.apply(this,arguments);};}
+  function pickW(R){var pool=(HKW[R]&&HKW[R][4])||[],out=[];function f(t){for(var i=0;i<pool.length;i++){var w=WEAPONS[pool[i]];if(w&&t(w)&&out.indexOf(w.id)<0){out.push(w.id);return;}}}
+    f(function(w){return w.kind==='melee'&&w.cls==='s'&&!w.saw;});f(function(w){return w.kind==='gun'&&(w.cls==='ar'||w.cls==='rifle');});f(function(w){return w.kind==='bow';});
+    f(function(w){return w.kind==='magic'&&w.cls==='staff';});f(function(w){return w.kind==='shield';});
+    while(out.length<5&&pool.length>out.length){f(function(){return true;});}return out;}
+  function gearUp(R,upTo){
+    try{pkApplyClass('neutral',true);}catch(e){}
+    try{if(typeof ADM!=='undefined'){ADM.god=false;ADM.gold=false;}}catch(e){}
+    var P=hkProg();for(var i=0;i<=upTo&&i<HKT.length;i++)hkPA(i).boss=1;P.vl=Math.max(P.vl|0,5);
+    S.level=lvFor(R);var ids=pickW(R);ids.forEach(function(id){S.owned.add(id);});S.slots=ids.concat([-1,-1,-1,-1,-1,-1,-1,-1]).slice(0,8);S.slot=0;S.equipped=ids[0];
+    try{P.ao=P.ao||{};var a=Math.min(HKARM.length-1,R*5+4);P.ao[a]=1;P.ae=a;}catch(e){}
+    S.inv=S.inv||{};S.inv.hp=Math.max(S.inv.hp|0,20);S.inv.hp2=Math.max(S.inv.hp2|0,5);
+    return ids;}
+  function banner(t){var b=document.getElementById('pkTestBar');if(!b){b=document.createElement('div');b.id='pkTestBar';
+      b.style.cssText='position:fixed;left:50%;top:max(6px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:120;background:#2a1046;color:#ffe9a0;border:2px solid #ffd36a;padding:6px 10px;font:12px system-ui,sans-serif;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px)';
+      var s=document.createElement('span');s.id='pkTestTxt';var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent='End test';btn.style.padding='.4em .7em';
+      btn.addEventListener('click',function(){btn.disabled=true;btn.textContent='Reloading...';location.reload();});b.appendChild(s);b.appendChild(btn);document.body.appendChild(b);}
+    document.getElementById('pkTestTxt').textContent=t;}
+  function start(T,full){
+    if(window.PK_TEST){return;}
+    try{save();}catch(e){}/* make sure the real save on disk is current before testing */
+    block();
+    var R=T.realm,ids=gearUp(R,T.id==='arena'?17:R);
+    banner('TEST MODE: '+T.n+' · Lv '+S.level+' · '+realmName(R)+' tier V gear · nothing is saved');
+    try{showScreen('play');}catch(e){}try{var m=document.getElementById('pkMenu');if(m)m.hidden=true;}catch(e){}
+    if(T.id==='arena'){hkRunStart('final');}
+    else{var q=hkSQ(T.sq),P=hkProg();P.sq=P.sq||{};
+      if(full){delete P.sq[q.id];startArea(HK0,null,true,'village');G.state='play';
+        try{hkToast('Test: '+q.n,'Talk to '+HKEMB[q.giver].n+' at the '+HKT[q.giver].n+' Embassy in Mega City (east end of the village)',q.c);}catch(e){}}
+      else{var bi=0;q.steps.forEach(function(s,i){if(s.t==='battle')bi=i;});P.sq[q.id]={s:bi,c:0};hkSQBattle(q);}}
+    try{G.P.hp=maxHp();updateHeader();}catch(e){}
+  }
+  /* Chronicle battles reuse the arena run: show the battle's own name in the header instead of FINAL ARENA */
+  window.pkRunLabel=function(R){if(!R||R.mode!=='quest')return '';try{var q=hkSQ(R.q),st=hkSQStep(q);return ((st&&st.n)||q.n).toUpperCase()+' '+(R.i+1)+'/'+R.st.length+'  ·  '+hkFmtT(R.t);}catch(e){return '';}};
+  window.pkTestStart=function(id,full){var T=TESTS.filter(function(t){return t.id===id;})[0];if(T)start(T,!!full);};
+  /* the Test areas box under the admin tools (only while admin is unlocked) */
+  function render(){var sec=document.getElementById('s-armory'),adm=document.getElementById('admBox');if(!sec||!adm)return;
+    var box=document.getElementById('pkTestBox');var on=typeof ADM!=='undefined'&&ADM.on;
+    if(!box){box=document.createElement('div');box.id='pkTestBox';box.style.cssText='margin:0 0 12px;padding:12px;border:2px dashed #41386b';
+      var h='<b>Test areas</b><p class="meta" style="margin:4px 0 8px">Play these with the level and gear you would normally have there. Nothing you do in a test is saved; End test (top of the screen) brings your real game back.</p><div style="display:flex;flex-direction:column;gap:8px">';
+      TESTS.forEach(function(T){h+='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button class="btn primary" type="button" data-pktest="'+T.id+'">'+T.n+'</button>'+(T.sq?'<button class="btn" type="button" data-pktest="'+T.id+'" data-full="1">Whole story</button>':'')+'<span class="meta">'+T.d+' Lv '+lvFor(T.realm)+', '+realmName(T.realm)+' gear.</span></div>';});
+      box.innerHTML=h+'</div>';adm.parentNode.insertBefore(box,adm.nextSibling);
+      box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pktest]');if(!b)return;start(TESTS.filter(function(t){return t.id===b.getAttribute('data-pktest');})[0],b.getAttribute('data-full')==='1');});}
+    box.hidden=!on||!!window.PK_TEST;}
+  setInterval(function(){try{render();}catch(e){}},1000);
+  /* direct links: #test-arena, #test-wings, #test-clock, #test-dream open that test straight away (same sandbox: nothing is saved) */
+  (function(){var m=/^#test-(arena|wings|clock|dream)$/.exec(location.hash||'');if(!m)return;
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+    var n=0,iv=setInterval(function(){n++;
+      var ready=typeof S!=='undefined'&&S&&typeof G!=='undefined'&&G&&typeof hkRunStart==='function'&&typeof hkSQ==='function'&&document.getElementById('cv');
+      if(!ready&&n<60)return;clearInterval(iv);if(!ready)return;
+      setTimeout(function(){try{var w=document.querySelectorAll('.ov,#pkNews,#pkWhatsNew');for(var i=0;i<w.length;i++)if(w[i].id!=='ov')w[i].hidden=true;}catch(e){}
+        window.pkTestStart(m[1],false);},400);},250);})();
+})();
+/* ===== qzg (302): four guardians redrawn as real pixel art (they were smooth drawings squashed into pixels and looked muddy):
+   30 Thunderclaw, 35 Coralyn the Sea Serpent, 39 Ignis the Fire Giant, 40 Zephyra the Storm Harpy.
+   Each is drawn pixel by pixel at the guardian's own size, outlined, then scaled up 3x with hard edges. ===== */
+(function(){
+  if(typeof hkGuardArt!=='function')return;
+  var OL='#14121f';
+  function mk(W,H){var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');var buf=new Array(W*H);
+    function set(x,y,col){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;buf[y*W+x]=col;}
+    var K={W:W,H:H,set:set,
+      R:function(col,x,y,w,h){for(var j=0;j<h;j++)for(var i=0;i<w;i++)set(x+i,y+j,col);},
+      O:function(col,cx,cy,rx,ry){for(var y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(var x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){var dx=(x+.5-cx)/(rx+.01),dy=(y+.5-cy)/(ry+.01);if(dx*dx+dy*dy<=1)set(x,y,col);}},
+      P:function(col,pts){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+        for(var y=Math.floor(y0);y<=Math.ceil(y1);y++)for(var x=Math.floor(x0);x<=Math.ceil(x1);x++){var px=x+.5,py=y+.5,ins=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))ins=!ins;}if(ins)set(x,y,col);}},
+      L:function(col,x0,y0,x1,y1,w){w=w||1;var n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*2));for(var i=0;i<=n;i++){var t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(w<=1)set(x,y,col);else K.O(col,x,y,w/2,w/2);}},
+      done:function(){/* outline every empty pixel that touches the sprite, then paint */
+        var out=buf.slice();for(var y=0;y<H;y++)for(var x=0;x<W;x++){if(buf[y*W+x])continue;var t=false;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var xx=x+d[0],yy=y+d[1];if(xx>=0&&yy>=0&&xx<W&&yy<H&&buf[yy*W+xx]&&buf[yy*W+xx]!=='glow')t=true;});if(t)out[y*W+x]=OL;}
+        for(var i=0;i<W*H;i++)if(out[i]&&out[i]!=='glow'){g.fillStyle=out[i];g.fillRect(i%W,Math.floor(i/W),1,1);}return c;}};
+    return K;}
+  function bolt(K,col,x,y,s){K.P(col,[[x,y],[x+3*s,y],[x+1*s,y+3*s],[x+3*s,y+3*s],[x-1*s,y+8*s],[x+.5*s,y+4*s],[x-1.5*s,y+4*s]]);}
+
+  /* ---- 30 · Thunderclaw: an electric raptor, lightning crest and stripes, big sickle claws ---- */
+  function thunderclaw(W,H){var K=mk(W,H);var B0='#0c1648',B1='#1c3ca6',B2='#2c66e6',B3='#64a8ff',BE='#d4ecff',BE2='#9ac8f0',Y='#ffe04a',Y2='#ff9a1a',WH='#ffffff',M='#e8304a',M2='#8a1830',i;
+    /* far leg (dark) */
+    K.O(B0,40,44,8,9);K.P(B0,[[35,49],[44,49],[40,57],[45,62],[34,62],[31,56]]);K.R(B0,30,61,16,4);
+    /* tail: long and tapering, sweeping up */
+    K.P(B1,[[30,30],[18,26],[8,20],[0,13],[3,22],[12,30],[22,37],[32,42]]);K.P(B2,[[30,30],[18,26],[8,20],[0,13],[8,22],[18,29],[30,34]]);K.L(B3,26,30,6,19,1);
+    bolt(K,Y,1,4,1.1);
+    /* body */
+    K.O(B1,48,36,18,12);K.O(B2,47,33,17,9);K.O(B3,45,28,11,3);K.O(BE2,52,43,13,5);K.O(BE,53,42,11,3.5);
+    /* lightning stripes */
+    bolt(K,Y,36,29,1.1);bolt(K,Y,44,28,1.1);bolt(K,Y,52,29,1.1);
+    /* back crest */
+    for(i=0;i<5;i++){K.P(Y,[[36+i*5,26],[38+i*5,19-(i%2)*2],[41+i*5,26]]);K.set(38+i*5,22,Y2);}
+    /* neck */
+    K.P(B1,[[58,28],[66,14],[74,12],[73,24],[64,42]]);K.P(B2,[[58,28],[66,15],[72,14],[69,24],[61,36]]);K.L(BE,66,34,72,24,3);
+    /* head */
+    K.P(B2,[[64,8],[76,4],[88,6],[92,11],[89,14],[76,15],[67,18]]);K.P(B3,[[66,7],[76,5],[86,7],[76,9]]);
+    K.P(B1,[[69,18],[86,17],[91,21],[84,25],[72,24]]);K.P(M,[[70,15],[90,13],[89,18],[72,19]]);K.P(M2,[[73,18],[88,16],[88,18],[74,19]]);
+    for(i=0;i<6;i++){K.set(73+i*3,15,WH);K.set(73+i*3,16,WH);K.set(74+i*3,18,WH);}
+    K.R(OL,69,7,5,4);K.R(Y,70,8,3,2);K.set(70,8,WH);K.L(B0,67,6,74,5,1);K.set(90,9,B0);
+    /* head crest */
+    K.P(Y,[[63,10],[56,1],[64,6],[63,-1],[70,5],[72,-1],[75,6]]);K.P(Y2,[[63,10],[58,3],[64,7],[67,10]]);
+    /* arm */
+    K.L(B1,62,36,68,44,4);K.L(B2,62,35,67,42,2);K.L(WH,68,44,71,46,1);K.L(WH,67,45,68,48,1);
+    /* near leg: big thigh, shin angled back, long foot, sickle claw */
+    K.O(B1,48,46,9,10);K.O(B2,46,43,7,6);K.O(B3,44,41,3,2);
+    K.P(B1,[[43,52],[53,52],[50,58],[57,61],[57,65],[42,65],[40,58]]);K.P(B2,[[44,52],[51,52],[48,57],[44,58]]);
+    K.L(WH,57,63,60,65,1);K.L(WH,52,64,54,66,1);K.L(WH,45,58,40,54,2);K.set(39,53,WH);
+    /* sparks */
+    [[22,12],[84,30],[52,4],[12,42],[30,6],[88,52]].forEach(function(p){K.set(p[0],p[1],WH);K.set(p[0]+1,p[1],Y);K.set(p[0]-1,p[1],Y);K.set(p[0],p[1]+1,Y);K.set(p[0],p[1]-1,Y);});
+    return K.done();}
+
+  /* ---- 35 · Coralyn the Sea Serpent: a serpent queen rising from a whirlpool, finned hood, coral crown, trident ---- */
+  function coralyn(W,H){var K=mk(W,H);var T0='#0a4a4a',T1='#12807a',T2='#22b8a0',T3='#6af0d0',BE='#e8ffd8',CO='#ff6a5a',CO2='#c82a4a',WA='#3a9ae8',WA2='#9ae0ff',WH='#ffffff',GD='#ffd36a',GD2='#c89a2a',i;
+    /* whirlpool */
+    K.O(WA,40,73,36,6);K.O(WA2,40,72,28,4);K.O(WA,40,72,20,3);K.O(WH,40,71,10,1.5);
+    /* back coil */
+    K.O(T0,22,64,13,8);K.O(T1,22,62,12,6);K.O(T2,22,60,9,3);
+    /* rising body: a fat S from the water to the chest */
+    var path=[[56,70],[62,62],[62,52],[54,44],[44,40],[36,34],[34,26]];
+    for(i=0;i<path.length-1;i++){var a=path[i],b=path[i+1],r=8.5-i*.6;K.L(T1,a[0],a[1],b[0],b[1],r*2);}
+    for(i=0;i<path.length-1;i++){var a2=path[i],b2=path[i+1],r2=5.5-i*.4;K.L(T2,a2[0]-1,a2[1]-1,b2[0]-1,b2[1]-1,r2*2);}
+    for(i=0;i<path.length-1;i++){var a3=path[i],b3=path[i+1];K.L(BE,a3[0]+3,a3[1]+1,b3[0]+3,b3[1]+1,3);}
+    /* scales: a few light dots */
+    [[58,58],[56,50],[48,44],[40,38],[24,58],[18,62]].forEach(function(p){K.set(p[0],p[1],T3);K.set(p[0]+1,p[1]+1,T3);});
+    /* spines along the back */
+    for(i=0;i<5;i++){var p=path[i+1];K.P(CO,[[p[0]-6,p[1]-4],[p[0]-11,p[1]-7],[p[0]-7,p[1]]]);}
+    /* arms holding the trident */
+    K.L(T1,30,34,22,40,4);K.L(T1,40,32,48,38,4);
+    K.L(GD2,58,4,46,66,3);K.L(GD,58,4,46,66,1);K.P(GD,[[52,8],[56,0],[58,4],[60,-1],[63,5],[64,0],[66,8],[62,12],[55,12]]);K.R(GD2,55,11,8,2);
+    K.O(T2,48,38,3,3);K.O(T2,22,40,3,3);
+    /* finned hood */
+    K.P(T1,[[22,22],[14,8],[20,10],[24,2],[30,8],[34,0],[38,8],[44,2],[48,10],[54,8],[46,22],[34,30]]);
+    K.P(T3,[[24,20],[18,11],[25,13],[34,4],[43,13],[50,11],[44,20],[34,26]]);
+    for(i=0;i<5;i++)K.L(T1,34,24,16+i*9,9+(i%2)*2,1);
+    /* face */
+    K.O(T2,34,20,8,8);K.O(T3,33,18,5,4);
+    K.R(OL,28,18,4,3);K.R(OL,36,18,4,3);K.R(GD,29,18,2,2);K.R(GD,37,18,2,2);K.set(29,18,WH);K.set(37,18,WH);
+    K.L(T0,27,16,31,17,1);K.L(T0,41,16,37,17,1);
+    K.P(CO2,[[30,24],[38,24],[37,26],[31,26]]);K.set(31,25,WH);K.set(36,25,WH);
+    /* coral crown */
+    K.P(CO,[[27,12],[26,4],[29,8],[31,1],[33,8],[35,0],[37,8],[39,2],[41,8],[43,4],[42,12]]);K.P(CO2,[[28,12],[30,9],[34,10],[38,9],[41,12]]);
+    [[29,6],[35,3],[40,5]].forEach(function(q){K.set(q[0],q[1],'#ffc8b8');});
+    /* bubbles */
+    [[8,40,2],[70,30,1.5],[12,22,1.5],[72,50,2]].forEach(function(b){K.O(WA2,b[0],b[1],b[2],b[2]);K.set(b[0]-1,b[1]-1,WH);});
+    return K.done();}
+
+  /* ---- 39 · Ignis the Fire Giant: grey-brown rock body with glowing lava cracks, a blazing beard and hair, forge hammer ---- */
+  function ignis(W,H){var K=mk(W,H);var R0='#2a2024',R1='#4a3a3a',R2='#6e5a54',R3='#94807a',LA='#ff6a1a',LA2='#ffd04a',FI='#ff3a1a',WH='#fff6c8',IR='#9aa0b0',IR2='#5a6070',i;
+    /* legs */
+    K.R(R1,24,70,14,18);K.R(R1,46,70,14,18);K.R(R2,26,70,6,16);K.R(R2,48,70,6,16);K.R(R0,21,86,19,7);K.R(R0,44,86,19,7);
+    K.L(LA,30,74,33,82,1);K.L(LA,52,72,55,80,1);
+    /* belt */
+    K.R(R0,20,64,46,7);K.R('#8a5a2a',38,64,10,7);K.R(LA2,40,66,6,3);
+    /* torso */
+    K.P(R1,[[14,30],[70,30],[66,64],[18,64]]);K.P(R2,[[18,32],[50,32],[46,62],[22,62]]);K.P(R3,[[20,34],[34,34],[30,46],[22,46]]);
+    /* lava core and cracks */
+    K.O(LA,42,48,7,7);K.O(LA2,42,48,4,4);K.O(WH,41,47,1.5,1.5);
+    K.L(LA,42,41,36,34,1);K.L(LA,42,55,34,63,1);K.L(LA,48,46,60,40,1);K.L(LA,48,52,58,60,1);K.L(LA,36,48,26,52,1);
+    /* left arm, fist */
+    K.P(R1,[[6,32],[16,30],[18,52],[10,60],[2,56]]);K.P(R2,[[7,34],[13,32],[14,50],[8,54]]);K.R(R0,0,56,13,10);K.R(R1,1,57,11,7);K.L(LA,8,38,10,46,1);
+    /* right arm up, holding the hammer over the shoulder */
+    K.P(R1,[[66,30],[76,28],[80,14],[72,10],[64,22]]);K.P(R2,[[68,28],[74,26],[76,16],[71,14],[66,22]]);K.R(R1,70,4,10,10);K.R(R2,71,5,5,6);
+    K.L('#6a3a1a',75,10,60,-2,3);K.R(IR2,46,-4,22,12);K.R(IR,47,-3,20,9);K.R('#c8ccd8',48,-3,18,2);K.R(LA,62,3,5,3);
+    /* head: rock face under a blazing crown of fire */
+    K.P(FI,[[22,24],[20,8],[26,14],[28,2],[34,12],[40,0],[46,12],[52,2],[56,14],[62,8],[60,24]]);K.P(LA,[[26,24],[26,12],[31,16],[34,6],[39,14],[44,6],[49,16],[54,10],[56,24]]);K.P(LA2,[[31,24],[34,14],[38,18],[42,10],[46,18],[50,14],[51,24]]);
+    K.R(R1,28,16,26,18);K.R(R2,30,17,18,8);
+    K.R(R0,29,20,24,4);K.R(LA2,32,21,5,2);K.R(LA2,45,21,5,2);K.set(33,21,WH);K.set(46,21,WH);
+    K.R(R0,38,24,6,4);
+    /* blazing beard */
+    K.P(FI,[[26,28],[56,28],[54,40],[48,50],[42,44],[36,50],[30,40]]);K.P(LA,[[30,28],[52,28],[50,38],[46,44],[42,38],[38,44],[33,38]]);K.P(LA2,[[34,28],[48,28],[46,34],[42,32],[38,34]]);
+    K.R(R0,36,28,10,3);K.R(WH,38,29,6,1);
+    /* horns */
+    K.P('#d8c8b0',[[26,18],[16,10],[18,6],[28,14]]);K.P('#d8c8b0',[[56,18],[66,10],[64,6],[54,14]]);
+    /* embers */
+    [[10,20],[74,44],[4,8],[80,60],[16,70]].forEach(function(p){K.set(p[0],p[1],LA2);K.set(p[0],p[1]+1,LA);});
+    return K.done();}
+
+  /* ---- 40 · Zephyra the Storm Harpy: huge layered storm wings, white hair with a lightning crown, talons over a thundercloud ---- */
+  function zephyra(W,H){var K=mk(W,H);var D='#1a2a6a',B1='#2a4aa8',B2='#4a7ae0',B3='#8ac0ff',WH='#ffffff',SK='#e8dcf8',SK2='#b8a8d8',HA='#f0f4ff',Y='#ffe04a',Y2='#ff9a1a',CL='#5a6a8a',CL2='#8a9ab8',TA='#ffcc4a',i;
+    /* thundercloud below */
+    K.O(CL,45,62,20,5);K.O(CL,32,60,9,5);K.O(CL,58,60,10,5);K.O(CL2,40,58,8,3);K.O(CL2,55,58,6,3);bolt(K,Y,40,62,.7);bolt(K,Y,54,63,.6);
+    /* wings: solid layered feathers, mirrored */
+    function wing(side){function X(p){return side<0?p:[W-p[0],p[1]];}function PP(col,pts){K.P(col,pts.map(X));}function LL(col,a,b,w){var A=X(a),B=X(b);K.L(col,A[0],A[1],B[0],B[1],w);}
+      PP(D,[[40,24],[30,13],[16,5],[1,2],[5,11],[0,17],[6,22],[2,28],[10,32],[7,39],[18,38],[19,45],[28,40],[38,38]]);
+      PP(B1,[[40,24],[30,14],[16,6],[3,4],[7,11],[2,17],[8,22],[4,28],[12,31],[10,37],[19,37],[21,43],[29,39],[38,36]]);
+      PP(B2,[[40,24],[30,16],[17,10],[8,9],[13,15],[9,20],[17,24],[15,30],[25,32],[31,35],[38,34]]);
+      PP(B3,[[40,24],[31,18],[20,14],[14,14],[20,19],[18,23],[28,27],[37,30]]);
+      PP(WH,[[38,24],[32,20],[25,18],[30,22]]);
+      [[3,4],[2,17],[4,28],[10,37],[21,43]].forEach(function(t){LL(D,[34,30],t,1);var T=X(t);K.set(T[0],T[1],WH);});}
+    wing(-1);wing(1);
+    /* body */
+    K.P(B2,[[36,27],[54,27],[56,44],[45,53],[34,44]]);K.P(B3,[[40,29],[50,29],[51,40],[45,47],[39,40]]);
+    for(i=0;i<4;i++)K.L(B1,40,34+i*3,50,34+i*3,1);
+    K.R(Y,43,30,4,4);K.set(44,31,WH);
+    /* legs and talons */
+    K.R(TA,39,50,4,7);K.R(TA,47,50,4,7);for(i=0;i<3;i++){K.L(WH,38+i*2,57,37+i*2,59,1);K.L(WH,46+i*2,57,45+i*2,59,1);}
+    /* head */
+    K.P(HA,[[34,22],[36,8],[45,4],[54,8],[56,22],[52,28],[38,28]]);
+    K.O(SK,45,16,7,8);K.O(SK2,45,20,5,3);
+    K.R(OL,40,14,4,3);K.R(OL,47,14,4,3);K.R(Y,41,14,2,2);K.R(Y,48,14,2,2);K.set(41,14,WH);K.set(48,14,WH);
+    K.P(Y2,[[43,19],[47,19],[45,22]]);
+    K.L(D,39,12,43,13,1);K.L(D,51,12,47,13,1);
+    /* flowing hair */
+    K.P(HA,[[36,10],[28,22],[32,30],[36,20]]);K.P(HA,[[54,10],[62,22],[58,30],[54,20]]);
+    /* lightning crown */
+    K.P(Y,[[37,8],[38,0],[41,5],[45,-2],[49,5],[52,0],[53,8]]);K.P(Y2,[[38,8],[41,6],[45,7],[49,6],[52,8]]);
+    /* sparks */
+    [[6,8],[84,10],[12,40],[78,44],[45,0]].forEach(function(p){K.set(p[0],p[1],WH);K.set(p[0]+1,p[1],Y);K.set(p[0]-1,p[1],Y);K.set(p[0],p[1]+1,Y);K.set(p[0],p[1]-1,Y);});
+    return K.done();}
+
+  var DRAW={29:thunderclaw,34:coralyn,38:ignis,39:zephyra},CACHE={};
+  function build(k,A){var src=DRAW[k](A.w,A.h),Z=3;function up(fill){var c=document.createElement('canvas');c.width=A.w*Z;c.height=A.h*Z;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,c.width,c.height);if(fill){g.globalCompositeOperation='source-atop';g.fillStyle=fill;g.fillRect(0,0,c.width,c.height);}return c;}
+    return {n:up(null),f:up('rgba(255,255,255,.75)'),r:up('rgba(255,40,40,.35)'),w:A.w,h:A.h,pkPixel:1};}
+  var _ga=hkGuardArt;hkGuardArt=function(k){if(typeof k==='number'&&DRAW[k]){var A=_ga.apply(this,arguments);if(!A)return A;var key=k+':'+A.w+'x'+A.h;
+      try{if(!CACHE[key])CACHE[key]=build(k,A);var B=CACHE[key],e=typeof HKPHV!=='undefined'?HKPHV:null;if(e&&e.hkArt===k&&e.hkb&&e.hkb.phase>=2&&typeof hkPhaseArt==='function')return hkPhaseArt('pg'+k,e.hkb.phase,B);return B;}catch(er){return A;}}
+    return _ga.apply(this,arguments);};
+  window.__pkPixGuard4=function(k){return DRAW[k]?hkGuardArt(k):null;};
 })();
 /* ===== qzw: Box shop codes. The Box website sells Pixel Knight items and hands out a code for each
    (PK-XXXXXXXX-XXXX). Those codes now work here: type one into the Holiday code box on the main menu
