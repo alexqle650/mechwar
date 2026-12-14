@@ -349,6 +349,8 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="blue" id="admBlue">Huss Mech: Off</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
+            <button class="btn" data-adm="areas">Unlock all 12 areas</button><button class="btn" data-adm="arena" id="admArena">Warp to boss arena 1</button><button class="btn" data-adm="spbots">Spawn the 12 special bots (in a zone)</button><button class="btn" data-adm="elites">Spawn Giant, Phantom and Champion elites (in a zone)</button>
+            <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
           </div>
         </div>
@@ -5154,7 +5156,7 @@ function drawPlayerDyn(bt){
     const BLUE = blueMech(), SM = BLUE ? ['#2f7cf0', '#163c8c', '#5aa0ff'] : skin().m;
     const GL = BLUE ? '#7fe8ff' : (AREA_SKIN[L.Zn.Core] || DSG[Math.max(1, Math.min(8, L.T.Core || 3))]).gl;
     if (BLUE && P.moving && !paused() && R() < 0.7){ const sc = mS()/1.45; parts.push({x:P.x + rr(-6, 6)*sc, y:P.y + rr(-6, 6)*sc, h:(P.lift||0) + rr(4, 26)*sc, vh:0, vx:0, vy:0, life:0.45, max:0.45, col:R() < 0.5 ? '#5fb4ff' : '#bff0ff', s:1.6*sc}); }   // a blue streak behind the speed mech   // one glow colour for the whole mech, from the core's area
-    rig(bt, P.x, P.y, P.face, {s:mS(), body:SM[0], dark:SM[1], head:SM[2], visor:GL, light:GL, glow:GL, paint: BLUE ? '#2f7cf0' : null,
+    rig(bt, P.x, P.y, P.face, {s:mS(), body:SM[0], dark:SM[1], head:SM[2], visor:GL, light:GL, glow:GL, paint: BLUE ? '#2f7cf0' : (S.admOn && S.adm && S.adm.rainbow) ? hslHex((clock*90) % 360, 0.85, 0.55) : null,
       armor:L.A, tiers:L.T, kinds:L.K, zones:L.Zn, antenna:true, gun:{kind:L.K.Weapon, tier:L.wt, aim:P.aim, col:weaponGlow(L.wt), flash: clock < (P.flashT||0)},
       walk:P.fly ? 0 : P.walk, amp:P.fly ? 0 : P.amp, lift:P.lift||0, flying:P.fly, hit, dashing: P.dashT > 0 || P.fly, swing: P.swingT > 0 ? P.swingT/P.swingMax : 0, shield: (P.shieldHitT > 0 || P.odT > 0) && P.shield > 0,
       lean:leanP, recoil:P.recoilK||0});
@@ -6655,7 +6657,7 @@ function renderAdm(){
   const A = ADM();
   if (!$('admTier').options.length){ $('admTier').innerHTML = TIERS.slice(1).map((t, i) => '<option value="'+(i+1)+'">'+t.r+'</option>').join('');
     $('admArea').innerHTML = ZONES.map((z, i) => '<option value="'+(i+1)+'">'+z.n+' parts</option>').join(''); $('admTier').value = NR; }
-  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
+  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admRainbow').textContent = 'Rainbow mech: ' + (A.rainbow ? 'On' : 'Off'); $('admArena').textContent = 'Warp to boss arena ' + (((A.arena||0) % NZ) + 1); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
 }
 $('admShow').addEventListener('click', () => { $('admBox').hidden = !$('admBox').hidden; renderAdm(); });
 $('admBox').addEventListener('click', e => {
@@ -6678,6 +6680,20 @@ $('admBox').addEventListener('click', e => {
   if (k === 'night') phaseLeft = 1;
   if (k === 'ev'){ const z = zoneAt(P.x, P.y); if (!z) setTimeout(() => note('Go into a zone first, then start an event.', '#ff8c7a'), 50); else { if (EV.cur) endEvent(null); const ks = ['meteor', 'golden', 'cache', 'rain', 'convoy']; EV.adm = ((EV.adm ?? -1) + 1) % ks.length; setTimeout(() => startEvent(ks[EV.adm], z), 50); } }
   if (k === 'kill') for (const en of enemies) if (en.kind !== 'boss') despawn(en);
+  const later = (t, c) => setTimeout(() => note(t, c || '#5fb4ff'), 50), inZone = zoneAt(P.x, P.y);
+  if (k === 'areas'){ S.zBeat = NZ; S.maxArea = NZ; S.visited = S.visited || {}; for (let z=1; z<=NZ; z++) S.visited[z] = 1; later('All 12 areas are open, the world map can warp you anywhere, and the endgame portals at your base work.'); }
+  if (k === 'arena'){ const n = A.arena = ((A.arena||0) % NZ) + 1, a = ARENA(n); if (RUSH.on || OD.on){ later('Finish Boss Rush or Endless Overdrive first.', '#ff8c7a'); A.arena = n - 1; }
+    else { P.portalT = clock + 2.5; teleport(a.x, a.y + a.r - 260, -Math.PI/2); later('Warped to the boss arena of ' + ZONES[n-1].n + ': ' + BOSS_NAMES[n-1] + '!', ZONES[n-1].acc); } }
+  if (k === 'spbots' || k === 'elites'){ if (!inZone) later('Go into a zone first (not your base), then spawn them.', '#ff8c7a');
+    else if (k === 'spbots'){ for (let z=1; z<=NZ; z++){ const a = z/NZ*6.283, e = makeEnemy('guard', inZone, P.x + Math.cos(a)*260, P.y + Math.sin(a)*260, {zone:z, noRole:true, noElite:true, size:1}); setSp(e, SP_ZONE[z]); if (e.sp === 'lurker') e.hid = false; e.aggro = 6; }
+      later('Here come all 12 special bots: Scrap Tank, Bush Lurker, Burrower, Frost Bot, Shield Bot, Lava Walker, Blinker, Gravity Bot, Splitter, Torpedo, Toxic Spitter and Sky Diver!'); }
+    else { ELITE_NEW.forEach((md, i) => { const a = i*2.09, e = makeEnemy('guard', inZone, P.x + Math.cos(a)*240, P.y + Math.sin(a)*240, {zone:inZone, noRole:true, noElite:true});
+        e.elite = true; e.mod = md; if (md === 'Giant'){ e.hp *= 1.8; e.max = e.hp; e.sc *= 1.35; e.r *= 1.35; e.spd *= 0.85; e.dmg *= 1.3; } if (md === 'Phantom') e.dodge = 0.3; if (md === 'Champion') e.champ = 1; e.aggro = 6; });
+      later('A Giant, a Phantom and a Champion elite appeared!', '#ff9df5'); } }
+  if (k === 'pet'){ hatch(ri(1, NR), 'Admin'); }
+  if (k === 'mis'){ ensureMissions(); let n = 0; for (const m of S.missions.slice()) if (m.have < m.need){ m.have = m.need - 1; mission(m.t, 1); n++; } later(n ? 'Finished ' + n + ' mission' + (n === 1 ? '' : 's') + '! New ones are waiting in Tab.' : 'All missions were already done.', '#ffd23f'); }
+  if (k === 'rain'){ const sc = 50000*(S.maxArea||1); S.scrap += sc; spillCoins(P.x, P.y, 60); later('SCRAP RAIN! +' + sc.toLocaleString() + ' scrap', '#ffcf3a'); }
+  if (k === 'rainbow') A.rainbow = !A.rainbow;
   if (k === 'lock'){ S.admOn = false; S.adm = {spd:1, god:false, inst:false}; $('admBox').hidden = true; $('admShow').hidden = true; note('Admin tools locked. Enter the admin code again to unlock them.', '#ff9a2e'); save(); return; }
   notes.length = 0; sfx('click'); afterGearChange(); save(); renderAdm();
 });
