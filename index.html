@@ -189,7 +189,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p id="startKeys" style="margin:8px 0 0;color:var(--dim);font-size:.85rem">WASD move · mouse aim and shoot · Space jump · E open or buy · B workshop · R mech · Esc settings. More controls show up as you need them. Progress saves in this browser.</p>
           <div id="whatsNew" hidden></div>
         </div>
-        <div class="btns"><button class="btn primary" id="playBtn">Play</button></div>
+        <div class="btns"><button class="btn primary" id="playBtn">Play</button><a class="btn" id="boxBtn" href="../" style="text-decoration:none">Back to Box</a></div>
       </div>
     </div>
 
@@ -6700,6 +6700,10 @@ $('gfxFast').addEventListener('click', () => { S.gfx = 'fast'; S.gfxSet = true; 
 $('glowBtn').addEventListener('click', () => { S.glow = S.glow === false; applyGfx(); save(); renderSet(); });
 $('txtBtn').addEventListener('click', () => { S.bigText = !S.bigText; save(); renderSet(); });
 $('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); renderSet(); });
+// Back to Box (title screen): inside Claude it opens the Box game shelf; on your own website it goes up one folder
+{ const box = 'https://claude.ai/artifact/E3Eds29f1ow4Ze4HuSfFQD', b = $('boxBtn');
+  const ownSite = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), onClaude = !ownSite;   // your own website (GitHub Pages, or the file on your computer) vs Claude
+  if (onClaude){ b.href = box; b.target = '_blank'; b.rel = 'noopener'; } else { b.href = '../'; b.target = '_self'; } }
 $('teachPop').addEventListener('click', () => { $('teachPop').hidden = true; teachT = 0; });
 $('allCtlBtn').addEventListener('click', () => { S.allCtl = !S.allCtl; save(); renderSet(); ctlStrip(); });
 ctlStrip();
