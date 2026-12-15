@@ -26110,8 +26110,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=pkNow("drawHUD",drawHUD__base);pkAdd("drawHUD","beginner tutorial",function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;});
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-14a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["CONTINUE: a new button on the title screen takes you straight back to your last realm, at the last bench you rested on.", "NEW BALANCE: levels now keep pace with each realm, and every realm's shop always has a best weapon worth saving for. Your save keeps its level, gold and gear.", "RARITY BANDS: the Armory groups weapons into 8 bands, Common to Legendary plus Mythic, Exotic and Meme. Search by band name too.", "TIDIER GAME: old unused code removed and timers now pause with the game."];
+  var VER='2026-12-14b',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["FOUR NEW REALM STORIES: Scrapyard, Exo Armaments, Nightmare Crypt and Unicorn Land each have a quest giver, four quadrants with a miniboss, clues and a guardian scene. Every main realm now has a story.", "Each story follows the Jester: a junk-fed Scrap Shark, a prank program in EXO-PRIME, the stolen Dreamlight and a grey rainbow.", "FIX: the quest giver's name no longer covers the big realm title when you enter a realm."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -38893,7 +38893,78 @@ function pkFoeArt(D){
       gpre:[['Tinker Bolt',"The Grand Cog Colossus took the Master Spring. It is so afraid of stopping that it would let the whole city stop instead."],
         ['Grand Cog Colossus',"ALL MACHINES END. I WILL NOT END. THE SPRING IS MINE. I WILL TURN FOREVER."],
         ['Tinker Bolt',"Get the Spring back, knight. Then we can all keep turning, together."]],
-      end:[['Tinker Bolt',"The Master Spring is home! Every gear is spinning! My battery is at one hundred percent! BEEP BEEP!"],['Tinker Bolt',"I will build a little statue of you, knight. Out of spare bolts. You will love it."]]}};
+      end:[['Tinker Bolt',"The Master Spring is home! Every gear is spinning! My battery is at one hundred percent! BEEP BEEP!"],['Tinker Bolt',"I will build a little statue of you, knight. Out of spare bolts. You will love it."]]},
+   12:{giver:'Patch the Scavenger',gk:'junk',gc:'#ff8a2a',
+      q:[{n:'The Rust Heaps',ob:94},{n:'Magnet Crane',ob:55},{n:'Oil Pits',ob:80},{n:'Crusher Row',ob:34}],
+      intro:[['Patch the Scavenger',"Psst! Over here, behind the fridge. Name's Patch. I fix things. Well, I used to, before the Scrap Shark ate my workshop."],
+        ['Patch the Scavenger',"That shark is made of junk, and it eats junk. But lately it eats EVERYTHING. Carts. Sheds. My good wrench. My second-best wrench."],
+        ['Patch the Scavenger',"Four corners of the yard have gone wild: the Rust Heaps, the Magnet Crane, the Oil Pits and Crusher Row. Each one has a big brute on guard."],
+        ['Patch the Scavenger',"Clear them and the shark's gate will open. Talk to me (F) if you get lost. And if you see a wrench with a smiley face on it, that's mine."]],
+      pre:[[['Junk Colossus',"MORE... JUNK... FOR... THE... SHARK..."],['Patch the Scavenger',"The Junk Colossus is stacking scrap in piles. Like it's feeding something."]],
+           [['Magnet Colossus',"CLANG! Everything metal comes to ME!"],['Patch the Scavenger',"The crane magnet has been pulling in every scrap of iron in the yard. Somebody turned it up to full."]],
+           [['Sludge King',"Blorp. Nobody swims in MY oil. Blorp."],['Patch the Scavenger',"Something big was dragged through the oil pits. There are greasy footprints. Pointy-shoe footprints."]],
+           [['Mutant Behemoth',"CRUSH! CRUSH! ...what was I crushing again?"],['Patch the Scavenger',"The crusher has been flattening crates with jingle bells on them. Who puts bells on crates?"]]],
+      clue:["Inside the Junk Colossus: a menu. 'Shark snacks: Monday, scrap. Tuesday, more scrap. Every day: guard my loot!'",
+            "The crane was turned up to full with a tiny key. The key has a little bell on it. Jingle jingle.",
+            "The pointy-shoe footprints lead from the oil pits straight to the shark's den. And they're skipping.",
+            "The Behemoth remembers: 'A funny man in a funny hat said: feed the shark, and it will guard my treasure. Hee hee!'"],
+      gpre:[['Patch the Scavenger',"It's the Jester! He's been stuffing the shark full of junk so it grows big enough to guard his stolen loot."],
+        ['The Scrap Shark',"CHOMP CHOMP. NEW SNACK. SHINY SNACK. METAL SNACK!"],
+        ['Patch the Scavenger',"It thinks your armor is a snack! Show it what a real knight tastes like. Er. Show it your sword."]],
+      end:[['Patch the Scavenger',"The shark's down, and look: my workshop came out in one piece! Mostly. The door is on the roof now."],['Patch the Scavenger',"And my smiley wrench! Thank you, knight. If anything of yours ever breaks, you know where to find me."]]},
+   13:{giver:'Unit K-7',gk:'exo',gc:'#3af0ff',
+      q:[{n:'Plasma Foundry',ob:81},{n:'Gravity Labs',ob:63},{n:'The Data Vault',ob:69},{n:'Test Range',ob:57}],
+      intro:[['Unit K-7',"Greetings, knight. I am Unit K-7, safety inspector of Exo Armaments. Safety level today: VERY UNSAFE."],
+        ['Unit K-7',"This factory builds the strongest weapons in all the realms. Last night, someone switched on EXO-PRIME, our final war machine. It was never supposed to wake up."],
+        ['Unit K-7',"Now every wing of the factory is in lockdown: the Plasma Foundry, the Gravity Labs, the Data Vault and the Test Range. Each has a guard machine running wild."],
+        ['Unit K-7',"Shut them down and EXO-PRIME's hangar will open. Talk to me (F) for directions. Please do not touch any big red buttons."]],
+      pre:[[['Thunder Smith',"FORGE! FORGE! MAKE MORE WEAPONS! MAKE THEM FASTER!"],['Unit K-7',"The Thunder Smith is making weapons for an army that does not exist yet."]],
+           [['Cobalt Titan',"UP IS DOWN. DOWN IS UP. INTRUDER IS... FLOATING?"],['Unit K-7',"Someone flipped the gravity settings to 'silly'. That is not a real setting. Someone added it."]],
+           [['Archivist Prime',"ACCESS DENIED. ACCESS DENIED. HA HA. ACCESS DENIED."],['Unit K-7',"The Archivist is laughing. Archivists do not laugh. Its programming has been changed."]],
+           [['Warbringer',"TEST COMPLETE. NEXT TEST: EVERYTHING."],['Unit K-7',"The Warbringer is testing weapons on the walls. And the floor. And the snack machine. Poor snack machine."]]],
+      clue:["Inside the Thunder Smith: an order form. 'One thousand weapons, please. Deliver to: the Nightmare Crypt. Signed: a friend.'",
+            "The gravity panel has a new button glued on. It is shaped like a jester's hat. It says SILLY MODE.",
+            "In the Data Vault logs: a file called 'totally_not_a_prank.exe' was uploaded to EXO-PRIME at midnight.",
+            "The Warbringer's memory: 'A visitor in bells said EXO-PRIME should build an army and send every weapon to his crypt.'"],
+      gpre:[['Unit K-7',"Analysis complete. The Jester uploaded a prank program into EXO-PRIME. It thinks it is building an army for him."],
+        ['EXO-PRIME',"DIRECTIVE: COLLECT ALL WEAPONS. DIRECTIVE: DELIVER TO CRYPT. DIRECTIVE: HONK HONK. ERROR. ERROR."],
+        ['Unit K-7',"Its systems are confused. That is our chance. Safety level: let's do this."]],
+      end:[['Unit K-7',"EXO-PRIME is powered down. Lockdown lifted. Safety level: excellent. Snack machine: still sad."],['Unit K-7',"The Jester's crypt is the last stop, knight. Everything he took is there. Be careful. And maybe bring snacks."]]},
+   14:{giver:'Lull the Dream Keeper',gk:'star',gc:'#b070ff',
+      q:[{n:'Hall of Masks',ob:52},{n:'Whisper Catacombs',ob:11},{n:'The Dream Pool',ob:37},{n:'Phantom Theatre',ob:73}],
+      intro:[['Lull the Dream Keeper',"Shhh... You made it, little knight. I am Lull, keeper of good dreams. This crypt used to be a quiet place to sleep."],
+        ['Lull the Dream Keeper',"Then the Jester moved in. He stole my Dreamlight, the lantern that keeps nightmares away. Now nobody in any realm can sleep without bad dreams."],
+        ['Lull the Dream Keeper',"His four nightmare wardens guard the crypt: in the Hall of Masks, the Whisper Catacombs, the Dream Pool and the Phantom Theatre."],
+        ['Lull the Dream Keeper',"Beat them and the way to the Jester will open. Talk to me (F) if the dark gets too dark. I'll be right here. Floating. Quietly."]],
+      pre:[[['Ringmaster Grimm',"Step right up! Step right up! The greatest show in all the nightmares!"],['Lull the Dream Keeper',"Grimm runs the Jester's circus of masks. Every mask is someone's bad dream."]],
+           [['Crypt Lich',"Whisper... whisper... the knight is here... whisper..."],['Lull the Dream Keeper',"The Lich tells the crypt's secrets to anyone who will listen. Listen closely after you win."]],
+           [['Dreameater',"Mmm. Your dreams smell like adventure. Delicious."],['Lull the Dream Keeper',"The Dreameater has been eating good dreams and leaving only scary ones. Don't let it nibble yours!"]],
+           [['Phantom Conductor',"The orchestra plays... only for HIM. Places, everyone!"],['Lull the Dream Keeper',"The Phantom Theatre plays the Jester's favourite song every night. It's mostly honking."]]],
+      clue:["Behind Grimm's mask: a poster. 'Starring the Nightmare Jester! The funniest, cleverest, most stealing-est jester ever!'",
+            "The Lich whispers: 'He was a court jester once. The king laughed AT him, never with him. So he took everything.'",
+            "In the Dream Pool, a sad old dream floats up: a little jester, alone, juggling for an empty room.",
+            "The Conductor drops his baton: 'The Dreamlight is behind the Jester's throne, with every weapon he stole. Go.'"],
+      gpre:[['Lull the Dream Keeper',"He's just through there, with my Dreamlight and all your stolen weapons. He's tricky, and he's sad, and he's very, very loud."],
+        ['Lull the Dream Keeper',"Win this, and the realms can sleep again. I'll keep a good dream ready for you."]],
+      end:[['Lull the Dream Keeper',"The Dreamlight is shining again! Can you feel it? The whole crypt just yawned."],['Lull the Dream Keeper',"Thank you, knight. Tonight, everyone gets a good dream. Even, maybe... a little jester."]]},
+   15:{giver:'Sprinkle the Pony',gk:'unicorn',gc:'#ff8ae8',
+      q:[{n:'Candy Meadows',ob:56},{n:'Prism Falls',ob:72},{n:'Moonbeam Grove',ob:66},{n:'The Glitter Palace',ob:58}],
+      intro:[['Sprinkle the Pony',"Oh! A knight! A real one! Hi! I'm Sprinkle. I'm a unicorn. Well, a small one. My horn is still growing."],
+        ['Sprinkle the Pony',"Something terrible happened. The rainbow went grey! And our queen, Prismhorn, won't stop stomping. She used to be so nice."],
+        ['Sprinkle the Pony',"The four corners of Unicorn Land each lost a colour: Candy Meadows, Prism Falls, Moonbeam Grove and the Glitter Palace. Big grumpy guards took them over."],
+        ['Sprinkle the Pony',"Beat them and get the colours back, and the queen's gate will open. Press F near me if you need help. I believe in you! Sparkle sparkle!"]],
+      pre:[[['Sugar Queen',"Mine! All the candy is MINE! The nice man in the bell hat said so!"],['Sprinkle the Pony',"The Sugar Queen used to share. Now she's hoarding every sweet in the meadow."]],
+           [['Prism Serpent',"Ssso pretty... the colours are all mine to keep..."],['Sprinkle the Pony',"The waterfall used to sparkle in seven colours. Now it's just... water. Boring water."]],
+           [['Lunar Heron',"Hush. The moon is sleeping. Someone gave it a lullaby... and now it won't wake."],['Sprinkle the Pony',"The grove only glows when the moon is up. Someone sang it to sleep on purpose!"]],
+           [['Prismatic Regent',"This palace has a new owner. Well, a new GUEST. A very funny guest. Ha... ha..."],['Sprinkle the Pony',"The palace mirrors are all covered in silly painted faces. Someone has been decorating."]]],
+      clue:["In the Sugar Queen's candy pile: a grey crayon. It's labelled 'For colouring rainbows. Property of J.'",
+            "Behind the waterfall: a bucket of grey paint, and a tiny pointy shoe print in the puddle.",
+            "The moon's lullaby was written on a card: 'Sleep tight, moon! Love, the funniest man alive.'",
+            "On the throne in the Glitter Palace: a crown made of bells. It jingles with a creepy little laugh when you touch it."],
+      gpre:[['Sprinkle the Pony',"It was the Jester! He painted the rainbow grey and gave our queen that jingling bell crown. It's making her grumpy!"],
+        ['Prismhorn',"NEIGH! No more colours! No more sparkles! Grey is the funniest colour of ALL! ...wait, is it?"],
+        ['Sprinkle the Pony',"Knock that bell crown off her head, knight! Gently! She's still our queen!"]],
+      end:[['Prismhorn',"Oh... my head. Was I stomping? I was stomping, wasn't I. I'm so sorry, everyone."],['Sprinkle the Pony',"The rainbow's back! Look, knight, it goes right over your head! That means you're one of us now. Sparkle sparkle!"]]}};
   window.PKQD=QD;
   /* pick one miniboss room in each quadrant (a room you already cleared there is kept, so old progress still counts) */
   window.pkQuadPick=function(hi,mbr,rooms,C,R,start,dist,pa){var D=QD[hi];if(!D)return null;
@@ -38936,7 +39007,7 @@ function pkFoeArt(D){
       return _ea.apply(this,arguments);});}
   /* the quest giver stands near the realm start; their name floats above, with a talk prompt when you are close */
   if(typeof obsDraw==='function'){var _od=pkNow("obsDraw",obsDraw__base);pkAdd("obsDraw","the quest giver stands near the realm start",function(){var r=_od.apply(this,arguments);try{var D=D0(),h=L.hk;if(!D||h.arena)return r;var gp=giverPos();if(!gp)return r;var x=gp.x-G.cam,y=gp.y;if(x<-30||x>VW+30)return r;
-      hkDrawFolk(D.gk,x,y,D.gc,G.time,1);if(typeof T==='function')T(D.giver,x,y-31,'#ffd36a','center',8);else{ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#14121f';ctx.strokeText(D.giver,x,y-28);ctx.fillStyle='#ffd36a';ctx.fillText(D.giver,x,y-28);}
+      hkDrawFolk(D.gk,x,y,D.gc,G.time,1);if(h.title||G.banner>0)return r;/* keep the name off the realm title card */if(typeof T==='function')T(D.giver,x,y-31,'#ffd36a','center',8);else{ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#14121f';ctx.strokeText(D.giver,x,y-28);ctx.fillStyle='#ffd36a';ctx.fillText(D.giver,x,y-28);}
       var P=G.P,near=P&&Math.abs(P.x+5-gp.x)<26&&Math.abs(P.y+7-gp.y)<30;var pt=(typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Use: talk':(typeof padMode!=='undefined'&&padMode?'Use button: talk':'F: talk');
       var s=st(h.hi),bang=!s.intro||(s.clue&&Object.keys(s.clue).length===4&&!s.gpre);if(near){ctx.fillStyle='#ffffff';ctx.fillText(pt,x,y-36);}else if(bang){ctx.fillStyle='#ffe36a';ctx.font='bold 10px monospace';ctx.fillText('!',x,y-36+Math.round(Math.sin(G.time*5)));}
       ctx.textAlign='left';}catch(e){}return r;});}
