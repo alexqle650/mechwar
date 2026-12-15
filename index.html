@@ -261,12 +261,12 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <div class="ov" id="ovSpin" hidden>
       <div class="panel px" style="--edge:var(--hazard);text-align:center;max-width:420px">
         <h2 style="margin:0 0 6px">Daily Spin</h2>
-        <p class="body" id="spinInfo" style="margin:0 0 10px">One free spin every day. Every slice wins something!</p>
-        <div style="position:relative;width:min(260px,70vw,46vh);aspect-ratio:1;margin:0 auto">
+        <p class="body" id="spinInfo" style="margin:0 0 8px;font-size:.85rem">One free spin every day. Every slice wins something!</p>
+        <div style="position:relative;width:min(230px,60vw,30vh);aspect-ratio:1;margin:0 auto">
           <div id="spinWheel" style="position:absolute;inset:0;border-radius:50%;border:4px solid #e8eef7;transition:transform 3.2s cubic-bezier(.12,.75,.2,1)"></div>
           <div style="position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #ff3b3b"></div>
         </div>
-        <p class="body" id="spinResult" style="min-height:2.6em;margin:10px 0 6px;font-weight:700"></p>
+        <p class="body" id="spinResult" style="min-height:1.4em;margin:8px 0 4px;font-weight:700"></p>
         <div class="btns" style="justify-content:center"><button class="btn primary" id="spinGo">Spin!</button><button class="btn" id="spinClose">Close</button></div>
       </div>
     </div>
@@ -935,13 +935,15 @@ function drawPortals(bt){
     for (let k=0;k<14;k++){ const a = k/14*6.283 + (open ? clock*1.4 : 0); box(bt, pt.x + Math.cos(a)*34, pt.y, 40 + Math.sin(a)*34, 7, 7, 7, a, c, 1); }   // a ring standing up
     if (open){ sph(ALPHA, pt.x, pt.y, 8, 60, 64, 6, 0, c, 5); if (R() < 0.3) parts.push({x:pt.x + rr(-30, 30), y:pt.y, h:rr(10, 70), vh:20, vx:0, vy:0, life:0.6, max:0.6, col:c}); } }
 }
+function p2warnHUD(dt){   // drawn after the messages so nothing covers a boss's attack warning
+  if (P2WARN){ P2WARN.t -= dt; if (P2WARN.t <= 0) P2WARN = null; else { const w = P2WARN, on = Math.floor(clock*8)%2 === 0, sz = Math.min(20, Math.max(13, W/30)), y = H*0.3;   // a boss's big attack is coming
+    px(W/2 - Math.max(w.text.length*sz*0.38, w.sub.length*2.9) - 12, y - 6, Math.max(w.text.length*sz*0.76, w.sub.length*5.8) + 24, sz*1.15 + 24, 'rgba(40,4,4,.82)');
+    text(w.text, W/2, y, on ? '#ff3b3b' : '#ffffff', sz, 'center'); text(w.sub.toUpperCase(), W/2, y + sz*1.15 + 2, '#ffcf3a', 8, 'center'); } }
+}
 function bossIntroHUD(dt){
   // in an empty arena while the boss is respawning: say when it's back
   { const ai = arenaAt(P.x, P.y), B = ai && bosses[ai]; if (B && !B.alive && B.at > clock && !BOSS_INTRO){ let t = BOSS_NAMES[ai-1].toUpperCase() + ' RETURNS IN ' + fmt(B.at - clock) + '  -  LEAVE THROUGH THE PORTAL OR WAIT'; if (t.length*5.6 > W - 200) t = BOSS_NAMES[ai-1].toUpperCase() + ' RETURNS IN ' + fmt(B.at - clock);
       const ty = H*0.42; px(W/2 - t.length*2.8 - 8, ty - 4, t.length*5.6 + 16, 16, 'rgba(8,12,24,.8)'); text(t, W/2, ty, '#ffcf3a', 8, 'center'); } }
-  if (P2WARN){ P2WARN.t -= dt; if (P2WARN.t <= 0) P2WARN = null; else { const w = P2WARN, on = Math.floor(clock*8)%2 === 0, sz = Math.min(20, Math.max(13, W/30)), y = H*0.3;   // a boss's big attack is coming
-    px(W/2 - Math.max(w.text.length*sz*0.38, w.sub.length*2.9) - 12, y - 6, Math.max(w.text.length*sz*0.76, w.sub.length*5.8) + 24, sz*1.15 + 24, 'rgba(40,4,4,.82)');
-    text(w.text, W/2, y, on ? '#ff3b3b' : '#ffffff', sz, 'center'); text(w.sub.toUpperCase(), W/2, y + sz*1.15 + 2, '#ffcf3a', 8, 'center'); } }
   const b = BOSS_INTRO; if (!b) return; b.t -= dt; if (b.t <= 0){ BOSS_INTRO = null; return; }
   const k = Math.min(1, (2.8 - b.t)*4, b.t*2), y = H*0.46, sz = Math.min(22, Math.max(14, W/26));
   ctx.globalAlpha = k*0.85; px(0, y - 8, W, sz*1.15 + 26, 'rgba(8,4,8,.7)'); px(0, y - 8, W, 2, b.col); px(0, y + sz*1.15 + 16, W, 2, b.col);
@@ -1308,12 +1310,12 @@ const CTL_TEACH = {
   y:    ['Y', 'Ping', 'Press Y to mark a spot for your friends.'],
   v:    ['V', 'Quick chat', 'Hold V and press 1 to 6 to send a quick message.'],
   lock: ['L', 'Lock your base', 'Friends are online. Press L to lock your base so nobody can steal your parts.']};
-const TEACH_Q = []; let teachT = 0, teachCheck = 0;
+const TEACH_Q = []; let teachT = 0, teachCheck = 0, teachCur = null;
 const TEACH_NOW = ['x', 'q'];   // these matter right now (a boss is here, a wave is coming): they jump the queue
 function teach(id){ if (!S.ctl) S.ctl = {}; if (S.ctl[id] || TEACH_Q.includes(id)) return; if (TEACH_NOW.includes(id)) TEACH_Q.unshift(id); else TEACH_Q.push(id); }
 function ctlStrip(){ const all = !!S.allCtl, c = S.ctl || {};
   for (const el of document.querySelectorAll('.keys span[data-k]')){ const k = el.dataset.k; el.classList.toggle('hid', !all && !CTL_BASIC.includes(k) && !c[k] || (MP_OFF && ['p','y','v'].includes(k))); } }
-function teachShow(id){ const d = CTL_TEACH[id]; if (!d) return; S.ctl[id] = 1; save(); ctlStrip();
+function teachShow(id){ const d = CTL_TEACH[id]; if (!d) return; S.ctl[id] = 1; teachCur = id; save(); ctlStrip();
   const el = $('teachPop'); let key = d[0], body = d[2];
   if (isTouch || padMode){ const m = padMode ? KEYN.pad : KEYN.touch, k1 = d[0].split(' ')[0]; if (m[k1]) key = m[k1]; body = keyWords(body); }
   el.innerHTML = '<span class="lbl">NEW CONTROL</span><b class="k"></b> <b class="t"></b><br><span class="d"></span>';
@@ -1321,8 +1323,9 @@ function teachShow(id){ const d = CTL_TEACH[id]; if (!d) return; S.ctl[id] = 1; 
   el.hidden = false; teachT = 5.5; sfx('chime'); }
 function teachTick(dt){
   if ((teachCheck -= dt) <= 0){ teachCheck = 0.5; teachChecks(); }   // keep checking even while a tip is on screen
-  if (teachT > 0){ teachT -= dt; if (teachT <= 0) $('teachPop').hidden = true; return; }
-  if (TEACH_Q.length && !BOSS_INTRO && !paused()) teachShow(TEACH_Q.shift());
+  if (teachT > 0 && P2WARN){ $('teachPop').hidden = true; teachT = 0; if (teachCur){ delete S.ctl[teachCur]; TEACH_Q.unshift(teachCur); } }   // a boss attack warning is more important: show this tip again after
+  if (teachT > 0){ teachT -= dt; if (teachT <= 0){ $('teachPop').hidden = true; teachCur = null; } return; }
+  if (TEACH_Q.length && !BOSS_INTRO && !P2WARN && !paused()) teachShow(TEACH_Q.shift());
 }
 function teachChecks(){
   const c = S.ctl || (S.ctl = {}), ses = sessionT;
@@ -3047,7 +3050,7 @@ const spinToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d.ge
 const spinReady = () => S.spinDay !== spinToday();
 function spinWheelLook(){ const n = SPIN.length; $('spinWheel').style.background = 'conic-gradient(' + SPIN.map((q, i) => q[1] + ' ' + (i*360/n) + 'deg ' + ((i+1)*360/n) + 'deg').join(',') + ')';
   if (!$('spinWheel').childElementCount) SPIN.forEach((q, i) => { const l = document.createElement('div'); l.textContent = q[0]; const a = (i + 0.5)*360/n;
-    l.style.cssText = 'position:absolute;left:50%;top:50%;transform:rotate(' + a + 'deg) translateY(calc(min(260px,70vw,46vh) * -0.36)) translateX(-50%);transform-origin:0 0;font:700 .7rem var(--f-label),sans-serif;color:#10131c;white-space:nowrap'; $('spinWheel').appendChild(l); }); }
+    l.style.cssText = 'position:absolute;left:50%;top:50%;transform:rotate(' + a + 'deg) translateY(calc(min(230px,60vw,30vh) * -0.36)) translateX(-50%);transform-origin:0 0;font:700 .7rem var(--f-label),sans-serif;color:#10131c;white-space:nowrap'; $('spinWheel').appendChild(l); }); }
 function renderSpin(){ $('spinBtn').textContent = spinReady() ? 'Daily spin!' : 'Daily spin'; $('spinBtn').classList.toggle('primary', spinReady());
   $('spinGo').disabled = !spinReady() || spinning; $('spinInfo').textContent = spinReady() ? 'One free spin every day. Every slice wins something!' : 'You already spun today. Come back tomorrow for another free spin!'; }
 function toggleSpin(on){ if (on === undefined) on = $('ovSpin').hidden; if (!on && spinning) return; showOv('ovSpin', on); if (on){ spinWheelLook(); $('spinResult').textContent = ''; renderSpin(); } }
@@ -6137,7 +6140,7 @@ function drawHUD(){
   // the Large text setting stacks on top of that (capped so the HUD still fits)
   const cw = hud.clientWidth || 640, k = Math.min(1.45, (cw < 520 ? 1.4 : cw < 700 ? 1.15 : 1) * (S.bigText ? 1.2 : 1)); W = 640/k; H = 360/k; HUDK = k;
   if (VIGK !== k){ VIGNETTE = null; VIGK = k; }
-  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); endgameHUD(); bossIntroHUD(1/60); } drawNotes(); } finally { W = 640; H = 360; }
+  try { drawHUDInner(); if (!BIGMAP){ tutHUD(); stealHUD(); streakHUD(1/60); eventHUD(); achHUD(1/60); upgHUD(); emoteHUD(1/60); pingHUD(1/60); friendArrows(); roomBoard(); plotWelcome(); fpsHUD(); endgameHUD(); bossIntroHUD(1/60); } drawNotes(); if (!BIGMAP) p2warnHUD(1/60); } finally { W = 640; H = 360; }
 }
 function drawHUDInner(){
   const hk = hud.width/640*HUDK; ctx.setTransform(hk,0,0,hk,0,0); ctx.imageSmoothingEnabled = true;
@@ -6851,7 +6854,7 @@ $('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); ren
 { const box = 'https://claude.ai/artifact/E3Eds29f1ow4Ze4HuSfFQD', b = $('boxBtn');
   const ownSite = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), onClaude = !ownSite;   // your own website (GitHub Pages, or the file on your computer) vs Claude
   if (onClaude){ b.href = box; b.target = '_blank'; b.rel = 'noopener'; } else { b.href = '../'; b.target = '_self'; } }
-$('teachPop').addEventListener('click', () => { $('teachPop').hidden = true; teachT = 0; });
+$('teachPop').addEventListener('click', () => { $('teachPop').hidden = true; teachT = 0; teachCur = null; });
 $('diffBtn').addEventListener('click', () => { S.diff = ((S.diff ?? 1) + 1) % 3; save(); renderSet(); note('Difficulty: ' + diff().n + '. ' + diff().t + ' It works on bots that show up from now on.', '#5fe0ff'); });
 $('allCtlBtn').addEventListener('click', () => { S.allCtl = !S.allCtl; save(); renderSet(); ctlStrip(); });
 ctlStrip();
