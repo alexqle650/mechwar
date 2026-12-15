@@ -213,6 +213,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <h2 id="bayTitle">Mech Workshop</h2>
           <button class="btn" id="bayClose">Close (B)</button>
         </div>
+        <label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 6px"><span class="label" style="margin:0">Mech name</span><input id="mechNameIn" maxlength="14" placeholder="NAME YOUR MECH" autocomplete="off" style="font-family:var(--f-label);font-size:.9rem;padding:6px;background:#0b0e15;color:#fff;border:2px solid var(--line);text-transform:uppercase;width:12em"></label>
         <div class="bay">
           <div>
             <p class="label">Equipped</p>
@@ -907,7 +908,12 @@ function endgameTick(dt){
     if (OD.nextAt && clock >= OD.nextAt){ OD.nextAt = 0; odWave(); }
   }
 }
+function mechNameTag(){   // a name tag over your mech while you are at your base
+  if (!S.mechName || !S.mechBuilt || PHOTO) return; const inM = P.inMech, x = inM ? P.x : MECH.x, y = inM ? P.y : MECH.y;
+  if (!inMyBase(x, y) || (!inM && MECH.state !== 'parked')) return; const p = proj(x, (inM ? (P.lift||0) : 0) + 70*mS()/1.45, y); if (!p) return;
+  const w = S.mechName.length*5.8 + 14; px(p.x - w/2, p.y - 4, w, 15, 'rgba(8,12,24,.75)'); text(S.mechName, p.x, p.y, '#ffd23f', 8, 'center'); }
 function endgameHUD(){
+  mechNameTag();
   if (INK_T > 0 && INK.length){ const a = Math.min(1, INK_T/0.6)*0.88, m = Math.min(W, H); ctx.save(); ctx.fillStyle = 'rgba(14,10,28,' + a + ')';   // Ink Squid splats on the screen
     for (const b of INK){ ctx.beginPath(); ctx.arc(b.x*W, b.y*H, b.r*m*1.05, 0, 6.283); ctx.fill(); for (let k=0;k<5;k++){ ctx.beginPath(); ctx.arc(b.x*W + Math.cos(k*1.3 + b.r*40)*b.r*m*1.15, b.y*H + Math.sin(k*1.3 + b.r*40)*b.r*m*1.15, b.r*m*0.3, 0, 6.283); ctx.fill(); } }
     ctx.restore(); }
@@ -2444,7 +2450,7 @@ function ensureSave(){
   if (!S.ctl || typeof S.ctl !== 'object'){ S.ctl = {}; if (S.mechBuilt && ((S.kills||0) >= 20 || (S.zBeat||0) >= 1)) for (const k in CTL_TEACH) S.ctl[k] = 1; }   // saves from before this: players who already play know the keys
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
-  S.spinDay = +S.spinDay || 0;
+  S.spinDay = +S.spinDay || 0; S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -2506,7 +2512,8 @@ const NEWS_VER = 14, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'New players learn the controls a few at a time. Settings > Show all controls lists every key.'],   // v13
   NEWS = ['Every area now has TWO special bots, like the Scrap Thief (catch it to get your scrap back), the Kaboom Bot and the Shadow Twin.',
   'New in the Index (I): the Bestiary lists every bot, special bot, elite and boss you have defeated.',
-  'Daily Spin (the button under the game): one free prize wheel spin every day!'];   // v14   // v12
+  'Daily Spin (the button under the game): one free prize wheel spin every day!',
+  'Name your mech in the Workshop (B). Overdrive parts now say OVERDRIVE in your part list.'];   // v14   // v12
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -3020,6 +3027,10 @@ $('idxBtn').addEventListener('click', () => toggleIndex());
 $('idxClose').addEventListener('click', () => toggleIndex(false));
 $('skinBtn').addEventListener('click', () => toggleSkins());
 $('petBtn').addEventListener('click', () => togglePets());
+// your mech's name: letters, numbers and spaces, 14 at most. Shown in the Workshop and on a name tag over your mech at your base
+function cleanMechName(t){ return String(t || '').toUpperCase().replace(/[^A-Z0-9 !'-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
+$('mechNameIn').addEventListener('input', () => { S.mechName = cleanMechName($('mechNameIn').value); save(); $('bayTitle').textContent = S.mechBuilt ? (S.mechName ? S.mechName + ' in the Workshop' : 'Mech Workshop') : 'Mech Workshop: build your mech'; });
+$('mechNameIn').addEventListener('keydown', e => e.stopPropagation());
 // ---------- Daily Spin: one free prize wheel spin a day (S.spinDay remembers the day) ----------
 const SPIN = [['Scrap', '#ffcf3a', 22], ['XP boost', '#5fe0ff', 16], ['Rare part', '#7ee08a', 14], ['Pet capsule', '#ff9df5', 10], ['Big scrap', '#ffb347', 14], ['Scrap', '#ffe7a8', 16], ['Epic part', '#c77dff', 6], ['JACKPOT', '#ff3b3b', 2]];
 let spinning = false;
@@ -3302,7 +3313,7 @@ let bayFilter = 'All', BAY_SHOW = 60;   // big inventories show the strongest 60
 function renderBay(){
   ST = stats();
   $('slots').innerHTML = SLOTS.map(sl => { const p = partById(S.eq[sl]);
-    return '<div class="slot" data-slot="'+sl+'" title="Show '+sl+' parts"><span>'+sl+'</span><span style="color:'+(p?TIERS[p.tier].c:'#777')+';text-align:right">'+(p ? p.name+' +'+p.power+'<small style="display:block;color:#9aa6bd;font-size:.75rem">'+TIERS[p.tier].r+' · '+perkText(p)+'</small>' : 'empty')+'</span></div>'; }).join('');
+    return '<div class="slot" data-slot="'+sl+'" title="Show '+sl+' parts"><span>'+sl+'</span><span style="color:'+(p?TIERS[p.tier].c:'#777')+';text-align:right">'+(p ? (p.od ? 'OVERDRIVE ' : '')+p.name+' +'+p.power+'<small style="display:block;color:#9aa6bd;font-size:.75rem">'+TIERS[p.tier].r+' · '+perkText(p)+'</small>' : 'empty')+'</span></div>'; }).join('');
   const st = [['Power',ST.power],['Max HP',ST.maxhp],['Damage',ST.dmg],['Speed',ST.speed.toFixed(1)],['Fire delay',ST.cd.toFixed(2)+'s'],['Pulse',ST.pulse]];
   $('statgrid').innerHTML = st.map(([k,v]) => '<div><span class="label">'+k+'</span><b>'+v+'</b></div>').join('') +
     (ST.setN ? '<div style="grid-column:1/-1"><span class="label">Set bonus</span><b style="color:'+(ST.setK ? TIERS[ST.setT].c : '#9aa6bd')+'">'+setText(ST)+'</b></div>' : '');
@@ -3310,7 +3321,8 @@ function renderBay(){
   $('upBtn').textContent = 'Core Lv '+S.core+' → '+(S.core+1)+' ('+cost+' scrap)';
   $('upBtn').disabled = S.scrap < cost || S.core >= 50;
   const ready = SLOTS.every(sl => partById(S.eq[sl]));
-  $('bayTitle').textContent = S.mechBuilt ? 'Mech Workshop' : 'Mech Workshop: build your mech';
+  $('bayTitle').textContent = S.mechBuilt ? (S.mechName ? S.mechName + ' in the Workshop' : 'Mech Workshop') : 'Mech Workshop: build your mech';
+  if (document.activeElement !== $('mechNameIn')) $('mechNameIn').value = S.mechName || '';
   $('buildRow').hidden = S.mechBuilt;
   $('buildBtn').disabled = !ready;
   $('buildMsg').textContent = ready ? 'All 6 slots filled. Build it!' : 'Install a part in all 6 slots to build your mech ('+SLOTS.filter(sl => partById(S.eq[sl])).length+'/6). Buy missing parts on the conveyor.';
@@ -3329,7 +3341,7 @@ function renderBay(){
     // a stronger part that would break your set bonus gets a warning (checked with the real stats)
     let breaks = false; if (diff > 0 && baseSt.setK){ const was = S.eq[p.slot]; S.eq[p.slot] = p.id; const t = stats(); S.eq[p.slot] = was; breaks = t.setK < baseSt.setK && t.dmg*t.maxhp <= baseSt.dmg*baseSt.maxhp; }
     const cmp = diff === null ? '' : ' <b style="color:'+(breaks ? '#ffcf3a' : diff > 0 ? '#7ee08a' : diff < 0 ? '#ff8c7a' : '#9aa6bd')+'">'+(diff > 0 ? '+' : '')+diff+' vs equipped'+(breaks ? ', but breaks your set' : '')+'</b>';
-    return '<div class="row'+(eq?' eq':'')+(pad?' pad':'')+'"><div class="nm" style="color:'+TIERS[p.tier].c+'">'+(lk ? '[LOCKED] ' : '')+p.name+(plus ? ' +'+plus : '')+cmp+
+    return '<div class="row'+(eq?' eq':'')+(pad?' pad':'')+'"><div class="nm" style="color:'+(p.od ? '#ff5cf0' : TIERS[p.tier].c)+'">'+(lk ? '[LOCKED] ' : '')+(p.od ? 'OVERDRIVE ' : '')+p.name+(plus ? ' +'+plus : '')+cmp+
       '<small>'+(p.size>1 ? SIZES[p.size].n.toUpperCase()+' · ' : '')+TIERS[p.tier].r+' · '+(p.slot==='Weapon' ? weaponCat(kindOf(p)) : p.slot)+' · +'+p.power+' power · '+ZONES[(p.area||1)-1].n+(eq?' · equipped':'')+(pad?' · on display pad':'')+'</small><small style="color:#c9d2e3">'+perkText(p)+'</small></div>'+
       (eq ? '' : '<button class="btn" data-eq="'+p.id+'">Install</button>')+
       (eq ? '' : pad ? '<button class="btn" data-un="'+p.id+'">Unpad</button>' : (freePad ? '<button class="btn" data-pad="'+p.id+'">Pad</button>' : ''))+
