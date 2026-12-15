@@ -161,6 +161,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
       <button class="btn" id="idxBtn">Index (I)</button>
       <button class="btn" id="skinBtn">Skins (K)</button>
       <button class="btn" id="petBtn">Pets (J)</button>
+      <button class="btn" id="spinBtn">Daily spin</button>
       <button class="btn" id="upBtnNav">Upgrades (U)</button>
       <button class="btn" id="setBtn">Settings (Esc)</button>
       <button class="btn" id="muteBtn">Sound: On (M)</button>
@@ -256,6 +257,18 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
       </div>
     </div>
 
+    <div class="ov" id="ovSpin" hidden>
+      <div class="panel px" style="--edge:var(--hazard);text-align:center;max-width:420px">
+        <h2 style="margin:0 0 6px">Daily Spin</h2>
+        <p class="body" id="spinInfo" style="margin:0 0 10px">One free spin every day. Every slice wins something!</p>
+        <div style="position:relative;width:min(260px,70vw,46vh);aspect-ratio:1;margin:0 auto">
+          <div id="spinWheel" style="position:absolute;inset:0;border-radius:50%;border:4px solid #e8eef7;transition:transform 3.2s cubic-bezier(.12,.75,.2,1)"></div>
+          <div style="position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #ff3b3b"></div>
+        </div>
+        <p class="body" id="spinResult" style="min-height:2.6em;margin:10px 0 6px;font-weight:700"></p>
+        <div class="btns" style="justify-content:center"><button class="btn primary" id="spinGo">Spin!</button><button class="btn" id="spinClose">Close</button></div>
+      </div>
+    </div>
     <div class="ov" id="ovPets" hidden>
       <div class="panel wide px" style="--edge:#7ee08a">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -352,7 +365,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
             <button class="btn" data-adm="areas">Unlock all 12 areas</button><button class="btn" data-adm="arena" id="admArena">Warp to boss arena 1</button><button class="btn" data-adm="spbots">Spawn all 24 special bots (in a zone)</button><button class="btn" data-adm="elites">Spawn Giant, Phantom and Champion elites (in a zone)</button>
-            <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button>
+            <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button><button class="btn" data-adm="giant" id="admGiant">Giant mech: Off</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
           </div>
         </div>
@@ -1110,7 +1123,7 @@ let PILOT = {};
 function refreshPilot(){ PILOT = {maxhp:60+25*S.up.php, dmg:6+4*S.up.pdmg, speed:17, cd:0.38, pulse:0, pulseCd:PULSE_CD, K:{}, T:{}, weapon:'Pilot', shield:0, crit:0, openMul:1, scrapMul:1, resist:0, luck:0, rage:0, vamp:0, freeze:0, drones:0, droneMul:1}; }
 refreshPilot();
 const PILOT_S = 0.62;
-const mS = () => 1.45*(ST.scale||1);
+const mS = () => 1.45*(ST.scale||1)*(S.admOn && S.adm && S.adm.giant ? 2.2 : 1);   // admin Giant mech: looks only, the mech still fits through the same gaps
 const P = {portalT:0, trainNote:0, swingT:0, swingMax:1, melee:null, dashT:0, abT:0, odT:0, shield:0, shieldT:0, shieldHitT:0, dvx:0, dvy:0, x:SPAWN.x, y:SPAWN.y, r:6, hp:PILOT.maxhp, inMech:false, pilotHp:PILOT.maxhp, face:-Math.PI/2, amp:0, shootT:0, fireT:0, pulseT:0, walk:0, moving:false, aim:-Math.PI/2, dead:false, hurtT:0, openT:0, openC:null, regenT:0};
 let enemies=[], bullets=[], crates=[], parts=[], floaters=[], notes=[];
 let clock=0, isNight=false, phaseLeft=DAY, wave=null, pending=null, crateId=0, nextSupply=150, spawnTick=0, autosave=0;
@@ -2431,6 +2444,7 @@ function ensureSave(){
   if (!S.ctl || typeof S.ctl !== 'object'){ S.ctl = {}; if (S.mechBuilt && ((S.kills||0) >= 20 || (S.zBeat||0) >= 1)) for (const k in CTL_TEACH) S.ctl[k] = 1; }   // saves from before this: players who already play know the keys
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
+  S.spinDay = +S.spinDay || 0;
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -2491,7 +2505,8 @@ const NEWS_VER = 14, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'Each area has its own special bot, 3 new elite bots, a new attack for every boss in phase 2, Crate Rain and Bot Convoy events, and 8 new missions.',
   'New players learn the controls a few at a time. Settings > Show all controls lists every key.'],   // v13
   NEWS = ['Every area now has TWO special bots, like the Scrap Thief (catch it to get your scrap back), the Kaboom Bot and the Shadow Twin.',
-  'New in the Index (I): the Bestiary lists every bot, special bot, elite and boss you have defeated.'];   // v14   // v12
+  'New in the Index (I): the Bestiary lists every bot, special bot, elite and boss you have defeated.',
+  'Daily Spin (the button under the game): one free prize wheel spin every day!'];   // v14   // v12
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -2774,7 +2789,7 @@ $('tChat').addEventListener('click', () => { CHAT_TAP = !CHAT_TAP; sfx('click');
 $('homeBtn').addEventListener('click', () => goHome());
 
 /* ================= overlays ================= */
-const OVS = ['ovStart','ovChoice','ovBay','ovDead','ovNew','ovIndex','ovSkins','ovUp','ovCodes','ovGame','ovNet','ovSet','ovPets'];
+const OVS = ['ovStart','ovChoice','ovBay','ovDead','ovNew','ovIndex','ovSkins','ovUp','ovCodes','ovGame','ovNet','ovSet','ovPets','ovSpin'];
 const UPGRADES = [
   {id:'cspd',  n:'Conveyor speed',     max:10, cost:l => Math.round(200*Math.pow(1.8,l)), d:l => 'A new part every '+(3.2*Math.pow(0.88,l)).toFixed(1)+'s'},
   {id:'cluck', n:'Conveyor luck',      max:10, cost:l => Math.round(300*Math.pow(2,l)),   d:l => 'Rarer parts on the belt (luck '+l+')'},
@@ -3005,6 +3020,35 @@ $('idxBtn').addEventListener('click', () => toggleIndex());
 $('idxClose').addEventListener('click', () => toggleIndex(false));
 $('skinBtn').addEventListener('click', () => toggleSkins());
 $('petBtn').addEventListener('click', () => togglePets());
+// ---------- Daily Spin: one free prize wheel spin a day (S.spinDay remembers the day) ----------
+const SPIN = [['Scrap', '#ffcf3a', 22], ['XP boost', '#5fe0ff', 16], ['Rare part', '#7ee08a', 14], ['Pet capsule', '#ff9df5', 10], ['Big scrap', '#ffb347', 14], ['Scrap', '#ffe7a8', 16], ['Epic part', '#c77dff', 6], ['JACKPOT', '#ff3b3b', 2]];
+let spinning = false;
+const spinToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+const spinReady = () => S.spinDay !== spinToday();
+function spinWheelLook(){ const n = SPIN.length; $('spinWheel').style.background = 'conic-gradient(' + SPIN.map((q, i) => q[1] + ' ' + (i*360/n) + 'deg ' + ((i+1)*360/n) + 'deg').join(',') + ')';
+  if (!$('spinWheel').childElementCount) SPIN.forEach((q, i) => { const l = document.createElement('div'); l.textContent = q[0]; const a = (i + 0.5)*360/n;
+    l.style.cssText = 'position:absolute;left:50%;top:50%;transform:rotate(' + a + 'deg) translateY(calc(min(260px,70vw,46vh) * -0.36)) translateX(-50%);transform-origin:0 0;font:700 .7rem var(--f-label),sans-serif;color:#10131c;white-space:nowrap'; $('spinWheel').appendChild(l); }); }
+function renderSpin(){ $('spinBtn').textContent = spinReady() ? 'Daily spin!' : 'Daily spin'; $('spinBtn').classList.toggle('primary', spinReady());
+  $('spinGo').disabled = !spinReady() || spinning; $('spinInfo').textContent = spinReady() ? 'One free spin every day. Every slice wins something!' : 'You already spun today. Come back tomorrow for another free spin!'; }
+function toggleSpin(on){ if (on === undefined) on = $('ovSpin').hidden; if (!on && spinning) return; showOv('ovSpin', on); if (on){ spinWheelLook(); $('spinResult').textContent = ''; renderSpin(); } }
+function doSpin(){
+  if (!spinReady() || spinning) return; spinning = true; S.spinDay = spinToday(); save(); renderSpin();
+  let tot = 0; for (const q of SPIN) tot += q[2]; let r = R()*tot, i = 0; for (; i < SPIN.length - 1; i++){ r -= SPIN[i][2]; if (r <= 0) break; }
+  const n = SPIN.length, a = 360*6 + (360 - (i + 0.5)*360/n) + rr(-12, 12); $('spinWheel').style.transition = 'none'; $('spinWheel').style.transform = 'rotate(0deg)'; void $('spinWheel').offsetWidth;
+  $('spinWheel').style.transition = ''; $('spinWheel').style.transform = 'rotate(' + a + 'deg)'; sfx('click');
+  setTimeout(() => { spinning = false; const z = S.maxArea || 1, base = Math.round(60*z*z*rbScrap()), k = SPIN[i][0]; let msg = '';
+    if (k === 'Scrap'){ S.scrap += base; msg = '+' + base.toLocaleString() + ' scrap!'; }
+    if (k === 'Big scrap'){ S.scrap += base*3; msg = '+' + (base*3).toLocaleString() + ' scrap!'; }
+    if (k === 'JACKPOT'){ S.scrap += base*12; msg = 'JACKPOT! +' + (base*12).toLocaleString() + ' scrap!'; flash('#ffcf3a', 0.5); }
+    if (k === 'XP boost'){ addXp(300*z); msg = '+' + (300*z).toLocaleString() + ' XP!'; }
+    if (k === 'Rare part' || k === 'Epic part'){ const q = newPart(Math.min(NR, rollRarity(z) + (k === 'Epic part' ? 2 : 1)), null, z); giveLoot([q], 0, 'DAILY SPIN PRIZE:'); msg = 'You won a ' + TIERS[q.tier].r + ' ' + q.name + '!'; }
+    if (k === 'Pet capsule'){ hatch(Math.min(NR, Math.max(1, z - 1 + ri(0, 2))), 'Daily spin capsule! Hatched'); msg = 'You won a pet capsule! Check your pets (J).'; }
+    $('spinResult').textContent = msg; sfx('fanfare'); save(); renderSpin(); }, 3300);
+}
+$('spinBtn').addEventListener('click', () => toggleSpin());
+$('spinGo').addEventListener('click', doSpin);
+$('spinClose').addEventListener('click', () => toggleSpin(false));
+renderSpin(); setInterval(() => { if ($('ovSpin').hidden) renderSpin(); }, 60000);
 $('petClose').addEventListener('click', () => togglePets(false));
 $('fuseRow').addEventListener('click', e => { const b = e.target.closest('button[data-fuse]'); if (b){ const [k, t] = b.dataset.fuse.split(':').map(Number); fusePets(k, t); } });
 $('capGrid').addEventListener('click', e => { const b = e.target.closest('button[data-cap]'); if (b) buyCapsule(+b.dataset.cap); });
@@ -6720,7 +6764,7 @@ function renderAdm(){
   const A = ADM();
   if (!$('admTier').options.length){ $('admTier').innerHTML = TIERS.slice(1).map((t, i) => '<option value="'+(i+1)+'">'+t.r+'</option>').join('');
     $('admArea').innerHTML = ZONES.map((z, i) => '<option value="'+(i+1)+'">'+z.n+' parts</option>').join(''); $('admTier').value = NR; }
-  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admRainbow').textContent = 'Rainbow mech: ' + (A.rainbow ? 'On' : 'Off'); $('admArena').textContent = 'Warp to boss arena ' + (((A.arena||0) % NZ) + 1); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
+  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admRainbow').textContent = 'Rainbow mech: ' + (A.rainbow ? 'On' : 'Off'); $('admGiant').textContent = 'Giant mech: ' + (A.giant ? 'On' : 'Off'); $('admArena').textContent = 'Warp to boss arena ' + (((A.arena||0) % NZ) + 1); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
 }
 $('admShow').addEventListener('click', () => { $('admBox').hidden = !$('admBox').hidden; renderAdm(); });
 $('admBox').addEventListener('click', e => {
@@ -6757,6 +6801,7 @@ $('admBox').addEventListener('click', e => {
   if (k === 'mis'){ ensureMissions(); let n = 0; for (const m of S.missions.slice()) if (m.have < m.need){ m.have = m.need - 1; mission(m.t, 1); n++; } later(n ? 'Finished ' + n + ' mission' + (n === 1 ? '' : 's') + '! New ones are waiting in Tab.' : 'All missions were already done.', '#ffd23f'); }
   if (k === 'rain'){ const sc = 50000*(S.maxArea||1); S.scrap += sc; spillCoins(P.x, P.y, 60); later('SCRAP RAIN! +' + sc.toLocaleString() + ' scrap', '#ffcf3a'); }
   if (k === 'rainbow') A.rainbow = !A.rainbow;
+  if (k === 'giant'){ A.giant = !A.giant; later(A.giant ? 'GIANT MECH! Your mech is huge now (it only looks bigger).' : 'Your mech is back to normal size.', '#ffd23f'); }
   if (k === 'lock'){ S.admOn = false; S.adm = {spd:1, god:false, inst:false}; $('admBox').hidden = true; $('admShow').hidden = true; note('Admin tools locked. Enter the admin code again to unlock them.', '#ff9a2e'); save(); return; }
   notes.length = 0; sfx('click'); afterGearChange(); save(); renderAdm();
 });

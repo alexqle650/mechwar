@@ -315,6 +315,7 @@ try {
       out.push(ev(`(() => { const seen = {}; for (let i=0;i<400;i++){ S.maxArea = 1 + (i%12); seen[newMission([]).t] = 1; } return Object.keys(seen).length >= 19; })()`));
       out.push(ev(`(() => { P.x = PORT_RUSH.x; P.y = PORT_RUSH.y; S.zBeat = 0; notes.length = 0; tryEndgamePortal(); return /Storm Tyrant/.test(notes.map(n => n.text).join(' ')) && !RUSH.on; })()`));   // locked until area 12 is beaten
       out.push(ev(`(() => { S.bk = {}; const e = makeEnemy('guard', 3, P.x + 300, P.y, {zone:3, noRole:true, noElite:true}); setSp(e, 'roller'); e.hp = 0; killEnemy(e); renderBestiary(); return S.bk.z3 === 1 && S.bk['s:roller'] === 1 && $('bestCount').textContent === '2 / 55'; })()`));   // Bestiary counts what you beat
+      out.push(ev(`(() => { S.spinDay = 0; const a = spinReady(); toggleSpin(true); doSpin(); const b = !spinReady() && $('spinGo').disabled; doSpin(); spinning = false; toggleSpin(false); return a && b; })()`));   // Daily Spin: once a day
       out.push(document.getElementById('boxBtn').getAttribute('href') === '../' && document.getElementById('boxBtn').textContent === 'Back to Box');   // own website (localhost here): Back to Box goes up one folder
       return out; });
     check(r.every(Boolean), 'Back to Box button on the title screen; controls are taught a few at a time, every area has its special bot, every boss has a phase 2 attack, Crate Rain and Bot Convoy run, 19 mission kinds, endgame portals locked until area 12 (' + r.join(', ') + ')');
