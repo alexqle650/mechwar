@@ -6875,7 +6875,7 @@ $('quitBtn').addEventListener('click', () => { toggleSet(false); save(); showOv(
 addEventListener('keydown', e => {
   if (e.code !== 'Escape' || e.target.tagName === 'INPUT') return;
   if (!$('ovSet').hidden){ toggleSet(false); return; }
-  const CLOSE = {ovPets:'petClose', ovBay:'bayClose', ovIndex:'idxClose', ovSkins:'skinClose', ovUp:'upClose', ovCodes:'codesClose', ovNet:'netClose'};
+  const CLOSE = {ovPets:'petClose', ovBay:'bayClose', ovIndex:'idxClose', ovSkins:'skinClose', ovUp:'upClose', ovCodes:'codesClose', ovNet:'netClose', ovSpin:'spinClose'};
   for (const id in CLOSE) if (!$(id).hidden){ $(CLOSE[id]).click(); return; }   // Esc closes whatever panel is open
   if (!OVS.some(id => id !== 'ovSet' && !$(id).hidden)) toggleSet(true);
 });
