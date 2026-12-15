@@ -59,6 +59,7 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 - Difficulty (Settings, `S.diff` 0/1/2, `diff()`): scales enemy health in `makeEnemy`, damage in `hurtPlayer` (not PvP) and kill scrap. Mech name `S.mechName` (cleaned by `cleanMechName`, shown in the Workshop and as a tag at base).
 - Music: areas 1-8 use the original pattern in `musicTick`; the title/menus, areas 9-12 and every boss use `SONGS` / `bossSong(z)` through `songTick`.
 - Admin tools (Settings) stay hidden until the admin cheat code is typed into Codes & Save. Only its hash is stored (`ADMIN.key`, `hash32('adm:' + CODE)` on the upper-cased code). Never write the code itself in any file of this public repo, tests included; tests use a stand-in code.
+- A daily backup (`autoBackup`, `mechwars-v2-auto` = {at, s}) is kept the first time you play each day once the mech is built; Codes & Save > Restore daily backup brings it back (asks twice, keeps the current save as `-backup`). Particles, floaters, coins and lava puddles have hard caps so big fights stay smooth.
 - Only the newest open tab saves (`STALE_TAB`), and `save()` does nothing once `SAVE_OFF` is set before a reload. Keep both checks when changing how saving works.
 
 ## The claude.ai copy
