@@ -2284,6 +2284,16 @@ function drawPet(bt, x, z, yaw, k, t, walk, mv, sc){
     for (const sd of [-1,1]){ B(box, -0.5, f + 1.2, sd*5.4, 4.6, 0.5, 7.6, c2, 0, 0, sd*fl); for (let i=0;i<3;i++) B(box, -1.5 - i*1.2, f + 1.2, sd*(9.4 + i*0.4), 3.4, 0.4, 2.2, i%2 ? c2 : shade(c2, 0.8), 0, 0, sd*(fl + 0.25 + i*0.25));
       B(sph, 5.6, f + 2.8, sd*1.3, 0.9, 0.9, 0.9, gl, 1); }
     for (let i=-1;i<=1;i++) B(box, -6, f + 0.6, i*1.4, 4.4, 0.5, 2, i ? shade(c1, 0.85) : c2, 0, 0.2, i*0.35); }
+  // extra details so every pet has a face and a bit of character
+  if (k === 1){ const wag = Math.sin(clock*9)*0.6; B(box, 3.4, 6.2, 0, 1.2, 1.2, 5, '#ff3b3b'); B(sph, 3.9, 5.2, 0, 1.4, 1.4, 0.6, '#ffcf3a', 1); B(box, 8.4, 7.3, 0, 0.8, 0.9, 1.2, '#1c1f26');
+    for (const sd of [-1,1]) for (const fx of [-3, 0, 3]) B(sph, fx, 9, sd*2.8, 0.6, 0.6, 0.6, c2); B(box, -5.6, 6, 0, 3, 1.2, 1.2, c1, 0, -0.6, wag); }   // collar, tag, nose, rivets, a wagging tail
+  if (k === 4){ for (const sd of [-1,1]) B(box, 4.6, 10.8, sd*1.3, 0.6, 2, 0.5, '#ffb6d0', 0, 0.15); B(box, 9, 7.6, 0, 0.8, 0.8, 1, '#1c1f26'); for (let i=-1;i<=1;i++) B(box, 3.6, 4, i*1.4, 1, 2, 1, '#bff4ff', 1, 0.3); }   // pink ears, nose, ice crystals on its chest
+  if (k === 5){ for (const sd of [-1,1]){ for (const dy of [-0.4, 0.5]) B(box, 7.4, 7 + dy, sd*2.6, 0.3, 0.2, 2.6, c2, 1); } B(box, 0, 5.9, 0, 1, 0.3, 4.3, c2, 1); B(box, -2.6, 5.9, 0, 1, 0.3, 4.3, c2, 1); }   // glowing whiskers and neon stripes
+  if (k === 6){ for (let i=0;i<5;i++){ const fl = 1.6 + Math.abs(Math.sin(clock*8 + i*1.7))*1.6; B(box, 5 - i*3.4, 4.2 - i*0.3, 0, 0.9, fl, 0.9, i%2 ? '#ffd23f' : '#ff7a1a', 1); }   // a flickering fire crest
+    if (Math.sin(clock*2 + x) > 0.95) B(box, 11, 2, 0, 4, 0.4, 0.8, '#ff6aa8'); for (const sd of [-1,1]) B(sph, 8.6, 3.8, sd*1.6, 1.4, 1.4, 1.4, '#ffd23f', 1); }
+  if (k === 10){ for (const sd of [-1,1]){ B(box, 4, 0.6, sd*4.4, 3.4, 0.8, 1.8, shade(c1, 0.8), 0, 0, sd*(0.5 + Math.sin(walk*2)*0.2*mv)); B(sph, 7.6, 4, sd*1.2, 1.2, 1.2, 1.2, '#f4f8fc'); B(sph, 8.2, 4.1, sd*1.2, 0.6, 0.6, 0.6, '#1c1f26'); }
+    B(box, -5.6, 1, 0, 2.4, 1, 1, shade(c1, 0.8), 0, 0.3); }   // flippers, eyes and a little tail
+  if (k === 11){ B(box, 5.4, 2, 0, 0.4, 0.5, 2.4, '#1c1f26'); if (mv > 0.2) for (let i=1;i<=3;i++) B(cyl, -5 - i*4, 0.1, 0, 4, 0.2, 3, gl, 5); }   // a smile and a shiny slime trail
   if (t >= 5) B(cyl, 0, 0.2, 0, 14, 0.4, 14, gl, 5);   // a rarity glow under Legendary and better pets
 }
 function drawMyPet(bt){ const p = myPet(); if (p && petPos && !P.dead) drawPet(bt, petPos.x, petPos.y, petPos.yaw, p.k, p.t, petPos.walk, petPos.mv); }
