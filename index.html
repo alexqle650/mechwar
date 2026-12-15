@@ -343,7 +343,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
           <p class="label">Mech look</p><div class="btns"><button class="btn" id="matchBtn">Matching look: Off</button></div>
           <p class="label">Difficulty</p><div class="btns"><button class="btn" id="diffBtn">Difficulty: Normal</button></div><p class="body" id="diffInfo" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)"></p>
-          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button></div>
+          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button><button class="btn" id="tipsAgainBtn">Show control tips again</button></div>
           <p class="label">Camera</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button><button class="btn" id="invBtn">Up/down: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
@@ -1426,6 +1426,12 @@ function makeEnemy(kind, tier, x, y, o){
 const SP_ZONE = [null, 'heavy', 'lurker', 'burrow', 'frost', 'front', 'scorch', 'blink', 'gravity', 'split', 'charge', 'poison', 'dive'];
 const SP_ZONE2 = [null, 'thief', 'vine', 'roller', 'chill', 'hive', 'kaboom', 'twin', 'orbit', 'reflect', 'ink', 'bloat', 'storm'];   // each area's second special bot
 const SP_NAME = {thief:'SCRAP THIEF', vine:'VINE SNAPPER', roller:'BOULDER ROLLER', chill:'CHILL BOT', hive:'DRONE HIVE', kaboom:'KABOOM BOT', twin:'SHADOW TWIN', orbit:'ORBITER', reflect:'MIRROR CRYSTAL', ink:'INK SQUID', bloat:'BLOATER', storm:'THUNDER BOT', heavy:'SCRAP TANK', lurker:'BUSH LURKER', burrow:'BURROWER', frost:'FROST BOT', front:'SHIELD BOT', scorch:'LAVA WALKER', blink:'BLINKER', gravity:'GRAVITY BOT', split:'SPLITTER', charge:'TORPEDO', poison:'TOXIC SPITTER', dive:'SKY DIVER'};
+const SP_TIP = {heavy:'Very tough and slow. Take your time.', lurker:'Hides as a bush until you walk close.', burrow:'Digs under the ground and pops up next to you.', frost:'Its shots freeze your legs.', front:'Blocks shots from the front. Hit it from behind.',
+  scorch:'Leaves lava puddles. Don\'t stand in them.', blink:'Teleports around you.', gravity:'Pulls you in. Run away when you see the pink ring.', split:'Breaks into two fast shards.', charge:'Charges in a straight line after a red warning.',
+  poison:'Its shots poison you for a few seconds.', dive:'Dives onto you. Move out of the red circle.', thief:'Steals scrap and runs. Catch it to get it all back and more.', vine:'Its shots root you to the ground.', roller:'Rolls at you in a straight line.',
+  chill:'A cold aura slows you when you are close.', hive:'Keeps making little drones. Beat the hive first.', kaboom:'Runs at you and blows up. Shoot it from far away.', twin:'Makes a fake copy. The fake breaks in one hit.', orbit:'Circles round you while it shoots.',
+  reflect:'Sometimes bounces your shots back.', ink:'Splats ink on your screen.', bloat:'Pops into poison when beaten. Step back.', storm:'Calls lightning where you stand. Keep moving.'};
+const ELITE_TIP = {Swift:'Fast and fires quicker.', Armored:'Takes less damage.', Volatile:'Explodes when beaten.', Regen:'Heals over time.', Giant:'Huge, with lots of health.', Phantom:'Fades out and dodges some hits.', Champion:'Calls two helpers at half health.'};
 const SP_COL = {thief:'#ffcf3a', vine:'#5fc84a', roller:'#c8905a', chill:'#bff4ff', hive:'#ff4fd0', kaboom:'#ff5d4a', twin:'#9a7dff', orbit:'#ffd0f5', reflect:'#dffcff', ink:'#6a6a8a', bloat:'#b6ff5a', storm:'#fff7b0', heavy:'#c8a070', lurker:'#7ee08a', burrow:'#d8a060', frost:'#9be7ff', front:'#5fe0ff', scorch:'#ff7a1a', blink:'#c77dff', gravity:'#ff9df5', split:'#8ff7ff', charge:'#3fe0c8', poison:'#9dff3a', dive:'#ffe066'};
 let HAZ = [], HID_N = 0, INK_T = 0; const INK = [];   // HAZ: lava puddles left by Lava Walkers. HID_N: how many bots are hidden (bush, underground, up in the sky) this frame
 function setSp(e, k){ if (!k) return; e.sp = k; e.spT = rr(2, 4);
@@ -2975,12 +2981,12 @@ function bestiaryAdd(e){
 function bestiaryKeys(){ const z = Array.from({length:NZ}, (_, i) => i + 1); return [...z.map(i => 'z' + i), ...z.flatMap(i => ['s:' + SP_ZONE[i], 's:' + SP_ZONE2[i]]), ...ELITE_MODS.map(m => 'e:' + m), ...z.map(i => 'b' + i)]; }
 function bestiaryFull(){ const b = S.bk || {}; return bestiaryKeys().every(k => b[k] > 0); }
 function renderBestiary(){
-  const b = S.bk || {}, card = (k, name, sub, col) => { const n = b[k]||0; return '<div class="icard' + (n ? ' got' : '') + '" style="--c:' + col + '"><b>' + (n ? name : '???') + '</b><small>' + sub + '</small><small>' + (n ? 'Defeated ' + n.toLocaleString() : 'Not defeated yet') + '</small></div>'; };
+  const b = S.bk || {}, card = (k, name, sub, col, tip) => { const n = b[k]||0; return '<div class="icard' + (n ? ' got' : '') + '" style="--c:' + col + '"><b>' + (n ? name : '???') + '</b><small>' + sub + '</small>' + (n && tip ? '<small style="color:#c9d2e3">' + tip + '</small>' : '') + '<small>' + (n ? 'Defeated ' + n.toLocaleString() : 'Not defeated yet') + '</small></div>'; };
   let html = '', got = 0, tot = 0; const sec = (t, list) => { html += '<div class="idxslot" style="grid-column:1/-1">' + t + '</div>' + list.join(''); };
   const z = Array.from({length:NZ}, (_, i) => i + 1);
   sec('BOTS', z.map(i => card('z' + i, CREATURE[i].n, ZONES[i-1].n, ZONES[i-1].acc)));
-  sec('SPECIAL BOTS', z.flatMap(i => [SP_ZONE[i], SP_ZONE2[i]].map(k => card('s:' + k, SP_NAME[k].replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()), ZONES[i-1].n, SP_COL[k]))));
-  sec('ELITES', ELITE_MODS.map(m => card('e:' + m, m + ' elite', ELITE_NEW.includes(m) ? 'Rare elite: +2 rarity loot' : 'Elite: +1 rarity loot', ELITE_NEW.includes(m) ? '#ff9df5' : '#ffd23f')));
+  sec('SPECIAL BOTS', z.flatMap(i => [SP_ZONE[i], SP_ZONE2[i]].map(k => card('s:' + k, SP_NAME[k].replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()), ZONES[i-1].n, SP_COL[k], SP_TIP[k]))));
+  sec('ELITES', ELITE_MODS.map(m => card('e:' + m, m + ' elite', ELITE_NEW.includes(m) ? 'Rare elite: +2 rarity loot' : 'Elite: +1 rarity loot', ELITE_NEW.includes(m) ? '#ff9df5' : '#ffd23f', ELITE_TIP[m])));
   sec('BOSSES', z.map(i => card('b' + i, BOSS_NAMES[i-1], ZONES[i-1].n + ' boss', ZONES[i-1].acc)));
   for (const k of bestiaryKeys()){ tot++; if (b[k]) got++; }
   $('bestBody').innerHTML = html; $('bestCount').textContent = got + ' / ' + tot;
@@ -6856,6 +6862,7 @@ $('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); ren
   if (onClaude){ b.href = box; b.target = '_blank'; b.rel = 'noopener'; } else { b.href = '../'; b.target = '_self'; } }
 $('teachPop').addEventListener('click', () => { $('teachPop').hidden = true; teachT = 0; teachCur = null; });
 $('diffBtn').addEventListener('click', () => { S.diff = ((S.diff ?? 1) + 1) % 3; save(); renderSet(); note('Difficulty: ' + diff().n + '. ' + diff().t + ' It works on bots that show up from now on.', '#5fe0ff'); });
+$('tipsAgainBtn').addEventListener('click', () => { S.ctl = {}; TEACH_Q.length = 0; save(); ctlStrip(); note('Control tips will show again as each control comes up, like for a new player.', '#5fe0ff'); });
 $('allCtlBtn').addEventListener('click', () => { S.allCtl = !S.allCtl; save(); renderSet(); ctlStrip(); });
 ctlStrip();
 $('matchBtn').addEventListener('click', () => { S.matchLook = !S.matchLook; save(); renderSet(); note(S.matchLook ? 'Matching look on: every part wears your most-used area\'s look (stats stay the same)' : 'Matching look off: each part shows its own area'); });
