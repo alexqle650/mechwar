@@ -1309,7 +1309,8 @@ const CTL_TEACH = {
   v:    ['V', 'Quick chat', 'Hold V and press 1 to 6 to send a quick message.'],
   lock: ['L', 'Lock your base', 'Friends are online. Press L to lock your base so nobody can steal your parts.']};
 const TEACH_Q = []; let teachT = 0, teachCheck = 0;
-function teach(id){ if (!S.ctl) S.ctl = {}; if (S.ctl[id] || TEACH_Q.includes(id)) return; TEACH_Q.push(id); }
+const TEACH_NOW = ['x', 'q'];   // these matter right now (a boss is here, a wave is coming): they jump the queue
+function teach(id){ if (!S.ctl) S.ctl = {}; if (S.ctl[id] || TEACH_Q.includes(id)) return; if (TEACH_NOW.includes(id)) TEACH_Q.unshift(id); else TEACH_Q.push(id); }
 function ctlStrip(){ const all = !!S.allCtl, c = S.ctl || {};
   for (const el of document.querySelectorAll('.keys span[data-k]')){ const k = el.dataset.k; el.classList.toggle('hid', !all && !CTL_BASIC.includes(k) && !c[k] || (MP_OFF && ['p','y','v'].includes(k))); } }
 function teachShow(id){ const d = CTL_TEACH[id]; if (!d) return; S.ctl[id] = 1; save(); ctlStrip();
@@ -1317,11 +1318,13 @@ function teachShow(id){ const d = CTL_TEACH[id]; if (!d) return; S.ctl[id] = 1; 
   if (isTouch || padMode){ const m = padMode ? KEYN.pad : KEYN.touch, k1 = d[0].split(' ')[0]; if (m[k1]) key = m[k1]; body = keyWords(body); }
   el.innerHTML = '<span class="lbl">NEW CONTROL</span><b class="k"></b> <b class="t"></b><br><span class="d"></span>';
   el.querySelector('.k').textContent = key; el.querySelector('.t').textContent = d[1]; el.querySelector('.d').textContent = body;
-  el.hidden = false; teachT = 6.5; sfx('chime'); }
+  el.hidden = false; teachT = 5.5; sfx('chime'); }
 function teachTick(dt){
+  if ((teachCheck -= dt) <= 0){ teachCheck = 0.5; teachChecks(); }   // keep checking even while a tip is on screen
   if (teachT > 0){ teachT -= dt; if (teachT <= 0) $('teachPop').hidden = true; return; }
-  if (TEACH_Q.length && !BOSS_INTRO && !paused()){ teachShow(TEACH_Q.shift()); return; }
-  if ((teachCheck -= dt) > 0) return; teachCheck = 0.5;
+  if (TEACH_Q.length && !BOSS_INTRO && !paused()) teachShow(TEACH_Q.shift());
+}
+function teachChecks(){
   const c = S.ctl || (S.ctl = {}), ses = sessionT;
   if (wave){ teach('q'); teach('fg'); }
   if (bossFocus && bossFocus.kind === 'boss') teach('x');
