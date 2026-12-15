@@ -342,6 +342,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Glow</p><div class="btns"><button class="btn" id="glowBtn">Glow: On</button><button class="btn" id="fpsBtn">FPS counter: Off</button></div>
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
           <p class="label">Mech look</p><div class="btns"><button class="btn" id="matchBtn">Matching look: Off</button></div>
+          <p class="label">Difficulty</p><div class="btns"><button class="btn" id="diffBtn">Difficulty: Normal</button></div><p class="body" id="diffInfo" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)"></p>
           <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button></div>
           <p class="label">Camera</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button><button class="btn" id="invBtn">Up/down: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
@@ -1387,12 +1388,15 @@ function removeCrate(c){
 const guardsAlive = c => c.guards.some(g => !g.dead);
 
 /* ================= enemies ================= */
+// difficulty (Settings): Easy bots have less health and hit softer but drop less scrap; Hard is the other way round
+const DIFF = [{n:'Easy', hp:0.7, dmg:0.55, rw:0.8, t:'Bots have less health and hit softer. You get 80% scrap.'}, {n:'Normal', hp:1, dmg:1, rw:1, t:'The game as it was made.'}, {n:'Hard', hp:1.35, dmg:1.4, rw:1.3, t:'Bots are tougher and hit harder. You get 130% scrap.'}];
+function diff(){ return DIFF[S.diff] || DIFF[1]; }
 function makeEnemy(kind, tier, x, y, o){
   o = o || {};
   tier = Math.max(1, Math.min(NZ, tier));
   const size = o.size || 1, Z_ = ESIZE[size];
   const sc = kind === 'boss' ? BOSS_SC : Z_.sc;
-  const hp = EN[tier].hp * Z_.hp * (o.hpm||1);
+  const hp = EN[tier].hp * Z_.hp * (o.hpm||1) * diff().hp;
   const e = {kind, tier, size, x, y, r:9*sc, sc, hp, max:hp, dmg:EN[tier].d*Z_.d*(o.dm||1), spd:(kind==='wave'?88:72)*(size===4?0.7:1),
     fireT:rr(0.8,1.8), home:o.home||{x,y}, crate:o.crate||null, wave:o.wave||null, aggro:0, stuckT:0, strafeT:0, sd:1,
     orbit: R()<0.5?1:-1, ang:0, walk:0, hitT:0, dead:false, slowT:0, zone:o.zone||tier, born:clock};
@@ -1807,7 +1811,7 @@ function killEnemy(e){
   mission('kill'); if (isNight){ mission('night'); if (e.zone) mission('nightz', 1, e.zone); }
   burst(e.x,e.y,'#ffb347',26,180); burst(e.x,e.y,'#555',10,90); ring(e.x,e.y,'#ffdd88',30*e.sc); spillDebris(e);
   const sqn = squadCount(), sqm = 1 + 0.1*sqn; if (sqn > (S.squadMax||0)) S.squadMax = sqn;   // +10% for each other player fighting nearby
-  const reward = Math.round(3*e.tier*e.tier*ESIZE[e.size||1].rw * (P.inMech ? ST.scrapMul : 1) * sqm);
+  const reward = Math.round(3*e.tier*e.tier*ESIZE[e.size||1].rw * (P.inMech ? ST.scrapMul : 1) * sqm * diff().rw);
   S.scrap += reward; S.kills++; killStreak(e); petKill(); addXp(Math.round((4 + 3*e.tier) * ESIZE[e.size||1].rw * sqm)); if ((e.size||1) >= 3) hitStop = Math.max(hitStop, 0.08);
   floater(e.x, e.y, '+'+reward+' scrap', '#ffcf3a', 46*e.sc); spillCoins(e.x, e.y, Math.min(12, 3 + (e.size||1)*2 + (e.elite ? 4 : 0)));
   if (e.kind==='rival'){
@@ -2450,6 +2454,7 @@ function ensureSave(){
   if (!S.ctl || typeof S.ctl !== 'object'){ S.ctl = {}; if (S.mechBuilt && ((S.kills||0) >= 20 || (S.zBeat||0) >= 1)) for (const k in CTL_TEACH) S.ctl[k] = 1; }   // saves from before this: players who already play know the keys
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
+  S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   S.spinDay = +S.spinDay || 0; S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
@@ -2513,7 +2518,8 @@ const NEWS_VER = 14, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   NEWS = ['Every area now has TWO special bots, like the Scrap Thief (catch it to get your scrap back), the Kaboom Bot and the Shadow Twin.',
   'New in the Index (I): the Bestiary lists every bot, special bot, elite and boss you have defeated.',
   'Daily Spin (the button under the game): one free prize wheel spin every day!',
-  'Name your mech in the Workshop (B). Overdrive parts now say OVERDRIVE in your part list.'];   // v14   // v12
+  'Name your mech in the Workshop (B). Overdrive parts now say OVERDRIVE in your part list.',
+  'Settings > Difficulty: Easy, Normal or Hard.'];   // v14   // v12
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -3581,6 +3587,7 @@ function pulse(){
 }
 function hurtPlayer(d, src, pvp){
   if (P.dead || (S.adm && S.adm.god)) return;
+  if (!pvp) d *= diff().dmg;
   if (!pvp && R() < Math.min(0.35, petV('block'))){ floater(P.x, P.y, 'BLOCKED', '#3fe0c8'); ring(P.x, P.y, '#3fe0c8', 30); return; }   // Tide Turtle
   if (P.inMech){
     d *= 1 - ST.resist;
@@ -6824,6 +6831,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
   $('calmBtn').textContent = 'Shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
   $('allCtlBtn').textContent = 'Show all controls: ' + (S.allCtl ? 'On' : 'Off');
+  $('diffBtn').textContent = 'Difficulty: ' + diff().n; $('diffInfo').textContent = diff().t;
   { const ma = matchArea(mechLook0()); $('matchBtn').textContent = 'Matching look: ' + (S.matchLook ? 'On' + (ma ? ' (' + AREA_PREFIX[ma-1] + ')' : '') : 'Off'); $('matchBtn').title = 'Every part wears the look of the area you have the most parts from. Looks only: stats stay the same.'; }
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
   $('volSfx').value = Math.round((S.vol ?? 1)*100); $('volMus').value = Math.round((S.mvol ?? 0.6)*100);
@@ -6841,6 +6849,7 @@ $('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); ren
   const ownSite = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), onClaude = !ownSite;   // your own website (GitHub Pages, or the file on your computer) vs Claude
   if (onClaude){ b.href = box; b.target = '_blank'; b.rel = 'noopener'; } else { b.href = '../'; b.target = '_self'; } }
 $('teachPop').addEventListener('click', () => { $('teachPop').hidden = true; teachT = 0; });
+$('diffBtn').addEventListener('click', () => { S.diff = ((S.diff ?? 1) + 1) % 3; save(); renderSet(); note('Difficulty: ' + diff().n + '. ' + diff().t + ' It works on bots that show up from now on.', '#5fe0ff'); });
 $('allCtlBtn').addEventListener('click', () => { S.allCtl = !S.allCtl; save(); renderSet(); ctlStrip(); });
 ctlStrip();
 $('matchBtn').addEventListener('click', () => { S.matchLook = !S.matchLook; save(); renderSet(); note(S.matchLook ? 'Matching look on: every part wears your most-used area\'s look (stats stay the same)' : 'Matching look off: each part shows its own area'); });
