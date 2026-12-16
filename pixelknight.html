@@ -23778,9 +23778,9 @@ var PK_RL_COST=[0,2,4,6,10];
   var _up=pkNow("update",update__base);pkAdd("update","the bench prompt counts the forge table too",function(dt){_up(dt);try{var h=L&&L.hk,P=G.P;if(!h||!h.benches||!P||h.nearBench)return;var cx=P.x+P.w/2;h.benches.forEach(function(b){if(cx>b.x+30&&cx<b.x+80&&Math.abs(P.y+P.h-(b.y+10))<14)h.nearBench=b;});}catch(e){}});
 
   /* ---- a forge in every village ---- */
-  function placeVillageForge(){try{if(!G.village||!L||!G.P)return;if((typeof hkInShop==='function'&&hkInShop())||(typeof hkInHouse==='function'&&hkInHouse())||(typeof hkInPub==='function'&&hkInPub())||L.hkKing){L.pkForge=null;return;}var P=G.P,gy=null,best=null;var cands=[P.x+90,P.x-110,P.x+160,P.x-180,P.x+240];
+  function placeVillageForge(){try{if(!G.village||!L||!G.P)return;if((typeof hkInShop==='function'&&hkInShop())||(typeof hkInHouse==='function'&&hkInHouse())||(typeof hkInPub==='function'&&hkInPub())||L.hkKing){L.pkForge=null;return;}var P=G.P,gy=null,best=null;var cands=[P.x+90,P.x-110,P.x+160,P.x-180,P.x+240];/* fix Dec 15: the spots next to the village entrance are all taken by buildings now, so also look further along the street */for(var st2=96;st2<=1400;st2+=16)cands.push(P.x+st2,P.x-st2);
       for(var i=0;i<cands.length&&!best;i++){var x=cands[i];var tx=Math.floor((x+20)/16),ty=Math.floor((P.y+P.h)/16);var ok=true;for(var dx=-1;dx<=3;dx++){if(tileAt(tx+dx,ty)!==1&&tileAt(tx+dx,ty)!==2)ok=false;if(tileAt(tx+dx,ty-1)!==0||tileAt(tx+dx,ty-2)!==0)ok=false;}
-        if(ok&&L.npcs&&L.npcs.some(function(n){return Math.abs(n.x-x)<60;}))ok=false;if(ok){best=x;gy=ty*16;}}
+        if(ok&&L.npcs&&L.npcs.some(function(n){return Math.abs(n.x-x)<60;}))ok=false;if(ok&&(x<16||x>L.W*16-64))ok=false;if(ok&&L.hkPlots&&L.hkPlots.some(function(p){return Math.abs(p.x-x)<56;}))ok=false;if(ok){best=x;gy=ty*16;}}
       L.pkForge=best!=null?{x:best,y:gy}:null;}catch(e){L.pkForge=null;}}
   var _sa=pkNow("startArea",startArea__base);pkAdd("startArea","a forge in every village",function(){var r=_sa.apply(this,arguments);try{placeVillageForge();}catch(e){}return r;});
   var _od=pkNow("obsDraw",obsDraw__base);pkAdd("obsDraw","a forge in every village",function(){var r=_od.apply(this,arguments);try{var f=L&&L.pkForge;if(f&&G.village){table(ctx,f.x,f.y,G.time||0,G.cam);var P=G.P,cx=P.x+P.w/2;if(cx>f.x-10&&cx<f.x+50&&Math.abs(P.y+P.h-f.y)<16)T('F: forge',Math.round(f.x-G.cam)+20,f.y-40,'#ffe9a0','center',8);}}catch(e){}return r;});
@@ -26110,8 +26110,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=pkNow("drawHUD",drawHUD__base);pkAdd("drawHUD","beginner tutorial",function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;});
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-14b',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["FOUR NEW REALM STORIES: Scrapyard, Exo Armaments, Nightmare Crypt and Unicorn Land each have a quest giver, four quadrants with a miniboss, clues and a guardian scene. Every main realm now has a story.", "Each story follows the Jester: a junk-fed Scrap Shark, a prank program in EXO-PRIME, the stolen Dreamlight and a grey rainbow.", "FIX: the quest giver's name no longer covers the big realm title when you enter a realm."];
+  var VER='2026-12-15a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["LORE TABLETS: old stone tablets stand in every realm, three in each story realm and two everywhere else. Walk up and press F to read a piece of the realm's history.", "Unread tablets glow in the realm's colour, and the realm map (M) marks the ones you have found and counts how many you have read.", "FIX: the village forge always finds a free spot on the street now that the village has more buildings."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -39562,6 +39562,171 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
     if(t){b.hidden=false;b.textContent='Continue: '+HKT[t.hi].n+(t.bench?' (last bench)':'');}else b.hidden=true;
     setTimeout(add,1500);})();
 })();
+/* ===== Lore tablets: old stone tablets stand in every realm (three in the story realms, two in the rest).
+   Walk up and press F (Use on phones and controllers) to read one. What you have read is kept in localStorage 'pk_lore'
+   (separate from the main save). Placed when a realm is built, in quiet rooms away from the start, the minibosses,
+   the guardian, signposts and puzzles. ===== */
+(function(){
+  var LORE={
+  0:["When the world was dark, the first keeper carried a flame across the sea and set it in this tower. Ships have followed it home ever since.",
+     "The Warden was a lighthouse keeper once. He swore never to let the flame go out, and the oath kept him alive long after his years ran out.",
+     "Every keeper adds a stone to the stair. There are four hundred and twelve stones. The newest one is still blank, waiting for a name."],
+  1:["The giants who carved these peaks left their hearts behind as stones. The biggest beats under the summit, and the snow falls in time with it.",
+     "Frostfang was a pup when the herders found it, lost in a blizzard. They raised it on goat milk. It still lets them pass, mostly.",
+     "Climbers write their names on the ice wall. The oldest names have frozen so deep that you can only read them when the sun is low."],
+  2:["Kraken Bay was dry land once, a fishing town on a hill. One stormy night the sea climbed up and never went back down.",
+     "The Tide Pearl grew in the Kraken's nest for a thousand years. While it rests there, the Kraken sleeps, and the waves stay gentle.",
+     "Sailors leave a coin on this stone for luck. The coins vanish by morning. Nobody knows who takes them. The crabs look very rich."],
+  3:["The City was built in a single night by a mayor who made a deal with a clockwork genie. The deal had small print. It always does.",
+     "Under the streets there is a second city, older and quieter, where the first trains still run with no one aboard.",
+     "Kingpin Rex started as a paperboy. He sold so many papers that he bought the printing press, then the street, then the night."],
+  4:["The great cherry tree was planted by the first shogun's daughter. She asked it to bloom whenever someone in the valley was brave.",
+     "The Spirit Bell is rung once each season. Spring, summer, autumn, winter. Miss a ring and the valley forgets which one comes next.",
+     "The Blossom Shogun swore to guard the tree for a thousand years. It has been nine hundred and ninety-eight. He counts every petal."],
+  5:["This forest has no edge. Walk in any direction long enough and you come back to the oldest tree, the one the dryads call Grandmother.",
+     "The Seed of Renewal falls once every hundred years. Whoever plants it chooses what the forest will become.",
+     "The Undying Elder was the first tree to wake up. It has been awake so long that it no longer remembers how to sleep."],
+  6:["Hell was not always hot. The first demons lit the fires to stay warm, then forgot how to put them out.",
+     "The Ember Crown seals the deep fire. Without it, the flames would climb all the way to the surface. Ask the Mountain how it felt last time.",
+     "Duke Vorag collects broken promises. He keeps them in jars along his walls. Some of the jars still glow."],
+  7:["Heaven floats because it is lighter than worry. Bring too many worries through the gates and the clouds start to sink.",
+     "The Sky Gates were open for ten thousand years. Anyone could visit. Then someone below stole a feather from Aureon's wing.",
+     "Seraph Aureon guards the gate with a sword of morning light. He has never lost a fight. He has never had to finish one, either."],
+  8:["The gods grew a garden to practise making the world. The lumpy hills and the odd purple carrots are from their first tries.",
+     "Every year the gardeners hold a Harvest Fair. The prize is a golden trowel. The tomato has won it eleven years in a row.",
+     "Growth Elixir is made from one drop of sunlight and one drop of rain, shaken for a whole summer. Never drink it. Never."],
+  9:["The Barrens were green fields until a king bargained with a devil for a crown that would never break. It never did. The land did.",
+     "Barren King Malgoth still wears that crown. It is very heavy now, full of every drop of rain the Barrens ever lost.",
+     "Gravediggers say that if you bury a seed here and sing to it, something will grow. Nobody has found out what. Nobody sings that well."],
+  10:["The Sands of Time are the leftovers of every hour that ever passed. Pick up a grain and you can hear a minute from long ago.",
+      "An empire once stood here, so proud it tried to stop time. The Dune Devourer swallowed it whole. It did not stop time. It got indigestion.",
+      "The Hourglass of Ages must be turned every dawn. The scribes have done it for six thousand years without missing once. Until now."],
+  11:["Cogwork was built by an inventor who wanted a city that never needed fixing. Then she built robots to fix it anyway, just in case.",
+      "The Grand Cog Colossus is the city's clock, its heart and its guard. It ticks once each second, and every gear in Cogwork ticks with it.",
+      "Robots here dream in blueprints. Tinker Bolt dreams of a garden. Nobody has told it that gardens do not need oil."],
+  12:["Everything the realms throw away ends up here. Old swords, broken carts, a throne with three legs. Scavengers call it treasure.",
+      "The Scrap Shark started as a single tin can with teeth painted on. Then it ate another can. Then a bicycle. Then it never stopped.",
+      "There is a law in the Scrapyard: if you can fix it, you can keep it. Patch has fixed nine hundred things. Patch lives in a very full house."],
+  13:["Exo Armaments made the armour for every knight in the realms. Each suit was tested on this range, a thousand shots a day.",
+      "EXO-PRIME was built to end all wars by being too strong to fight. The engineers locked it away and hoped nobody would ever switch it on.",
+      "The factory never closes. The lights never dim. The coffee machine in Lab 4 has been brewing the same pot since opening day."],
+  14:["The Crypt is where nightmares go when you wake up. They wait here, pale and grumpy, until you fall asleep again.",
+      "The Dreamlight is a lantern lit by the first good dream ever dreamed. As long as it glows, nightmares stay on this side of the door.",
+      "The Jester built his hideout here because nobody else would. He says the nightmares are the only ones who laugh at his jokes."],
+  15:["The first unicorn was born from a rainbow that touched the ground. Every unicorn since has had a little rainbow in its mane.",
+      "Prismhorn has ruled the herd for three hundred years. She is wise and kind, and a terrible singer. Nobody tells her.",
+      "Candy Meadows grew from a spilled bag of sweets. The Sugar Queen planted the rest. Now the grass tastes like strawberries."],
+  16:["The Leviathan Abyss lies below the deepest trench. Kingdoms that sank long ago still glow down here, their lamps never quite going out.",
+      "Some say the Leviathan is the ocean itself, given a body. When it sleeps, the sea is calm. When it dreams, the tides turn."],
+  17:["The Void Abyss is the hole left over when the world was made. The builders swept the darkness into it and put a lid on top.",
+      "The Void Behemoth eats light. Each star you cannot see at night is one it already swallowed."],
+  18:["Dragon Island rose out of the sea in a single burst of fire. The dragons call it the Egg, and they say it has not finished hatching.",
+      "Ignaroth was crowned when he flew through the volcano and out the other side. Every young dragon tries it. Most come out well toasted."],
+  19:["The Lunar Outpost was built by star sailors who wanted a quiet place to watch the world. It is very quiet. Too quiet, now.",
+      "Selene the Moon Warden has guarded the moon since before anyone thought to look up. She keeps the craters tidy."],
+  20:["The Asteroid Belt is a broken moon. Its pieces still try to find each other, and sometimes they crash together on purpose.",
+      "Asterion is the biggest piece of that moon, and the only one that learned to walk."],
+  21:["The Nebula Gardens are where new stars are grown, planted in clouds of glowing dust and watered with comet tails.",
+      "Astra paints each star by hand before it is set in the sky. The red ones are her favourite. The blue ones took longest."],
+  22:["The Xeno Hive arrived on a falling star. At first it was one small egg. It is not small anymore, and it is not one anymore.",
+      "Every creature in the hive shares one mind. The Overmind hears all their thoughts at once, and they are mostly about snacks."],
+  23:["The Starforge Throne sits at the centre of the sky. Every sun in the heavens was hammered out on its anvil.",
+      "Omega Starlord is the last of the star kings. He has forged ten thousand suns and kept none of them for himself."],
+  24:["Acid Isle was a lovely island until a wizard's potion spilled into its springs. The wizard said sorry. The springs did not forgive him.",
+      "The Venom Hydra drinks from the poisoned springs. Each new head is grumpier than the last."],
+  25:["The Military Base was built to guard the border between the realms and the stars. Nobody remembers which side it was guarding.",
+      "General Ironclad has drilled his troops every morning for forty years. The drill is very good now. The troops are very tired."],
+  26:["Dino Valley is hidden behind a waterfall that time forgot to flow through. Out here, it is still the age of giants.",
+      "Tyrannos is the last thunder lizard king. When he roars, birds in every realm fly up all at once and nobody knows why."],
+  27:["The Office has three thousand desks, eleven thousand chairs and one working printer. The printer is guarded at all times.",
+      "The CEO has not left the top floor in twenty years. He holds a meeting every hour. Nobody knows what the meetings are about."],
+  28:["The Crystal Caves sing when the wind blows through them. Queen Arachnea spins her webs to the music.",
+      "Each crystal here was once a drop of starlight that fell too far. The spiders keep them polished."],
+  29:["The storm-raptors ride the lightning across these plains. Their nests are built on top of the tallest thunderclouds.",
+      "Thunderclaw hatched from an egg struck by lightning three times. She has been loud ever since."],
+  30:["The Fae Wood is only there when you are not looking straight at it. Walk sideways and you will find the path.",
+      "The Thorn Queen leads the Wild Hunt every full moon. If you hear horns in the trees, stay on the path."],
+  31:["Wyverns are dragons that gave up their front legs to fly faster. They think this was a very good trade.",
+      "Skarr was the first rider to tame a wyvern. Nobody has ever been sure which one of them tamed the other."],
+  32:["Valdris was emperor when the world was young. Every kingdom since has been built on land he once flew over.",
+      "The Dragon Emperor's hoard is said to hold one coin from every kingdom that ever was. He counts them on rainy days."],
+  33:["Glacia breathed out once, long ago, and it has been winter here ever since. The snow is older than the mountains.",
+      "Under the ice there are flowers, frozen in bloom on the last day of spring. They are waiting."],
+  34:["A whole kingdom sank beneath these waves with its crown still on the throne. Coralyn sings to it every night.",
+      "Sailors who hear the Sea Serpent's song forget the way home for a little while. Most of them find it again."],
+  35:["The Glowing Rot started as one mushroom in a damp corner. It glowed, it spread, and now the whole land is a nightlight.",
+      "The Spore King has no face, only a crown of caps. He speaks by puffing clouds that smell of old books."],
+  36:["The Great Machine was built to run the world on time. Nobody built a switch to turn it off.",
+      "The Brass Titan is its beating heart, a furnace on legs, and it has never once been late."],
+  37:["There is one hour every night when the moon hides. The Night Witch rules that hour, and she fills it with whispers.",
+      "Owls work for the Night Witch. They report everything they see. They see everything."],
+  38:["Ignis the Fire Giant is a forge that grew legs and walked away from its smith. The smith is still looking for it.",
+      "Every sword in this land was made in Ignis's belly. You can feel the heat in them even on cold days."],
+  39:["The wind here has never stopped, not once, not even to breathe. Zephyra makes sure of it.",
+      "Storm Harpies nest on the backs of clouds and travel wherever the wind goes. They have seen every realm from above."],
+  40:["Pharaoh Khet built a thousand tombs, one for each of his names. He still has not chosen which one to rest in.",
+      "The desert keeps the pharaoh's secrets. The sand shifts every night so that no map of this place stays right for long."],
+  41:["At the very end of all things there is an eye, and it is open. The Hollow Watcher sees what is left when everything else is gone.",
+      "The Watcher does not hate anyone. It only watches. That is somehow worse."],
+  42:["Before the first star was lit, Aeon was already old. The First Dragon dreamed the world, and woke to find it real.",
+      "Some say that when Aeon finally sleeps again, the world will start over, fresh and new. Some say it already has, many times."]
+  };
+  window.PK_LORE=LORE;
+  var KEY='pk_lore';
+  function rd(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};}}
+  function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function isRead(hi,k){var o=rd();return !!(o[hi]&&o[hi][k]);}
+  function markRead(hi,k){var o=rd();o[hi]=o[hi]||{};o[hi][k]=1;wr(o);var n=0;for(var j in o[hi])n++;return n;}
+  window.pkLoreRead=rd;
+
+  /* place the tablets when a realm is built (after signposts and puzzles, so they don't share a room) */
+  if(typeof hkExplorePlan==='function'){var _ep=pkNow('hkExplorePlan',hkExplorePlan__base);pkAdd('hkExplorePlan','lore tablets',function(lv){var r=_ep.apply(this,arguments);
+    try{var h=lv.hk,W=lv.W,t=lv.tiles,txt=LORE[h.hi];h.lore=[];if(!txt)return r;
+      function tl(x,y){return t[y*W+x];}
+      function spots(m){var out=[];for(var x=m.x0+3;x<=m.x0+h.RW-4;x++)for(var y=m.y0+3;y<=m.y0+h.RH-1;y++){if(tl(x,y)===1&&tl(x,y-1)===0&&tl(x,y-2)===0&&tl(x,y-3)===0){out.push({x:x,y:y});break;}}return out;}
+      var busy={};busy[h.start]=1;busy[h.boss]=1;(h.mbRooms||[]).forEach(function(i){busy[i]=1;});if(h.sdoor)busy[h.sdoor.room]=1;
+      (h.signs||[]).forEach(function(s){busy[s.room]=1;});(h.pz||[]).forEach(function(p){if(p.room!=null)busy[p.room]=1;});
+      (h.benches||[]).forEach(function(b){if(b.room!=null)busy[b.room]=1;});
+      var cand=[];h.rooms.forEach(function(m,i){if(busy[i]||!h.dist||!(h.dist[i]>=1)||h.dist[i]>=1e8)return;if(spots(m).length<4)return;cand.push(i);});
+      cand.sort(function(a,b){return h.dist[a]-h.dist[b]||a-b;});
+      var n=txt.length,used={};
+      for(var k=0;k<n&&cand.length;k++){var want=Math.floor(cand.length*(k+1)/(n+1)),pick=-1;
+        for(var d=0;d<cand.length&&pick<0;d++){var j=want+(d%2?-(d+1)/2:d/2);if(j>=0&&j<cand.length&&!used[cand[j]])pick=cand[j];}
+        if(pick<0)break;used[pick]=1;var sp=spots(h.rooms[pick]),s=sp[Math.floor(sp.length/4)];
+        h.lore.push({x:s.x*16+2,y:s.y*16,room:pick,k:k});}
+    }catch(e){}return r;});}
+
+  function near(h){var P=G.P;if(!P||!h.lore)return null;for(var i=0;i<h.lore.length;i++){var o=h.lore[i];if(Math.abs(P.x+5-(o.x+6))<20&&Math.abs(P.y+7-(o.y-9))<26)return o;}return null;}
+  function prompt(){return (typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'Use: read':(typeof padMode!=='undefined'&&padMode?'Use button: read':'F: read');}
+
+  /* read a tablet with F / Use */
+  if(typeof update==='function'){var _up=pkNow('update',update__base);pkAdd('update','lore tablets: read with F',function(dt){
+    try{var h=L&&L.hk;if(h&&h.lore&&h.lore.length&&!h.arena&&G.state==='play'&&typeof MV!=='undefined'&&MV.useP&&!(typeof HKD!=='undefined'&&HKD)){var o=near(h);
+      if(o){MV.useP=false;var txt=LORE[h.hi][o.k],was=isRead(h.hi,o.k),n=markRead(h.hi,o.k),tot=LORE[h.hi].length;
+        hkTalk([['Old tablet',txt]]);if(!was){try{hkToast('Lore tablet '+n+' of '+tot,(HKT[h.hi]&&HKT[h.hi].n)||'',(HKT[h.hi]&&HKT[h.hi].col)||'#ffd36a');}catch(e){}}}}}catch(e){}
+    return _up.apply(this,arguments);});}
+
+  /* draw the tablets: a small grey stone with carved lines; unread ones glow in the realm's colour */
+  if(typeof hkDrawWorld==='function'){var _dw=pkNow('hkDrawWorld',hkDrawWorld__base);pkAdd('hkDrawWorld','lore tablets',function(){var r=_dw.apply(this,arguments);
+    try{var h=L&&L.hk;if(!h||!h.lore||h.arena)return r;var cam=G.cam,t=G.time||0,col=(HKT[h.hi]&&HKT[h.hi].col)||'#ffd36a',on=near(h);
+      h.lore.forEach(function(o){var x=Math.round(o.x-cam),y=o.y;if(x<-30||x>VW+30)return;var unread=!isRead(h.hi,o.k);
+        if(unread){ctx.globalAlpha=.25+.15*Math.sin(t*3+o.k);ctx.fillStyle=col;ctx.fillRect(x-3,y-23,18,24);ctx.globalAlpha=1;}
+        ctx.fillStyle='#14121f';ctx.fillRect(x-1,y-21,14,21);ctx.fillRect(x,y-22,12,1);
+        ctx.fillStyle='#8a8aa0';ctx.fillRect(x,y-20,12,20);ctx.fillStyle='#a8a8bc';ctx.fillRect(x+1,y-21,10,2);ctx.fillRect(x,y-19,2,18);
+        ctx.fillStyle='#6a6a80';ctx.fillRect(x+10,y-19,2,19);
+        ctx.fillStyle=unread?col:'#55556a';for(var l=0;l<4;l++){ctx.fillRect(x+3,y-16+l*4,l%2?5:6,1);}
+        if(on===o&&!h.title&&!(G.banner>0)){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#14121f';ctx.strokeText(prompt(),x+6,y-28);ctx.fillStyle='#ffffff';ctx.fillText(prompt(),x+6,y-28);ctx.textAlign='left';}
+      });}catch(e){}return r;});}
+  /* the realm map (M): a small tablet mark in each explored room that has one (bright = unread), and a count */
+  if(typeof hkDrawMap==='function'){var _dm=pkNow('hkDrawMap',hkDrawMap__base);pkAdd('hkDrawMap','lore tablets on the realm map',function(){var r=_dm.apply(this,arguments);
+    try{var h=L.hk;if(!h||!h.lore||!h.lore.length||h.secret||!h.C)return r;var pa=hkPA(h.hi),cw=Math.min(40,Math.floor(380/h.C)),ch=Math.min(26,Math.floor(140/h.R)),ox=Math.round((VW-cw*h.C)/2),oy=24,col=(HKT[h.hi]&&HKT[h.hi].col)||'#ffd36a',nr=0;
+      h.lore.forEach(function(o){var rd0=isRead(h.hi,o.k);if(rd0)nr++;if(!pa.seen[o.room]&&!rd0)return;var m=h.rooms[o.room],x=ox+m.c*cw+cw-5,y=oy+m.r*ch+2;
+        ctx.fillStyle='#14121f';ctx.fillRect(x-1,y-1,5,6);ctx.fillStyle=rd0?'#8a8aa0':col;ctx.fillRect(x,y,3,4);});
+      ctx.font='8px monospace';ctx.textAlign='left';ctx.fillStyle=col;ctx.fillRect(6,9,3,4);ctx.fillStyle='#a29cc0';ctx.fillText('Tablets '+nr+'/'+h.lore.length,12,14);ctx.textAlign='left';
+    }catch(e){}return r;});}
+  if(window.__hkdbg){__hkdbg.lore=function(){return L.hk.lore;};}
+})();
+
 /* ===== qzw: Box shop codes. The Box website sells Pixel Knight items and hands out a code for each
    (PK-XXXXXXXX-XXXX). Those codes now work here: type one into the Holiday code box on the main menu
    or into Gift codes. Each code works once per save. ===== */
