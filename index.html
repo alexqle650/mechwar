@@ -3122,7 +3122,7 @@ function renderBestiary(){
   sec('BOTS', z.map(i => card('z' + i, CREATURE[i].n, ZONES[i-1].n, ZONES[i-1].acc)));
   sec('SPECIAL BOTS', z.flatMap(i => [SP_ZONE[i], SP_ZONE2[i]].map(k => card('s:' + k, SP_NAME[k].replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()), ZONES[i-1].n, SP_COL[k], SP_TIP[k]))));
   sec('ELITES', ELITE_MODS.map(m => card('e:' + m, m + ' elite', ELITE_NEW.includes(m) ? 'Rare elite: +2 rarity loot' : 'Elite: +1 rarity loot', ELITE_NEW.includes(m) ? '#ff9df5' : '#ffd23f', ELITE_TIP[m])));
-  sec('BOSSES', z.map(i => card('b' + i, BOSS_NAMES[i-1], ZONES[i-1].n + ' boss', ZONES[i-1].acc)));
+  sec('BOSSES', z.map(i => card('b' + i, BOSS_NAMES[i-1], ZONES[i-1].n + ' boss', ZONES[i-1].acc, S.bossBest && S.bossBest[i] ? 'Best time ' + S.bossBest[i] + 's' : '')));
   for (const k of bestiaryKeys()){ tot++; if (b[k]) got++; }
   $('bestBody').innerHTML = html; $('bestCount').textContent = got + ' / ' + tot;
 }
