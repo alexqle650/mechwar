@@ -6110,6 +6110,8 @@ function buildDynamic(){
     const h = (b.h||12), a = Math.atan2(b.vy,b.vx), ca = Math.cos(a), sa = Math.sin(a), col = b.crit ? '#ffffff' : b.col;
     if (b.flame){ const k = 1 - b.life/0.5, r2 = b.r*2; sph(bt, b.x, b.y, h-r2/2, r2, r2, r2, 0, k < 0.4 ? '#fff3b0' : k < 0.7 ? '#ffb347' : '#ff5a1a', 1); continue; }
     if (b.boomer){ const sp_ = clock*22; for (const o of [0, Math.PI*0.66, Math.PI*1.33]) box(bt, b.x + Math.cos(sp_+o)*5, b.y + Math.sin(sp_+o)*5, h-1, 10, 2, 3, sp_+o, o ? '#dfe6f1' : col, o ? 0 : 1); sph(bt, b.x, b.y, h-2.5, 5, 5, 5, 0, col, 1); continue; }
+    if (b.gear){ const R_ = b.r, sp_ = clock*9 + b.x*0.01; cyl(bt, b.x, b.y, h-1.5, R_*1.6, 3, R_*1.6, sp_, col);   // the Gear Titan's spinning gears: a disc with teeth and a glowing hub
+      for (let k=0;k<8;k++){ const an = sp_ + k*0.785; box(bt, b.x + Math.cos(an)*R_*0.95, b.y + Math.sin(an)*R_*0.95, h-1.5, R_*0.5, 3, R_*0.5, an, col); } sph(bt, b.x, b.y, h-1, R_*0.6, 2.4, R_*0.6, 0, '#5a8cff', 1); continue; }
     if (b.grenade){ const hh = b.h||12; sph(bt, b.x, b.y, hh-3.5, 7, 7, 7, clock*8, '#4a5a3a'); cyl(bt, b.x, b.y, hh-0.6, 7.4, 1.2, 7.4, 0, col, 1); if (Math.sin(clock*30) > 0) sph(bt, b.x, b.y, hh+3, 2.4, 2.4, 2.4, 0, '#ff3b3b', 1); continue; }
     if (b.mortar){ // round shell with a sparking fuse
       const hh = b.h||12; sph(bt, b.x, b.y, hh-4, 8, 8, 8, clock*6, '#3a404c'); cyl(bt, b.x, b.y, hh-0.5, 8.6, 1.4, 8.6, 0, col, 1);
