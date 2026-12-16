@@ -3061,6 +3061,7 @@ const ACH = [
   ['bounty7', 'Bounty Hunter', 'Claim 7 daily bounties', () => (S.bounties||0) >= 7, 40000],
   ['golddrone', 'Gold Rush', 'Shoot down a golden drone', () => (S.goldDrones||0) >= 1, 25000],
   ['spin', 'Spin to Win', 'Use the Daily Spin', () => (S.spinDay||0) > 0, 300],
+  ['spin7', 'Lucky Week', 'Spin the Daily Spin 7 days in a row', () => (S.spinStreak||0) >= 7, 30000],
   ['named', 'Name Tag', 'Give your mech a name in the Workshop', () => !!S.mechName, 300],
   ['hardboss', 'Tough as Nails', 'Beat a boss on Hard difficulty', () => S.hardBoss === 1, 25000],
   ['time1', 'Getting Comfy', 'Play for 1 hour', () => (S.playT||0) >= 3600, 2000],
@@ -3118,7 +3119,7 @@ function achHUD(dt){
 const ACH_PROG = {k10:() => [S.kills||0, 10], k100:() => [S.kills||0, 100], k1000:() => [S.kills||0, 1000], k10000:() => [S.kills||0, 10000],
   boss8:() => [S.bossKills||0, 8], idx50:() => [Object.keys(S.found||{}).length, 50], visit12:() => [Object.keys(S.visited||{}).filter(k => +k >= 1 && +k <= NZ).length, NZ],
   core20:() => [S.core||0, 20], pet8:() => [new Set((S.pets||[]).map(p => p.k)).size, 8], pet12:() => [new Set((S.pets||[]).map(p => p.k)).size, 12],
-  daily7:() => [S.dailyDone||0, 7], bounty7:() => [S.bounties||0, 7], mis10:() => [S.misDone||0, 10], mis100:() => [S.misDone||0, 100], time1:() => [Math.floor((S.playT||0)/60), 60], time10:() => [Math.floor((S.playT||0)/60), 600],
+  daily7:() => [S.dailyDone||0, 7], bounty7:() => [S.bounties||0, 7], spin7:() => [spinStreakNow(), 7], mis10:() => [S.misDone||0, 10], mis100:() => [S.misDone||0, 100], time1:() => [Math.floor((S.playT||0)/60), 60], time10:() => [Math.floor((S.playT||0)/60), 600],
   best25:() => [bestiaryKeys().filter(k => (S.bk||{})[k]).length, 25], eliteall:() => [ELITE_MODS.filter(m => (S.bk||{})['e:' + m]).length, ELITE_MODS.length], od10:() => [S.odBest||0, 10]};
 const achProg = id => { const f = ACH_PROG[id]; if (!f) return ''; try { const [h, n] = f(); return ' (' + Math.min(h, n).toLocaleString() + ' / ' + n.toLocaleString() + (id.startsWith('time') ? ' min' : '') + ')'; } catch(e){ return ''; } };
 function renderAch(){
@@ -3148,6 +3149,7 @@ function renderBestiary(){
 function renderIndex(){
   renderAch(); renderBestiary();
   { const t = Math.floor(S.playT||0), h = Math.floor(t/3600), m = Math.floor(t/60)%60, bits = ['Played ' + (h ? h + 'h ' : '') + m + 'm', (S.kills||0).toLocaleString() + ' bots beaten', (S.zBeat||0) + ' / ' + NZ + ' bosses', (S.misDone||0).toLocaleString() + ' missions'];
+    if (S.bounties) bits.push(S.bounties + ' bount' + (S.bounties === 1 ? 'y' : 'ies') + ' claimed');
     bits.push('Today\'s bounty: ' + bountyText() + (bountyDone() ? ' (claimed)' : ''));
     if (S.rushBest) bits.push('Boss Rush best ' + mmss(S.rushBest)); if (S.odBest) bits.push('Overdrive best wave ' + S.odBest);
     $('statLine').textContent = 'Your stats: ' + bits.join(', '); }
