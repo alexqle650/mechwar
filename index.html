@@ -1880,6 +1880,7 @@ function killEnemy(e){
   if (e.mod === 'Volatile') volatileBurst(e);
   if (e.golden) goldenDown(e);
   if (e.drone && EV.cur && EV.cur.kind === 'drone' && EV.cur.d === e) droneDown(e);
+  if (e.sp && !e.decoy) bountyCheck(e);
   if (e.convoy && EV.cur && EV.cur.kind === 'convoy'){ EV.cur.caught++; const z = e.zone; giveLoot([newPart(Math.min(NR, rollRarity(z) + (e.size >= 2 ? 1 : 0)), null, z)], Math.round(40*z*z*rbScrap()), 'CONVOY BOT CAUGHT! Its load:'); }
   if (e.elite || e.role) mission('elite');
   if ((P.jh||0) > 4 || P.fly) mission('airkill');
@@ -2025,6 +2026,16 @@ function startDrone(z){
   EV.cur = {kind:'drone', z, t:0, dir, d, x, y}; sfx(gold ? 'fanfare' : 'chime'); flash(gold ? '#ffcf3a' : '#9be7ff', 0.3);
   note(gold ? 'GOLDEN DRONE! A rare gold loot drone is flying across ' + ZONES[z-1].n + '. Shoot it down for a big prize!' : 'SUPPLY DRONE! A loot drone is flying across ' + ZONES[z-1].n + '. Shoot it down before it gets away!', gold ? '#ffcf3a' : '#9be7ff');
 }
+// Daily bounty: one special bot kind from the areas you have reached; beat one once a day for a big prize (S.bountyDay)
+function bountyKind(){ const top = Math.max(1, Math.min(NZ, S.maxArea||1)), list = []; for (let i=1; i<=top; i++) list.push([SP_ZONE[i], i], [SP_ZONE2[i], i]);
+  const d = Math.floor(spinToday()/864e5); return list[((d*7919) % list.length + list.length) % list.length]; }
+const bountyDone = () => S.bountyDay === spinToday();
+function bountyCheck(e){
+  const [k, z] = bountyKind(); if (bountyDone() || e.sp !== k) return; S.bountyDay = spinToday(); S.bounties = Math.min(1e9, (S.bounties||0) + 1);
+  flash('#ffd23f', 0.35); sfx('fanfare'); spillCoins(e.x, e.y, 20);
+  giveLoot([newPart(Math.min(NR, rollRarity(z) + 1), null, z)], Math.round(150*z*z*rbScrap()), 'BOUNTY CLAIMED! ' + SP_NAME[k] + ':'); mission('event');
+}
+function bountyText(){ const [k, z] = bountyKind(); return SP_NAME[k] + ' in ' + ZONES[z-1].n; }
 function droneDown(e){
   const z = e.zone; EV.cur = null; S.dronesDown = Math.min(1e9, (S.dronesDown||0) + 1); mission('event'); flash('#9be7ff', 0.4); spillCoins(e.x, e.y, 20); sfx('fanfare');
   burst(e.x, e.y, '#9be7ff', 40, 240); ring(e.x, e.y, '#9be7ff', 80);
@@ -2576,7 +2587,7 @@ function ensureSave(){
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
-  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
+  S.bountyDay = +S.bountyDay || 0; S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -2619,7 +2630,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 21, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 22, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2652,7 +2663,9 @@ const NEWS_VER = 21, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   NEWS20 = ['New parts get a NEW badge in the Workshop (B), and Equip best now says what it changed.',
   'The first time you meet a special bot or elite, you get a tip on how to beat it.',
   'Boss Rush shows split times, and Overdrive tells you the moment you pass your best wave. Plus 2 mission achievements!'],   // v20
-  NEWS = ['New elite: the VAMPIRE (red glow). It heals every time it hits you, so fight it from far away!'];   // v21
+  NEWS21 = ['New elite: the VAMPIRE (red glow). It heals every time it hits you, so fight it from far away!'],   // v21
+  NEWS = ['DAILY BOUNTY: every day one special bot is the bounty target. Beat one for a big prize! See it in the Index (I).', 'Watch out for the rare GOLDEN DRONE: 3 great parts if you shoot it down.'];   // v22
+if (S.mechBuilt && (S.zBeat||0) >= 1) setTimeout(() => { if (!bountyDone()) note('TODAY\'S BOUNTY: ' + bountyText() + '. Beat one today for a big prize!', '#ffd23f'); }, 14000);   // once per visit
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -3133,6 +3146,7 @@ function renderBestiary(){
 function renderIndex(){
   renderAch(); renderBestiary();
   { const t = Math.floor(S.playT||0), h = Math.floor(t/3600), m = Math.floor(t/60)%60, bits = ['Played ' + (h ? h + 'h ' : '') + m + 'm', (S.kills||0).toLocaleString() + ' bots beaten', (S.zBeat||0) + ' / ' + NZ + ' bosses', (S.misDone||0).toLocaleString() + ' missions'];
+    bits.push('Today\'s bounty: ' + bountyText() + (bountyDone() ? ' (claimed)' : ''));
     if (S.rushBest) bits.push('Boss Rush best ' + mmss(S.rushBest)); if (S.odBest) bits.push('Overdrive best wave ' + S.odBest);
     $('statLine').textContent = 'Your stats: ' + bits.join(', '); }
   if (!S.found) S.found = {};
