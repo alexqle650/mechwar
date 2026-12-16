@@ -247,6 +247,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <button class="btn" id="idxClose">Close (I)</button>
         </div>
         <p class="body" style="margin:0">Every zone has 30 of its own parts: 4 for each body slot plus Jet Wings, and 3 melee, 3 fast ranged and 3 slow ranged weapons. Each part can drop in 8 rarities (the little bars). Every new part and rarity you find pays scrap.</p>
+        <p class="label" id="statLine" style="margin:4px 0 0;color:var(--dim)"></p>
         <div id="idxTabs" class="btns"></div>
         <div id="idxBody" class="idx"></div>
         <p class="label" style="margin-top:6px">Achievements <span id="achCount"></span></p>
@@ -2515,7 +2516,7 @@ function ensureSave(){
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
-  S.spinDay = +S.spinDay || 0; S.mechName = cleanMechName(S.mechName);
+  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0));   S.spinDay = +S.spinDay || 0; S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -3043,6 +3044,9 @@ function renderBestiary(){
 }
 function renderIndex(){
   renderAch(); renderBestiary();
+  { const t = Math.floor(S.playT||0), h = Math.floor(t/3600), m = Math.floor(t/60)%60, bits = ['Played ' + (h ? h + 'h ' : '') + m + 'm', (S.kills||0).toLocaleString() + ' bots beaten', (S.zBeat||0) + ' / ' + NZ + ' bosses'];
+    if (S.rushBest) bits.push('Boss Rush best ' + mmss(S.rushBest)); if (S.odBest) bits.push('Overdrive best wave ' + S.odBest);
+    $('statLine').textContent = 'Your stats: ' + bits.join(', '); }
   if (!S.found) S.found = {};
   if (idxTier < 1 || idxTier > NZ) idxTier = 1;
   const anyFound = it => { for (let t=1;t<=NR;t++) if (S.found[it.name+'|'+t]) return true; return false; };
