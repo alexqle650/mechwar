@@ -915,9 +915,12 @@ function mechNameTag(){   // a name tag over your mech while you are at your bas
   if (!S.mechName || !S.mechBuilt || PHOTO) return; const inM = P.inMech, x = inM ? P.x : MECH.x, y = inM ? P.y : MECH.y;
   if (!inMyBase(x, y) || (!inM && MECH.state !== 'parked')) return; const p = proj(x, (inM ? (P.lift||0) : 0) + 70*mS()/1.45, y); if (!p) return;
   const w = S.mechName.length*5.8 + 14; px(p.x - w/2, p.y - 4, w, 15, 'rgba(8,12,24,.75)'); text(S.mechName, p.x, p.y, '#ffd23f', 8, 'center'); }
+function petNameTag(){   // your pet's name over its head while you are at your base
+  const p = myPet(); if (!p || !p.nm || !petPos || PHOTO || !inMyBase(petPos.x, petPos.y)) return; const q = proj(petPos.x, 34, petPos.y); if (!q) return;
+  const w = p.nm.length*5.8 + 14; px(q.x - w/2, q.y - 4, w, 15, 'rgba(8,12,24,.75)'); text(p.nm, q.x, q.y, TIERS[p.t].c, 8, 'center'); }
 function endgameHUD(){
   trophyHUD();
-  mechNameTag();
+  mechNameTag(); petNameTag();
   if (INK_T > 0 && INK.length){ const a = Math.min(1, INK_T/0.6)*0.88, m = Math.min(W, H); ctx.save(); ctx.fillStyle = 'rgba(14,10,28,' + a + ')';   // Ink Squid splats on the screen
     for (const b of INK){ ctx.beginPath(); ctx.arc(b.x*W, b.y*H, b.r*m*1.05, 0, 6.283); ctx.fill(); for (let k=0;k<5;k++){ ctx.beginPath(); ctx.arc(b.x*W + Math.cos(k*1.3 + b.r*40)*b.r*m*1.15, b.y*H + Math.sin(k*1.3 + b.r*40)*b.r*m*1.15, b.r*m*0.3, 0, 6.283); ctx.fill(); } }
     ctx.restore(); }
@@ -2208,7 +2211,7 @@ var PETS = [null,   // var, not const: stats() can run before this line on load
 const CAPS = [{n:'Basic capsule', cost:3000, w:[60,28,10,2,0,0,0,0]}, {n:'Rare capsule', cost:40000, w:[0,20,40,28,10,2,0,0]},
   {n:'Mythic capsule', cost:600000, w:[0,0,0,30,38,22,8,2]}, {n:'Secret capsule', cost:8000000, w:[0,0,0,0,25,40,25,10]}];
 function petMul(t, lv){ return (1 + (t-1)*0.32)*(1 + ((lv||1)-1)*0.06); }   // rarity, then level (up to 10)
-const petName = p => TIERS[p.t].r + ' ' + PETS[p.k].n + ((p.lv||1) > 1 ? ' Lv ' + p.lv : '');
+const petName = p => (p.nm ? p.nm + ' the ' : '') + TIERS[p.t].r + ' ' + PETS[p.k].n + ((p.lv||1) > 1 ? ' Lv ' + p.lv : '');   // p.nm: optional name you give it (cleanMechName rules)
 const petNeed = lv => 20 + lv*lv*15;   // kills to the next level
 const petPerk = p => PETS[p.k].t.replace('{p}', +(PETS[p.k].v*petMul(p.t, p.lv)*100).toFixed(1));
 const petValue = p => Math.round(CAPS[Math.min(3, Math.floor((p.t-1)/2))].cost*0.25*(1 + (p.t-1)%2*0.5));
@@ -2254,6 +2257,7 @@ function renderPets(){
   $('fuseRow').innerHTML = fuse.length ? fuse.map(([k, t]) => '<button class="btn" data-fuse="'+k+':'+t+'">Fuse 3 '+TIERS[t].r+' '+PETS[k].n+'s → '+TIERS[t+1].r+'</button>').join('') : '<span class="label">Have 3 of the same pet and rarity (not equipped) to fuse them into the next rarity.</span>';
   $('petGrid').innerHTML = list.length ? list.map(p => '<div class="scard'+(S.pet === p.id ? ' on' : '')+'" style="border-color:'+TIERS[p.t].c+'"><b style="color:'+TIERS[p.t].c+'">'+petName(p)+'</b><span class="label">'+petPerk(p)+'</span>'+
     ((p.lv||1) < 10 ? '<span class="label">Level '+(p.lv||1)+' · '+(p.xp||0)+' / '+petNeed(p.lv||1)+' kills to level up</span>' : '<span class="label">Max level</span>')+
+    '<input class="petNm" data-pnm="'+p.id+'" maxlength="14" placeholder="Name your pet" value="'+(p.nm||'')+'" style="font:inherit;font-size:.8rem;padding:4px 6px;background:#0b0f1a;color:#e8eef7;border:1px solid #3a4260;width:100%;box-sizing:border-box" aria-label="Pet name">'+
     '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-pet="'+p.id+'" data-act="eq">'+(S.pet === p.id ? 'Unequip' : 'Equip')+'</button><button class="btn" data-pet="'+p.id+'" data-act="rel">Release +'+petValue(p).toLocaleString()+'</button></span></div>').join('')
     : '<p class="body">No pets yet. Hatch a capsule above, or beat a boss or catch a golden bot for a chance at a free one.</p>';
 }
@@ -2549,7 +2553,7 @@ const MECH = {x:HANGAR.x, y:HANGAR.y, face:Math.PI/2, hp:0, state:'none', repair
 const CS = () => P.inMech ? ST : PILOT;
 function ensureSave(){
   if (!Array.isArray(S.pets)) S.pets = []; if (S.pet === undefined) S.pet = null; if (!S.petId) S.petId = 1;
-  S.pets = S.pets.filter(q => q && PETS[q.k] && TIERS[q.t]); if (S.pet && !S.pets.some(q => q.id === S.pet)) S.pet = null;   // drop broken pets from damaged saves
+  S.pets = S.pets.filter(q => q && PETS[q.k] && TIERS[q.t]); for (const q of S.pets){ if (q.nm !== undefined){ q.nm = cleanMechName(q.nm); if (!q.nm) delete q.nm; } } if (S.pet && !S.pets.some(q => q.id === S.pet)) S.pet = null;   // drop broken pets from damaged saves
   S.v = 2;   // save format version: bump it when the format changes, and upgrade older saves here
   if (S.tut === undefined) S.tut = S.mechBuilt && (S.kills||0) >= 20 ? 6 : 0;   // veterans skip the guide
   if (!S.ctl || typeof S.ctl !== 'object'){ S.ctl = {}; if (S.mechBuilt && ((S.kills||0) >= 20 || (S.zBeat||0) >= 1)) for (const k in CTL_TEACH) S.ctl[k] = 1; }   // saves from before this: players who already play know the keys
@@ -2599,7 +2603,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 18, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 19, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2627,7 +2631,8 @@ const NEWS_VER = 18, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'The Index (I) shows your stats: play time, bots beaten, bosses and endgame bests. Plus 5 new achievements!'],   // v16
   NEWS17 = ['New world event: SUPPLY DRONE! Shoot down the loot drone before it flies away for 2 better parts.',
   'The trophy shelf at base now has a Boss Rush cup and an Overdrive cup.'],   // v17
-  NEWS = ['Daily Spin streaks: spin on days in a row for bigger prizes, and a bonus part on day 7!'];   // v18
+  NEWS18 = ['Daily Spin streaks: spin on days in a row for bigger prizes, and a bonus part on day 7!'],   // v18
+  NEWS = ['Name your pets! Open Pets (J) and type a name on any pet. Your pet shows its name at your base.'];   // v19
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -3194,6 +3199,9 @@ $('petClose').addEventListener('click', () => togglePets(false));
 $('fuseRow').addEventListener('click', e => { const b = e.target.closest('button[data-fuse]'); if (b){ const [k, t] = b.dataset.fuse.split(':').map(Number); fusePets(k, t); } });
 $('capGrid').addEventListener('click', e => { const b = e.target.closest('button[data-cap]'); if (b) buyCapsule(+b.dataset.cap); });
 let REL_ARM = {id:0, t:0};
+$('petGrid').addEventListener('change', e => { const i = e.target.closest('input[data-pnm]'); if (!i) return; const p = S.pets.find(q => q.id === +i.dataset.pnm); if (!p) return;
+  const nm = cleanMechName(i.value); if (nm) p.nm = nm; else delete p.nm; save(); renderPets(); });
+$('petGrid').addEventListener('keydown', e => { if (e.target.closest('input[data-pnm]')){ e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); } });   // typing a name doesn't press game keys
 $('petGrid').addEventListener('click', e => { const b = e.target.closest('button[data-pet]'); if (!b) return; const id = +b.dataset.pet, p = S.pets.find(q => q.id === id); if (!p) return;
   if (b.dataset.act === 'eq'){ S.pet = S.pet === id ? null : id; sfx('equip'); petPos = null; }
   if (b.dataset.act === 'rel' && (REL_ARM.id !== id || performance.now() > REL_ARM.t)){ REL_ARM = {id, t: performance.now() + 4000}; b.textContent = 'Click again to release'; sfx('click'); return; }   // releasing asks twice
