@@ -2635,7 +2635,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 22, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 23, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2669,7 +2669,8 @@ const NEWS_VER = 22, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'The first time you meet a special bot or elite, you get a tip on how to beat it.',
   'Boss Rush shows split times, and Overdrive tells you the moment you pass your best wave. Plus 2 mission achievements!'],   // v20
   NEWS21 = ['New elite: the VAMPIRE (red glow). It heals every time it hits you, so fight it from far away!'],   // v21
-  NEWS = ['DAILY BOUNTY: every day one special bot is the bounty target. Beat one for a big prize! See it in the Index (I).', 'Watch out for the rare GOLDEN DRONE: 3 great parts if you shoot it down.'];   // v22
+  NEWS22 = ['DAILY BOUNTY: every day one special bot is the bounty target. Beat one for a big prize! See it in the Index (I).', 'Watch out for the rare GOLDEN DRONE: 3 great parts if you shoot it down.'],   // v22
+  NEWS = ['The Bestiary (I) now has the 12 mini-bosses too, and your pet cheers with you when something good happens!'];   // v23
 if (S.mechBuilt && (S.zBeat||0) >= 1) setTimeout(() => { if (!bountyDone()) note('TODAY\'S BOUNTY: ' + bountyText() + '. Beat one today for a big prize!', '#ffd23f'); }, 14000);   // once per visit
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
@@ -3137,9 +3138,9 @@ function renderAch(){
 function bestiaryAdd(e){
   if (e.pvp || e.decoy || e.golden || e.drone) return; const b = S.bk || (S.bk = {}), add = k => { b[k] = Math.min(1e9, (b[k]||0) + 1); };
   if (e.kind === 'boss') return add('b' + e.zone);
-  add('z' + (e.zone || e.tier)); if (e.sp) add('s:' + e.sp); if (e.elite && e.mod) add('e:' + e.mod);
+  add('z' + (e.zone || e.tier)); if (e.mini) add('m' + (e.zone || e.tier)); if (e.sp) add('s:' + e.sp); if (e.elite && e.mod) add('e:' + e.mod);
 }
-function bestiaryKeys(){ const z = Array.from({length:NZ}, (_, i) => i + 1); return [...z.map(i => 'z' + i), ...z.flatMap(i => ['s:' + SP_ZONE[i], 's:' + SP_ZONE2[i]]), ...ELITE_MODS.map(m => 'e:' + m), ...z.map(i => 'b' + i)]; }
+function bestiaryKeys(){ const z = Array.from({length:NZ}, (_, i) => i + 1); return [...z.map(i => 'z' + i), ...z.flatMap(i => ['s:' + SP_ZONE[i], 's:' + SP_ZONE2[i]]), ...ELITE_MODS.map(m => 'e:' + m), ...z.map(i => 'm' + i), ...z.map(i => 'b' + i)]; }
 function bestiaryFull(){ const b = S.bk || {}; return bestiaryKeys().every(k => b[k] > 0); }
 function renderBestiary(){
   const b = S.bk || {}, card = (k, name, sub, col, tip) => { const n = b[k]||0; return '<div class="icard' + (n ? ' got' : '') + '" style="--c:' + col + '"><b>' + (n ? name : '???') + '</b><small>' + sub + '</small>' + (n && tip ? '<small style="color:#c9d2e3">' + tip + '</small>' : '') + '<small>' + (n ? 'Defeated ' + n.toLocaleString() : 'Not defeated yet') + '</small></div>'; };
@@ -3148,6 +3149,7 @@ function renderBestiary(){
   sec('BOTS', z.map(i => card('z' + i, CREATURE[i].n, ZONES[i-1].n, ZONES[i-1].acc)));
   sec('SPECIAL BOTS', z.flatMap(i => [SP_ZONE[i], SP_ZONE2[i]].map(k => card('s:' + k, SP_NAME[k].replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()), ZONES[i-1].n, SP_COL[k], SP_TIP[k]))));
   sec('ELITES', ELITE_MODS.map(m => card('e:' + m, m + ' elite', ELITE_NEW.includes(m) ? 'Rare elite: +2 rarity loot' : 'Elite: +1 rarity loot', m === 'Vampire' ? '#ff3b5c' : ELITE_NEW.includes(m) ? '#ff9df5' : '#ffd23f', ELITE_TIP[m])));
+  sec('MINI-BOSSES', z.map(i => card('m' + i, MINI_NAMES[i], ZONES[i-1].n + ' mini-boss', '#ff9a2e', 'A big, tough bot that guards its area. Comes back every 3 minutes.')));
   sec('BOSSES', z.map(i => card('b' + i, BOSS_NAMES[i-1], ZONES[i-1].n + ' boss', ZONES[i-1].acc, S.bossBest && S.bossBest[i] ? 'Best time ' + S.bossBest[i] + 's' : '')));
   for (const k of bestiaryKeys()){ tot++; if (b[k]) got++; }
   $('bestBody').innerHTML = html; $('bestCount').textContent = got + ' / ' + tot;
