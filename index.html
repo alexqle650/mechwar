@@ -931,9 +931,16 @@ function endgameHUD(){
 }
 // trophy shelf at your base: one statue for each boss you have beaten (S.zBeat), with its best time when you walk close
 const TROPHY = i => ({x:385 + (i-1)*32, y:1452});
+const trophyWon = i => i === 0 ? (S.rushDone||0) >= 1 : i === NZ+1 ? (S.odBest||0) >= 10 : i <= (S.zBeat||0);   // 0 = Boss Rush cup, NZ+1 = Overdrive cup
 function drawTrophies(bt){
   if (Math.hypot(P.x - 560, P.y - 1452) > 1300) return; const beat = S.zBeat||0;
-  box(bt, 560, 1452, 0, 400, 3, 30, 0, '#5a6070');
+  box(bt, 560, 1452, 0, 470, 3, 30, 0, '#5a6070');
+  for (const j of [0, NZ+1]){ const t = TROPHY(j), won = trophyWon(j), col = j ? '#ff5cf0' : '#ff5d4a', g = won ? '#ffd23f' : '#6a7080';   // endgame cups at both ends
+    box(bt, t.x, t.y, 3, 24, 9, 24, 0, '#3a3f4c'); box(bt, t.x, t.y, 12, 26, 1.2, 26, 0, won ? col : '#6a7080', won ? 1 : 0);
+    if (!won){ box(bt, t.x, t.y, 13, 4, 4, 4, Math.PI/4, '#7a8090'); continue; }
+    const sp = clock*0.6 + j; cyl(bt, t.x, t.y, 13, 12, 2, 12, sp, g, 1); cyl(bt, t.x, t.y, 15, 3, 8, 3, sp, g, 1); cyl(bt, t.x, t.y, 23, 14, 10, 14, sp, g, 1); cyl(bt, t.x, t.y, 32.5, 11, 0.6, 11, sp, shade(col, 0.6));
+    for (const sd of [-1,1]) box(bt, t.x + Math.cos(sp)*sd*8, t.y + Math.sin(sp)*sd*8, 26, 2, 6, 2, sp, g, 1);
+    sph(bt, t.x, t.y, 38 + Math.sin(clock*2 + j)*1.5, 3, 3, 3, 0, col, 1); }
   for (let i=1; i<=NZ; i++){ const t = TROPHY(i), won = i <= beat, M = BOSS_MECH[i] || {}, gl = ZONES[i-1].acc;
     box(bt, t.x, t.y, 3, 22, 7, 22, 0, won ? '#3a3f4c' : '#4a4f5a'); box(bt, t.x, t.y, 10, 24, 1.2, 24, 0, won ? gl : '#6a7080', won ? 1 : 0);
     if (!won){ box(bt, t.x, t.y, 11, 4, 4, 4, Math.PI/4, '#7a8090'); continue; }
@@ -944,8 +951,11 @@ function drawTrophies(bt){
 }
 function trophyHUD(){
   if (!inMyBase(P.x, P.y) || PHOTO) return; let best = 0, bd = 70;
-  for (let i=1; i<=NZ; i++){ const t = TROPHY(i), d = Math.hypot(P.x - t.x, P.y - t.y); if (d < bd){ bd = d; best = i; } }
-  if (!best) return; const t = TROPHY(best), p = proj(t.x, 48, t.y); if (!p) return; const won = best <= (S.zBeat||0);
+  best = -1; for (let i=0; i<=NZ+1; i++){ const t = TROPHY(i), d = Math.hypot(P.x - t.x, P.y - t.y); if (d < bd){ bd = d; best = i; } }
+  if (best < 0) return; const t = TROPHY(best), p = proj(t.x, 48, t.y); if (!p) return; const won = trophyWon(best);
+  if (best === 0 || best === NZ+1){ const rush = best === 0, l1 = rush ? (won ? 'BOSS RUSH CUP' : 'BOSS RUSH CUP: NOT WON YET') : (won ? 'OVERDRIVE CUP' : 'OVERDRIVE CUP: NOT WON YET'),
+      l2 = rush ? (won ? 'BEST TIME ' + mmss(S.rushBest) : 'FINISH BOSS RUSH') : (won ? 'BEST WAVE ' + S.odBest : 'REACH WAVE 10 IN OVERDRIVE');
+    const w = Math.max(l1.length, l2.length)*5.8 + 14; px(p.x - w/2, p.y - 4, w, 26, 'rgba(8,12,24,.82)'); text(l1, p.x, p.y, won ? '#ffd23f' : '#9aa6bd', 8, 'center'); text(l2, p.x, p.y + 11, '#e8eef7', 8, 'center'); return; }
   const l1 = won ? 'TROPHY: ' + BOSS_NAMES[best-1].toUpperCase() : 'BOSS ' + best + ': NOT BEATEN YET', l2 = won ? (S.bossBest && S.bossBest[best] ? 'BEST TIME ' + S.bossBest[best] + 'S' : 'BEATEN') : 'BEAT IT IN ' + ZONES[best-1].n.toUpperCase();
   const w = Math.max(l1.length, l2.length)*5.8 + 14; px(p.x - w/2, p.y - 4, w, 26, 'rgba(8,12,24,.82)'); text(l1, p.x, p.y, won ? '#ffd23f' : '#9aa6bd', 8, 'center'); text(l2, p.x, p.y + 11, '#e8eef7', 8, 'center');
 }
