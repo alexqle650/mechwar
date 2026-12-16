@@ -1965,6 +1965,7 @@ function eventTick(dt){
     } else if (E.kind === 'drone'){   // Supply Drone: flies straight across, weaving a little
       const d = E.d; if (d.dead){ EV.cur = null; return; }
       E.x += E.dir*75*dt; d.x = E.x; d.y = E.y + Math.sin(E.t*0.9)*60; d.ang = E.dir > 0 ? 0 : Math.PI; d.fireT = 99; d.amp = 0;
+      { const dd = dist(d, P); E.hum = (E.hum||0) - dt; if (E.hum <= 0 && dd < 900){ E.hum = 0.32; const v = 0.035*(1 - dd/900); tone(92, 0.3, 'sawtooth', v, 88); tone(184, 0.28, 'square', v*0.35, 176); } }   // rotor buzz, louder when close
       if (Math.abs(E.x) > Z/2 - 60 || zoneAt(d.x, d.y) !== E.z && E.t > 2){ despawn(d); endEvent('The supply drone got away!'); return; }
     } else if (E.kind === 'convoy'){   // Bot Convoy: loaded bots drive across the area. Catch them before they get away
       for (const b of E.bots) if (!b.dead){ b.x += E.dir*95*dt; b.ang = E.dir > 0 ? 0 : Math.PI; b.amp = 1; b.walk += 95*dt*6.283/(26*b.sc); b.fireT = 99;
