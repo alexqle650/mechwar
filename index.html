@@ -3109,7 +3109,7 @@ function bestiaryKeys(){ const z = Array.from({length:NZ}, (_, i) => i + 1); ret
 function bestiaryFull(){ const b = S.bk || {}; return bestiaryKeys().every(k => b[k] > 0); }
 function renderBestiary(){
   const b = S.bk || {}, card = (k, name, sub, col, tip) => { const n = b[k]||0; return '<div class="icard' + (n ? ' got' : '') + '" style="--c:' + col + '"><b>' + (n ? name : '???') + '</b><small>' + sub + '</small>' + (n && tip ? '<small style="color:#c9d2e3">' + tip + '</small>' : '') + '<small>' + (n ? 'Defeated ' + n.toLocaleString() : 'Not defeated yet') + '</small></div>'; };
-  let html = '', got = 0, tot = 0; const sec = (t, list) => { html += '<div class="idxslot" style="grid-column:1/-1">' + t + '</div>' + list.join(''); };
+  let html = '', got = 0, tot = 0; const sec = (t, list) => { const n = list.filter(h => h.includes('icard got')).length; html += '<div class="idxslot" style="grid-column:1/-1">' + t + ' ' + n + ' / ' + list.length + '</div>' + list.join(''); };   // each section shows how many you have
   const z = Array.from({length:NZ}, (_, i) => i + 1);
   sec('BOTS', z.map(i => card('z' + i, CREATURE[i].n, ZONES[i-1].n, ZONES[i-1].acc)));
   sec('SPECIAL BOTS', z.flatMap(i => [SP_ZONE[i], SP_ZONE2[i]].map(k => card('s:' + k, SP_NAME[k].replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()), ZONES[i-1].n, SP_COL[k], SP_TIP[k]))));
