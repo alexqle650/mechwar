@@ -880,7 +880,7 @@ function odPart(){ const q = newPart(NR, null, NZ); q.power = Math.round(q.power
 function startOD(){
   const B = bosses[NZ]; if (B.e && !B.e.dead) despawn(B.e); B.alive = false; B.e = null; OD.b12 = B.at; B.at = Infinity;   // no Storm Tyrant while the waves run
   for (const m of enemies) if (!m.dead && arenaAt(m.x, m.y) === NZ) despawn(m);
-  Object.assign(OD, {on:true, w:0, alive:0, nextAt:clock + 3, grace:clock + 2.5}); P.hp = ST.maxhp; P.portalT = clock + 2.5;
+  Object.assign(OD, {on:true, w:0, alive:0, nextAt:clock + 3, grace:clock + 2.5, bestSaid:false}); P.hp = ST.maxhp; P.portalT = clock + 2.5;
   const a = ARENA(NZ); teleport(a.x, a.y + 200, -Math.PI/2); sfx('fanfare');
   note('ENDLESS OVERDRIVE! The waves never stop and get stronger each time. Every 5th wave wins an Overdrive crate!', '#ff5cf0');
 }
@@ -888,6 +888,7 @@ function odWave(){
   OD.w++; const w = OD.w, n = 5 + Math.min(w, 10), look = ((w - 1) % NZ) + 1, hpm = 0.5*(1 + 0.22*(w - 1)), dm = 0.45*(1 + 0.1*(w - 1));
   for (let k=0;k<n;k++){ const a = k/n*6.283 + rr(-0.2, 0.2), d = rr(330, 420), x = P.x + Math.cos(a)*d, y = P.y + Math.sin(a)*d;
     const e = makeEnemy('guard', NZ, x, y, {zone:look, hpm, dm, home:{x:P.x, y:P.y}, size:k === 0 && w % 5 === 0 ? 3 : rollSize([60, 30, 10, 0])}); e.od = true; e.aggro = 9; arenaClamp(e); ring(e.x, e.y, '#ff5cf0', 30); }
+  if (!OD.bestSaid && S.odBest > 0 && w - 1 > S.odBest){ OD.bestSaid = true; flash('#ffd23f', 0.3); sfx('chime'); note('NEW BEST! You passed your old best of ' + S.odBest + ' waves. Keep going!', '#ffd23f'); }   // said once, the moment you beat it
   OD.alive = n; note('OVERDRIVE WAVE ' + w + (w % 5 === 0 ? ': a big one, with an Overdrive crate if you win!' : '!'), '#ff5cf0'); sfx('alarm');
 }
 function odEnd(why){
