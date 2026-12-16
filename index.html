@@ -3180,7 +3180,7 @@ function cleanMechName(t){ return String(t || '').toUpperCase().replace(/[^A-Z0-
 $('mechNameIn').addEventListener('input', () => { S.mechName = cleanMechName($('mechNameIn').value); save(); $('bayTitle').textContent = S.mechBuilt ? (S.mechName ? S.mechName + ' in the Workshop' : 'Mech Workshop') : 'Mech Workshop: build your mech'; });
 $('mechNameIn').addEventListener('keydown', e => e.stopPropagation());
 // ---------- Daily Spin: one free prize wheel spin a day (S.spinDay remembers the day) ----------
-const SPIN = [['Scrap', '#ffcf3a', 22], ['XP boost', '#5fe0ff', 16], ['Rare part', '#7ee08a', 14], ['Pet capsule', '#ff9df5', 10], ['Big scrap', '#ffb347', 14], ['Scrap', '#ffe7a8', 16], ['Epic part', '#c77dff', 6], ['JACKPOT', '#ff3b3b', 2]];
+const SPIN = [['Scrap', '#ffcf3a', 22], ['XP boost', '#5fe0ff', 16], ['Rare part', '#7ee08a', 14], ['Pet capsule', '#ff9df5', 10], ['Big scrap', '#ffb347', 14], ['Scrap', '#ffe7a8', 16], ['Epic part', '#c77dff', 6], ['Yard crate', '#9be7ff', 10], ['JACKPOT', '#ff3b3b', 2]];
 let spinning = false;
 const spinToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
 const spinReady = () => S.spinDay !== spinToday();
@@ -3189,7 +3189,7 @@ const spinStreakNow = () => { const d = (spinToday() - (S.spinDay||0))/864e5; re
 const spinMul = st => 1 + 0.1*(Math.min(7, Math.max(1, st)) - 1);
 function spinWheelLook(){ const n = SPIN.length; $('spinWheel').style.background = 'conic-gradient(' + SPIN.map((q, i) => q[1] + ' ' + (i*360/n) + 'deg ' + ((i+1)*360/n) + 'deg').join(',') + ')';
   if (!$('spinWheel').childElementCount) SPIN.forEach((q, i) => { const l = document.createElement('div'); l.textContent = q[0]; const a = (i + 0.5)*360/n;
-    l.style.cssText = 'position:absolute;left:50%;top:50%;transform:rotate(' + a + 'deg) translateY(calc(min(230px,60vw,30vh) * -0.36)) translateX(-50%);transform-origin:0 0;font:700 .7rem var(--f-label),sans-serif;color:#10131c;white-space:nowrap'; $('spinWheel').appendChild(l); }); }
+    l.style.cssText = 'position:absolute;left:50%;top:50%;transform:rotate(' + (a - 90) + 'deg) translate(calc(min(230px,60vw,30vh) * 0.13), -50%);transform-origin:0 0;font:700 .66rem var(--f-label),sans-serif;color:#10131c;white-space:nowrap'; $('spinWheel').appendChild(l); }); }
 function renderSpin(){ $('spinBtn').textContent = spinReady() ? 'Daily spin!' : 'Daily spin'; $('spinBtn').classList.toggle('primary', spinReady());
   $('spinGo').disabled = !spinReady() || spinning; const st = spinStreakNow();
   $('spinInfo').textContent = (spinReady() ? 'One free spin every day. Every slice wins something!' : 'You already spun today. Come back tomorrow for another free spin!')
@@ -3206,6 +3206,9 @@ function doSpin(){
     if (k === 'JACKPOT'){ S.scrap += base*12; msg = 'JACKPOT! +' + (base*12).toLocaleString() + ' scrap!'; flash('#ffcf3a', 0.5); }
     if (k === 'XP boost'){ const xp = Math.round(300*z*mul); addXp(xp); msg = '+' + xp.toLocaleString() + ' XP!'; }
     if (k === 'Rare part' || k === 'Epic part'){ const q = newPart(Math.min(NR, rollRarity(z) + (k === 'Epic part' ? 2 : 1)), null, z); giveLoot([q], 0, 'DAILY SPIN PRIZE:'); msg = 'You won a ' + TIERS[q.tier].r + ' ' + q.name + '!'; }
+    if (k === 'Yard crate'){ const yi = S.yard.indexOf(null), t = Math.min(NR, rollRarity(z) + 1);   // a crate lands in your yard; a full yard gets scrap instead
+      if (yi >= 0){ S.yard[yi] = {tier:t, zone:z, supply:false, start:Date.now(), dur:15000, told:false}; msg = 'A ' + TIERS[t].r + ' crate landed in your yard!'; }
+      else { S.scrap += base*2; msg = 'Your yard is full, so you got +' + (base*2).toLocaleString() + ' scrap instead!'; } }
     if (k === 'Pet capsule'){ hatch(Math.min(NR, Math.max(1, z - 1 + ri(0, 2))), 'Daily spin capsule! Hatched'); msg = 'You won a pet capsule! Check your pets (J).'; }
     if (st >= 7){ const q = newPart(Math.min(NR, rollRarity(z) + 2), null, z); giveLoot([q], 0, '7-DAY SPIN STREAK BONUS:'); msg += ' Streak bonus: ' + TIERS[q.tier].r + ' ' + q.name + '!'; }
     if (st > 1) msg = 'Day ' + st + ' streak (x' + mul.toFixed(1) + ')! ' + msg;
