@@ -6095,10 +6095,12 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
     for (let i=0;i<4;i++) dot(YARD[i].x, YARD[i].y, 2.2, S.yard[i] ? TIERS[S.yard[i].tier].c : '#2f6b45', true);
     dot(HANGAR.x, HANGAR.y, 3.2, Math.floor(clock*3)%2 ? '#5fe0ff' : '#ffffff', true); dot(REPAIR.x, REPAIR.y, 2, '#7ee08a', true);
     for (const t of TREADS) dot(t.x, t.y, 1.6, '#ff9a4a', true);
+    if (S.zBeat) dot(TROPHY(6.5).x, TROPHY(6.5).y, 2, '#ffd23f', true);   // trophy shelf
   }
   for (let i=1;i<=NZ;i++) if (bosses[i]){ const a = ARENA(i); dot(a.x, a.y, bosses[i].alive ? 4 : 2.5, bosses[i].alive ? '#ff3b3b' : '#7a3030'); const c = arenaC(i); dot(c.x, c.y, 2.4, '#ff5cf0'); }
   for (const c of crates){ if (range && !sensor && Math.hypot(c.x-P.x, c.y-P.y) > 650) continue; dot(c.x, c.y, c.supply && Math.floor(clock*4)%2 ? 3 : 2.2, TIERS[c.tier].c, true); }
   for (const e of enemies){ if (e.dead) continue; const boss = e.kind === 'boss', big = boss || e.mini;
+    if (e.sp && !e.hid && !big){ dot(e.x, e.y, 2.4, SP_COL[e.sp] || '#ffffff'); continue; }   // special bots show on the small map too, in their colour
     if (!range && !big) continue; dot(e.x, e.y, boss ? 4 : e.mini ? 3 : 1.6, boss ? '#ff3b3b' : e.mini ? '#ff9a2e' : e.kind === 'rival' ? '#ff3b3b' : '#ff8c7a'); }
   if (MECH.state === 'parked' || MECH.state === 'repair') dot(MECH.state === 'repair' ? HANGAR.x : MECH.x, MECH.state === 'repair' ? HANGAR.y : MECH.y, 2.6, '#9be7ff', true);
   for (const R of NET.RS.values()) if (R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive(R) ? '#ff6b6b' : '#7ee08a');
