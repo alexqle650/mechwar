@@ -1427,7 +1427,7 @@ function makeEnemy(kind, tier, x, y, o){
   const hp = EN[tier].hp * Z_.hp * (o.hpm||1) * diff().hp;
   const e = {kind, tier, size, x, y, r:9*sc, sc, hp, max:hp, dmg:EN[tier].d*Z_.d*(o.dm||1), spd:(kind==='wave'?88:72)*(size===4?0.7:1),
     fireT:rr(0.8,1.8), home:o.home||{x,y}, crate:o.crate||null, wave:o.wave||null, aggro:0, stuckT:0, strafeT:0, sd:1,
-    orbit: R()<0.5?1:-1, ang:0, walk:0, hitT:0, dead:false, slowT:0, zone:o.zone||tier, born:clock};
+    orbit: R()<0.5?1:-1, ang:0, walk:0, hitT:0, dead:false, slowT:0, zone:o.zone||tier, born:clock, hard:S.diff === 2};
   collide(e,false);
   enemies.push(e);
   burst(e.x,e.y, kind==='wave'?'#ffd23f':'#9be7ff', 12 + size*6, 120 + sc*20);
@@ -1636,6 +1636,7 @@ function bossDown(e){
   bossWreck(e); rushBossDown(e);
   for (const m of enemies) if (m.minion && !m.dead) despawn(m);
   S.kills++; mission('kill'); mission('boss'); if (myPet()) mission('petboss');
+  if (e.hard && S.diff === 2) S.hardBoss = 1;   // beaten on Hard from start to end (achievement)
   // personal best: how fast you beat each boss (S.bossBest[zone], in seconds)
   if (e.bornT !== undefined) BOSS_INTRO = {t:2.8, name:(e.name||'BOSS').toUpperCase() + ' DEFEATED', sub:'FIGHT TIME ' + (Math.round((clock - e.bornT)*10)/10) + 'S' + (e.zone < NZ && first ? '  -  THE GATE NORTH IS OPEN' : ''), col:'#7ee08a', win:true};
   if (e.bornT !== undefined){ const secs = Math.round((clock - e.bornT)*10)/10; if (!S.bossBest) S.bossBest = {}; const old = S.bossBest[e.zone];
@@ -2516,7 +2517,7 @@ function ensureSave(){
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
-  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0));   S.spinDay = +S.spinDay || 0; S.mechName = cleanMechName(S.mechName);
+  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.spinDay = +S.spinDay || 0; S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -2559,7 +2560,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 15, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 16, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2581,8 +2582,10 @@ const NEWS_VER = 15, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'Daily Spin (the button under the game): one free prize wheel spin every day!',
   'Name your mech in the Workshop (B). Overdrive parts now say OVERDRIVE in your part list.',
   'Settings > Difficulty: Easy, Normal or Hard.'],   // v14
-  NEWS = ['A trophy shelf at your base (bottom right) shows a statue for every boss you have beaten, with your best time.',
-  'Every pet got a makeover: eyes, horns, feathers, fire crests and more.'];   // v15   // v12
+  NEWS15 = ['A trophy shelf at your base (bottom right) shows a statue for every boss you have beaten, with your best time.',
+  'Every pet got a makeover: eyes, horns, feathers, fire crests and more.'],   // v15
+  NEWS = ['Special bots now have a coloured orb over their head and show on the minimap.',
+  'The Index (I) shows your stats: play time, bots beaten, bosses and endgame bests. Plus 5 new achievements!'];   // v16
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -2968,7 +2971,12 @@ const ACH = [
   ['bestall', 'Monster Collector', 'Fill the whole Bestiary in the Index', () => bestiaryFull(), 2000000],
   ['rushfast', 'Speed Demon', 'Finish Boss Rush in under 5 minutes', () => S.rushBest > 0 && S.rushBest < 300, 1000000],
   ['od10', 'Overdrive', 'Clear wave 10 in Endless Overdrive', () => (S.odBest||0) >= 10, 500000],
-  ['odcrate', 'Overcharged', 'Win an Overdrive crate', () => (S.odCrates||0) >= 1, 300000],
+  ['odcrate', 'Overdrive Loot', 'Win an Overdrive crate', () => (S.odCrates||0) >= 1, 300000],
+  ['spin', 'Spin to Win', 'Use the Daily Spin', () => (S.spinDay||0) > 0, 300],
+  ['named', 'Name Tag', 'Give your mech a name in the Workshop', () => !!S.mechName, 300],
+  ['hardboss', 'Tough as Nails', 'Beat a boss on Hard difficulty', () => S.hardBoss === 1, 25000],
+  ['time1', 'Getting Comfy', 'Play for 1 hour', () => (S.playT||0) >= 3600, 2000],
+  ['time10', 'Veteran Pilot', 'Play for 10 hours', () => (S.playT||0) >= 36000, 50000],
   ['k10', 'Scrapper', 'Destroy 10 bots', () => S.kills >= 10, 150],
   ['k100', 'Bot Breaker', 'Destroy 100 bots', () => S.kills >= 100, 1500],
   ['k1000', 'Scrap Legend', 'Destroy 1,000 bots', () => S.kills >= 1000, 25000],
