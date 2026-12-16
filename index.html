@@ -1479,7 +1479,10 @@ function setSp(e, k){ if (!k) return; e.sp = k; e.spT = rr(2, 4);
   if (k === 'kaboom'){ e.spd *= 1.6; e.hp *= 0.6; e.max = e.hp; }
   if (k === 'reflect'){ e.armor = 0.15; } }
 function frontBlocks(e){ return Math.abs(angDiff(Math.atan2(P.y - e.y, P.x - e.x), e.shA)) < 1.0; }   // Shield Bot: hits from the front bounce off
+const SP_MET = {};   // special bot kinds already pointed out this session
 function spTick(e, dt, dp){   // returns true when the bot skips its normal moves this frame
+  if (!e.hid && dp < 420 && !SP_MET[e.sp] && !(S.bk && S.bk['s:' + e.sp]) && !e.decoy){ SP_MET[e.sp] = 1;   // first time you meet this kind: name it and say how to beat it
+    note('NEW SPECIAL BOT: ' + SP_NAME[e.sp] + '! ' + (SP_TIP[e.sp] || ''), SP_COL[e.sp] || '#ffffff'); ring(e.x, e.y, SP_COL[e.sp] || '#ffffff', 50); }
   const alive = !P.dead, k = e.sp; e.spT -= dt;
   if (k === 'lurker' && e.hid){ if (alive && dp < 170){ e.hid = false; e.aggro = 6; e.fireT = 0.25; burst(e.x, e.y, '#3f9a3a', 26, 180); floater(e.x, e.y, 'SURPRISE!', '#7ee08a', 30*e.sc); sfx('roar'); } else return true; }
   if (k === 'burrow'){
