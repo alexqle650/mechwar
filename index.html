@@ -1313,7 +1313,7 @@ function mission(t, n, key){
     if (m.t !== t || m.have >= m.need) return;
     m.have = Math.min(m.need, m.have + (n||1)); missionSeenT = clock + 5;
     if (m.have >= m.need){
-      S.scrap += m.reward; sfx('fanfare'); S.misDone = Math.min(1e9, (S.misDone||0) + 1);
+      S.scrap += m.reward; sfx('fanfare'); petCheer(); S.misDone = Math.min(1e9, (S.misDone||0) + 1);
       note('MISSION COMPLETE: '+m.text+'! +'+m.reward+' scrap', '#7ee08a');
       missionFlash = 2;
       S.missions[i] = newMission(S.missions.map(x => x.t));
@@ -1656,7 +1656,7 @@ function bossDown(e){
   sfx('bigboom'); sfx('fanfare'); shake = 6;
   for (let k=0;k<8;k++) burst(e.x+rr(-80,80), e.y+rr(-80,80), k%2 ? '#ffb347' : ZONES[e.zone-1].acc, 34, 320);
   ring(e.x, e.y, '#ffffff', 320);
-  bossWreck(e); rushBossDown(e);
+  bossWreck(e); rushBossDown(e); petCheer();
   for (const m of enemies) if (m.minion && !m.dead) despawn(m);
   S.kills++; mission('kill'); mission('boss'); if (myPet()) mission('petboss');
   if (e.hard && S.diff === 2) S.hardBoss = 1;   // beaten on Hard from start to end (achievement)
@@ -2033,7 +2033,7 @@ const bountyDone = () => S.bountyDay === spinToday();
 const isBounty = e => !e.decoy && !bountyDone() && e.sp === bountyKind()[0];
 function bountyCheck(e){
   const [k, z] = bountyKind(); if (bountyDone() || e.sp !== k) return; S.bountyDay = spinToday(); S.bounties = Math.min(1e9, (S.bounties||0) + 1);
-  flash('#ffd23f', 0.35); sfx('fanfare'); spillCoins(e.x, e.y, 20);
+  flash('#ffd23f', 0.35); sfx('fanfare'); spillCoins(e.x, e.y, 20); petCheer();
   giveLoot([newPart(Math.min(NR, rollRarity(z) + 1), null, z)], Math.round(150*z*z*rbScrap()), 'BOUNTY CLAIMED! ' + SP_NAME[k] + ':'); mission('event');
 }
 function bountyText(){ const [k, z] = bountyKind(); return SP_NAME[k] + ' in ' + ZONES[z-1].n; }
@@ -2325,9 +2325,9 @@ function petTick(dt){
   }
 }
 // pet models: small, built from the same pieces as everything else, coloured by area and rarity
-function drawPet(bt, x, z, yaw, k, t, walk, mv, sc){
+function drawPet(bt, x, z, yaw, k, t, walk, mv, sc, jump){
   const A = AREA_SKIN[k], c1 = A.pl, c2 = A.tr, gl = TIERS[t].c === '#ffffff' ? '#ffe9a8' : TIERS[t].c, dk = '#1c1f26', S2 = (sc || 1)*(1 + (t-1)*0.04);
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), hop = Math.abs(Math.sin(walk*2))*3*mv*S2;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), hop = Math.abs(Math.sin(walk*2))*3*mv*S2 + (jump||0)*S2;
   const B = (fn, lx, ly, lz, sx, sh, sz, col, md, pt, dy) => fn(bt, x + (cy*lx - sy*lz)*S2, z + (sy*lx + cy*lz)*S2, ly*S2 + hop, sx*S2, sh*S2, sz*S2, yaw + (dy||0), col, md||0, pt||0);
   shadow(x, z, 10*S2);
   const legs = (n, dx, dz, h, col) => { for (let i=0;i<n;i++){ const sd = i%2 ? 1 : -1, fx = (Math.floor(i/2) - (n/2-1)/2)*dx, sw = Math.sin(walk*2 + i*1.6)*1.4*mv; B(box, fx + sw, -hop/S2, sd*dz, 1.4, h, 1.4, col); } };
@@ -2389,7 +2389,11 @@ function drawPet(bt, x, z, yaw, k, t, walk, mv, sc){
   if (k === 11){ B(box, 5.4, 2, 0, 0.4, 0.5, 2.4, '#1c1f26'); if (mv > 0.2) for (let i=1;i<=3;i++) B(cyl, -5 - i*4, 0.1, 0, 4, 0.2, 3, gl, 5); }   // a smile and a shiny slime trail
   if (t >= 5) B(cyl, 0, 0.2, 0, 14, 0.4, 14, gl, 5);   // a rarity glow under Legendary and better pets
 }
-function drawMyPet(bt){ const p = myPet(); if (p && petPos && !P.dead) drawPet(bt, petPos.x, petPos.y, petPos.yaw, p.k, p.t, petPos.walk, petPos.mv); }
+function drawMyPet(bt){ const p = myPet(); if (!p || !petPos || P.dead) return; const c = Math.max(0, PET_CHEER - clock);
+  drawPet(bt, petPos.x, petPos.y, petPos.yaw + (c > 0 ? (1.4 - c)*9 : 0), p.k, p.t, petPos.walk, petPos.mv, undefined, c > 0 ? Math.abs(Math.sin(c*9))*14 : 0); }
+// your pet jumps for joy (and spins) when something good happens: a mission, a bounty, a boss win, an achievement
+let PET_CHEER = 0;
+function petCheer(){ if (!myPet() || !petPos || PET_CHEER > clock) return; PET_CHEER = clock + 1.4; for (let i=0;i<6;i++) floater(petPos.x + rr(-12, 12), petPos.y + rr(-12, 12), '<3', '#ff6b9d', 20 + i*4); }
 // quick equip: when a drop beats what you're wearing, press T to put it on right away (no trip to the workshop)
 let upg = null;
 function checkUpgrade(p){
@@ -3100,7 +3104,7 @@ let achT = 0, achShow = [];
 function achTick(dt){
   achT -= dt; if (achT > 0) return; achT = 1; if (!S.ach) S.ach = {};
   for (const [id, n, d, test, rw] of ACH) if (!S.ach[id]){ let ok = false; try { ok = test(); } catch(e){}
-    if (ok){ S.ach[id] = Date.now(); const r = Math.round(rw*rbScrap()); S.scrap += r; achShow.push({n, d, r, t:4}); sfx('fanfare'); save(); } }
+    if (ok){ S.ach[id] = Date.now(); const r = Math.round(rw*rbScrap()); S.scrap += r; achShow.push({n, d, r, t:4}); sfx('fanfare'); petCheer(); save(); } }
 }
 function achHUD(dt){
   const a = achShow[0]; if (!a) return;
