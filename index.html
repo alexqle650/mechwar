@@ -1972,7 +1972,7 @@ function eventTick(dt){
       const d = E.d; if (d.dead){ EV.cur = null; return; }
       E.x += E.dir*75*dt; d.x = E.x; d.y = E.y + Math.sin(E.t*0.9)*60; d.ang = E.dir > 0 ? 0 : Math.PI; d.fireT = 99; d.amp = 0;
       { const dd = dist(d, P); E.hum = (E.hum||0) - dt; if (E.hum <= 0 && dd < 900){ E.hum = 0.32; const v = 0.035*(1 - dd/900); tone(92, 0.3, 'sawtooth', v, 88); tone(184, 0.28, 'square', v*0.35, 176); } }   // rotor buzz, louder when close
-      if (Math.abs(E.x) > Z/2 - 60 || zoneAt(d.x, d.y) !== E.z && E.t > 2){ despawn(d); endEvent('The supply drone got away!'); return; }
+      if (Math.abs(E.x) > Z/2 - 60 || zoneAt(d.x, d.y) !== E.z && E.t > 2){ despawn(d); endEvent(d.gold ? 'The golden drone got away!' : 'The supply drone got away!'); return; }
     } else if (E.kind === 'convoy'){   // Bot Convoy: loaded bots drive across the area. Catch them before they get away
       for (const b of E.bots) if (!b.dead){ b.x += E.dir*95*dt; b.ang = E.dir > 0 ? 0 : Math.PI; b.amp = 1; b.walk += 95*dt*6.283/(26*b.sc); b.fireT = 99;
         if (Math.abs(b.x) > Z/2 - 60){ despawn(b); E.lost++; } }
@@ -2020,20 +2020,22 @@ function startConvoy(z){
 // Supply Drone: a loot drone flies across the area. Shoot it down before it leaves for 2 better parts and scrap
 function startDrone(z){
   const dir = R() < 0.5 ? 1 : -1, y = clamp(P.y - rr(150, 300), zTop(z) + 150, zBottom(z) - 150), x = -dir*(Z/2 - 100);
-  const d = makeEnemy('guard', z, x, y, {zone:z, size:2, noRole:true, noElite:true, quiet:true, hpm:2.2});
-  d.drone = true; d.spd = 0; d.fireT = 99; d.dmg = 0; d.name = 'Supply Drone'; d.home = {x, y};
-  EV.cur = {kind:'drone', z, t:0, dir, d, x, y}; sfx('chime'); flash('#9be7ff', 0.3);
-  note('SUPPLY DRONE! A loot drone is flying across ' + ZONES[z-1].n + '. Shoot it down before it gets away!', '#9be7ff');
+  const gold = R() < 0.12, d = makeEnemy('guard', z, x, y, {zone:z, size:2, noRole:true, noElite:true, quiet:true, hpm:gold ? 3.2 : 2.2});   // about 1 in 8 is a golden drone
+  d.drone = true; d.gold = gold; d.spd = 0; d.fireT = 99; d.dmg = 0; d.name = gold ? 'Golden Drone' : 'Supply Drone'; d.home = {x, y};
+  EV.cur = {kind:'drone', z, t:0, dir, d, x, y}; sfx(gold ? 'fanfare' : 'chime'); flash(gold ? '#ffcf3a' : '#9be7ff', 0.3);
+  note(gold ? 'GOLDEN DRONE! A rare gold loot drone is flying across ' + ZONES[z-1].n + '. Shoot it down for a big prize!' : 'SUPPLY DRONE! A loot drone is flying across ' + ZONES[z-1].n + '. Shoot it down before it gets away!', gold ? '#ffcf3a' : '#9be7ff');
 }
 function droneDown(e){
   const z = e.zone; EV.cur = null; S.dronesDown = Math.min(1e9, (S.dronesDown||0) + 1); mission('event'); flash('#9be7ff', 0.4); spillCoins(e.x, e.y, 20); sfx('fanfare');
   burst(e.x, e.y, '#9be7ff', 40, 240); ring(e.x, e.y, '#9be7ff', 80);
-  giveLoot([newPart(Math.min(NR, rollRarity(z) + 1), null, z), newPart(Math.min(NR, rollRarity(z) + 1), null, z)], Math.round(70*z*z*rbScrap()), 'SUPPLY DRONE SHOT DOWN:');
+  const up = e.gold ? 2 : 1, parts = [newPart(Math.min(NR, rollRarity(z) + up), null, z), newPart(Math.min(NR, rollRarity(z) + up), null, z)];
+  if (e.gold) parts.push(newPart(Math.min(NR, rollRarity(z) + up), null, z));
+  giveLoot(parts, Math.round((e.gold ? 200 : 70)*z*z*rbScrap()), e.gold ? 'GOLDEN DRONE SHOT DOWN:' : 'SUPPLY DRONE SHOT DOWN:');
 }
 function drawDrone(bt, e){   // a flying loot drone: body, crate underneath and four spinning rotors
-  const h = 46 + Math.sin(clock*2.4 + e.born)*4, c = '#9be7ff', sp = clock*30, a = e.ang;
+  const h = 46 + Math.sin(clock*2.4 + e.born)*4, c = e.gold ? '#ffcf3a' : '#9be7ff', sp = clock*30, a = e.ang;
   cyl(ALPHA, e.x, e.y, 0.4, 30, 1, 30, 0, '#000000', 3);   // shadow
-  box(bt, e.x, e.y, h, 26, 8, 18, a, '#4a5266'); box(bt, e.x, e.y, h + 8, 18, 3, 12, a, c, 1); sph(bt, e.x + Math.cos(a)*12, e.y + Math.sin(a)*12, h + 4, 4, 4, 4, 0, '#ff5d4a', 1);
+  box(bt, e.x, e.y, h, 26, 8, 18, a, e.gold ? '#c9a020' : '#4a5266'); box(bt, e.x, e.y, h + 8, 18, 3, 12, a, c, 1); sph(bt, e.x + Math.cos(a)*12, e.y + Math.sin(a)*12, h + 4, 4, 4, 4, 0, '#ff5d4a', 1);
   box(bt, e.x, e.y, h - 13, 16, 12, 14, a, '#6a5236'); box(bt, e.x, e.y, h - 7, 17, 2, 15, a, '#ffcf3a', 1);
   for (const [ox, oy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ const rx = e.x + Math.cos(a)*ox*15 - Math.sin(a)*oy*12, ry = e.y + Math.sin(a)*ox*15 + Math.cos(a)*oy*12;
     box(bt, rx, ry, h + 6, 2, 4, 2, 0, '#3a3f4c'); box(bt, rx, ry, h + 10, 16, 0.6, 2, sp + ox*oy, '#c9d2e3'); }
@@ -2078,7 +2080,7 @@ function eventHUD(){
   const E = EV.cur; if (!E) return;
   if (E.kind === 'golden' && E.bot) text('GOLDEN BOT  ' + Math.max(0, Math.ceil(40 - E.t)) + 'S  ' + Math.round(dist(E.bot, P)/10) + 'M', W/2, 52, '#ffcf3a', 8, 'center');
   if (E.kind === 'meteor') text('METEOR SHOWER: ' + (E.left + E.rocks.length) + ' LEFT', W/2, 52, '#ff9a2e', 8, 'center');
-  if (E.kind === 'drone' && E.d && !E.d.dead) text('SUPPLY DRONE  ' + Math.round(dist(E.d, P)/10) + 'M  HP ' + Math.max(1, Math.round(100*E.d.hp/E.d.max)) + '%', W/2, 52, '#9be7ff', 8, 'center');
+  if (E.kind === 'drone' && E.d && !E.d.dead) text((E.d.gold ? 'GOLDEN DRONE  ' : 'SUPPLY DRONE  ') + Math.round(dist(E.d, P)/10) + 'M  HP ' + Math.max(1, Math.round(100*E.d.hp/E.d.max)) + '%', W/2, 52, '#9be7ff', 8, 'center');
   if (E.kind === 'rain') text('CRATE RAIN  ' + Math.max(0, Math.ceil(60 - E.t)) + 'S  GRABBED ' + E.got, W/2, 52, '#ffcf3a', 8, 'center');
   if (E.kind === 'convoy'){ const left = E.bots.filter(b => !b.dead).length, near = E.bots.filter(b => !b.dead).sort((a, b) => dist(a, P) - dist(b, P))[0];
     text('BOT CONVOY  CAUGHT ' + E.caught + '  LEFT ' + left + (near ? '  ' + Math.round(dist(near, P)/10) + 'M' : ''), W/2, 52, '#7ee08a', 8, 'center'); }
