@@ -322,6 +322,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <h2>Codes and save</h2>
           <button class="btn" id="codesClose">Close</button>
         </div>
+        <p class="body" id="saveState" style="margin:0;font-size:.85rem"></p>
         <p class="label">Redeem a code</p>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><input id="codeIn" maxlength="24" placeholder="TYPE A CODE" style="font-family:var(--f-label);font-size:1rem;padding:8px;background:#0b0e15;color:#fff;border:2px solid var(--line);text-transform:uppercase"><button class="btn primary" id="codeGo">Redeem</button></div>
         <p class="body" id="codeMsg" style="margin:4px 0 0;font-size:.9rem">Try MECHWARS to start.</p>
@@ -3293,6 +3294,9 @@ function toggleCodes(force){
   if (!$('ovChoice').hidden || !$('ovDead').hidden || !$('ovStart').hidden) return;
   const on = force === undefined ? $('ovCodes').hidden : force;
   if (on){ for (const o of ['ovBay','ovIndex','ovSkins','ovUp']) showOv(o, false); save(); { const b = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $('saveCode').value = 'MW2:'+b+'.'+hash32('save:'+b); const plain = $('saveCode').value; if (window.CompressionStream) packSave().then(c => { if (!$('ovCodes').hidden && $('saveCode').value === plain && c.length < plain.length) $('saveCode').value = c; }).catch(() => {}); } $('saveMsg').textContent = ''; $('codeMsg').textContent = 'Try MECHWARS to start.'; let hasBk = false; try { hasBk = !!localStorage.getItem(KEY + '-backup'); } catch(x){} $('saveUndo').hidden = !hasBk; { const au = autoInfo(); $('saveAuto').hidden = !au; if (au) $('saveAuto').textContent = 'Restore daily backup (' + new Date(au.at).toLocaleDateString([], {month:'short', day:'numeric'}) + ')'; } }
+  if (on) $('saveState').textContent = STALE_TAB ? 'This tab is not saving: the game is open in a newer tab. Reload to play here.'
+    : saveBroken ? 'This browser is blocking saves here. Copy your save code below so you don\'t lose progress.'
+    : 'Your game saves by itself every 10 seconds and when you leave. Last saved: just now.';
   showOv('ovCodes', on);
 }
 $('codesBtn').addEventListener('click', () => toggleCodes());
