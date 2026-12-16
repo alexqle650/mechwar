@@ -914,6 +914,7 @@ function mechNameTag(){   // a name tag over your mech while you are at your bas
   if (!inMyBase(x, y) || (!inM && MECH.state !== 'parked')) return; const p = proj(x, (inM ? (P.lift||0) : 0) + 70*mS()/1.45, y); if (!p) return;
   const w = S.mechName.length*5.8 + 14; px(p.x - w/2, p.y - 4, w, 15, 'rgba(8,12,24,.75)'); text(S.mechName, p.x, p.y, '#ffd23f', 8, 'center'); }
 function endgameHUD(){
+  trophyHUD();
   mechNameTag();
   if (INK_T > 0 && INK.length){ const a = Math.min(1, INK_T/0.6)*0.88, m = Math.min(W, H); ctx.save(); ctx.fillStyle = 'rgba(14,10,28,' + a + ')';   // Ink Squid splats on the screen
     for (const b of INK){ ctx.beginPath(); ctx.arc(b.x*W, b.y*H, b.r*m*1.05, 0, 6.283); ctx.fill(); for (let k=0;k<5;k++){ ctx.beginPath(); ctx.arc(b.x*W + Math.cos(k*1.3 + b.r*40)*b.r*m*1.15, b.y*H + Math.sin(k*1.3 + b.r*40)*b.r*m*1.15, b.r*m*0.3, 0, 6.283); ctx.fill(); } }
@@ -926,6 +927,26 @@ function endgameHUD(){
     const line2 = endgameOpen() ? sub + (Math.hypot(P.x - pt.x, P.y - pt.y) < 62 ? (isTouch ? '  -  TAP OPEN' : padMode ? '  -  PRESS B' : '  -  PRESS E') : '') : 'BEAT THE STORM TYRANT TO OPEN';
     const wdt = Math.max(nm.length, line2.length)*5.6 + 14; px(p.x - wdt/2, p.y - 4, wdt, 26, 'rgba(8,12,24,.82)');
     text(nm, p.x, p.y, endgameOpen() ? (pt === PORT_RUSH ? '#ff5d4a' : '#ff5cf0') : '#9aa6bd', 8, 'center'); text(line2, p.x, p.y + 11, '#e8eef7', 8, 'center'); }
+}
+// trophy shelf at your base: one statue for each boss you have beaten (S.zBeat), with its best time when you walk close
+const TROPHY = i => ({x:385 + (i-1)*32, y:1452});
+function drawTrophies(bt){
+  if (Math.hypot(P.x - 560, P.y - 1452) > 1300) return; const beat = S.zBeat||0;
+  box(bt, 560, 1452, 0, 400, 3, 30, 0, '#5a6070');
+  for (let i=1; i<=NZ; i++){ const t = TROPHY(i), won = i <= beat, M = BOSS_MECH[i] || {}, gl = ZONES[i-1].acc;
+    box(bt, t.x, t.y, 3, 22, 7, 22, 0, won ? '#3a3f4c' : '#4a4f5a'); box(bt, t.x, t.y, 10, 24, 1.2, 24, 0, won ? gl : '#6a7080', won ? 1 : 0);
+    if (!won){ box(bt, t.x, t.y, 11, 4, 4, 4, Math.PI/4, '#7a8090'); continue; }
+    const sp = clock*0.8 + i, c = M.body || '#8a8f99';   // a little statue of that boss, slowly turning
+    box(bt, t.x, t.y, 11, 8, 10, 6, sp, c); box(bt, t.x, t.y, 21, 12, 3, 5, sp, shade(c, 1.15)); sph(bt, t.x, t.y, 24, 6, 6, 6, sp, shade(c, 1.25)); sph(bt, t.x + Math.cos(sp)*2.6, t.y + Math.sin(sp)*2.6, 26, 2, 2, 2, 0, gl, 1);
+    for (const sd of [-1,1]) box(bt, t.x - Math.sin(sp)*sd*3, t.y + Math.cos(sp)*sd*3, 11, 3, 0, 3, sp, M.dark || '#3a3d44');
+    cyl(bt, t.x, t.y, 31, 8, 0.8, 8, sp, '#ffd23f', 1); }
+}
+function trophyHUD(){
+  if (!inMyBase(P.x, P.y) || PHOTO) return; let best = 0, bd = 70;
+  for (let i=1; i<=NZ; i++){ const t = TROPHY(i), d = Math.hypot(P.x - t.x, P.y - t.y); if (d < bd){ bd = d; best = i; } }
+  if (!best) return; const t = TROPHY(best), p = proj(t.x, 48, t.y); if (!p) return; const won = best <= (S.zBeat||0);
+  const l1 = won ? 'TROPHY: ' + BOSS_NAMES[best-1].toUpperCase() : 'BOSS ' + best + ': NOT BEATEN YET', l2 = won ? (S.bossBest && S.bossBest[best] ? 'BEST TIME ' + S.bossBest[best] + 'S' : 'BEATEN') : 'BEAT IT IN ' + ZONES[best-1].n.toUpperCase();
+  const w = Math.max(l1.length, l2.length)*5.8 + 14; px(p.x - w/2, p.y - 4, w, 26, 'rgba(8,12,24,.82)'); text(l1, p.x, p.y, won ? '#ffd23f' : '#9aa6bd', 8, 'center'); text(l2, p.x, p.y + 11, '#e8eef7', 8, 'center');
 }
 function drawPortals(bt){
   if (Math.hypot(P.x - (PORT_RUSH.x + PORT_OD.x)/2, P.y - PORT_RUSH.y) > 1400) return;
@@ -2537,7 +2558,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 14, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 15, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2554,11 +2575,13 @@ const NEWS_VER = 14, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   NEWS13 = ['Boss Rush and Endless Overdrive: two new portals at the bottom left of your base, after you beat the Storm Tyrant.',
   'Each area has its own special bot, 3 new elite bots, a new attack for every boss in phase 2, Crate Rain and Bot Convoy events, and 8 new missions.',
   'New players learn the controls a few at a time. Settings > Show all controls lists every key.'],   // v13
-  NEWS = ['Every area now has TWO special bots, like the Scrap Thief (catch it to get your scrap back), the Kaboom Bot and the Shadow Twin.',
+  NEWS14 = ['Every area now has TWO special bots, like the Scrap Thief (catch it to get your scrap back), the Kaboom Bot and the Shadow Twin.',
   'New in the Index (I): the Bestiary lists every bot, special bot, elite and boss you have defeated.',
   'Daily Spin (the button under the game): one free prize wheel spin every day!',
   'Name your mech in the Workshop (B). Overdrive parts now say OVERDRIVE in your part list.',
-  'Settings > Difficulty: Easy, Normal or Hard.'];   // v14   // v12
+  'Settings > Difficulty: Easy, Normal or Hard.'],   // v14
+  NEWS = ['A trophy shelf at your base (bottom right) shows a statue for every boss you have beaten, with your best time.',
+  'Every pet got a makeover: eyes, horns, feathers, fire crests and more.'];   // v15   // v12
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -5825,7 +5848,7 @@ function buildDynamic(){
   for (const c of crates) if (Math.abs(c.x-P.x) < 1100 && Math.abs(c.y-P.y) < 1100) drawCrateDyn(bt, c);
   for (const e of enemies) drawEnemyDyn(bt, e);
   drawPlayerDyn(bt);
-  drawPortals(bt); drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); drawWeather(bt); lockDyn(bt); drawPings(bt); drawDecor(bt, 0, myDecor(), skin().m[0], 0); for (const R of NET.RS.values()) if (R.base) drawDecor(bt, rk(R)*DX, R.base.decor, R.look ? R.look.m[0] : '#8b95a6', R.slot); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
+  drawPortals(bt); drawTrophies(bt); drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); drawWeather(bt); lockDyn(bt); drawPings(bt); drawDecor(bt, 0, myDecor(), skin().m[0], 0); for (const R of NET.RS.values()) if (R.base) drawDecor(bt, rk(R)*DX, R.base.decor, R.look ? R.look.m[0] : '#8b95a6', R.slot); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
   // treadmill belts
   if (P.y > 900) for (const t of TREADS) for (let k=0;k<6;k++){ const zz = t.y - 48 + ((k*16 + clock*70) % 96); box(bt, t.x, zz, 6.1, 40, 0.4, 3, 0, '#1a1c22'); }
   // portals (zone side and arena exits)
