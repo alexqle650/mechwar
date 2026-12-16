@@ -346,7 +346,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
           <p class="label">Mech look</p><div class="btns"><button class="btn" id="matchBtn">Matching look: Off</button></div>
           <p class="label">Difficulty</p><div class="btns"><button class="btn" id="diffBtn">Difficulty: Normal</button></div><p class="body" id="diffInfo" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)"></p>
-          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button><button class="btn" id="tipsAgainBtn">Show control tips again</button></div>
+          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button><button class="btn" id="tipsAgainBtn">Show control tips again</button><button class="btn" id="botTipsBtn">Bot tips: On</button></div>
           <p class="label">Camera</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button><button class="btn" id="invBtn">Up/down: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
@@ -1487,7 +1487,7 @@ function setSp(e, k){ if (!k) return; e.sp = k; e.spT = rr(2, 4);
 function frontBlocks(e){ return Math.abs(angDiff(Math.atan2(P.y - e.y, P.x - e.x), e.shA)) < 1.0; }   // Shield Bot: hits from the front bounce off
 const SP_MET = {}, ELITE_MET = {};   // special bot and elite kinds already pointed out this session
 function spTick(e, dt, dp){   // returns true when the bot skips its normal moves this frame
-  if (!e.hid && dp < 420 && !SP_MET[e.sp] && !(S.bk && S.bk['s:' + e.sp]) && !e.decoy){ SP_MET[e.sp] = 1;   // first time you meet this kind: name it and say how to beat it
+  if (!S.noBotTips && !e.hid && dp < 420 && !SP_MET[e.sp] && !(S.bk && S.bk['s:' + e.sp]) && !e.decoy){ SP_MET[e.sp] = 1;   // first time you meet this kind: name it and say how to beat it
     note('NEW SPECIAL BOT: ' + SP_NAME[e.sp] + '! ' + (SP_TIP[e.sp] || ''), SP_COL[e.sp] || '#ffffff'); ring(e.x, e.y, SP_COL[e.sp] || '#ffffff', 50); }
   const alive = !P.dead, k = e.sp; e.spT -= dt;
   if (k === 'lurker' && e.hid){ if (alive && dp < 170){ e.hid = false; e.aggro = 6; e.fireT = 0.25; burst(e.x, e.y, '#3f9a3a', 26, 180); floater(e.x, e.y, 'SURPRISE!', '#7ee08a', 30*e.sc); sfx('roar'); } else return true; }
@@ -2140,7 +2140,7 @@ function updateEnemies(dt){
     if (dp > 2400 && e.kind !== 'boss' && !e.golden){ e.amp = 0; continue; }   // far away: asleep, saves work every frame
     if ((e.role || e.mod) && roleTick(e, dt, dp)) continue;
     if (e.champ === 1) eliteTick(e);
-    if (e.elite && e.mod && dp < 420 && !ELITE_MET[e.mod] && !(S.bk && S.bk['e:' + e.mod])){ ELITE_MET[e.mod] = 1;   // first time you meet this elite kind: say what it does
+    if (!S.noBotTips && e.elite && e.mod && dp < 420 && !ELITE_MET[e.mod] && !(S.bk && S.bk['e:' + e.mod])){ ELITE_MET[e.mod] = 1;   // first time you meet this elite kind: say what it does
       note('NEW ELITE: ' + e.mod.toUpperCase() + '! ' + (ELITE_TIP[e.mod] || '') + ' Beat it for better loot.', e.mod === 'Vampire' ? '#ff3b5c' : ELITE_NEW.includes(e.mod) ? '#ff9df5' : '#ffd23f'); }
     if (e.sp && spTick(e, dt, dp)) continue;
     if (e.kind === 'boss'){
@@ -2588,7 +2588,7 @@ function ensureSave(){
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
-  S.bountyDay = +S.bountyDay || 0; S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
+  S.bountyDay = +S.bountyDay || 0; S.noBotTips = S.noBotTips === true; S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -7048,6 +7048,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
   $('calmBtn').textContent = 'Shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
   $('allCtlBtn').textContent = 'Show all controls: ' + (S.allCtl ? 'On' : 'Off');
+  $('botTipsBtn').textContent = 'Bot tips: ' + (S.noBotTips ? 'Off' : 'On');
   $('diffBtn').textContent = 'Difficulty: ' + diff().n; $('diffInfo').textContent = diff().t;
   { const ma = matchArea(mechLook0()); $('matchBtn').textContent = 'Matching look: ' + (S.matchLook ? 'On' + (ma ? ' (' + AREA_PREFIX[ma-1] + ')' : '') : 'Off'); $('matchBtn').title = 'Every part wears the look of the area you have the most parts from. Looks only: stats stay the same.'; }
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
@@ -7067,6 +7068,7 @@ $('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); ren
   if (onClaude){ b.href = box; b.target = '_blank'; b.rel = 'noopener'; } else { b.href = '../'; b.target = '_self'; } }
 $('teachPop').addEventListener('click', () => { $('teachPop').hidden = true; teachT = 0; teachCur = null; });
 $('diffBtn').addEventListener('click', () => { S.diff = ((S.diff ?? 1) + 1) % 3; save(); renderSet(); note('Difficulty: ' + diff().n + '. ' + diff().t + ' It works on bots that show up from now on.', '#5fe0ff'); });
+$('botTipsBtn').addEventListener('click', () => { S.noBotTips = !S.noBotTips; save(); renderSet(); });   // the tips when you first meet a special bot or elite
 $('tipsAgainBtn').addEventListener('click', () => { S.ctl = {}; TEACH_Q.length = 0; save(); ctlStrip(); note('Control tips will show again as each control comes up, like for a new player.', '#5fe0ff'); });
 $('allCtlBtn').addEventListener('click', () => { S.allCtl = !S.allCtl; save(); renderSet(); ctlStrip(); });
 ctlStrip();
