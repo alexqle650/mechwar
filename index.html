@@ -3105,7 +3105,7 @@ const achProg = id => { const f = ACH_PROG[id]; if (!f) return ''; try { const [
 function renderAch(){
   const A = S.ach || {}, got = ACH.filter(a => A[a[0]]).length;
   $('achCount').textContent = got + ' / ' + ACH.length;
-  $('achBody').innerHTML = ACH.map(([id, n, d, , rw]) => '<div class="'+(A[id] ? 'got' : '')+'"><b>'+(A[id] ? '★ ' : '')+n+'</b>'+d+(A[id] ? '' : achProg(id))+(rw ? ' · '+rw.toLocaleString()+' scrap' : '')+'</div>').join('');
+  $('achBody').innerHTML = ACH.map(([id, n, d, , rw]) => '<div class="'+(A[id] ? 'got' : '')+'"><b>'+(A[id] ? '★ ' : '')+n+'</b>'+d+(A[id] ? (A[id] > 1e12 ? ' · earned ' + new Date(A[id]).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}) : '') : achProg(id))+(rw ? ' · '+rw.toLocaleString()+' scrap' : '')+'</div>').join('');
 }
 // Bestiary: every bot, special bot, elite and boss you have defeated, with counts (S.bk). Ones you haven't beaten show as ???
 function bestiaryAdd(e){
