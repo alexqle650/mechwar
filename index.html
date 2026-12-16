@@ -928,7 +928,7 @@ function endgameHUD(){
   if (INK_T > 0 && INK.length){ const a = Math.min(1, INK_T/0.6)*0.88, m = Math.min(W, H); ctx.save(); ctx.fillStyle = 'rgba(14,10,28,' + a + ')';   // Ink Squid splats on the screen
     for (const b of INK){ ctx.beginPath(); ctx.arc(b.x*W, b.y*H, b.r*m*1.05, 0, 6.283); ctx.fill(); for (let k=0;k<5;k++){ ctx.beginPath(); ctx.arc(b.x*W + Math.cos(k*1.3 + b.r*40)*b.r*m*1.15, b.y*H + Math.sin(k*1.3 + b.r*40)*b.r*m*1.15, b.r*m*0.3, 0, 6.283); ctx.fill(); } }
     ctx.restore(); }
-  if (RUSH.on || OD.on){ const t = RUSH.on ? 'BOSS RUSH  ' + Math.min(RUSH.i, NZ) + '/' + NZ + '  ' + mmss(clock - RUSH.t0) + (S.rushBest ? '  BEST ' + mmss(S.rushBest) : '') : 'ENDLESS OVERDRIVE  WAVE ' + OD.w + '  BEST ' + (S.odBest||0);
+  if (RUSH.on || OD.on){ const t = RUSH.on ? 'BOSS RUSH  ' + Math.min(RUSH.i, NZ) + '/' + NZ + '  ' + mmss(clock - RUSH.t0) + (S.rushBest ? '  BEST ' + mmss(S.rushBest) : '') : (W < 560 ? 'OVERDRIVE  WAVE ' : 'ENDLESS OVERDRIVE  WAVE ') + OD.w + (OD.alive > 0 ? (W < 560 ? '  LEFT ' : '  BOTS LEFT ') + OD.alive : '') + '  BEST ' + (S.odBest||0);   // shorter on narrow screens
     const y = 36; px(W/2 - t.length*2.9 - 10, y - 4, t.length*5.8 + 20, 16, 'rgba(8,12,24,.85)'); text(t, W/2, y, RUSH.on ? '#ff5d4a' : '#ff5cf0', 8, 'center'); }
   if (!inMyBase(P.x, P.y)) return;
   for (const [pt, nm, sub] of [[PORT_RUSH, 'BOSS RUSH', S.rushBest ? 'BEST ' + mmss(S.rushBest) : 'ALL 12 BOSSES IN A ROW'], [PORT_OD, 'ENDLESS OVERDRIVE', S.odBest ? 'BEST WAVE ' + S.odBest : 'WAVES THAT NEVER STOP']]){
