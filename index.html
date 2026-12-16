@@ -850,7 +850,7 @@ function tryEndgamePortal(){
   return false;
 }
 function startRush(){
-  Object.assign(RUSH, {on:true, i:0, t0:clock, nextAt:0}); P.hp = ST.maxhp; sfx('fanfare');
+  Object.assign(RUSH, {on:true, i:0, t0:clock, nextAt:0, splits:[]}); P.hp = ST.maxhp; sfx('fanfare');
   note('BOSS RUSH! Beat all 12 bosses in a row. Your health does not come back between fights, so play it safe!', '#ff5d4a'); rushGo(1);
 }
 function rushGo(i){
@@ -861,9 +861,12 @@ function rushGo(i){
 }
 function rushBossDown(e){
   if (!RUSH.on || e.zone !== RUSH.i) return;
+  { const sp = Math.round((clock - RUSH.t0)*10)/10, bs = Array.isArray(S.rushSplits) ? S.rushSplits[RUSH.i - 1] : 0; (RUSH.splits ||= []).push(sp);   // split time, compared with your best run
+    if (bs > 0){ const d = Math.round((sp - bs)*10)/10; note('SPLIT ' + RUSH.i + ': ' + mmss(sp) + '  (' + (d <= 0 ? d.toFixed(1) + 's, ahead of your best!' : '+' + d.toFixed(1) + 's behind your best') + ')', d <= 0 ? '#7ee08a' : '#ff8c7a'); }
+    else note('SPLIT ' + RUSH.i + ': ' + mmss(sp), '#c9d2e3'); }
   if (RUSH.i < NZ){ RUSH.nextAt = clock + 3.5; note('Next up: ' + BOSS_NAMES[RUSH.i] + '. Get ready!', '#ffcf3a'); return; }
   const tm = Math.round((clock - RUSH.t0)*10)/10, best = !S.rushBest || tm < S.rushBest, sc = Math.round(400*NZ*NZ*rbScrap());
-  RUSH.on = false; S.rushDone = (S.rushDone||0) + 1; if (best) S.rushBest = tm; save();
+  RUSH.on = false; S.rushDone = (S.rushDone||0) + 1; if (best) S.rushBest = tm; if (best || !S.rushSplits) S.rushSplits = RUSH.splits.slice(0, NZ); save();
   setTimeout(() => { BOSS_INTRO = {t:3.5, name:'BOSS RUSH COMPLETE!', sub:'TIME ' + mmss(tm) + (best ? '  -  NEW BEST!' : '  -  BEST ' + mmss(S.rushBest)), col:'#ffd23f', win:true}; sfx('fanfare');
     giveLoot([odPart()], sc, 'BOSS RUSH PRIZE: an Overdrive part!'); }, 2600);
   setTimeout(() => { if (!P.dead && arenaAt(P.x, P.y)){ P.portalT = clock + 2; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); } }, 7000);
@@ -2566,6 +2569,7 @@ function ensureSave(){
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
+  if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
   S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
