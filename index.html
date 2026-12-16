@@ -2030,6 +2030,7 @@ function startDrone(z){
 function bountyKind(){ const top = Math.max(1, Math.min(NZ, S.maxArea||1)), list = []; for (let i=1; i<=top; i++) list.push([SP_ZONE[i], i], [SP_ZONE2[i], i]);
   const d = Math.floor(spinToday()/864e5); return list[((d*7919) % list.length + list.length) % list.length]; }
 const bountyDone = () => S.bountyDay === spinToday();
+const isBounty = e => !e.decoy && !bountyDone() && e.sp === bountyKind()[0];
 function bountyCheck(e){
   const [k, z] = bountyKind(); if (bountyDone() || e.sp !== k) return; S.bountyDay = spinToday(); S.bounties = Math.min(1e9, (S.bounties||0) + 1);
   flash('#ffd23f', 0.35); sfx('fanfare'); spillCoins(e.x, e.y, 20);
@@ -3057,6 +3058,7 @@ const ACH = [
   ['mis10', 'Busy Bee', 'Finish 10 missions', () => (S.misDone||0) >= 10, 3000],
   ['mis100', 'Mission Master', 'Finish 100 missions', () => (S.misDone||0) >= 100, 60000],
   ['drone', 'Sky Hunter', 'Shoot down a supply drone', () => (S.dronesDown||0) >= 1, 3000],
+  ['bounty7', 'Bounty Hunter', 'Claim 7 daily bounties', () => (S.bounties||0) >= 7, 40000],
   ['golddrone', 'Gold Rush', 'Shoot down a golden drone', () => (S.goldDrones||0) >= 1, 25000],
   ['spin', 'Spin to Win', 'Use the Daily Spin', () => (S.spinDay||0) > 0, 300],
   ['named', 'Name Tag', 'Give your mech a name in the Workshop', () => !!S.mechName, 300],
@@ -3116,7 +3118,7 @@ function achHUD(dt){
 const ACH_PROG = {k10:() => [S.kills||0, 10], k100:() => [S.kills||0, 100], k1000:() => [S.kills||0, 1000], k10000:() => [S.kills||0, 10000],
   boss8:() => [S.bossKills||0, 8], idx50:() => [Object.keys(S.found||{}).length, 50], visit12:() => [Object.keys(S.visited||{}).filter(k => +k >= 1 && +k <= NZ).length, NZ],
   core20:() => [S.core||0, 20], pet8:() => [new Set((S.pets||[]).map(p => p.k)).size, 8], pet12:() => [new Set((S.pets||[]).map(p => p.k)).size, 12],
-  daily7:() => [S.dailyDone||0, 7], mis10:() => [S.misDone||0, 10], mis100:() => [S.misDone||0, 100], time1:() => [Math.floor((S.playT||0)/60), 60], time10:() => [Math.floor((S.playT||0)/60), 600],
+  daily7:() => [S.dailyDone||0, 7], bounty7:() => [S.bounties||0, 7], mis10:() => [S.misDone||0, 10], mis100:() => [S.misDone||0, 100], time1:() => [Math.floor((S.playT||0)/60), 60], time10:() => [Math.floor((S.playT||0)/60), 600],
   best25:() => [bestiaryKeys().filter(k => (S.bk||{})[k]).length, 25], eliteall:() => [ELITE_MODS.filter(m => (S.bk||{})['e:' + m]).length, ELITE_MODS.length], od10:() => [S.odBest||0, 10]};
 const achProg = id => { const f = ACH_PROG[id]; if (!f) return ''; try { const [h, n] = f(); return ' (' + Math.min(h, n).toLocaleString() + ' / ' + n.toLocaleString() + (id.startsWith('time') ? ' min' : '') + ')'; } catch(e){ return ''; } };
 function renderAch(){
@@ -6180,7 +6182,7 @@ function labels(){
     if (!near(e.x,e.y,420)) continue;
     if (e.kind === 'boss' || e.hid || !(e.hp < e.max || e.size >= 3 || e.role || e.elite || e.sp)) continue;
     const p = proj(e.x, 38*e.sc, e.y); if (!p) continue;
-    const tag = [e.elite ? 'ELITE' + (e.mod ? ' ' + e.mod.toUpperCase() : '') : '', e.role ? e.role.toUpperCase() : '', e.sp && !e.hid ? SP_NAME[e.sp] : ''].filter(Boolean).join(' · ');
+    const tag = [e.elite ? 'ELITE' + (e.mod ? ' ' + e.mod.toUpperCase() : '') : '', e.role ? e.role.toUpperCase() : '', e.sp && !e.hid ? SP_NAME[e.sp] : '', e.sp && !e.hid && isBounty(e) ? 'BOUNTY' : ''].filter(Boolean).join(' · ');
     if (tag && e.size < 3 && !e.hid) text(tag, p.x, p.y-10, e.elite ? '#ffd23f' : e.role ? ROLE_COL[e.role] : SP_COL[e.sp], 8, 'center');
     if (e.shMax && e.sh > 0){ const bw2 = 30; px(p.x-bw2/2, p.y+4, bw2*e.sh/e.shMax, 2, '#5fb8ff'); }
     if (e.size >= 3) text(ESIZE[e.size].n.toUpperCase(), p.x, p.y-10, e.size === 4 ? '#ff5cf0' : '#ff9a2e', 8, 'center');
@@ -6231,7 +6233,7 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
   for (let i=1;i<=NZ;i++) if (bosses[i]){ const a = ARENA(i); dot(a.x, a.y, bosses[i].alive ? 4 : 2.5, bosses[i].alive ? '#ff3b3b' : '#7a3030'); const c = arenaC(i); dot(c.x, c.y, 2.4, '#ff5cf0'); }
   for (const c of crates){ if (range && !sensor && Math.hypot(c.x-P.x, c.y-P.y) > 650) continue; dot(c.x, c.y, c.supply && Math.floor(clock*4)%2 ? 3 : 2.2, TIERS[c.tier].c, true); }
   for (const e of enemies){ if (e.dead) continue; const boss = e.kind === 'boss', big = boss || e.mini;
-    if (e.sp && !e.hid && !big){ dot(e.x, e.y, 2.4, SP_COL[e.sp] || '#ffffff'); continue; }   // special bots show on the small map too, in their colour
+    if (e.sp && !e.hid && !big){ if (isBounty(e)) dot(e.x, e.y, 4.2, Math.floor(clock*3)%2 ? '#ffd23f' : '#ffffff'); dot(e.x, e.y, 2.4, SP_COL[e.sp] || '#ffffff'); continue; }   // special bots show on the small map too, in their colour
     if (!range && !big) continue; dot(e.x, e.y, boss ? 4 : e.mini ? 3 : 1.6, boss ? '#ff3b3b' : e.mini ? '#ff9a2e' : e.kind === 'rival' ? '#ff3b3b' : '#ff8c7a'); }
   if (MECH.state === 'parked' || MECH.state === 'repair') dot(MECH.state === 'repair' ? HANGAR.x : MECH.x, MECH.state === 'repair' ? HANGAR.y : MECH.y, 2.6, '#9be7ff', true);
   for (const R of NET.RS.values()) if (R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive(R) ? '#ff6b6b' : '#7ee08a');
