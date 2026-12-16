@@ -5391,6 +5391,9 @@ function drawEnemyDyn(bt, e){
   if (e.mod === 'Phantom' && Math.sin(clock*3 + e.born) > 0.55){ sph(ALPHA, e.x, e.y, 4, 30*e.sc, 34*e.sc, 30*e.sc, 0, '#c9d2e3', 5); return; }   // a Phantom fades out now and then
   if (e.elite){ const pul = 0.85 + Math.sin(clock*4 + e.born)*0.15; cyl(ALPHA, e.x, e.y, 0, e.r*2.5*pul, 34*e.sc, e.r*2.5*pul, 0, ELITE_NEW.includes(e.mod) ? '#ff9df5' : '#ffd23f', 5);   // glowing outline round every elite
     if (R() < 0.3) parts.push({x:e.x + rr(-e.r, e.r), y:e.y + rr(-e.r, e.r), h:rr(4, 34)*e.sc, vh:30, vx:0, vy:0, life:0.5, max:0.5, col:ELITE_NEW.includes(e.mod) ? '#ff9df5' : '#ffd23f'}); }
+  if (e.sp){ const c = SP_COL[e.sp] || '#ffffff', hh = 40*e.sc + Math.sin(clock*3 + e.born)*1.6;   // a special bot is easy to spot: an orb over its head and a ring in its colour
+    sph(bt, e.x, e.y, hh, 4.4*e.sc, 4.4*e.sc, 4.4*e.sc, 0, c, 1); box(bt, e.x, e.y, hh + 1.6*e.sc, 7*e.sc, 1*e.sc, 1*e.sc, clock*2 + e.born, c, 1);
+    cyl(ALPHA, e.x, e.y, 0.35, e.r*2.6, 1, e.r*2.6, 0, c, 5); }
   if (e.sp === 'front'){ const a = e.shA, c = Math.cos(a), s2 = Math.sin(a); box(ALPHA, e.x + c*18*e.sc, e.y + s2*18*e.sc, 2*e.sc, 3*e.sc, 30*e.sc, 30*e.sc, a, '#5fe0ff', 5); box(bt, e.x + c*19*e.sc, e.y + s2*19*e.sc, 31*e.sc, 2*e.sc, 1.2*e.sc, 30*e.sc, a, '#5fe0ff', 1); }
   if (e.sp === 'charge' && e.warnT > 0){ const c = Math.cos(e.chA), s2 = Math.sin(e.chA); box(ALPHA, e.x + c*170, e.y + s2*170, 0.5, 340, 1, 24*e.sc, e.chA, '#ff3b3b', 5); }
   if (e.sp === 'chill') cyl(ALPHA, e.x, e.y, 0.4, 340, 1, 340, 0, '#bff4ff', 5);
