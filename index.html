@@ -3575,9 +3575,13 @@ $('autoBtn').addEventListener('click', () => {
   const old = Object.assign({}, S.eq); let pick = null, top = -1;
   for (const plan of plans){ for (const sl of SLOTS) if (plan[sl]) S.eq[sl] = plan[sl].id; const st = stats(), v = st.dmg*st.maxhp; if (v > top){ top = v; pick = plan; } }
   S.eq = old;
-  for (const sl of SLOTS){ const best = pick && pick[sl]; if (!best) continue;
+  const pw0 = stats().power; let changed = 0;
+  for (const sl of SLOTS){ const best = pick && pick[sl]; if (!best) continue; if (old[sl] !== best.id) changed++;
     const i = S.pads.indexOf(best.id); if (i >= 0){ S.scrap += Math.floor(S.padCash[i]); S.padCash[i]=0; S.pads[i]=null; } S.eq[sl]=best.id; }
   afterGearChange(); renderBay();
+  const pw1 = stats().power;   // say what happened, so the button never feels like it did nothing
+  if (!changed) note('Equip best: you are already wearing your best parts.', '#c9d2e3');
+  else note('Equip best: swapped ' + changed + ' part' + (changed > 1 ? 's' : '') + '. Power ' + shortN(pw0) + ' -> ' + shortN(pw1) + '.', '#7ee08a');
 });
 $('upBtn').addEventListener('click', () => {
   const cost = upCost(S.core); if (S.scrap < cost || S.core >= 50) return;
