@@ -129,6 +129,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   .touch .btn{min-width:0;min-height:42px;padding:0;font-size:.58rem;opacity:.82}
 }
 @media (max-width:640px){.bay{grid-template-columns:minmax(0,1fr)}.inv{max-height:none}.keys{display:none}}
+@media (max-width:560px){#idxTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} #idxTabs .btn{padding:7px 6px;font-size:.72rem;white-space:normal;line-height:1.2;min-height:40px}}   /* phones: area tabs in two columns, not one long list */
 @media (min-width:1200px){.wrap{max-width:min(96vw,2400px)}.stage,.keys,.touch{max-width:max(560px,calc((100vh - 190px) * 16 / 9))}}   /* grows on tall screens, shrinks to fit short laptop windows */
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
   .setgrid{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center;margin-top:8px}
