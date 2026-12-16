@@ -2556,7 +2556,7 @@ function ensureSave(){
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
-  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.spinDay = +S.spinDay || 0; S.mechName = cleanMechName(S.mechName);
+  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -2599,7 +2599,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 17, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 18, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2625,8 +2625,9 @@ const NEWS_VER = 17, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'Every pet got a makeover: eyes, horns, feathers, fire crests and more.'],   // v15
   NEWS16 = ['Special bots now have a coloured orb over their head and show on the minimap.',
   'The Index (I) shows your stats: play time, bots beaten, bosses and endgame bests. Plus 5 new achievements!'],   // v16
-  NEWS = ['New world event: SUPPLY DRONE! Shoot down the loot drone before it flies away for 2 better parts.',
-  'The trophy shelf at base now has a Boss Rush cup and an Overdrive cup.'];   // v17
+  NEWS17 = ['New world event: SUPPLY DRONE! Shoot down the loot drone before it flies away for 2 better parts.',
+  'The trophy shelf at base now has a Boss Rush cup and an Overdrive cup.'],   // v17
+  NEWS = ['Daily Spin streaks: spin on days in a row for bigger prizes, and a bonus part on day 7!'];   // v18
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -3158,24 +3159,31 @@ const SPIN = [['Scrap', '#ffcf3a', 22], ['XP boost', '#5fe0ff', 16], ['Rare part
 let spinning = false;
 const spinToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
 const spinReady = () => S.spinDay !== spinToday();
+// spin streak: spinning on days in a row (up to 7) makes scrap and XP prizes bigger; day 7 adds a bonus part
+const spinStreakNow = () => { const d = (spinToday() - (S.spinDay||0))/864e5; return d < 0.5 ? (S.spinStreak||0) : d < 1.5 ? (S.spinStreak||0) : 0; };   // still alive today or from yesterday
+const spinMul = st => 1 + 0.1*(Math.min(7, Math.max(1, st)) - 1);
 function spinWheelLook(){ const n = SPIN.length; $('spinWheel').style.background = 'conic-gradient(' + SPIN.map((q, i) => q[1] + ' ' + (i*360/n) + 'deg ' + ((i+1)*360/n) + 'deg').join(',') + ')';
   if (!$('spinWheel').childElementCount) SPIN.forEach((q, i) => { const l = document.createElement('div'); l.textContent = q[0]; const a = (i + 0.5)*360/n;
     l.style.cssText = 'position:absolute;left:50%;top:50%;transform:rotate(' + a + 'deg) translateY(calc(min(230px,60vw,30vh) * -0.36)) translateX(-50%);transform-origin:0 0;font:700 .7rem var(--f-label),sans-serif;color:#10131c;white-space:nowrap'; $('spinWheel').appendChild(l); }); }
 function renderSpin(){ $('spinBtn').textContent = spinReady() ? 'Daily spin!' : 'Daily spin'; $('spinBtn').classList.toggle('primary', spinReady());
-  $('spinGo').disabled = !spinReady() || spinning; $('spinInfo').textContent = spinReady() ? 'One free spin every day. Every slice wins something!' : 'You already spun today. Come back tomorrow for another free spin!'; }
+  $('spinGo').disabled = !spinReady() || spinning; const st = spinStreakNow();
+  $('spinInfo').textContent = (spinReady() ? 'One free spin every day. Every slice wins something!' : 'You already spun today. Come back tomorrow for another free spin!')
+    + (spinReady() ? (st ? ' Spin today for day ' + Math.min(7, st + 1) + ' of your streak (x' + spinMul(st + 1).toFixed(1) + ' prizes).' : ' Spin every day to build a streak: bigger prizes, and a bonus part on day 7.') : st > 1 ? ' Streak: ' + st + ' day' + (st > 1 ? 's' : '') + '.' : ''); }
 function toggleSpin(on){ if (on === undefined) on = $('ovSpin').hidden; if (!on && spinning) return; showOv('ovSpin', on); if (on){ spinWheelLook(); $('spinResult').textContent = ''; renderSpin(); } }
 function doSpin(){
-  if (!spinReady() || spinning) return; spinning = true; S.spinDay = spinToday(); save(); renderSpin();
+  if (!spinReady() || spinning) return; spinning = true; const st = Math.min(7, spinStreakNow() + 1), mul = spinMul(st); S.spinStreak = st; S.spinDay = spinToday(); save(); renderSpin();
   let tot = 0; for (const q of SPIN) tot += q[2]; let r = R()*tot, i = 0; for (; i < SPIN.length - 1; i++){ r -= SPIN[i][2]; if (r <= 0) break; }
   const n = SPIN.length, a = 360*6 + (360 - (i + 0.5)*360/n) + rr(-12, 12); $('spinWheel').style.transition = 'none'; $('spinWheel').style.transform = 'rotate(0deg)'; void $('spinWheel').offsetWidth;
   $('spinWheel').style.transition = ''; $('spinWheel').style.transform = 'rotate(' + a + 'deg)'; sfx('click');
-  setTimeout(() => { spinning = false; const z = S.maxArea || 1, base = Math.round(60*z*z*rbScrap()), k = SPIN[i][0]; let msg = '';
+  setTimeout(() => { spinning = false; const z = S.maxArea || 1, base = Math.round(60*z*z*rbScrap()*mul), k = SPIN[i][0]; let msg = '';
     if (k === 'Scrap'){ S.scrap += base; msg = '+' + base.toLocaleString() + ' scrap!'; }
     if (k === 'Big scrap'){ S.scrap += base*3; msg = '+' + (base*3).toLocaleString() + ' scrap!'; }
     if (k === 'JACKPOT'){ S.scrap += base*12; msg = 'JACKPOT! +' + (base*12).toLocaleString() + ' scrap!'; flash('#ffcf3a', 0.5); }
-    if (k === 'XP boost'){ addXp(300*z); msg = '+' + (300*z).toLocaleString() + ' XP!'; }
+    if (k === 'XP boost'){ const xp = Math.round(300*z*mul); addXp(xp); msg = '+' + xp.toLocaleString() + ' XP!'; }
     if (k === 'Rare part' || k === 'Epic part'){ const q = newPart(Math.min(NR, rollRarity(z) + (k === 'Epic part' ? 2 : 1)), null, z); giveLoot([q], 0, 'DAILY SPIN PRIZE:'); msg = 'You won a ' + TIERS[q.tier].r + ' ' + q.name + '!'; }
     if (k === 'Pet capsule'){ hatch(Math.min(NR, Math.max(1, z - 1 + ri(0, 2))), 'Daily spin capsule! Hatched'); msg = 'You won a pet capsule! Check your pets (J).'; }
+    if (st >= 7){ const q = newPart(Math.min(NR, rollRarity(z) + 2), null, z); giveLoot([q], 0, '7-DAY SPIN STREAK BONUS:'); msg += ' Streak bonus: ' + TIERS[q.tier].r + ' ' + q.name + '!'; }
+    if (st > 1) msg = 'Day ' + st + ' streak (x' + mul.toFixed(1) + ')! ' + msg;
     $('spinResult').textContent = msg; sfx('fanfare'); save(); renderSpin(); }, 3300);
 }
 $('spinBtn').addEventListener('click', () => toggleSpin());
