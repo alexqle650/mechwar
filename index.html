@@ -3031,6 +3031,8 @@ let idxTier = 1;
 const ACH = [
   ['build', 'Rolled Out', 'Build your first mech', () => S.mechBuilt, 200],
   ['rush1', 'Rush Hour', 'Finish Boss Rush', () => (S.rushDone||0) >= 1, 500000],
+  ['best25', 'Monster Spotter', 'Get 25 entries in the Bestiary', () => bestiaryKeys().filter(k => (S.bk||{})[k]).length >= 25, 20000],
+  ['eliteall', 'Elite Hunter', 'Beat every kind of elite bot', () => ELITE_MODS.every(m => (S.bk||{})['e:' + m]), 100000],
   ['bestall', 'Monster Collector', 'Fill the whole Bestiary in the Index', () => bestiaryFull(), 2000000],
   ['rushfast', 'Speed Demon', 'Finish Boss Rush in under 5 minutes', () => S.rushBest > 0 && S.rushBest < 300, 1000000],
   ['od10', 'Overdrive', 'Clear wave 10 in Endless Overdrive', () => (S.odBest||0) >= 10, 500000],
