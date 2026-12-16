@@ -1311,7 +1311,7 @@ function mission(t, n, key){
     if (m.t !== t || m.have >= m.need) return;
     m.have = Math.min(m.need, m.have + (n||1)); missionSeenT = clock + 5;
     if (m.have >= m.need){
-      S.scrap += m.reward; sfx('fanfare');
+      S.scrap += m.reward; sfx('fanfare'); S.misDone = Math.min(1e9, (S.misDone||0) + 1);
       note('MISSION COMPLETE: '+m.text+'! +'+m.reward+' scrap', '#7ee08a');
       missionFlash = 2;
       S.missions[i] = newMission(S.missions.map(x => x.t));
@@ -2571,7 +2571,7 @@ function ensureSave(){
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
-  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
+  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -3030,6 +3030,8 @@ const ACH = [
   ['rushfast', 'Speed Demon', 'Finish Boss Rush in under 5 minutes', () => S.rushBest > 0 && S.rushBest < 300, 1000000],
   ['od10', 'Overdrive', 'Clear wave 10 in Endless Overdrive', () => (S.odBest||0) >= 10, 500000],
   ['odcrate', 'Overdrive Loot', 'Win an Overdrive crate', () => (S.odCrates||0) >= 1, 300000],
+  ['mis10', 'Busy Bee', 'Finish 10 missions', () => (S.misDone||0) >= 10, 3000],
+  ['mis100', 'Mission Master', 'Finish 100 missions', () => (S.misDone||0) >= 100, 60000],
   ['drone', 'Sky Hunter', 'Shoot down a supply drone', () => (S.dronesDown||0) >= 1, 3000],
   ['spin', 'Spin to Win', 'Use the Daily Spin', () => (S.spinDay||0) > 0, 300],
   ['named', 'Name Tag', 'Give your mech a name in the Workshop', () => !!S.mechName, 300],
@@ -3111,7 +3113,7 @@ function renderBestiary(){
 }
 function renderIndex(){
   renderAch(); renderBestiary();
-  { const t = Math.floor(S.playT||0), h = Math.floor(t/3600), m = Math.floor(t/60)%60, bits = ['Played ' + (h ? h + 'h ' : '') + m + 'm', (S.kills||0).toLocaleString() + ' bots beaten', (S.zBeat||0) + ' / ' + NZ + ' bosses'];
+  { const t = Math.floor(S.playT||0), h = Math.floor(t/3600), m = Math.floor(t/60)%60, bits = ['Played ' + (h ? h + 'h ' : '') + m + 'm', (S.kills||0).toLocaleString() + ' bots beaten', (S.zBeat||0) + ' / ' + NZ + ' bosses', (S.misDone||0).toLocaleString() + ' missions'];
     if (S.rushBest) bits.push('Boss Rush best ' + mmss(S.rushBest)); if (S.odBest) bits.push('Overdrive best wave ' + S.odBest);
     $('statLine').textContent = 'Your stats: ' + bits.join(', '); }
   if (!S.found) S.found = {};
