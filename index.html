@@ -2614,7 +2614,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 19, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 20, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2643,7 +2643,10 @@ const NEWS_VER = 19, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   NEWS17 = ['New world event: SUPPLY DRONE! Shoot down the loot drone before it flies away for 2 better parts.',
   'The trophy shelf at base now has a Boss Rush cup and an Overdrive cup.'],   // v17
   NEWS18 = ['Daily Spin streaks: spin on days in a row for bigger prizes, and a bonus part on day 7!'],   // v18
-  NEWS = ['Name your pets! Open Pets (J) and type a name on any pet. Your pet shows its name at your base.'];   // v19
+  NEWS19 = ['Name your pets! Open Pets (J) and type a name on any pet. Your pet shows its name at your base.'],   // v19
+  NEWS = ['New parts get a NEW badge in the Workshop (B), and Equip best now says what it changed.',
+  'The first time you meet a special bot or elite, you get a tip on how to beat it.',
+  'Boss Rush shows split times, and Overdrive tells you the moment you pass your best wave. Plus 2 mission achievements!'];   // v20
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
