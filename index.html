@@ -1471,7 +1471,7 @@ const SP_TIP = {heavy:'Very tough and slow. Take your time.', lurker:'Hides as a
   poison:'Its shots poison you for a few seconds.', dive:'Dives onto you. Move out of the red circle.', thief:'Steals scrap and runs. Catch it to get it all back and more.', vine:'Its shots root you to the ground.', roller:'Rolls at you in a straight line.',
   chill:'A cold aura slows you when you are close.', hive:'Keeps making little drones. Beat the hive first.', kaboom:'Runs at you and blows up. Shoot it from far away.', twin:'Makes a fake copy. The fake breaks in one hit.', orbit:'Circles round you while it shoots.',
   reflect:'Sometimes bounces your shots back.', ink:'Splats ink on your screen.', bloat:'Pops into poison when beaten. Step back.', storm:'Calls lightning where you stand. Keep moving.'};
-const ELITE_TIP = {Swift:'Fast and fires quicker.', Armored:'Takes less damage.', Volatile:'Explodes when beaten.', Regen:'Heals over time.', Giant:'Huge, with lots of health.', Phantom:'Fades out and dodges some hits.', Champion:'Calls two helpers at half health.'};
+const ELITE_TIP = {Swift:'Fast and fires quicker.', Armored:'Takes less damage.', Volatile:'Explodes when beaten.', Regen:'Heals over time.', Giant:'Huge, with lots of health.', Phantom:'Fades out and dodges some hits.', Champion:'Calls two helpers at half health.', Vampire:'Heals itself every time it hits you. Fight it from far away.'};
 const SP_COL = {thief:'#ffcf3a', vine:'#5fc84a', roller:'#c8905a', chill:'#bff4ff', hive:'#ff4fd0', kaboom:'#ff5d4a', twin:'#9a7dff', orbit:'#ffd0f5', reflect:'#dffcff', ink:'#6a6a8a', bloat:'#b6ff5a', storm:'#fff7b0', heavy:'#c8a070', lurker:'#7ee08a', burrow:'#d8a060', frost:'#9be7ff', front:'#5fe0ff', scorch:'#ff7a1a', blink:'#c77dff', gravity:'#ff9df5', split:'#8ff7ff', charge:'#3fe0c8', poison:'#9dff3a', dive:'#ffe066'};
 let HAZ = [], HID_N = 0, INK_T = 0; const INK = [];   // HAZ: lava puddles left by Lava Walkers. HID_N: how many bots are hidden (bush, underground, up in the sky) this frame
 function setSp(e, k){ if (!k) return; e.sp = k; e.spT = rr(2, 4);
@@ -1554,7 +1554,7 @@ function drawSpHidden(bt, e){   // what you see of a hidden bot
   if (e.sp === 'dive'){ const k = Math.max(0, Math.min(1, 1 - e.spT/1.4)); cyl(ALPHA, e.dX, e.dY, 0.5, 120*k + 10, 1, 120*k + 10, 0, '#ff3b3b', 5); if (Math.floor(clock*10)%2) cyl(bt, e.dX, e.dY, 0.4, 8, 1, 8, 0, '#ff3b3b', 1); }
 }
 // enemy roles (Zone 2 and up) and elite modifiers
-const ELITE_MODS = ['Swift', 'Armored', 'Volatile', 'Regen', 'Giant', 'Phantom', 'Champion'];
+const ELITE_MODS = ['Swift', 'Armored', 'Volatile', 'Regen', 'Giant', 'Phantom', 'Champion', 'Vampire'];
 const ELITE_NEW = ['Giant', 'Phantom', 'Champion'];   // newer elites: rarer loot (+2 rarity)
 const ROLE_COL = {shield:'#5fb8ff', sniper:'#ff3b3b', healer:'#7ee08a', bomber:'#ff9a2e'};
 function setRole(e, r){
@@ -2614,7 +2614,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 20, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 21, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2644,9 +2644,10 @@ const NEWS_VER = 20, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'The trophy shelf at base now has a Boss Rush cup and an Overdrive cup.'],   // v17
   NEWS18 = ['Daily Spin streaks: spin on days in a row for bigger prizes, and a bonus part on day 7!'],   // v18
   NEWS19 = ['Name your pets! Open Pets (J) and type a name on any pet. Your pet shows its name at your base.'],   // v19
-  NEWS = ['New parts get a NEW badge in the Workshop (B), and Equip best now says what it changed.',
+  NEWS20 = ['New parts get a NEW badge in the Workshop (B), and Equip best now says what it changed.',
   'The first time you meet a special bot or elite, you get a tip on how to beat it.',
-  'Boss Rush shows split times, and Overdrive tells you the moment you pass your best wave. Plus 2 mission achievements!'];   // v20
+  'Boss Rush shows split times, and Overdrive tells you the moment you pass your best wave. Plus 2 mission achievements!'],   // v20
+  NEWS = ['New elite: the VAMPIRE (red glow). It heals every time it hits you, so fight it from far away!'];   // v21
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
 if (!S.found){ S.found = {}; } for (const q of S.parts) discover(q, true);
@@ -3752,6 +3753,7 @@ function pulse(){
 function hurtPlayer(d, src, pvp){
   if (P.dead || (S.adm && S.adm.god)) return;
   if (!pvp) d *= diff().dmg;
+  if (!pvp && src && src.mod === 'Vampire' && !src.dead && src.hp < src.max){ src.hp = Math.min(src.max, src.hp + src.max*0.08); floater(src.x, src.y, '+HEAL', '#ff3b5c', 40*src.sc); ring(src.x, src.y, '#ff3b5c', 26*src.sc); }   // Vampire elite drinks 8% health back on every hit
   if (!pvp && R() < Math.min(0.35, petV('block'))){ floater(P.x, P.y, 'BLOCKED', '#3fe0c8'); ring(P.x, P.y, '#3fe0c8', 30); return; }   // Tide Turtle
   if (P.inMech){
     d *= 1 - ST.resist;
@@ -5480,6 +5482,7 @@ const CREATURE = [null,
 function drawEnemyDyn(bt, e){
   if (Math.abs(e.x-P.x) > 1000 || Math.abs(e.y-P.y) > 1000) return;
   if (e.hid){ drawSpHidden(bt, e); return; }
+  if (e.mod === 'Vampire'){ const pu = 1 + Math.sin(clock*4 + e.born)*0.12; cyl(ALPHA, e.x, e.y, 0.6, e.r*3.4*pu, 1, e.r*3.4*pu, 0, '#ff3b5c', 5); }   // a red pulse under the Vampire elite
   if (e.mod === 'Phantom' && Math.sin(clock*3 + e.born) > 0.55){ sph(ALPHA, e.x, e.y, 4, 30*e.sc, 34*e.sc, 30*e.sc, 0, '#c9d2e3', 5); return; }   // a Phantom fades out now and then
   if (e.elite){ const pul = 0.85 + Math.sin(clock*4 + e.born)*0.15; cyl(ALPHA, e.x, e.y, 0, e.r*2.5*pul, 34*e.sc, e.r*2.5*pul, 0, ELITE_NEW.includes(e.mod) ? '#ff9df5' : '#ffd23f', 5);   // glowing outline round every elite
     if (R() < 0.3) parts.push({x:e.x + rr(-e.r, e.r), y:e.y + rr(-e.r, e.r), h:rr(4, 34)*e.sc, vh:30, vx:0, vy:0, life:0.5, max:0.5, col:ELITE_NEW.includes(e.mod) ? '#ff9df5' : '#ffd23f'}); }
