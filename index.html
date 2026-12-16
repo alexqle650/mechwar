@@ -3055,6 +3055,7 @@ const ACH = [
   ['build', 'Rolled Out', 'Build your first mech', () => S.mechBuilt, 200],
   ['rush1', 'Rush Hour', 'Finish Boss Rush', () => (S.rushDone||0) >= 1, 500000],
   ['best25', 'Monster Spotter', 'Get 25 entries in the Bestiary', () => bestiaryKeys().filter(k => (S.bk||{})[k]).length >= 25, 20000],
+  ['miniall', 'Mini Hunter', 'Beat all 12 mini-bosses', () => Array.from({length:NZ}, (_, i) => i + 1).every(i => (S.bk||{})['m' + i]), 120000],
   ['eliteall', 'Elite Hunter', 'Beat every kind of elite bot', () => ELITE_MODS.every(m => (S.bk||{})['e:' + m]), 100000],
   ['bestall', 'Monster Collector', 'Fill the whole Bestiary in the Index', () => bestiaryFull(), 2000000],
   ['rushfast', 'Speed Demon', 'Finish Boss Rush in under 5 minutes', () => S.rushBest > 0 && S.rushBest < 300, 1000000],
@@ -3125,7 +3126,7 @@ const ACH_PROG = {k10:() => [S.kills||0, 10], k100:() => [S.kills||0, 100], k100
   boss8:() => [S.bossKills||0, 8], idx50:() => [Object.keys(S.found||{}).length, 50], visit12:() => [Object.keys(S.visited||{}).filter(k => +k >= 1 && +k <= NZ).length, NZ],
   core20:() => [S.core||0, 20], pet8:() => [new Set((S.pets||[]).map(p => p.k)).size, 8], pet12:() => [new Set((S.pets||[]).map(p => p.k)).size, 12],
   daily7:() => [S.dailyDone||0, 7], bounty7:() => [S.bounties||0, 7], spin7:() => [spinStreakNow(), 7], mis10:() => [S.misDone||0, 10], mis100:() => [S.misDone||0, 100], time1:() => [Math.floor((S.playT||0)/60), 60], time10:() => [Math.floor((S.playT||0)/60), 600],
-  best25:() => [bestiaryKeys().filter(k => (S.bk||{})[k]).length, 25], eliteall:() => [ELITE_MODS.filter(m => (S.bk||{})['e:' + m]).length, ELITE_MODS.length], od10:() => [S.odBest||0, 10]};
+  best25:() => [bestiaryKeys().filter(k => (S.bk||{})[k]).length, 25], miniall:() => [Array.from({length:NZ}, (_, i) => i + 1).filter(i => (S.bk||{})['m' + i]).length, NZ], eliteall:() => [ELITE_MODS.filter(m => (S.bk||{})['e:' + m]).length, ELITE_MODS.length], od10:() => [S.odBest||0, 10]};
 let ACH_HIDE = false;   // Index: hide achievements you have already earned
 const achProg = id => { const f = ACH_PROG[id]; if (!f) return ''; try { const [h, n] = f(); return ' (' + Math.min(h, n).toLocaleString() + ' / ' + n.toLocaleString() + (id.startsWith('time') ? ' min' : '') + ')'; } catch(e){ return ''; } };
 function renderAch(){
