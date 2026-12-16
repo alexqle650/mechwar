@@ -1262,7 +1262,8 @@ const MISSIONS = [
   {t:'travel', text:'Visit 3 areas in 1 minute', need:z => 1, minZ:3},
   {t:'scrapn', text:'Scrap parts', need:z => 20},
   {t:'hatch', text:'Hatch pet capsules', need:z => 1},
-  {t:'nightz', text:'Night fights in 2 areas', need:z => 2, minZ:2}];
+  {t:'nightz', text:'Night fights in 2 areas', need:z => 2, minZ:2},
+  {t:'upg', text:'Upgrade parts', need:z => 3}];
 // each area leans on its own missions (3x as likely): early areas teach the basics, later ones mix in harder tricks
 const MISSION_MIX = [null, ['kill','crate','buy','yard'], ['crate','wave','rarity','melee'], ['streak','elite','nohit','travel'], ['night','nightz','kill','hatch'],
   ['elite','airkill','melee','scrapn'], ['wave','nohit','boss','petboss'], ['night','nightz','event','travel'], ['boss','petboss','streak','rarity'],
@@ -3526,7 +3527,7 @@ $('inv').addEventListener('click', e => {
   if (b.dataset.pad){ const p = partById(+b.dataset.pad); const i = S.pads.indexOf(null); if (p && i >= 0){ S.pads[i] = p.id; S.padCash[i] = 0; } }
   if (b.dataset.un){ unpad(+b.dataset.un); }
   if (b.dataset.lock){ const id = +b.dataset.lock; if (S.locks[id]) delete S.locks[id]; else S.locks[id] = true; }
-  if (b.dataset.upg){ const p = partById(+b.dataset.upg), c = p ? partUpCost(p) : 0; if (p && (p.plus||0) < 10 && S.scrap >= c){ S.scrap -= c; if (!p.base) p.base = p.power; p.plus = (p.plus||0) + 1; p.power = Math.round(p.base*(1 + 0.12*p.plus)); sfx('power'); note(p.name+' upgraded to +'+p.plus+' (power '+p.power+')', '#7ee08a'); } }
+  if (b.dataset.upg){ const p = partById(+b.dataset.upg), c = p ? partUpCost(p) : 0; if (p && (p.plus||0) < 10 && S.scrap >= c){ S.scrap -= c; if (!p.base) p.base = p.power; p.plus = (p.plus||0) + 1; p.power = Math.round(p.base*(1 + 0.12*p.plus)); sfx('power'); note(p.name+' upgraded to +'+p.plus+' (power '+p.power+')', '#7ee08a'); mission('upg'); } }
   if (b.dataset.fuse){ const p = partById(+b.dataset.fuse); if (p && p.tier < NR){
       const eqs = new Set(Object.values(S.eq)), pads = new Set(S.pads.filter(Boolean));
       // use the least valuable copies first: not upgraded, then weakest (so upgrades you paid for aren't fused away)
