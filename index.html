@@ -2565,7 +2565,7 @@ function ensureSave(){
   if (!S.bk || typeof S.bk !== 'object' || Array.isArray(S.bk)) S.bk = {}; for (const k in S.bk) if (!(+S.bk[k] > 0)) delete S.bk[k];
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
-  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
+  S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
@@ -3455,10 +3455,11 @@ $('newYes').addEventListener('click', () => {
   OVS.forEach(id => showOv(id,false));
   note('New pilot registered. Good luck!', '#5fe0ff');
 });
+let BAY_NEW = 1e15;
 function toggleBay(force){
   if (!$('ovChoice').hidden || !$('ovDead').hidden || !$('ovStart').hidden) return;
   const on = force === undefined ? $('ovBay').hidden : force;
-  if (on){ showOv('ovIndex', false); BAY_SHOW = 60; }
+  if (on){ showOv('ovIndex', false); BAY_SHOW = 60; BAY_NEW = S.seenId; S.seenId = S.nextId - 1; }   // parts newer than last time you looked get a NEW badge
   showOv('ovBay', on);
   if (on) renderBay();
 }
@@ -3494,7 +3495,7 @@ function renderBay(){
     // a stronger part that would break your set bonus gets a warning (checked with the real stats)
     let breaks = false; if (diff > 0 && baseSt.setK){ const was = S.eq[p.slot]; S.eq[p.slot] = p.id; const t = stats(); S.eq[p.slot] = was; breaks = t.setK < baseSt.setK && t.dmg*t.maxhp <= baseSt.dmg*baseSt.maxhp; }
     const cmp = diff === null ? '' : ' <b style="color:'+(breaks ? '#ffcf3a' : diff > 0 ? '#7ee08a' : diff < 0 ? '#ff8c7a' : '#9aa6bd')+'">'+(diff > 0 ? '+' : '')+diff+' vs equipped'+(breaks ? ', but breaks your set' : '')+'</b>';
-    return '<div class="row'+(eq?' eq':'')+(pad?' pad':'')+'"><div class="nm" style="color:'+(p.od ? '#ff5cf0' : TIERS[p.tier].c)+'">'+(lk ? '[LOCKED] ' : '')+(p.od ? 'OVERDRIVE ' : '')+p.name+(plus ? ' +'+plus : '')+cmp+
+    return '<div class="row'+(eq?' eq':'')+(pad?' pad':'')+'"><div class="nm" style="color:'+(p.od ? '#ff5cf0' : TIERS[p.tier].c)+'">'+(p.id > BAY_NEW ? '<span style="background:#ffd23f;color:#10131c;padding:0 4px;margin-right:5px;font-size:.7em;vertical-align:middle">NEW</span>' : '')+(lk ? '[LOCKED] ' : '')+(p.od ? 'OVERDRIVE ' : '')+p.name+(plus ? ' +'+plus : '')+cmp+
       '<small>'+(p.size>1 ? SIZES[p.size].n.toUpperCase()+' · ' : '')+TIERS[p.tier].r+' · '+(p.slot==='Weapon' ? weaponCat(kindOf(p)) : p.slot)+' · +'+p.power+' power · '+ZONES[(p.area||1)-1].n+(eq?' · equipped':'')+(pad?' · on display pad':'')+'</small><small style="color:#c9d2e3">'+perkText(p)+'</small></div>'+
       (eq ? '' : '<button class="btn" data-eq="'+p.id+'">Install</button>')+
       (eq ? '' : pad ? '<button class="btn" data-un="'+p.id+'">Unpad</button>' : (freePad ? '<button class="btn" data-pad="'+p.id+'">Pad</button>' : ''))+
