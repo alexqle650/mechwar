@@ -369,7 +369,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="spd" id="admSpd">Speed: x1</button><button class="btn" data-adm="blue" id="admBlue">Huss Mech: Off</button><button class="btn" data-adm="god" id="admGod">God mode: Off</button>
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
-            <button class="btn" data-adm="areas">Unlock all 12 areas</button><button class="btn" data-adm="arena" id="admArena">Warp to boss arena 1</button><button class="btn" data-adm="spbots">Spawn all 24 special bots (in a zone)</button><button class="btn" data-adm="elites">Spawn Giant, Phantom and Champion elites (in a zone)</button>
+            <button class="btn" data-adm="areas">Unlock all areas</button><button class="btn" data-adm="arena" id="admArena">Warp to boss arena 1</button><button class="btn" data-adm="spbots">Spawn all 24 special bots (in a zone)</button><button class="btn" data-adm="elites">Spawn Giant, Phantom and Champion elites (in a zone)</button>
             <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button><button class="btn" data-adm="giant" id="admGiant">Giant mech: Off</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
           </div>
@@ -593,7 +593,7 @@ let W = 640, H = 360;   // HUD space; shrinks when Large text is on so everythin
 
 /* ================= config ================= */
 const DAY = 600, NIGHT = 60;            // 10 min day, 1 min night
-const NZ = 12, Z = 3000, B = 120, LANE = 240;   // number of zones, zone size, bridge length, half bridge width
+const NZ = 13, Z = 3000, B = 120, LANE = 240;   // number of zones, zone size, bridge length, half bridge width
 const CLAIM = 8, OPEN_TIME = 1.5, PULSE_CD = 6, WAVE_TIME = 90, MAX_INV = Infinity;
 const SLOTS = ['Head','Torso','Arms','Legs','Weapon','Core'];
 // 8 rarities with colours that read at a glance: grey, green, blue, purple, gold, red, pink, white
@@ -620,8 +620,8 @@ const KINDS = {
 const MELEE = ['Blade','Hammer','Spear','Claws','Drill','Whip'], FASTW = ['Blaster','Scatter Gun','Tesla Coil','Minigun','Laser','Flamethrower','Boomerang'], SLOWW = ['Rail Cannon','Rocket Pod','Mortar','Sniper','Grenade Launcher'];
 const weaponCat = k => MELEE.includes(k) ? 'Melee' : SLOWW.includes(k) ? 'Slow ranged' : 'Fast ranged';
 // every zone has its own 29 parts: 4 per body slot plus jet wings, and 3 melee, 3 fast and 3 slow weapons, each with a zone look
-const AREA_PREFIX = ['Junk','Vine','Dust','Frost','Chrome','Ember','Void','Star','Crystal','Tide','Toxic','Sky'];
-const AREA_KIDX = [[0,1,2,3],[0,3,4,5],[1,2,4,5],[0,2,3,5],[1,3,4,5],[0,1,4,5],[2,3,4,5],[0,1,2,5],[1,2,3,5],[0,2,4,5],[0,1,3,4],[1,2,4,5]];
+const AREA_PREFIX = ['Junk','Vine','Dust','Frost','Chrome','Ember','Void','Star','Crystal','Tide','Toxic','Sky','Brass'];
+const AREA_KIDX = [[0,1,2,3],[0,3,4,5],[1,2,4,5],[0,2,3,5],[1,3,4,5],[0,1,4,5],[2,3,4,5],[0,1,2,5],[1,2,3,5],[0,2,4,5],[0,1,3,4],[1,2,4,5],[0,2,4,5]];
 const ITEMS = [], ITEM_BY_NAME = {};
 for (let a=1;a<=NZ;a++){
   for (const sl of ['Head','Torso','Arms','Legs','Core']) for (const i of AREA_KIDX[a-1]){ const k = KINDS[sl][i], name = AREA_PREFIX[a-1]+' '+k; const it = {name, slot:sl, area:a, k}; ITEMS.push(it); ITEM_BY_NAME[name] = it; }
@@ -691,7 +691,7 @@ const WCD = {'Blaster':1, 'Rail Cannon':2.2, 'Scatter Gun':1.6, 'Rocket Pod':2, 
   'Blade':1.6, 'Hammer':3.2, 'Spear':2, 'Claws':0.9, 'Drill':0.9, 'Whip':1.8, 'Flamethrower':0.22, 'Boomerang':1.5, 'Grenade Launcher':1.7, 'Pilot':1};
 // bots: tougher and hit harder (Dec 2026), and they keep up with the stronger parts of each area
 const EN = [null,{hp:165,d:15},{hp:280,d:24},{hp:780,d:60},{hp:2000,d:105},{hp:6000,d:270},{hp:17000,d:450},{hp:46000,d:1300},{hp:120000,d:2000},
-  {hp:315000,d:6000},{hp:525000,d:7900},{hp:865000,d:17500},{hp:1420000,d:26000}];   // areas 9-12: at the suggested power a boss needs about 45-60 hits and a bot about 20 to take you down, like area 8   // z6 and z8 damage checked against typical gear: a 3-bot pack takes ~4-6s to clear and you last ~10s
+  {hp:315000,d:6000},{hp:525000,d:7900},{hp:865000,d:17500},{hp:1420000,d:26000},{hp:2300000,d:40000}];   // areas 9-12: at the suggested power a boss needs about 45-60 hits and a bot about 20 to take you down, like area 8   // z6 and z8 damage checked against typical gear: a 3-bot pack takes ~4-6s to clear and you last ~10s
 // zones: each has its own look; softer, friendlier colours than before. Farther zones roll rarer crates.
 const ZONES = [
   {n:'Scrapyard',      f1:'#c7b48e', f2:'#bea983', acc:'#ffb347', wall:'#a8946c', deco:['pile','pile','car','tree','rock']},
@@ -706,8 +706,10 @@ const ZONES = [
   {n:'Crystal Caves',  f1:'#5d6b86', f2:'#56637d', acc:'#8ff7ff', wall:'#4b5670', deco:['geode','geode','crystal','rock'], sky:[[0.36,0.42,0.6],[0.1,0.12,0.28],0.55]},
   {n:'Deep Ocean',     f1:'#3f8a9c', f2:'#3a8193', acc:'#3fe0c8', wall:'#2f6d7d', deco:['coral','kelp','coral','rock'],    sky:[[0.22,0.62,0.72],[0.04,0.24,0.44],0.7]},
   {n:'Toxic Swamp',    f1:'#6b7a44', f2:'#63713f', acc:'#9dff3a', wall:'#55603a', deco:['shroom','tree','shroom','rock'],   sky:[[0.62,0.72,0.42],[0.3,0.42,0.22],0.45]},
-  {n:'Sky Islands',    f1:'#b4cde4', f2:'#acc5dc', acc:'#ffe066', wall:'#a9c3db', deco:['pillar','tree','cloud','pillar'],  sky:[[0.95,0.97,1.0],[0.32,0.6,1.0],0.5]}];
-const ZONE_RSTART = [1,1,2,2,3,3,4,4,5,5,5,5];
+  {n:'Sky Islands',    f1:'#b4cde4', f2:'#acc5dc', acc:'#ffe066', wall:'#a9c3db', deco:['pillar','tree','cloud','pillar'],  sky:[[0.95,0.97,1.0],[0.32,0.6,1.0],0.5]},
+  // area 13 (Dec 2026): brass streets, giant gears and clock towers under a steamy amber sky
+  {n:'Clockwork Citadel', f1:'#9c8a6c', f2:'#938163', acc:'#5a8cff', wall:'#7a6648', deco:['gear','clock','pipe','gear'], sky:[[0.86,0.66,0.46],[0.36,0.26,0.34],0.5]}];
+const ZONE_RSTART = [1,1,2,2,3,3,4,4,5,5,5,5,5];
 const ZONE_W = [[55,27,12,5,1],[38,30,19,10,3]];
 function rollRarity(zone, bonus){
   const st = ZONE_RSTART[zone-1], w = ZONE_W[(zone-1)%2];
@@ -722,7 +724,7 @@ const zTop = i => zBottom(i) - Z;
 const zoneRect = i => ({x:-Z/2, y:zTop(i), w:Z, h:Z});
 const zoneAt = (x,y) => { if (Math.abs(x) > Z/2) return 0; for (let i=1;i<=NZ;i++) if (y<=zBottom(i) && y>=zTop(i)) return i; return 0; };
 const HUB = {x:-800, y:0, w:1600, h:1600};
-const BOSS_NAMES = ['Scrap King','Vine Colossus','Canyon Crusher','Frost Giant','Neon Overlord','Magma Titan','Void Emperor','Star Devourer','Crystal Golem','Abyss Leviathan','Sludge Hydra','Storm Tyrant'];
+const BOSS_NAMES = ['Scrap King','Vine Colossus','Canyon Crusher','Frost Giant','Neon Overlord','Magma Titan','Void Emperor','Star Devourer','Crystal Golem','Abyss Leviathan','Sludge Hydra','Storm Tyrant','Gear Titan'];
 const arenaC = i => ({x:0, y:zTop(i)+Z/2});                         // portal in the middle of each zone
 const ARENA = i => ({x:Z/2 + 3200, y:zTop(i)+Z/2, r:1100});         // the boss arena itself, off to the side
 const arenaAt = (x,y) => { for (let i=1;i<=NZ;i++){ const a = ARENA(i); if (Math.hypot(x-a.x, y-a.y) < a.r + 200) return i; } return 0; };
@@ -753,7 +755,7 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s/60) + ':'
 /* ================= save ================= */
 const KEY = 'mechwars-v2';
 function newSave(){
-  const s = {scrap:50, core:0, parts:[], eq:{}, kills:0, nextId:1, mechBuilt:false, maxArea:1, speedLvl:0, speedXp:0, zBeat:0, areaV:1, secretV:1, ctl:{},
+  const s = {scrap:50, core:0, parts:[], eq:{}, kills:0, nextId:1, mechBuilt:false, maxArea:1, speedLvl:0, speedXp:0, zBeat:0, areaV:1, secretV:1, rushV:2, ctl:{},
     up:{cspd:0, cluck:0, csize:0, php:0, pdmg:0, drones:0}};
   const start = {Head:'Junk Optic Helm', Torso:'Junk Chassis', Arms:'Junk Servo Arms', Legs:'Junk Strider Legs', Weapon:'Junk Blaster', Core:'Junk Reactor'};
   for (const sl of SLOTS) s.parts.push({id:s.nextId++, slot:sl, tier:1, area:1, size:1, power:4, name:start[sl]});
@@ -840,7 +842,8 @@ let BOSS_INTRO = null;   // title card when a boss enters the arena
 // ---------- endgame after area 12: Boss Rush and Endless Overdrive (two portals at the bottom left of your base) ----------
 const PORT_RUSH = {x:-580, y:1390}, PORT_OD = {x:-330, y:1390};
 const RUSH = {on:false, i:0, t0:0, nextAt:0, grace:0}, OD = {on:false, w:0, alive:0, nextAt:0, grace:0, b12:0};
-const endgameOpen = () => (S.zBeat||0) >= NZ;
+const ENDGAME_AT = 12;   // Boss Rush and Overdrive open after area 12 (kept there when area 13 came, so nobody loses them)
+const endgameOpen = () => (S.zBeat||0) >= ENDGAME_AT;
 const mmss = t => { const m = Math.floor(t/60), x = t - m*60; return m + ':' + (x < 10 ? '0' : '') + x.toFixed(1); };
 function tryEndgamePortal(){
   for (const [pt, kind] of [[PORT_RUSH, 'rush'], [PORT_OD, 'od']]) if (Math.hypot(P.x - pt.x, P.y - pt.y) < 62){
@@ -852,7 +855,7 @@ function tryEndgamePortal(){
 }
 function startRush(){
   Object.assign(RUSH, {on:true, i:0, t0:clock, nextAt:0, splits:[]}); P.hp = ST.maxhp; sfx('fanfare');
-  note('BOSS RUSH! Beat all 12 bosses in a row. Your health does not come back between fights, so play it safe!', '#ff5d4a'); rushGo(1);
+  note('BOSS RUSH! Beat all ' + NZ + ' bosses in a row. Your health does not come back between fights, so play it safe!', '#ff5d4a'); rushGo(1);
 }
 function rushGo(i){
   const a = ARENA(i), B = bosses[i]; if (B.e && !B.e.dead) despawn(B.e); B.alive = false; B.e = null; B.at = 0;
@@ -876,26 +879,27 @@ function rushEnd(why){
   RUSH.on = false; RUSH.nextAt = 0; note('BOSS RUSH OVER: ' + why + ' You reached boss ' + RUSH.i + ' of ' + NZ + '.', '#ff8c7a'); sfx('error');
   setTimeout(() => { if (!P.dead && arenaAt(P.x, P.y)){ P.portalT = clock + 2; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); } }, 2500);
 }
-// an Overdrive part: only from Endless Overdrive (and a Boss Rush win). The strongest kind of Secret part from area 12, 1.6x as strong.
-function odPart(){ const q = newPart(NR, null, NZ); q.power = Math.round(q.power*1.6); q.od = 1; return q; }
+const ODZ = 12;   // Endless Overdrive runs in the Storm Tyrant's arena with area-12 bots and parts, as it did before area 13
+// an Overdrive part: only from Endless Overdrive (and a Boss Rush win). A Secret part from area 12 (where Overdrive runs), 1.6x as strong.
+function odPart(){ const q = newPart(NR, null, ODZ); q.power = Math.round(q.power*1.6); q.od = 1; return q; }
 function startOD(){
-  const B = bosses[NZ]; if (B.e && !B.e.dead) despawn(B.e); B.alive = false; B.e = null; OD.b12 = B.at; B.at = Infinity;   // no Storm Tyrant while the waves run
-  for (const m of enemies) if (!m.dead && arenaAt(m.x, m.y) === NZ) despawn(m);
+  const B = bosses[ODZ]; if (B.e && !B.e.dead) despawn(B.e); B.alive = false; B.e = null; OD.b12 = B.at; B.at = Infinity;   // no Storm Tyrant while the waves run
+  for (const m of enemies) if (!m.dead && arenaAt(m.x, m.y) === ODZ) despawn(m);
   Object.assign(OD, {on:true, w:0, alive:0, nextAt:clock + 3, grace:clock + 2.5, bestSaid:false}); P.hp = ST.maxhp; P.portalT = clock + 2.5;
-  const a = ARENA(NZ); teleport(a.x, a.y + 200, -Math.PI/2); sfx('fanfare');
+  const a = ARENA(ODZ); teleport(a.x, a.y + 200, -Math.PI/2); sfx('fanfare');
   note('ENDLESS OVERDRIVE! The waves never stop and get stronger each time. Every 5th wave wins an Overdrive crate!', '#ff5cf0');
 }
 function odWave(){
-  OD.w++; const w = OD.w, n = 5 + Math.min(w, 10), look = ((w - 1) % NZ) + 1, hpm = 0.5*(1 + 0.22*(w - 1)), dm = 0.45*(1 + 0.1*(w - 1));
+  OD.w++; const w = OD.w, n = 5 + Math.min(w, 10), look = ((w - 1) % ODZ) + 1, hpm = 0.5*(1 + 0.22*(w - 1)), dm = 0.45*(1 + 0.1*(w - 1));
   for (let k=0;k<n;k++){ const a = k/n*6.283 + rr(-0.2, 0.2), d = rr(330, 420), x = P.x + Math.cos(a)*d, y = P.y + Math.sin(a)*d;
-    const e = makeEnemy('guard', NZ, x, y, {zone:look, hpm, dm, home:{x:P.x, y:P.y}, size:k === 0 && w % 5 === 0 ? 3 : rollSize([60, 30, 10, 0])}); e.od = true; e.aggro = 9; arenaClamp(e); ring(e.x, e.y, '#ff5cf0', 30); }
+    const e = makeEnemy('guard', ODZ, x, y, {zone:look, hpm, dm, home:{x:P.x, y:P.y}, size:k === 0 && w % 5 === 0 ? 3 : rollSize([60, 30, 10, 0])}); e.od = true; e.aggro = 9; arenaClamp(e); ring(e.x, e.y, '#ff5cf0', 30); }
   if (!OD.bestSaid && S.odBest > 0 && w - 1 > S.odBest){ OD.bestSaid = true; flash('#ffd23f', 0.3); sfx('chime'); note('NEW BEST! You passed your old best of ' + S.odBest + ' waves. Keep going!', '#ffd23f'); }   // said once, the moment you beat it
   OD.alive = n; note('OVERDRIVE WAVE ' + w + (w % 5 === 0 ? ': a big one, with an Overdrive crate if you win!' : '!'), '#ff5cf0'); sfx('alarm');
 }
 function odEnd(why){
   OD.on = false; for (const m of enemies) if (m.od && !m.dead) despawn(m);
   const reached = Math.max(0, OD.w - 1), best = reached > (S.odBest||0); if (best) S.odBest = reached;
-  bosses[NZ].at = clock + 10; save();
+  bosses[ODZ].at = clock + 10; save();
   note('ENDLESS OVERDRIVE OVER: ' + why + ' You cleared ' + reached + ' wave' + (reached === 1 ? '' : 's') + (best ? '. NEW BEST!' : '. Best: ' + (S.odBest||0) + '.'), best ? '#ffd23f' : '#ff8c7a');
   setTimeout(() => { if (!P.dead && arenaAt(P.x, P.y)){ P.portalT = clock + 2; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); } }, 2500);
 }
@@ -907,9 +911,9 @@ function endgameTick(dt){
   }
   if (OD.on){
     if (P.dead || !P.inMech) return odEnd('your mech went down.');
-    if (clock > OD.grace && arenaAt(P.x, P.y) !== NZ) return odEnd('you left the arena.');
+    if (clock > OD.grace && arenaAt(P.x, P.y) !== ODZ) return odEnd('you left the arena.');
     for (const e of enemies) if (e.od && !e.dead){ e.home.x = P.x; e.home.y = P.y; e.aggro = Math.max(e.aggro, 2); }   // they always come for you
-    if (OD.alive <= 0 && !OD.nextAt){ const w = OD.w, sc = Math.round(30*NZ*NZ*w*rbScrap()); S.scrap += sc; floater(P.x, P.y, '+' + sc + ' scrap', '#ffcf3a', 60); sfx('fanfare');
+    if (OD.alive <= 0 && !OD.nextAt){ const w = OD.w, sc = Math.round(30*ODZ*ODZ*w*rbScrap()); S.scrap += sc; floater(P.x, P.y, '+' + sc + ' scrap', '#ffcf3a', 60); sfx('fanfare');
       if (w % 5 === 0){ S.odCrates = (S.odCrates||0) + 1; flash('#ff5cf0', 0.4); giveLoot([odPart()], sc, 'OVERDRIVE CRATE! It holds an Overdrive part:'); }
       if (w > (S.odBest||0)){ S.odBest = w; }
       OD.nextAt = clock + 3.5; }
@@ -932,18 +936,18 @@ function endgameHUD(){
   if (RUSH.on || OD.on){ const t = RUSH.on ? 'BOSS RUSH  ' + Math.min(RUSH.i, NZ) + '/' + NZ + '  ' + mmss(clock - RUSH.t0) + (S.rushBest ? '  BEST ' + mmss(S.rushBest) : '') : (W < 560 ? 'OVERDRIVE  WAVE ' : 'ENDLESS OVERDRIVE  WAVE ') + OD.w + (OD.alive > 0 ? (W < 560 ? '  LEFT ' : '  BOTS LEFT ') + OD.alive : '') + '  BEST ' + (S.odBest||0);   // shorter on narrow screens
     const y = 36; px(W/2 - t.length*2.9 - 10, y - 4, t.length*5.8 + 20, 16, 'rgba(8,12,24,.85)'); text(t, W/2, y, RUSH.on ? '#ff5d4a' : '#ff5cf0', 8, 'center'); }
   if (!inMyBase(P.x, P.y)) return;
-  for (const [pt, nm, sub] of [[PORT_RUSH, 'BOSS RUSH', S.rushBest ? 'BEST ' + mmss(S.rushBest) : 'ALL 12 BOSSES IN A ROW'], [PORT_OD, 'ENDLESS OVERDRIVE', S.odBest ? 'BEST WAVE ' + S.odBest : 'WAVES THAT NEVER STOP']]){
+  for (const [pt, nm, sub] of [[PORT_RUSH, 'BOSS RUSH', S.rushBest ? 'BEST ' + mmss(S.rushBest) : 'ALL ' + NZ + ' BOSSES IN A ROW'], [PORT_OD, 'ENDLESS OVERDRIVE', S.odBest ? 'BEST WAVE ' + S.odBest : 'WAVES THAT NEVER STOP']]){
     if (Math.hypot(P.x - pt.x, P.y - pt.y) > 520) continue; const p = proj(pt.x, 86, pt.y); if (!p) continue;
     const line2 = endgameOpen() ? sub + (Math.hypot(P.x - pt.x, P.y - pt.y) < 62 ? (isTouch ? '  -  TAP OPEN' : padMode ? '  -  PRESS B' : '  -  PRESS E') : '') : 'BEAT THE STORM TYRANT TO OPEN';
     const wdt = Math.max(nm.length, line2.length)*5.6 + 14; px(p.x - wdt/2, p.y - 4, wdt, 26, 'rgba(8,12,24,.82)');
     text(nm, p.x, p.y, endgameOpen() ? (pt === PORT_RUSH ? '#ff5d4a' : '#ff5cf0') : '#9aa6bd', 8, 'center'); text(line2, p.x, p.y + 11, '#e8eef7', 8, 'center'); }
 }
 // trophy shelf at your base: one statue for each boss you have beaten (S.zBeat), with its best time when you walk close
-const TROPHY = i => ({x:385 + (i-1)*32, y:1452});
+const TROPHY = i => ({x:368 + (i-1)*28, y:1452});   // 0 = Boss Rush cup, 1..NZ statues, NZ+1 = Overdrive cup
 const trophyWon = i => i === 0 ? (S.rushDone||0) >= 1 : i === NZ+1 ? (S.odBest||0) >= 10 : i <= (S.zBeat||0);   // 0 = Boss Rush cup, NZ+1 = Overdrive cup
 function drawTrophies(bt){
   if (Math.hypot(P.x - 560, P.y - 1452) > 1300) return; const beat = S.zBeat||0;
-  box(bt, 560, 1452, 0, 470, 3, 30, 0, '#5a6070');
+  box(bt, 536, 1452, 0, 446, 3, 30, 0, '#5a6070');
   for (const j of [0, NZ+1]){ const t = TROPHY(j), won = trophyWon(j), col = j ? '#ff5cf0' : '#ff5d4a', g = won ? '#ffd23f' : '#6a7080';   // endgame cups at both ends
     box(bt, t.x, t.y, 3, 24, 9, 24, 0, '#3a3f4c'); box(bt, t.x, t.y, 12, 26, 1.2, 26, 0, won ? col : '#6a7080', won ? 1 : 0);
     if (!won){ box(bt, t.x, t.y, 13, 4, 4, 4, Math.PI/4, '#7a8090'); continue; }
@@ -1116,6 +1120,8 @@ function buildWorld(){
       else if (type==='dish'){ w=h=rr(50,70,rg); }
       else if (type==='tree' || type==='pine' || type==='cactus' || type==='kelp'){ w=h=rr(22,32,rg); }
       else if (type==='pillar'){ w=h=rr(40,64,rg); }
+      else if (type==='gear'){ w=h=rr(60,100,rg); }
+      else if (type==='clock'){ w=h=rr(50,70,rg); }
       else { w=rr(34,60,rg); h=rr(34,60,rg); }
       const x = rr(-Z/2+60, Z/2-60-w, rg), y = rr(top+60, bot-60-h, rg);
       if (x+w > -LANE-80 && x < LANE+80 && (y < top+320 || y+h > bot-320)) continue;
@@ -1268,7 +1274,7 @@ const MISSIONS = [
 // each area leans on its own missions (3x as likely): early areas teach the basics, later ones mix in harder tricks
 const MISSION_MIX = [null, ['kill','crate','buy','yard'], ['crate','wave','rarity','melee'], ['streak','elite','nohit','travel'], ['night','nightz','kill','hatch'],
   ['elite','airkill','melee','scrapn'], ['wave','nohit','boss','petboss'], ['night','nightz','event','travel'], ['boss','petboss','streak','rarity'],
-  ['crate','rarity','scrapn','hatch'], ['airkill','event','travel','nohit'], ['elite','melee','nightz','wave'], ['boss','petboss','nohit','event']];
+  ['crate','rarity','scrapn','hatch'], ['airkill','event','travel','nohit'], ['elite','melee','nightz','wave'], ['boss','petboss','nohit','event'], ['upg','elite','boss','streak']];
 const TRAVEL = {last:0, log:[]};
 function newMission(skip){
   const z = S.maxArea || 1;
@@ -1465,16 +1471,16 @@ function makeEnemy(kind, tier, x, y, o){
   return e;
 }
 // ---------- each area's own special bot ----------
-const SP_ZONE = [null, 'heavy', 'lurker', 'burrow', 'frost', 'front', 'scorch', 'blink', 'gravity', 'split', 'charge', 'poison', 'dive'];
-const SP_ZONE2 = [null, 'thief', 'vine', 'roller', 'chill', 'hive', 'kaboom', 'twin', 'orbit', 'reflect', 'ink', 'bloat', 'storm'];   // each area's second special bot
-const SP_NAME = {thief:'SCRAP THIEF', vine:'VINE SNAPPER', roller:'BOULDER ROLLER', chill:'CHILL BOT', hive:'DRONE HIVE', kaboom:'KABOOM BOT', twin:'SHADOW TWIN', orbit:'ORBITER', reflect:'MIRROR CRYSTAL', ink:'INK SQUID', bloat:'BLOATER', storm:'THUNDER BOT', heavy:'SCRAP TANK', lurker:'BUSH LURKER', burrow:'BURROWER', frost:'FROST BOT', front:'SHIELD BOT', scorch:'LAVA WALKER', blink:'BLINKER', gravity:'GRAVITY BOT', split:'SPLITTER', charge:'TORPEDO', poison:'TOXIC SPITTER', dive:'SKY DIVER'};
-const SP_TIP = {heavy:'Very tough and slow. Take your time.', lurker:'Hides as a bush until you walk close.', burrow:'Digs under the ground and pops up next to you.', frost:'Its shots freeze your legs.', front:'Blocks shots from the front. Hit it from behind.',
+const SP_ZONE = [null, 'heavy', 'lurker', 'burrow', 'frost', 'front', 'scorch', 'blink', 'gravity', 'split', 'charge', 'poison', 'dive', 'spring'];
+const SP_ZONE2 = [null, 'thief', 'vine', 'roller', 'chill', 'hive', 'kaboom', 'twin', 'orbit', 'reflect', 'ink', 'bloat', 'storm', 'tick'];   // each area's second special bot
+const SP_NAME = {spring:'SPRING BOT', tick:'TICK-TOCK BOT', thief:'SCRAP THIEF', vine:'VINE SNAPPER', roller:'BOULDER ROLLER', chill:'CHILL BOT', hive:'DRONE HIVE', kaboom:'KABOOM BOT', twin:'SHADOW TWIN', orbit:'ORBITER', reflect:'MIRROR CRYSTAL', ink:'INK SQUID', bloat:'BLOATER', storm:'THUNDER BOT', heavy:'SCRAP TANK', lurker:'BUSH LURKER', burrow:'BURROWER', frost:'FROST BOT', front:'SHIELD BOT', scorch:'LAVA WALKER', blink:'BLINKER', gravity:'GRAVITY BOT', split:'SPLITTER', charge:'TORPEDO', poison:'TOXIC SPITTER', dive:'SKY DIVER'};
+const SP_TIP = {spring:'Jumps high and lands on you. Step out of the red circle.', tick:'Gets faster every few seconds. Beat it quickly!', heavy:'Very tough and slow. Take your time.', lurker:'Hides as a bush until you walk close.', burrow:'Digs under the ground and pops up next to you.', frost:'Its shots freeze your legs.', front:'Blocks shots from the front. Hit it from behind.',
   scorch:'Leaves lava puddles. Don\'t stand in them.', blink:'Teleports around you.', gravity:'Pulls you in. Run away when you see the pink ring.', split:'Breaks into two fast shards.', charge:'Charges in a straight line after a red warning.',
   poison:'Its shots poison you for a few seconds.', dive:'Dives onto you. Move out of the red circle.', thief:'Steals scrap and runs. Catch it to get it all back and more.', vine:'Its shots root you to the ground.', roller:'Rolls at you in a straight line.',
   chill:'A cold aura slows you when you are close.', hive:'Keeps making little drones. Beat the hive first.', kaboom:'Runs at you and blows up. Shoot it from far away.', twin:'Makes a fake copy. The fake breaks in one hit.', orbit:'Circles round you while it shoots.',
   reflect:'Sometimes bounces your shots back.', ink:'Splats ink on your screen.', bloat:'Pops into poison when beaten. Step back.', storm:'Calls lightning where you stand. Keep moving.'};
 const ELITE_TIP = {Swift:'Fast and fires quicker.', Armored:'Takes less damage.', Volatile:'Explodes when beaten.', Regen:'Heals over time.', Giant:'Huge, with lots of health.', Phantom:'Fades out and dodges some hits.', Champion:'Calls two helpers at half health.', Vampire:'Heals itself every time it hits you. Fight it from far away.'};
-const SP_COL = {thief:'#ffcf3a', vine:'#5fc84a', roller:'#c8905a', chill:'#bff4ff', hive:'#ff4fd0', kaboom:'#ff5d4a', twin:'#9a7dff', orbit:'#ffd0f5', reflect:'#dffcff', ink:'#6a6a8a', bloat:'#b6ff5a', storm:'#fff7b0', heavy:'#c8a070', lurker:'#7ee08a', burrow:'#d8a060', frost:'#9be7ff', front:'#5fe0ff', scorch:'#ff7a1a', blink:'#c77dff', gravity:'#ff9df5', split:'#8ff7ff', charge:'#3fe0c8', poison:'#9dff3a', dive:'#ffe066'};
+const SP_COL = {spring:'#ff9d5a', tick:'#7fa8ff', thief:'#ffcf3a', vine:'#5fc84a', roller:'#c8905a', chill:'#bff4ff', hive:'#ff4fd0', kaboom:'#ff5d4a', twin:'#9a7dff', orbit:'#ffd0f5', reflect:'#dffcff', ink:'#6a6a8a', bloat:'#b6ff5a', storm:'#fff7b0', heavy:'#c8a070', lurker:'#7ee08a', burrow:'#d8a060', frost:'#9be7ff', front:'#5fe0ff', scorch:'#ff7a1a', blink:'#c77dff', gravity:'#ff9df5', split:'#8ff7ff', charge:'#3fe0c8', poison:'#9dff3a', dive:'#ffe066'};
 let HAZ = [], HID_N = 0, INK_T = 0; const INK = [];   // HAZ: lava puddles left by Lava Walkers. HID_N: how many bots are hidden (bush, underground, up in the sky) this frame
 function setSp(e, k){ if (!k) return; e.sp = k; e.spT = rr(2, 4);
   if (k === 'heavy'){ e.hp *= 2.2; e.max = e.hp; e.armor = 0.3; e.spd *= 0.6; e.sc *= 1.18; e.r *= 1.18; }
@@ -1483,7 +1489,8 @@ function setSp(e, k){ if (!k) return; e.sp = k; e.spT = rr(2, 4);
   if (k === 'split') e.hp *= 1.2, e.max = e.hp;
   if (k === 'thief'){ e.spd *= 1.4; e.stolen = 0; }
   if (k === 'kaboom'){ e.spd *= 1.6; e.hp *= 0.6; e.max = e.hp; }
-  if (k === 'reflect'){ e.armor = 0.15; } }
+  if (k === 'reflect'){ e.armor = 0.15; }
+  if (k === 'tick'){ e.tickT = 4; e.tickN = 0; } }
 function frontBlocks(e){ return Math.abs(angDiff(Math.atan2(P.y - e.y, P.x - e.x), e.shA)) < 1.0; }   // Shield Bot: hits from the front bounce off
 const SP_MET = {}, ELITE_MET = {};   // special bot and elite kinds already pointed out this session
 function spTick(e, dt, dp){   // returns true when the bot skips its normal moves this frame
@@ -1528,6 +1535,14 @@ function spTick(e, dt, dp){   // returns true when the bot skips its normal move
       if (alive && !e.chHit && dist(e, P) < e.r + P.r + 8){ e.chHit = true; hurtPlayer(e.dmg*1.8*(isNight?1.5:1), e); sfx('smash'); } return true; }
     if (e.warnT > 0){ e.warnT -= dt; e.ang = e.chA; if (e.warnT <= 0){ e.chT = 0.65; e.chHit = false; } return true; }
     if (alive && e.spT <= 0 && dp < 420 && e.aggro > 0){ e.spT = rr(4.5, 6); e.warnT = 0.7; e.chA = Math.atan2(P.y - e.y, P.x - e.x); sfx('warn'); floater(e.x, e.y, '!', '#ff3b3b', 36*e.sc, 16); } }
+  if (k === 'spring'){   // jumps high and lands where you are
+    if (e.hid){ e.jT -= dt; const f = Math.min(1, 1 - e.jT/0.8); e.x = e.jX0 + (e.jX1 - e.jX0)*f; e.y = e.jY0 + (e.jY1 - e.jY0)*f; e.jH = Math.sin(f*Math.PI)*90;
+      if (e.jT <= 0){ e.hid = false; e.jH = 0; collide(e, false); arenaClamp(e); e.spT = rr(3.5, 5); burst(e.x, e.y, '#d8a84a', 22, 180, true); ring(e.x, e.y, '#ff9d5a', 70); sfx('smash');
+        if (alive && Math.hypot(P.x - e.x, P.y - e.y) < 70 && (P.lift||0) < 20) hurtPlayer(e.dmg*1.5*(isNight?1.5:1), e); }
+      return true; }
+    if (alive && e.spT <= 0 && dp < 460 && dp > 60 && e.aggro > 0){ const a = R()*6.283, r = rr(10, 40); e.hid = true; e.jT = 0.8; e.jX0 = e.x; e.jY0 = e.y; e.jX1 = P.x + Math.cos(a)*r; e.jY1 = P.y + Math.sin(a)*r; sfx('warn'); return true; } }
+  if (k === 'tick' && e.aggro > 0 && (e.tickN||0) < 6 && (e.tickT -= dt) <= 0){ e.tickT = 4; e.tickN++; e.spd *= 1.15; e.cdMul = (e.cdMul||1)*0.88;   // winds itself up: faster every 4 seconds
+    floater(e.x, e.y, 'TICK! x' + Math.pow(1.15, e.tickN).toFixed(1), '#7fa8ff', 34*e.sc); sfx('click'); }
   if (k === 'dive'){
     if (!e.hid && alive && e.spT <= 0 && dp < 450 && e.aggro > 0){ e.hid = true; e.spT = 1.4; e.dX = P.x; e.dY = P.y; sfx('warn'); burst(e.x, e.y, '#ffe066', 16, 140); }
     if (e.hid){ if (e.spT <= 0){ e.hid = false; e.x = e.dX; e.y = e.dY; collide(e, false); arenaClamp(e); e.spT = rr(5, 7); burst(e.x, e.y, '#ffe066', 30, 240); ring(e.x, e.y, '#ffe066', 60); sfx('boom');
@@ -1550,6 +1565,10 @@ function spWorldTick(dt){
   let n = 0; for (const e of enemies) if (e.hid && !e.dead) n++; HID_N = n;
 }
 function drawSpHidden(bt, e){   // what you see of a hidden bot
+  if (e.sp === 'spring'){ const f = Math.max(0, Math.min(1, 1 - e.jT/0.8)), C = CREATURE[e.zone] || {}, h = e.jH || 0, s = e.sc;   // in the air: the bot on its spring, and a red circle where it lands
+    cyl(ALPHA, e.jX1, e.jY1, 0.5, 60*f + 10, 1, 60*f + 10, 0, '#ff3b3b', 5); if (Math.floor(clock*10)%2) cyl(bt, e.jX1, e.jY1, 0.4, 8, 1, 8, 0, '#ff3b3b', 1);
+    for (let k=0;k<4;k++) cyl(bt, e.x, e.y, h + k*3*s, 6*s, 1.2*s, 6*s, 0, '#c9d2e3');
+    sph(bt, e.x, e.y, h + 18*s, 11*s, 11*s, 11*s, 0, C.body || '#a07a42'); sph(bt, e.x, e.y, h + 30*s, 3.4*s, 3.4*s, 3.4*s, 0, SP_COL.spring, 1); }
   if (e.sp === 'lurker'){ const w = 1 + Math.sin(clock*2 + e.born)*0.04; sph(bt, e.x, e.y, 0, 34*e.sc*w, 22*e.sc, 30*e.sc, e.born, '#2f7a2a'); sph(bt, e.x + 6, e.y - 4, 6*e.sc, 22*e.sc, 16*e.sc, 20*e.sc, 0, '#3f9a3a');
     if (Math.floor(clock*2 + e.born) % 4 === 0) for (const sd of [-3, 3]) sph(bt, e.x + sd, e.y, 15*e.sc, 2.4, 2.4, 2.4, 0, '#ff3b3b', 1); }   // two red eyes blink in the leaves
   if (e.sp === 'burrow'){ sph(bt, e.x, e.y, 0, 26*e.sc, 6*e.sc, 26*e.sc, 0, '#7a5232'); if (R() < 0.3) burst(e.x, e.y, '#a87a4a', 1, 60, true); }
@@ -1672,7 +1691,7 @@ function bossDown(e){
   if (R() < 0.6 && S.core < 50){ S.core++; note('CORE CHIP from the boss! Core Lv '+S.core, '#ff4f93'); }
   giveLoot(parts, Math.round(80*z*z*(1+0.3*(z-1))*(P.inMech ? ST.scrapMul : 1)), 'BOSS DEFEATED: '+e.name+'! It comes back in 5 minutes.');
 }
-const MINI_NAMES = [null,'Scrap Brute','Jungle King','Canyon Stinger','Alpha Frostfang','Neon Overseer','Ember Wyrm','Void Stalker','Nova Strider','Prism Beetle','Hammerhead Bot','Bog Lurker','Thunder Roc'];
+const MINI_NAMES = [null,'Scrap Brute','Jungle King','Canyon Stinger','Alpha Frostfang','Neon Overseer','Ember Wyrm','Void Stalker','Nova Strider','Prism Beetle','Hammerhead Bot','Bog Lurker','Thunder Roc','Cog Sentinel'];
 const minis = {};
 function updateMinis(){
   const zi = P.dead ? 0 : zoneAt(P.x, P.y); if (!zi || arenaAt(P.x, P.y)) return;
@@ -1700,15 +1719,15 @@ function updateBosses(dt){
   if (!bossFocus) for (const e of enemies) if (e.mini && !e.dead && dist(e,P) < 700){ bossFocus = e; break; }
 }
 // each boss has its own signature attack, fitting its weapon (bullets, lobbed shots with warning circles, spirals, homing orbs)
-const BOSS_ATK = [null, 'junk', 'vines', 'spikes', 'lances', 'spiral', 'lava', 'orbs', 'rockets', 'shards', 'bubbles', 'sludge', 'lightning'];
-const BOSS_ATK_TXT = [null, 'tosses junk', 'sweeps vines', 'sends rock spikes', 'throws ice lances', 'spins a laser spiral', 'rains lava', 'fires void orbs', 'fires a rocket barrage', 'bursts into crystal shards', 'blows homing bubbles', 'spits toxic puddles', 'calls down lightning'];
+const BOSS_ATK = [null, 'junk', 'vines', 'spikes', 'lances', 'spiral', 'lava', 'orbs', 'rockets', 'shards', 'bubbles', 'sludge', 'lightning', 'gears'];
+const BOSS_ATK_TXT = [null, 'tosses junk', 'sweeps vines', 'sends rock spikes', 'throws ice lances', 'spins a laser spiral', 'rains lava', 'fires void orbs', 'fires a rocket barrage', 'bursts into crystal shards', 'blows homing bubbles', 'spits toxic puddles', 'calls down lightning', 'throws spinning gears'];
 function bossLob(e, x, y, land, r, dmgK, o2){ (e.lobs || (e.lobs = [])).push(Object.assign({x, y, t:0, land, r, dmg:e.dmg*dmgK*(isNight?1.5:1)}, o2||{})); }   // o2.pool: a puddle that stays and hurts for that many seconds
 // each boss's phase 2 attack: [name, what to do]
 const BOSS_P2 = [null, ['Scrap Storm', 'A spinning storm of scrap: keep moving round it'], ['Root Cage', 'Roots land all round you: run out of the ring'],
   ['Rockslide', 'Three lines of rocks: step between them'], ['Blizzard', 'Icy shots freeze your legs: dodge them'], ['Laser Sweep', 'A laser sweeps round: jump or dash through the gap'],
   ['Eruption', 'Lava rains down everywhere: watch the red circles'], ['Void Blink', 'It teleports next to you and slams: dash away'], ['Gravity Well', 'It pulls you in: run away from it'],
   ['Shard Nova', 'Two rings of crystal shards: slip through the gaps'], ['Tidal Wave', 'A wall of water rolls across: find the gap'], ['Triple Breath', 'Three heads breathe sludge: get behind it'],
-  ['Thunderstorm', 'Lightning strikes all over: keep moving']];
+  ['Thunderstorm', 'Lightning strikes all over: keep moving'], ['Gear Storm', 'Three rings of spinning gears: weave through the gaps']];
 let P2WARN = null, RUSH_FREEZE = false;
 function bossP2(e){
   const B = BOSS_MECH[e.zone] || BOSS_MECH[1], col = B.glow, nd = isNight ? 1.5 : 1, z = e.zone;
@@ -1727,7 +1746,8 @@ function bossP2(e){
   else if (z === 10){ const a = e.ang, px_ = -Math.sin(a), py_ = Math.cos(a), gap = ri(-4, 4);   // a wall of bubbles with one gap
     for (let k=-7;k<=7;k++){ if (Math.abs(k - gap) <= 1) continue; bullets.push({x:e.x + px_*k*34, y:e.y + py_*k*34, vx:Math.cos(a)*200, vy:Math.sin(a)*200, life:4.5, dmg:e.dmg*1.4*nd, from:'e', h:e.sc*10, src:e, col:'#9ff3ff', r:14}); } sfx('zap'); }
   else if (z === 11){ for (const off of [-0.7, 0, 0.7]) for (let k=0;k<6;k++) shoot(e.ang + off + (k - 2.5)*0.07, 230 + k*20, 0.9, {col:'#9dff3a', r:9}); sfx('rocket'); }
-  else { for (let k=0;k<14;k++){ const a = R()*6.283, r = k < 3 ? rr(0, 60) : rr(60, 420); bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 0.7 + k*0.09, 46, 1.4, {bolt:1}); } sfx('zap'); }
+  else if (z === 12){ for (let k=0;k<14;k++){ const a = R()*6.283, r = k < 3 ? rr(0, 60) : rr(60, 420); bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 0.7 + k*0.09, 46, 1.4, {bolt:1}); } sfx('zap'); }
+  else { for (const [o, sp] of [[0, 120], [0.22, 170], [0.44, 220]]) for (let k=0;k<14;k++) shoot(e.ang + o + k/14*6.283, sp, 1, {col:'#d8a84a', r:12, life:5, gear:1}); sfx('rocket'); }   // Gear Titan: three rings of gears
 }
 function bossP2Tick(e, dt){   // attacks that last a while: the laser sweep and the gravity well
   if (e.sweepT > 0){ e.sweepT -= dt; e.sweepA += 1.05*dt; e.swK = (e.swK||0) - dt;
@@ -1760,6 +1780,8 @@ function bossSignature(e, dt, rage){
   if (kind === 'sludge'){ for (let k=0;k<(rage ? 6 : 4);k++){ const a = R()*6.283, r = k ? rr(60, 220) : 0; bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 1.1 + R()*0.6, 64, 1, {pool:4}); } sfx('boom'); }
   if (kind === 'lightning'){ for (let w=0;w<(rage ? 3 : 2);w++) for (let k=0;k<(w ? 4 : 1);k++){ const a = R()*6.283, r = w ? rr(50, 200) : 0;
       bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 0.85 + w*0.5, 46, 1.5, {bolt:1}); } sfx('zap'); }
+  if (kind === 'gears'){ const n = rage ? 6 : 4, o = R()*6.283; for (let k=0;k<n;k++) for (let j=0;j<3;j++) shoot(o + k/n*6.283, 150 + j*55, 1.1, {r:12, col:'#d8a84a', life:4, gear:1});   // spokes of spinning gears, and a bolt at you
+    shoot(e.ang, 380, 1.5, {r:9, col:'#5a8cff', life:2.4}); sfx('rocket'); }
   if (kind === 'rockets'){ const n = rage ? 10 : 8; for (let k=0;k<n;k++){ const a = k/n*6.283, r = k%2 ? 90 : 160; bossLob(e, P.x + Math.cos(a)*r, P.y + Math.sin(a)*r, 1.2 + k*0.06, 48, 1.3); } bossLob(e, P.x, P.y, 1.9, 60, 1.6); sfx('rocket'); }
 }
 function drawBossLobs(bt, e){
@@ -2593,7 +2615,9 @@ function ensureSave(){
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
   S.bountyDay = +S.bountyDay || 0; S.noBotTips = S.noBotTips === true; S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
-  S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
+  S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0;
+  if (S.rushV !== 2){ if (S.rushBest) S.rushBest12 = S.rushBest; S.rushBest = 0; delete S.rushSplits; S.rushV = 2; }   // area 13 made Boss Rush 13 bosses long
+  S.rushBest12 = +S.rushBest12 > 0 ? +S.rushBest12 : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
   if (S.mechBuilt === undefined) S.mechBuilt = SLOTS.every(sl => S.eq[sl] && partById(S.eq[sl]));
   if (!Array.isArray(S.pads) || S.pads.length !== 6) S.pads = [null,null,null,null,null,null];
   if (!Array.isArray(S.padCash) || S.padCash.length !== 6) S.padCash = [0,0,0,0,0,0];
@@ -2635,7 +2659,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 23, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 24, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2670,7 +2694,10 @@ const NEWS_VER = 23, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'Boss Rush shows split times, and Overdrive tells you the moment you pass your best wave. Plus 2 mission achievements!'],   // v20
   NEWS21 = ['New elite: the VAMPIRE (red glow). It heals every time it hits you, so fight it from far away!'],   // v21
   NEWS22 = ['DAILY BOUNTY: every day one special bot is the bounty target. Beat one for a big prize! See it in the Index (I).', 'Watch out for the rare GOLDEN DRONE: 3 great parts if you shoot it down.'],   // v22
-  NEWS = ['The Bestiary (I) now has the 12 mini-bosses too, and your pet cheers with you when something good happens!'];   // v23
+  NEWS23 = ['The Bestiary (I) now has the 12 mini-bosses too, and your pet cheers with you when something good happens!'],   // v23
+  NEWS = ['NEW AREA 13: CLOCKWORK CITADEL! Beat the Storm Tyrant to open it: wind-up bots, giant gears, clock towers and its own music.',
+  'Meet the Spring Bot, the Tick-Tock Bot, the Cog Sentinel and the Gear Titan, plus 30 new Brass parts.',
+  'Boss Rush now has 13 bosses. Your old 12-boss best time is kept in your stats.'];   // v24: area 13
 if (S.mechBuilt && (S.zBeat||0) >= 1) setTimeout(() => { if (!bountyDone()) note('TODAY\'S BOUNTY: ' + bountyText() + '. Beat one today for a big prize!', '#ffd23f'); }, 14000);   // once per visit
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
@@ -3055,10 +3082,10 @@ const ACH = [
   ['build', 'Rolled Out', 'Build your first mech', () => S.mechBuilt, 200],
   ['rush1', 'Rush Hour', 'Finish Boss Rush', () => (S.rushDone||0) >= 1, 500000],
   ['best25', 'Monster Spotter', 'Get 25 entries in the Bestiary', () => bestiaryKeys().filter(k => (S.bk||{})[k]).length >= 25, 20000],
-  ['miniall', 'Mini Hunter', 'Beat all 12 mini-bosses', () => Array.from({length:NZ}, (_, i) => i + 1).every(i => (S.bk||{})['m' + i]), 120000],
+  ['miniall', 'Mini Hunter', 'Beat all ' + NZ + ' mini-bosses', () => Array.from({length:NZ}, (_, i) => i + 1).every(i => (S.bk||{})['m' + i]), 120000],
   ['eliteall', 'Elite Hunter', 'Beat every kind of elite bot', () => ELITE_MODS.every(m => (S.bk||{})['e:' + m]), 100000],
   ['bestall', 'Monster Collector', 'Fill the whole Bestiary in the Index', () => bestiaryFull(), 2000000],
-  ['rushfast', 'Speed Demon', 'Finish Boss Rush in under 5 minutes', () => S.rushBest > 0 && S.rushBest < 300, 1000000],
+  ['rushfast', 'Speed Demon', 'Finish Boss Rush in under 5 and a half minutes', () => S.rushBest > 0 && S.rushBest < 330, 1000000],
   ['od10', 'Overdrive', 'Clear wave 10 in Endless Overdrive', () => (S.odBest||0) >= 10, 500000],
   ['odcrate', 'Overdrive Loot', 'Win an Overdrive crate', () => (S.odCrates||0) >= 1, 300000],
   ['mis10', 'Busy Bee', 'Finish 10 missions', () => (S.misDone||0) >= 10, 3000],
@@ -3081,6 +3108,7 @@ const ACH = [
   ['boss1', 'Giant Slayer', 'Beat any boss', () => (S.bossKills||0) >= 1, 3000],
   ['boss8', 'Champion of the Stars', 'Beat 8 bosses', () => (S.bossKills||0) >= 8, 100000],
   ['skyking', 'Top of the World', 'Beat the Storm Tyrant in Sky Islands', () => (S.zBeat||0) >= 12, 400000],
+  ['gearking', 'Master of Time', 'Beat the Gear Titan in Clockwork Citadel', () => (S.zBeat||0) >= 13, 600000],
   ['gold', 'Jackpot', 'Catch a golden bot', () => (S.goldCaught||0) >= 1, 2000],
   ['meteor', 'Stargazer', 'Survive a meteor shower', () => (S.meteors||0) >= 1, 1000],
   ['set3', 'Matching Outfit', 'Get a set bonus', () => (ST && ST.setN >= 3), 800],
@@ -3089,7 +3117,7 @@ const ACH = [
   ['cel', 'Heavenly', 'Own a Secret part', () => S.parts.some(p => p.tier >= 8), 50000],
   ['idx50', 'Collector', 'Find 50 different parts', () => Object.keys(S.found||{}).length >= 50, 5000],
   ['idxall', 'Completionist', 'Find every part in the Index', () => ITEMS.every(it => { for (let t=1;t<=NR;t++) if ((S.found||{})[it.name+'|'+t]) return true; return false; }), 1000000],
-  ['visit12', 'World Traveler', 'Visit all 12 areas', () => Object.keys(S.visited||{}).filter(k => +k >= 1 && +k <= NZ).length >= NZ, 50000],
+  ['visit12', 'World Traveler', 'Visit all ' + NZ + ' areas', () => Object.keys(S.visited||{}).filter(k => +k >= 1 && +k <= NZ).length >= NZ, 50000],
   ['core20', 'Overcharged', 'Core level 20', () => (S.core||0) >= 20, 4000],
   ['rb1', 'Born Again', 'Rebirth once', () => (S.rb||0) >= 1, 0],
   ['pvp', 'Ambush!', 'Knock out a friend in PvP', () => (S.pvpKills||0) >= 1, 1000],
@@ -3163,7 +3191,7 @@ function renderIndex(){
     { const ev = (S.goldCaught||0) + (S.caches||0) + (S.dronesDown||0); if (ev) bits.push(ev + ' events won'); }
     if (S.bounties) bits.push(S.bounties + ' bount' + (S.bounties === 1 ? 'y' : 'ies') + ' claimed');
     bits.push('Today\'s bounty: ' + bountyText() + (bountyDone() ? ' (claimed)' : ''));
-    if (S.rushBest) bits.push('Boss Rush best ' + mmss(S.rushBest)); if (S.odBest) bits.push('Overdrive best wave ' + S.odBest);
+    if (S.rushBest) bits.push('Boss Rush best ' + mmss(S.rushBest)); if (S.rushBest12) bits.push('old 12-boss Rush best ' + mmss(S.rushBest12)); if (S.odBest) bits.push('Overdrive best wave ' + S.odBest);
     $('statLine').textContent = 'Your stats: ' + bits.join(', '); }
   if (!S.found) S.found = {};
   if (idxTier < 1 || idxTier > NZ) idxTier = 1;
@@ -4494,6 +4522,8 @@ function groundClutter(bt, i){
     if (i === 10){ if (r < 0.45) box(bt, x, y, 0.15, 20*s, 0.3, 2, yw, '#5fa6b6'); else if (r < 0.75) sph(bt, x, y, 0, 3*s, 1.4, 3*s, yw, ['#f08a5a','#ffd9a0'][n%2]); else for (let k=0;k<5;k++) box(bt, x, y, 0.3, 1.4*s, 0.6, 5*s, yw + k*1.256, '#ff9a6a'); }
     if (i === 11){ if (r < 0.35) cyl(bt, x, y, 0.1, 14*s, 0.3, 10*s, yw, '#6aa82a', 1); else for (let k=0;k<4;k++) box(bt, x + k*2, y + rr(-3,3,rg), 0, 1, rr(8,16,rg)*s, 1, yw, k%2 ? '#556b2f' : '#6b7f3a', 0, rr(-0.25,0.25,rg)); }
     if (i === 12){ if (r < 0.45) sph(bt, x, y, 0, 12*s, 4*s, 9*s, yw, '#ffffff'); else { for (let k=0;k<4;k++) box(bt, x + rr(-3,3,rg), y + rr(-3,3,rg), 0, 1, rr(4,8,rg)*s, 1, yw + k, '#9ed36a', 0, rr(-0.3,0.3,rg)); if (r > 0.8) sph(bt, x, y, 7*s, 2, 2, 2, 0, ['#ffe066','#ff9ad5','#ffffff'][n%3], 1); } }
+    if (i === 13){ if (r < 0.45){ cyl(bt, x, y, 0.1, 7*s, 1, 7*s, yw, '#b08a4a'); for (let k=0;k<6;k++) box(bt, x + Math.cos(yw+k*1.047)*7.6*s, y + Math.sin(yw+k*1.047)*7.6*s, 0.1, 2.4*s, 1, 2.4*s, yw+k*1.047, '#b08a4a'); }   // loose cogs, bolts and screws
+      else if (r < 0.75) box(bt, x, y, 0, 6*s, 1.4, 2*s, yw, '#7a7f8a'); else { cyl(bt, x, y, 0, 1.4, 6*s, 1.4, 0, '#9aa3b2'); sph(bt, x, y, 6*s, 2.6, 1.2, 2.6, 0, '#9aa3b2'); } }
   }
 }
 function buildZonesStatic(bt){
@@ -4532,6 +4562,11 @@ function buildZonesStatic(bt){
         sph(bt, x, y, h - w*0.5, w, w*0.6, w*0.85, 0, '#8a7a6a'); cyl(bt, x, y, h, w*0.95, 8, w*0.8, 0, '#8fd36a');
         cyl(bt, x + w*0.15, y, h + 8, 8, w*0.35, 8, 0, '#6b4a2a'); sph(bt, x + w*0.15, y, h + w*0.3, w*0.3, w*0.28, w*0.3, 0, '#5fbf5a');
         for (let j=0;j<3;j++) sph(bt, x + rr(-200,200,fr), y + rr(-200,200,fr), -30, rr(200,320,fr), rr(50,90,fr), rr(160,260,fr), 0, '#ffffff'); }
+      if (i === 13){ const th = rr(260, 460, fr)*s, w = rr(70, 110, fr)*s;   // giant clock towers and huge gears
+        box(bt, x, y, 0, w, th, w, 0, '#6a5236'); box(bt, x, y, th, w*1.15, 14*s, w*1.15, 0, '#8a6a3a'); box(bt, x, y, th + 14*s, w*0.6, w*0.9, w*0.6, 0, '#5a4026');
+        for (let f=0;f<4;f++){ const fa = f*1.5708; box(bt, x + Math.cos(fa)*w*0.51, y + Math.sin(fa)*w*0.51, th*0.72, 2, w*0.6, w*0.6, fa, '#f2ead8', 1); }
+        const gx = x + rr(-220,220,fr), gy = y + rr(-220,220,fr), gr = rr(80,150,fr)*s; cyl(bt, gx, gy, 0, 16*s, gr*0.9, 16*s, 0, '#5a4026'); cyl(bt, gx, gy, gr*0.9, gr, 18*s, gr, 0, '#b08a4a');
+        for (let k=0;k<14;k++){ const an = k/14*6.283; box(bt, gx + Math.cos(an)*gr*1.05, gy + Math.sin(an)*gr*1.05, gr*0.9, 22*s, 18*s, 22*s, an, '#b08a4a'); } }
     } }
   // far scenery outside the walls of areas 1-8 too: junk mountains, jungle giants, mesas, snowy peaks, a neon skyline, volcanoes, floating void rocks, planets
   for (let i = 1; i <= 8; i++){ const fr = mulberry(700 + i), y0 = zTop(i), y1 = zBottom(i), zc = ZONES[i-1];
@@ -4608,6 +4643,11 @@ function buildZonesStatic(bt){
     else if (o.type==='pillar'){ const ht = rr(50,110,sr); box(bt,cx,cz,0,o.w*0.9,6,o.h*0.9,0,'#d6dde8'); cyl(bt,cx,cz,6,o.w*0.36,ht,o.w*0.36,0,'#f2f5fa');
       for (let k=0;k<6;k++){ const an = k*1.047; box(bt,cx+Math.cos(an)*o.w*0.34,cz+Math.sin(an)*o.w*0.34,6,2,ht,2,-an,'#dfe5ee'); }
       if (sr() < 0.6) cyl(bt,cx,cz,ht+6,o.w*0.5,6,o.w*0.5,0,'#e6ebf3'); else box(bt,cx+6,cz+4,0,o.w*0.4,10,o.w*0.3,0.6,'#e6ebf3',0,0.4); }   // marble column, some broken
+    else if (o.type==='gear'){ const R_ = o.w*0.5; cyl(bt,cx,cz,0,8,26,8,0,'#5a4026'); cyl(bt,cx,cz,22,R_*0.9,8,R_*0.9,0,'#b08a4a'); cyl(bt,cx,cz,29.5,R_*0.38,3,R_*0.38,0,'#8a6a3a');   // a giant flat gear on an axle
+      for (let k=0;k<12;k++){ const an = k/12*6.283; box(bt,cx+Math.cos(an)*R_*0.95,cz+Math.sin(an)*R_*0.95,22,9,8,9,an,'#b08a4a'); } sph(bt,cx,cz,32,4,3,4,0,o.acc,1); }
+    else if (o.type==='clock'){ const ht = rr(90,150,sr); box(bt,cx,cz,0,o.w*0.8,ht,o.h*0.8,0,'#6a5236'); box(bt,cx,cz,ht,o.w*0.95,8,o.h*0.95,0,'#8a6a3a'); box(bt,cx,cz,ht+8,o.w*0.45,o.w*0.6,o.h*0.45,0,'#5a4026');   // a clock tower
+      for (let f=0;f<4;f++){ const fa = f*1.5708, fx = cx+Math.cos(fa)*o.w*0.41, fz = cz+Math.sin(fa)*o.h*0.41; box(bt,fx,fz,ht*0.6,1.5,o.w*0.5,o.w*0.5,fa,'#f2ead8',1);
+        box(bt,fx+Math.cos(fa)*1.2,fz+Math.sin(fa)*1.2,ht*0.6+o.w*0.25,1.5,o.w*0.2,2,fa,'#2a2018'); box(bt,fx+Math.cos(fa)*1.2,fz+Math.sin(fa)*1.2,ht*0.6+o.w*0.24,1.5,2,o.w*0.16,fa,'#2a2018'); } }
     else if (o.type==='cloud'){ for (let k=0;k<5;k++) sph(bt,o.x+rr(10,o.w-10,sr),o.y+rr(10,o.h-10,sr),rr(4,14,sr),rr(16,26,sr),rr(12,20,sr),rr(16,26,sr),0,'#ffffff'); }
   }
 }
@@ -4762,7 +4802,8 @@ const AREA_SKIN = [null,
   {pl:'#3a4a6e', tr:'#8ff7ff', gl:'#b9fbff', k:0.6},   // Crystal Caves: slate blue, glowing crystal trim
   {pl:'#1d5a6a', tr:'#f08a5a', gl:'#3fe0c8', k:0.6},   // Deep Ocean: sea teal, coral trim, aqua lights
   {pl:'#4a5a2a', tr:'#7a4ab0', gl:'#9dff3a', k:0.6},   // Toxic Swamp: bog green, purple trim, toxic green lights
-  {pl:'#e8eef8', tr:'#ffc93a', gl:'#ffe066', k:0.55}]; // Sky Islands: cloud white, gold trim
+  {pl:'#e8eef8', tr:'#ffc93a', gl:'#ffe066', k:0.55},  // Sky Islands: cloud white, gold trim
+  {pl:'#8a6a3a', tr:'#d8a84a', gl:'#5a8cff', k:0.6}];  // Clockwork Citadel: bronze, brass trim, blue lights
 // mix two colours but keep their colourfulness: a plain half-and-half of purple and sandstone comes out a muddy pink
 const MIXK = new Map();
 function mixKeep(a, b, t){
@@ -4832,6 +4873,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 10){ part(box,-1.4,hb+4.8,0,4.4,4.4,0.6,'#1d5a6a',0,-0.5); part(cyl,-1,hb+3,3.4,0.8,5,0.8,'#f08a5a'); part(sph,-1,hb+8.2,3.4,1,1,1,G_,1); }   // fin crest and snorkel
       if (a === 11){ part(cyl,-0.6,hb+4,0,0.9,2,0.9,'#d8d0b0'); part(sph,-0.6,hb+6,0,4.4,2,4.4,'#7a4ab0'); for (let k=0;k<3;k++) part(sph,-0.6+Math.cos(k*2.1)*2,hb+7,Math.sin(k*2.1)*2,0.7,0.7,0.7,G_,1); }   // glowing mushroom cap
       if (a === 12){ part(cyl,-0.6,hb+7,0,3.6,0.3,3.6,'#ffe066',1); for (const sd of [-1,1]) part(box,-1.6,hb+3.2,sd*3.2,3.6,2.4,0.5,'#ffffff',0,-0.3,sd*0.4); }   // halo and helmet wings
+      if (a === 13){ part(cyl,-1,hb+4.4,0,2.8,0.8,2.8,'#c9a24a'); for (let k=0;k<8;k++) part(box,-1+Math.cos(k*0.785)*2.9,hb+4.4,Math.sin(k*0.785)*2.9,0.9,0.8,0.9,'#c9a24a',0,0,k*0.785); part(sph,-1,hb+5.4,0,0.9,0.6,0.9,G_,1); }   // a little gear on top
     }
     if (sl === 'Torso'){ const ty_ = q.ty, F = 6.2;   // F: just in front of every design's chest
       // each area puts its own armour on the chest (front plate) and the back, so the chest reads as that area at a glance
@@ -4881,9 +4923,12 @@ function rig(bt, x, z, yaw, o){
       if (a === 12){   // Sky Islands: a white chest plate with a golden sun, small wings on the back
         part0(box,F,ty_+8.4,0,1.4,8,8.6,'#f2f5fb'); part0(cyl,F+1,ty_+9.6,0,3,0.6,3,'#ffc93a',0,Math.PI/2); for (let k=0;k<8;k++) part0(box,F+1.2,ty_+9.6,0,0.4,4.6,0.6,'#ffe066',1,0,k*0.785);
         if (!q.wings) for (const sd of [-1,1]) part(box,-5.6,ty_+11,sd*5.6,0.5,5,8,'#ffffff',0,0.4,sd*0.5); }
+      if (a === 13){   // Clockwork Citadel: a bronze chest with a clock face, and a wind-up key on the back
+        part0(box,F,ty_+8.4,0,1.4,8,8.6,'#8a6a3a'); part0(cyl,F+1,ty_+9.6,0,3,0.6,3,'#f2ead8',0,Math.PI/2); part0(box,F+1.4,ty_+10.6,0,0.4,2.2,0.5,'#2a2018'); part0(box,F+1.4,ty_+9.6,0.9,0.4,0.5,1.8,'#2a2018');
+        part(box,-5.8,ty_+9.6,0,3,0.8,0.8,'#9aa3b2'); for (const sd of [-1,1]) part(sph,-7.6,ty_+9.6,sd*1.6,0.8,1.8,1.4,'#c9a24a'); }
     }
     if (sl === 'Arms'){ const sy = q.sy + 2.2, lz = q.lz, ld = q.ld;   // grow out of the top of the shoulder
-      { const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a'], 9:['#3a4a6e','#5a6e9a'], 10:['#1d5a6a','#2a7a8a'], 11:['#4a5a2a','#5a3a7a'], 12:['#e8eef8','#cdd8ea']}[a];
+      { const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a'], 9:['#3a4a6e','#5a6e9a'], 10:['#1d5a6a','#2a7a8a'], 11:['#4a5a2a','#5a3a7a'], 12:['#e8eef8','#cdd8ea'], 13:['#7a5a32','#a07a42']}[a];
         // forearm guard in the area's material on the outside of the arm, with the area's light on it for the glowing areas
         segAt(box,q.ex,q.ey,q.a2,1,0,4.6,4.8,1.2,lz+ld*2.6,TH[0]); segAt(box,q.ex,q.ey,q.a2,1.4,2.6,3.8,1,4.4,lz,TH[1]);
         if (a >= 5) segAt(box,q.ex,q.ey,q.a2,1.6,0,3.4,0.5,0.4,lz+ld*3.3,G_,1);
@@ -4903,6 +4948,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 10){ part0(sph,0,sy+0.8,lz+ld*1.4,6,3,5.6,'#f08a5a'); for (let k=0;k<3;k++) part0(box,-1.6+k*1.6,sy+2.4,lz+ld*1.4,0.5,1,5,'#c0603a'); }   // scallop shell pauldron
       if (a === 11){ part(cyl,0,sy+0.6,lz+ld*1.6,0.8,1.6,0.8,'#d8d0b0'); part(sph,0,sy+2.6,lz+ld*1.6,3.6,1.6,3.6,'#7a4ab0'); part(sph,0.8,sy+3.4,lz+ld*1.6,0.8,0.8,0.8,G_,1); }   // shoulder mushroom
       if (a === 12) for (let k=0;k<3;k++) part(box,-1.2+k*1.2,sy+0.8,lz+ld*(1.8+k*0.5),1.2,5-k,0.4,'#ffffff',0,-0.5+k*0.2,ld*0.5);   // feathers
+      if (a === 13){ part(cyl,0,sy+0.8,lz+ld*1.4,3.2,0.8,3.2,'#c9a24a'); part(sph,0,sy+1.6,lz+ld*1.4,1,0.6,1,G_,1); }   // shoulder gear
     }
     if (sl === 'Legs'){ const kx = q.kx, ky = q.ky, a2 = q.a2, lz = q.lz;
       if (a === 1){ segAt(box,kx,ky,a2,2.4,2.2,3,0.5,3.6,lz,'#86684a'); segAt(sph,kx,ky,a2,3,2.6,0.6,0.6,0.6,lz,'#8a8f99'); }   // welded patch
@@ -4917,10 +4963,11 @@ function rig(bt, x, z, yaw, o){
       if (a === 10) segAt(box,kx,ky,a2,2,2.5,3,0.5,2.6,lz,'#f08a5a');   // coral on the shin
       if (a === 11) segAt(box,kx,ky,a2,3,0,1.4,5,5.2,lz,'#3f8f3a');   // moss band
       if (a === 12) segAt(box,kx,ky,a2,2,2.5,3.6,0.4,2.6,lz,'#ffc93a');   // gold stripe
+      if (a === 13) segAt(box,kx,ky,a2,3,0,1.2,5,5.2,lz,'#c9a24a');   // brass band
       // every area also changes the feet and shins, so the legs look different too (big enough to see from the usual camera)
       const fx = q.fx, gy = q.gy, sd = q.sd, a1 = q.a1, hy = q.hipY;
       // thigh and shin armour in the area's style, over the front and outside of the leg
-      const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a'], 9:['#3a4a6e','#5a6e9a'], 10:['#1d5a6a','#2a7a8a'], 11:['#4a5a2a','#5a3a7a'], 12:['#e8eef8','#cdd8ea']}[a];
+      const TH = {1:['#8a5a32','#6b4a2a'], 2:['#5f6b4e','#3f8f3a'], 3:['#b8733e','#d99a5c'], 4:['#5fb6e0','#88b6d8'], 5:['#3a4258','#262c3c'], 6:['#2a1915','#3a221c'], 7:['#1a0f2a','#2a1a44'], 8:['#2a3a6a','#33447a'], 9:['#3a4a6e','#5a6e9a'], 10:['#1d5a6a','#2a7a8a'], 11:['#4a5a2a','#5a3a7a'], 12:['#e8eef8','#cdd8ea'], 13:['#7a5a32','#a07a42']}[a];
       segAt(box,0,hy,a1,1.4,2.6,LEG1-3.2,1.2,5.2,lz,TH[0]); segAt(box,0,hy,a1,1.8,0,LEG1-3.8,4.6,1.1,lz+sd*2.8,TH[1]);   // thigh plates (front and outside)
       segAt(box,kx,ky,a2,1.2,2.5,LEG2-3.6,1.1,4.8,lz,TH[0]);                                                          // shin plate
       if (a === 2) segAt(box,0,hy,a1,3,3.3,1.6,0.4,1.6,lz,G_,1);                                                          // glowing glyph on the thigh
@@ -4939,6 +4986,7 @@ function rig(bt, x, z, yaw, o){
       if (a === 10) part0(box,fx+5,gy,lz,14,0.8,9,'#f08a5a',0,0.05);   // flippers
       if (a === 11){ part0(box,fx+1,gy+1,lz,11,4,8.4,'#4a3a22'); part0(box,fx+1,gy+4.2,lz,11.4,0.6,8.8,'#3f8f3a'); }   // bog boots
       if (a === 12) part0(box,fx-2.6,gy+4.4,lz+sd*4.6,5,3.6,0.4,'#ffffff',0,0.35);   // winged boots
+      if (a === 13){ part0(box,fx+1,gy+1,lz,11,3,8.4,'#8a6a3a'); part0(box,fx+1,gy+3,lz,11.4,0.6,8.8,'#c9a24a'); }   // brass-capped boots
     }
   };
   const deco = (sl, lx, ly, lz, k) => {
@@ -5531,7 +5579,8 @@ const CREATURE = [null,
   {n:'Crystal Crawler', body:'#4a5a80', dark:'#26304a', glow:'#8ff7ff'},
   {n:'Shark Bot', body:'#4f8aa0', dark:'#1f3d4a', glow:'#3fe0c8'},
   {n:'Swamp Toad', body:'#5f7a32', dark:'#2f3a1a', glow:'#9dff3a'},
-  {n:'Storm Hawk', body:'#e4ecf6', dark:'#5a6a8a', glow:'#ffe066'}];
+  {n:'Storm Hawk', body:'#e4ecf6', dark:'#5a6a8a', glow:'#ffe066'},
+  {n:'Wind-up Knight', body:'#a07a42', dark:'#4a3420', glow:'#5a8cff'}];
 function drawEnemyDyn(bt, e){
   if (Math.abs(e.x-P.x) > 1000 || Math.abs(e.y-P.y) > 1000) return;
   if (e.hid){ drawSpHidden(bt, e); return; }
@@ -5588,7 +5637,8 @@ const BOSS_MECH = [null,
   {d:7, k:{Head:'Battle Helm', Torso:'Shield Frame', Arms:'Hydraulic Arms', Legs:'Tank Treads', Core:'Freeze Core'}, w:'Laser', glow:'#8ff7ff', body:'#3c5a7a'},       // Crystal Golem
   {d:6, k:{Head:'Sensor Dome', Torso:'Vampire Frame', Arms:'Grip Arms', Legs:'Hover Legs', Core:'Singularity Core'}, w:'Spear', glow:'#3fe0c8', body:'#16455a'},     // Abyss Leviathan
   {d:5, k:{Head:'Crown Visor', Torso:'Hull Plate', Arms:'Rage Arms', Legs:'Spider Legs', Core:'Drone Core'}, w:'Grenade Launcher', glow:'#9dff3a', body:'#3d5a22'}, // Sludge Hydra
-  {d:8, k:{Head:'Lucky Helm', Torso:'Shield Frame', Arms:'Servo Arms', Legs:'Jet Wings', Core:'Fusion Core'}, w:'Tesla Coil', glow:'#ffe066', body:'#3a4a7a'}];     // Storm Tyrant
+  {d:8, k:{Head:'Lucky Helm', Torso:'Shield Frame', Arms:'Servo Arms', Legs:'Jet Wings', Core:'Fusion Core'}, w:'Tesla Coil', glow:'#ffe066', body:'#3a4a7a'},     // Storm Tyrant
+  {d:8, k:{Head:'Battle Helm', Torso:'Reactive Plate', Arms:'Hydraulic Arms', Legs:'Piston Legs', Core:'Power Cell'}, w:'Hammer', glow:'#5a8cff', body:'#8a6a3a'}];   // Gear Titan
 function drawBossMech(bt, e, zone){
   const B = BOSS_MECH[zone] || BOSS_MECH[1], rage = e.hp < e.max/2, fin = e.hp < e.max*0.2;
   const gl = fin ? '#ff3b3b' : rage ? mix(B.glow, '#ff3b3b', 0.4) : B.glow, d = B.d;
@@ -5681,6 +5731,13 @@ function bossExtras(bt, e, zone, s, gl, lift){
     for (let k=0;k<5;k++){ const an = t*0.7 + k*1.257; Sx(Math.cos(an)*18,Math.sin(an)*18,72+Math.sin(t+k)*2,14,7,11,k%2?'#5a6378':'#7a8498',5); }
     for (const sd of [-1,1]){ Rx(cyl,-2,sd*14,64,14,1.2,1.2,'#c58b3a',0,Math.PI,0); Sx(-2,sd*14,64,3,3,3,'#ffe066',1); }
     if (Math.floor(t*7) % 4 === 0) for (let j=0;j<4;j++){ const an = j*1.57 + Math.floor(t*14); let f = Math.cos(an)*14, sd = Math.sin(an)*14, h = 74; for (let k=0;k<3;k++){ const yo = an + (k%2?0.6:-0.6); Rx(box,f,sd,h,9,0.8,0.8,'#fff7b0',1,0.5,yo); f += Math.cos(yo)*4.4; sd += Math.sin(yo)*4.4; h -= 7.8; } }
+  } else if (zone === 13){ // Gear Titan: a huge gear turning on its back, smaller gears on its shoulders, a clock face on its chest, steam
+    const g = '#c9a24a';
+    Cx(-10,0,44,15,2.4,15,g,0,Math.PI/2); Cx(-10.8,0,44,7,2.6,7,'#6a5236',0,Math.PI/2); Sx(-11.6,0,44,2.6,2.6,2.6,gl,1);
+    for (let k=0;k<12;k++){ const an = t*0.8 + k*0.5236; Sx(-10,Math.cos(an)*16,44 + Math.sin(an)*16,2.6,2.6,2.6,g); }
+    for (const sd of [-1,1]){ Cx(-1,sd*16,58,5,1.4,5,'#8a6a3a',0,Math.PI/2); for (let k=0;k<8;k++){ const an = -t*1.6*sd + k*0.785; Sx(-1,sd*16 + Math.cos(an)*6,58 + Math.sin(an)*6,1.5,1.5,1.5,g); } }
+    Cx(7,0,40,6,0.8,6,'#f2ead8',0,Math.PI/2); Bx(7.6,0,40,0.6,4.4,0.8,'#2a2018'); Bx(7.6,2,40,0.6,0.8,3.6,'#2a2018');
+    for (const sd of [-1,1]) puff(-8,sd*8,58,'#e8eef7',0.7,3,20);
   }
 }
 function drawCreature(bt, e, zone, boss){
@@ -5902,6 +5959,18 @@ function drawCreature(bt, e, zone, boss){
     Cy(-5,0,hv+9,3,4,3,metal); for (let k=0;k<3;k++) Cy(-5,0,hv+10+k*1.7,4.6-k,0.8,4.6-k,'#c58b3a'); Sp(-5,0,hv+15,3.6,3.6,3.6,glow,1);   // tesla coil on its back
     if (Math.floor(t*6) % 3 === 0) for (let j=0;j<3;j++){ const yw = j*2.09 + Math.floor(t*12); Rod(box,-5,0,hv+17,5,0.5,0.5,glow,1,Math.PI/2 + 0.4,yw); }   // sparks off the coil
     if (boss){ Cy(0,0,hv+15,16,1,16,'#ffd23f',1); bossBits(9,hv+11,0); }
+  } else if (zone === 13){ // wind-up knight: round brass body with a clock face, a big wind-up key turning on its back, stubby legs, a little hammer
+    const sw = Math.sin(ph)*0.5*amp, bob = Math.abs(Math.cos(ph))*1.2*amp, keyA = t*4;
+    for (const sd of [-1,1]){ Rod(cyl,0,sd*4.6,11,10,3.4,3.4,dark,0,sw*sd); const [lf] = end(0,11,10,sw*sd); B(lf+1.4,sd*4.6,0,7,2.4,5,dark); }   // legs and feet
+    Sp(0,0,8+bob,16,16,16,body); B(0,0,15.4+bob,16.4,1.2,16.4,shade(body,0.75));   // round body with a seam
+    Cy(7.6,0,14+bob,4.6,1,4.6,hit ? '#ffffff' : '#f2ead8',0,Math.PI/2); B(8.4,0,15+bob,0.6,3.2,0.7,dark); B(8.4,1.3,15+bob,0.6,0.7,2.6,dark);   // clock face on its chest
+    Sp(2,0,23+bob,9,8,9,shade(body,1.1)); B(6.8,0,25.6+bob,1,2,5.6,glow,1); B(2,0,30.4+bob,10,1,10,dark);   // head, visor and a brim
+    Rod(cyl,-7.4,0,16+bob,6,1.6,1.6,metal,0,-Math.PI/2);   // wind-up key on its back
+    for (const sd of [-1,1]) Sp(-14,Math.cos(keyA)*4*sd,14+bob+Math.sin(keyA)*4*sd,3,3,3,'#d8a84a');
+    Rod(cyl,1,9,21+bob,9,2.4,2.4,dark,0,0.6+sw); { const [hf,hh] = end(1,21+bob,9,0.6+sw); B(hf,9,hh-2,4,4,6,metal); }   // hammer arm
+    Rod(cyl,1,-9,21+bob,8,2.4,2.4,dark,0,0.3-sw);
+    antenna(2,0,31+bob,5); rivets(2,18+bob,3,2.4,7.6); joint(1,9,21+bob,3.4); joint(1,-9,21+bob,3.4);
+    if (boss){ core(7,14+bob,3); bossBits(2,32+bob,0); }
   } else { // star walker: saucer body on three long legs, glass dome
     const bob = Math.sin(ph*0.5)*1.2*amp + Math.sin(t*1.5)*0.6, H0 = 26 + bob;
     for (let i=0;i<3;i++){ const an = i*2.094 + 0.5, lp = Math.sin(ph + i*2.094)*0.25*amp;
@@ -6087,7 +6156,7 @@ function buildDynamic(){
 
 /* ---------- frame ---------- */
 let nightK = 0, camZoom = 0;
-const CAM_BLOCK = new Set(['wall','tree','pine','ruin','mesa','ice','factory','pipe','crystal','spike','dish','pile','car','rock','cactus']);
+const CAM_BLOCK = new Set(['wall','tree','pine','ruin','mesa','ice','factory','pipe','crystal','spike','dish','pile','car','rock','cactus','gear','clock']);
 const mixA = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
 function render3D(){
   nightK = 0;
@@ -6244,7 +6313,7 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
     for (let i=0;i<4;i++) dot(YARD[i].x, YARD[i].y, 2.2, S.yard[i] ? TIERS[S.yard[i].tier].c : '#2f6b45', true);
     dot(HANGAR.x, HANGAR.y, 3.2, Math.floor(clock*3)%2 ? '#5fe0ff' : '#ffffff', true); dot(REPAIR.x, REPAIR.y, 2, '#7ee08a', true);
     for (const t of TREADS) dot(t.x, t.y, 1.6, '#ff9a4a', true);
-    if (S.zBeat) dot(TROPHY(6.5).x, TROPHY(6.5).y, 2, '#ffd23f', true);   // trophy shelf
+    if (S.zBeat) dot(TROPHY(7).x, TROPHY(7).y, 2, '#ffd23f', true);   // trophy shelf
   }
   for (let i=1;i<=NZ;i++) if (bosses[i]){ const a = ARENA(i); dot(a.x, a.y, bosses[i].alive ? 4 : 2.5, bosses[i].alive ? '#ff3b3b' : '#7a3030'); const c = arenaC(i); dot(c.x, c.y, 2.4, '#ff5cf0'); }
   for (const c of crates){ if (range && !sensor && Math.hypot(c.x-P.x, c.y-P.y) > 650) continue; dot(c.x, c.y, c.supply && Math.floor(clock*4)%2 ? 3 : 2.2, TIERS[c.tier].c, true); }
@@ -6326,7 +6395,7 @@ function animTick(dt){
 // zone weather: snow in Frost Peaks, rising embers in Magma Works, falling leaves in the jungle, blowing sand in the canyon, void sparks
 const WEATHER = {2:{col:['#6fbf4a','#4f9a35'], fall:18, n:0.22, sz:[4.4,0.6,2.8]}, 3:{col:['#d9a066','#c8834a'], fall:6, n:0.3, sz:[2,2,2], wind:60},
   4:{col:['#ffffff','#dcecff'], fall:28, n:0.55, sz:[2.6,2.6,2.6], glow:1}, 6:{col:['#ff7a1a','#ffcf3a'], fall:-26, n:0.36, sz:[2.2,2.2,2.2], glow:1}, 7:{col:['#d07bff','#f0c8ff'], fall:-8, n:0.22, sz:[1.8,1.8,1.8], glow:1},
-  9:{col:['#8ff7ff','#ffffff'], fall:-5, n:0.2, sz:[1.4,1.4,1.4], glow:1}, 10:{col:['#bff4ff','#e8fbff'], fall:-30, n:0.4, sz:[2.6,2.6,2.6]}, 11:{col:['#9dff3a','#c8ff8a'], fall:-10, n:0.28, sz:[2,2,2], glow:1}, 12:{col:['#ffffff','#e8f2ff'], fall:3, n:0.3, sz:[6,0.6,2], wind:140}};
+  9:{col:['#8ff7ff','#ffffff'], fall:-5, n:0.2, sz:[1.4,1.4,1.4], glow:1}, 10:{col:['#bff4ff','#e8fbff'], fall:-30, n:0.4, sz:[2.6,2.6,2.6]}, 11:{col:['#9dff3a','#c8ff8a'], fall:-10, n:0.28, sz:[2,2,2], glow:1}, 12:{col:['#ffffff','#e8f2ff'], fall:3, n:0.3, sz:[6,0.6,2], wind:140}, 13:{col:['#ffd28a','#e8eef7'], fall:-14, n:0.2, sz:[1.6,1.6,1.6], glow:1}};
 function drawWeather(bt){
   const zi = zoneAt(P.x, P.y), Wz = WEATHER[zi]; if (!Wz || GFX.fast) return;
   const C = 60, cx0 = Math.floor(P.x/C), cy0 = Math.floor(P.y/C), span = 100;
@@ -6919,7 +6988,7 @@ renderNet();
 // ---------- music: a small looping track per zone that picks up in fights ----------
 // Each zone has its own key and mood; layers fade in with intensity (0 calm, 1 out in a zone, 2 fighting, 3 boss).
 const MUS = {g:null, next:0, step:0, int:0, zone:-1};
-const MUS_KEYS = [[57,'min'], [62,'dor'], [55,'min'], [64,'phr'], [60,'dor'], [52,'phr'], [59,'min'], [65,'maj'], [60,'maj'], [62,'lyd'], [50,'dor'], [55,'phr'], [67,'maj']];  // base, zones 1..12
+const MUS_KEYS = [[57,'min'], [62,'dor'], [55,'min'], [64,'phr'], [60,'dor'], [52,'phr'], [59,'min'], [65,'maj'], [60,'maj'], [62,'lyd'], [50,'dor'], [55,'phr'], [67,'maj'], [58,'hmin']];  // base, zones 1..13
 const MODE = {maj:[0,2,4,5,7,9,11], min:[0,2,3,5,7,8,10], dor:[0,2,3,5,7,9,10], phr:[0,1,3,5,7,8,10], lyd:[0,2,4,6,7,9,11], hmin:[0,2,3,5,7,8,11]};
 // songs with their own melody (Dec 2026): areas 9-12, the title/menus, and a fight theme for every boss. Areas 1-8 keep the original style.
 // lead: 32 sixteenth-steps (2 bars) of scale degrees from the key's root, null = rest. bass: pulse | walk | bounce | drive. drums: none | soft | rock | boss
@@ -6934,7 +7003,9 @@ const SONGS = {
   11: {root:55, mode:'phr', bpm:[100,132], prog:[0,1,0,3], pad:['triangle',0.025], bass:'bounce', leadW:'square', leadV:0.016, oct:12, drums:'soft',
     lead:[0,_,1,_,_,0,_,_,3,_,_,1,_,0,_,_, 4,_,3,_,_,1,_,_,0,_,_,_,-1,_,0,_]},  // Toxic Swamp: bouncy and a bit sour
   12: {root:67, mode:'maj', bpm:[108,140], prog:[0,4,5,3], pad:['triangle',0.03], bass:'pulse', leadW:'sine', leadV:0.03, oct:12, echo:1, arp:1, drums:'soft',
-    lead:[4,_,5,_,7,_,_,_,9,_,7,_,5,_,4,_, 2,_,4,_,5,_,_,_,4,_,2,_,0,_,_,_]}};  // Sky Islands: bright flute
+    lead:[4,_,5,_,7,_,_,_,9,_,7,_,5,_,4,_, 2,_,4,_,5,_,_,_,4,_,2,_,0,_,_,_]},  // Sky Islands: bright flute
+  13: {root:58, mode:'hmin', bpm:[96,128], prog:[0,4,5,4], pad:['triangle',0.03], bass:'walk', leadW:'square', leadV:0.017, oct:12, arp:1, drums:'soft',
+    lead:[0,_,4,_,0,_,4,_,7,_,6,_,4,_,2,_, 0,_,4,_,0,_,4,_,9,_,7,_,6,_,4,_]}};  // Clockwork Citadel: a ticking music box
 // a fight theme for each boss: fast, minor, its own melody made from the boss's number (so it's the same every time)
 function bossSong(z){
   if (SONGS['b'+z]) return SONGS['b'+z];
@@ -7035,7 +7106,7 @@ $('admBox').addEventListener('click', e => {
   if (k === 'ev'){ const z = zoneAt(P.x, P.y); if (!z) setTimeout(() => note('Go into a zone first, then start an event.', '#ff8c7a'), 50); else { if (EV.cur) endEvent(null); const ks = ['meteor', 'golden', 'cache', 'rain', 'convoy', 'drone']; EV.adm = ((EV.adm ?? -1) + 1) % ks.length; setTimeout(() => startEvent(ks[EV.adm], z), 50); } }
   if (k === 'kill') for (const en of enemies) if (en.kind !== 'boss') despawn(en);
   const later = (t, c) => setTimeout(() => note(t, c || '#5fb4ff'), 50), inZone = zoneAt(P.x, P.y);
-  if (k === 'areas'){ S.zBeat = NZ; S.maxArea = NZ; S.visited = S.visited || {}; for (let z=1; z<=NZ; z++) S.visited[z] = 1; later('All 12 areas are open, the world map can warp you anywhere, and the endgame portals at your base work.'); }
+  if (k === 'areas'){ S.zBeat = NZ; S.maxArea = NZ; S.visited = S.visited || {}; for (let z=1; z<=NZ; z++) S.visited[z] = 1; later('All ' + NZ + ' areas are open, the world map can warp you anywhere, and the endgame portals at your base work.'); }
   if (k === 'arena'){ const n = A.arena = ((A.arena||0) % NZ) + 1, a = ARENA(n); if (RUSH.on || OD.on){ later('Finish Boss Rush or Endless Overdrive first.', '#ff8c7a'); A.arena = n - 1; }
     else { P.portalT = clock + 2.5; teleport(a.x, a.y + a.r - 260, -Math.PI/2); later('Warped to the boss arena of ' + ZONES[n-1].n + ': ' + BOSS_NAMES[n-1] + '!', ZONES[n-1].acc); } }
   if (k === 'spbots' || k === 'elites'){ if (!inZone) later('Go into a zone first (not your base), then spawn them.', '#ff8c7a');
