@@ -3159,6 +3159,8 @@ function renderBestiary(){
 function renderIndex(){
   renderAch(); renderBestiary();
   { const t = Math.floor(S.playT||0), h = Math.floor(t/3600), m = Math.floor(t/60)%60, bits = ['Played ' + (h ? h + 'h ' : '') + m + 'm', (S.kills||0).toLocaleString() + ' bots beaten', (S.zBeat||0) + ' / ' + NZ + ' bosses', (S.misDone||0).toLocaleString() + ' missions'];
+    if ((S.streak||0) > 1) bits.push('Login streak ' + S.streak + ' days');
+    { const ev = (S.goldCaught||0) + (S.caches||0) + (S.dronesDown||0); if (ev) bits.push(ev + ' events won'); }
     if (S.bounties) bits.push(S.bounties + ' bount' + (S.bounties === 1 ? 'y' : 'ies') + ' claimed');
     bits.push('Today\'s bounty: ' + bountyText() + (bountyDone() ? ' (claimed)' : ''));
     if (S.rushBest) bits.push('Boss Rush best ' + mmss(S.rushBest)); if (S.odBest) bits.push('Overdrive best wave ' + S.odBest);
