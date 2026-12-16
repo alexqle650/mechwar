@@ -2028,6 +2028,7 @@ function startDrone(z){
 function droneDown(e){
   const z = e.zone; EV.cur = null; S.dronesDown = Math.min(1e9, (S.dronesDown||0) + 1); mission('event'); flash('#9be7ff', 0.4); spillCoins(e.x, e.y, 20); sfx('fanfare');
   burst(e.x, e.y, '#9be7ff', 40, 240); ring(e.x, e.y, '#9be7ff', 80);
+  if (e.gold) S.goldDrones = Math.min(1e9, (S.goldDrones||0) + 1);
   const up = e.gold ? 2 : 1, parts = [newPart(Math.min(NR, rollRarity(z) + up), null, z), newPart(Math.min(NR, rollRarity(z) + up), null, z)];
   if (e.gold) parts.push(newPart(Math.min(NR, rollRarity(z) + up), null, z));
   giveLoot(parts, Math.round((e.gold ? 200 : 70)*z*z*rbScrap()), e.gold ? 'GOLDEN DRONE SHOT DOWN:' : 'SUPPLY DRONE SHOT DOWN:');
@@ -2128,7 +2129,7 @@ function updateEnemies(dt){
     if ((e.role || e.mod) && roleTick(e, dt, dp)) continue;
     if (e.champ === 1) eliteTick(e);
     if (e.elite && e.mod && dp < 420 && !ELITE_MET[e.mod] && !(S.bk && S.bk['e:' + e.mod])){ ELITE_MET[e.mod] = 1;   // first time you meet this elite kind: say what it does
-      note('NEW ELITE: ' + e.mod.toUpperCase() + '! ' + (ELITE_TIP[e.mod] || '') + ' Beat it for better loot.', ELITE_NEW.includes(e.mod) ? '#ff9df5' : '#ffd23f'); }
+      note('NEW ELITE: ' + e.mod.toUpperCase() + '! ' + (ELITE_TIP[e.mod] || '') + ' Beat it for better loot.', e.mod === 'Vampire' ? '#ff3b5c' : ELITE_NEW.includes(e.mod) ? '#ff9df5' : '#ffd23f'); }
     if (e.sp && spTick(e, dt, dp)) continue;
     if (e.kind === 'boss'){
       [tx, ty] = bossAI(e, dt);
@@ -3043,6 +3044,7 @@ const ACH = [
   ['mis10', 'Busy Bee', 'Finish 10 missions', () => (S.misDone||0) >= 10, 3000],
   ['mis100', 'Mission Master', 'Finish 100 missions', () => (S.misDone||0) >= 100, 60000],
   ['drone', 'Sky Hunter', 'Shoot down a supply drone', () => (S.dronesDown||0) >= 1, 3000],
+  ['golddrone', 'Gold Rush', 'Shoot down a golden drone', () => (S.goldDrones||0) >= 1, 25000],
   ['spin', 'Spin to Win', 'Use the Daily Spin', () => (S.spinDay||0) > 0, 300],
   ['named', 'Name Tag', 'Give your mech a name in the Workshop', () => !!S.mechName, 300],
   ['hardboss', 'Tough as Nails', 'Beat a boss on Hard difficulty', () => S.hardBoss === 1, 25000],
@@ -3123,7 +3125,7 @@ function renderBestiary(){
   const z = Array.from({length:NZ}, (_, i) => i + 1);
   sec('BOTS', z.map(i => card('z' + i, CREATURE[i].n, ZONES[i-1].n, ZONES[i-1].acc)));
   sec('SPECIAL BOTS', z.flatMap(i => [SP_ZONE[i], SP_ZONE2[i]].map(k => card('s:' + k, SP_NAME[k].replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()), ZONES[i-1].n, SP_COL[k], SP_TIP[k]))));
-  sec('ELITES', ELITE_MODS.map(m => card('e:' + m, m + ' elite', ELITE_NEW.includes(m) ? 'Rare elite: +2 rarity loot' : 'Elite: +1 rarity loot', ELITE_NEW.includes(m) ? '#ff9df5' : '#ffd23f', ELITE_TIP[m])));
+  sec('ELITES', ELITE_MODS.map(m => card('e:' + m, m + ' elite', ELITE_NEW.includes(m) ? 'Rare elite: +2 rarity loot' : 'Elite: +1 rarity loot', m === 'Vampire' ? '#ff3b5c' : ELITE_NEW.includes(m) ? '#ff9df5' : '#ffd23f', ELITE_TIP[m])));
   sec('BOSSES', z.map(i => card('b' + i, BOSS_NAMES[i-1], ZONES[i-1].n + ' boss', ZONES[i-1].acc, S.bossBest && S.bossBest[i] ? 'Best time ' + S.bossBest[i] + 's' : '')));
   for (const k of bestiaryKeys()){ tot++; if (b[k]) got++; }
   $('bestBody').innerHTML = html; $('bestCount').textContent = got + ' / ' + tot;
