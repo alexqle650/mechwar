@@ -3468,7 +3468,8 @@ let bayFilter = 'All', BAY_SHOW = 60;   // big inventories show the strongest 60
 function renderBay(){
   ST = stats();
   $('slots').innerHTML = SLOTS.map(sl => { const p = partById(S.eq[sl]);
-    return '<div class="slot" data-slot="'+sl+'" title="Show '+sl+' parts"><span>'+sl+'</span><span style="color:'+(p?TIERS[p.tier].c:'#777')+';text-align:right">'+(p ? (p.od ? 'OVERDRIVE ' : '')+p.name+' +'+p.power+'<small style="display:block;color:#9aa6bd;font-size:.75rem">'+TIERS[p.tier].r+' · '+perkText(p)+'</small>' : 'empty')+'</span></div>'; }).join('');
+    const nNew = S.parts.filter(q => q.slot === sl && q.id > BAY_NEW).length;
+    return '<div class="slot" data-slot="'+sl+'" title="Show '+sl+' parts"><span>'+sl+(nNew ? ' <span style="background:#ffd23f;color:#10131c;padding:0 4px;font-size:.7em">'+nNew+' NEW</span>' : '')+'</span><span style="color:'+(p?TIERS[p.tier].c:'#777')+';text-align:right">'+(p ? (p.od ? 'OVERDRIVE ' : '')+p.name+' +'+p.power+'<small style="display:block;color:#9aa6bd;font-size:.75rem">'+TIERS[p.tier].r+' · '+perkText(p)+'</small>' : 'empty')+'</span></div>'; }).join('');
   const st = [['Power',ST.power],['Max HP',ST.maxhp],['Damage',ST.dmg],['Speed',ST.speed.toFixed(1)],['Fire delay',ST.cd.toFixed(2)+'s'],['Pulse',ST.pulse]];
   $('statgrid').innerHTML = st.map(([k,v]) => '<div><span class="label">'+k+'</span><b>'+v+'</b></div>').join('') +
     (ST.setN ? '<div style="grid-column:1/-1"><span class="label">Set bonus</span><b style="color:'+(ST.setK ? TIERS[ST.setT].c : '#9aa6bd')+'">'+setText(ST)+'</b></div>' : '');
