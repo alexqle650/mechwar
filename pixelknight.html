@@ -175,7 +175,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
       </div>
     </div>
     <div class="arm-tools" id="armTools" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-      <input id="armQ" type="search" placeholder="Search weapons, a rarity (Rare, Legendary...) or a tier" aria-label="Search weapons" style="flex:1 1 180px;min-width:0;padding:8px 10px;background:#0d0b18;color:#fff;border:2px solid #3a3358;font:inherit">
+      <input id="armQ" type="search" placeholder="Search weapons, a rarity (Rare, Legendary...), a tier or a job (flying, boss...)" aria-label="Search weapons" style="flex:1 1 180px;min-width:0;padding:8px 10px;background:#0d0b18;color:#fff;border:2px solid #3a3358;font:inherit">
       <select id="armSort" aria-label="Sort weapons" style="padding:8px 10px;background:#0d0b18;color:#fff;border:2px solid #3a3358;font:inherit">
         <option value="tier">Sort: Tier</option><option value="dps">Sort: DPS (highest)</option><option value="dmg">Sort: Damage per hit</option><option value="rate">Sort: Fastest attacks</option><option value="price">Sort: Price (lowest)</option>
       </select>
@@ -21224,7 +21224,7 @@ function renderArmory__base(keep){
     if(bq>=0){list=list.filter(function(w){return pkBand(w)===bq;});tq=-2;}
     else if(mN&&TIER_NAME[+mN[1]])tq=+mN[1];else for(var ti=1;ti<TIER_NAME.length;ti++)if(TIER_NAME[ti]&&TIER_NAME[ti].toLowerCase()===qq.replace(/\s*tier$/,'')){tq=ti;break;}
     if(tq>0)list=list.filter(function(w){return w.tier===tq;});
-    else if(tq!==-2)list=list.filter(function(w){return (w.name+' '+(window.__pkName?__pkName(w.name):'')).toLowerCase().indexOf(qq)>=0||(w.clsName||'').toLowerCase().indexOf(qq)>=0||(TIER_NAME[w.tier]||'').toLowerCase().indexOf(qq)>=0;});}
+    else if(tq!==-2)list=list.filter(function(w){return (w.name+' '+(window.__pkName?__pkName(w.name):'')).toLowerCase().indexOf(qq)>=0||(w.clsName||'').toLowerCase().indexOf(qq)>=0||(TIER_NAME[w.tier]||'').toLowerCase().indexOf(qq)>=0||(qq.length>2&&typeof pkRoleTxt==='function'&&String(pkRoleTxt(w)).toLowerCase().indexOf(qq)>=0);});}
   var srt=ARM.sort||'tier';
   list=list.slice().sort(function(a,b){
     if(srt==='dps')return b.dps*wupMult(b)-a.dps*wupMult(a)||a.id-b.id;
@@ -26110,8 +26110,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=pkNow("drawHUD",drawHUD__base);pkAdd("drawHUD","beginner tutorial",function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;});
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-15a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["LORE TABLETS: old stone tablets stand in every realm, three in each story realm and two everywhere else. Walk up and press F to read a piece of the realm's history.", "Unread tablets glow in the realm's colour, and the realm map (M) marks the ones you have found and counts how many you have read.", "FIX: the village forge always finds a free spot on the street now that the village has more buildings."];
+  var VER='2026-12-17a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["WEAPON JOBS: every Armory card shows what its weapon type is best at, and the new Weapon jobs guide (Armory) lists every type, its hit effect, the classes that can use it and which foes are beasts, machines and so on.", "Search the Armory by job, like flying, boss or armored. The Minigun (boss shredder) and the Revolver (strong against elite foes) now have jobs of their own.", "LORE REWARDS: read every tablet in a realm for a gold reward. The realm list shows how many tablets you have read in each realm."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -39678,6 +39678,14 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
   function isRead(hi,k){var o=rd();return !!(o[hi]&&o[hi][k]);}
   function markRead(hi,k){var o=rd();o[hi]=o[hi]||{};o[hi][k]=1;wr(o);var n=0;for(var j in o[hi])n++;return n;}
   window.pkLoreRead=rd;
+  /* reading every tablet in a realm pays a gold reward: about 30 of that realm's foes' worth of gold */
+  function loreGold(hi){try{var oa=hkOldA(HK0+hi);return Math.max(50,Math.round(3*(1+oa*PK_BAL.foe.goldGrowth)*30/10)*10);}catch(e){return 500;}}
+  function loreAll(){var o=rd(),r=0,t=0;for(var k in LORE){t+=LORE[k].length;if(o[k])for(var j in o[k])if(+j<LORE[k].length)r++;}return {read:r,tot:t};}
+  window.pkLoreAll=loreAll;window.pkLoreGold=loreGold;
+  /* the realm list shows how many tablets you have read in each realm you can enter */
+  if(typeof renderMap==='function'){var _rm=pkNow('renderMap',renderMap__base);pkAdd('renderMap','lore tablet counts on realm cards',function(){var r=_rm.apply(this,arguments);
+    try{var o=rd();$$('.area[data-area]').forEach(function(b){var hi=+b.getAttribute('data-area')-HK0;if(!(hi>=0)||!LORE[hi]||b.disabled||b.querySelector('.pkLoreN'))return;var t=LORE[hi].length,n=0;if(o[hi])for(var j in o[hi])if(+j<t)n++;
+      var s=document.createElement('span');s.className='st pkLoreN';s.style.color=n>=t?'var(--moss)':'var(--dim)';s.textContent='Lore tablets '+n+'/'+t;b.appendChild(s);});}catch(e){}return r;});}
 
   /* place the tablets when a realm is built (after signposts and puzzles, so they don't share a room) */
   if(typeof hkExplorePlan==='function'){var _ep=pkNow('hkExplorePlan',hkExplorePlan__base);pkAdd('hkExplorePlan','lore tablets',function(lv){var r=_ep.apply(this,arguments);
@@ -39703,7 +39711,9 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
   if(typeof update==='function'){var _up=pkNow('update',update__base);pkAdd('update','lore tablets: read with F',function(dt){
     try{var h=L&&L.hk;if(h&&h.lore&&h.lore.length&&!h.arena&&G.state==='play'&&typeof MV!=='undefined'&&MV.useP&&!(typeof HKD!=='undefined'&&HKD)){var o=near(h);
       if(o){MV.useP=false;var txt=LORE[h.hi][o.k],was=isRead(h.hi,o.k),n=markRead(h.hi,o.k),tot=LORE[h.hi].length;
-        hkTalk([['Old tablet',txt]]);if(!was){try{hkToast('Lore tablet '+n+' of '+tot,(HKT[h.hi]&&HKT[h.hi].n)||'',(HKT[h.hi]&&HKT[h.hi].col)||'#ffd36a');}catch(e){}}}}}catch(e){}
+        hkTalk([['Old tablet',txt]]);if(!was){try{if(n>=tot){var g=loreGold(h.hi);S.gold+=g;if(S.st)S.st.gold=(S.st.gold||0)+g;save();updateHeader();
+            var all=loreAll();hkToast(all.read>=all.tot?'Loremaster! Every tablet read':'All tablets read! +'+g+' gold',(HKT[h.hi]&&HKT[h.hi].n)||'',(HKT[h.hi]&&HKT[h.hi].col)||'#ffd36a');try{beep(660,.12,'square',.04,300);beep(990,.18,'square',.04,300);}catch(e){}}
+          else hkToast('Lore tablet '+n+' of '+tot,(HKT[h.hi]&&HKT[h.hi].n)||'',(HKT[h.hi]&&HKT[h.hi].col)||'#ffd36a');}catch(e){}}}}}catch(e){}
     return _up.apply(this,arguments);});}
 
   /* draw the tablets: a small grey stone with carved lines; unread ones glow in the realm's colour */
@@ -39725,6 +39735,66 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
       ctx.font='8px monospace';ctx.textAlign='left';ctx.fillStyle=col;ctx.fillRect(6,9,3,4);ctx.fillStyle='#a29cc0';ctx.fillText('Tablets '+nr+'/'+h.lore.length,12,14);ctx.textAlign='left';
     }catch(e){}return r;});}
   if(window.__hkdbg){__hkdbg.lore=function(){return L.hk.lore;};}
+})();
+
+/* ===== Weapon jobs, easy to see: every weapon type already has a job (pkRoleTxt / pkRoleMul / the hit effects), but it was only
+   shown in the Bag. Now each Armory card shows it, the Armory has a "Weapon jobs" guide (every type: its job, its hit effect,
+   which classes can use it, and which foes count as beasts, machines and so on), and Armory search also finds jobs
+   ("flying", "boss", "armored", "far"...). ===== */
+(function(){
+  if(typeof pkRoleTxt!=='function'||typeof pkWType!=='function')return;
+  var ORDER=['sword','great','axe','mace','spear','dagger','saw','shield','bow','longbow','crossbow','pistol','shotgun','rifle','ar','smg','rocket','laser','wand','staff','tome'];
+  var KINDS=[['beast','Beasts','wolves, rats, dinos, bears, sharks, snakes, spiders, crabs, dragons'],['metal','Machines','robots, golems, drones, turrets, clockwork, scrap'],
+    ['bone','Skeletons','skeletons, mummies, zombies, liches'],['ghost','Ghosts and spirits','ghosts, wraiths, phantoms, void things'],
+    ['fly','Flying foes','bats, birds, bees, wasps, moths, fairies, harpies'],['plant','Plants','treants, cactus, flytraps, mushrooms, vines'],
+    ['bug','Bugs','beetles, ants, scarabs, mantises, larvae'],['slime','Slimes','slimes, blobs, jellies, ooze, sludge'],['grunt','Grunts','everyone else: soldiers, punks, imps, knights']];
+  function rep(t){for(var i=0;i<WEAPONS.length;i++){var w=WEAPONS[i];if(w&&!w.custom&&!w.quest&&pkWType(w)===t&&!(w.kind==='gun'&&(w.cls==='mg'||w.cls==='revolver')))return w;}return null;}
+  function repCls(c){for(var i=0;i<WEAPONS.length;i++){var w=WEAPONS[i];if(w&&!w.quest&&w.kind==='gun'&&w.cls===c)return w;}return null;}
+  function jobOf(w){var s=pkRoleTxt(w)||'';return s;}
+  window.pkJobTxt=jobOf;
+
+  /* 1. the job on every Armory card */
+  if(typeof cardFor==='function'){var _cf=pkNow('cardFor',cardFor__base);pkAdd('cardFor','weapon job line',function(w){var el=_cf.apply(this,arguments);
+    try{var j=w&&w.kind!=='mech'?jobOf(w):'';if(j&&el&&!el.querySelector('.pkJob')){var d=document.createElement('div');d.className='pkJob';d.style.cssText='font-size:.82rem;color:#ffe36a;line-height:1.3';
+      var b=document.createElement('b');b.textContent='Job: ';d.appendChild(b);d.appendChild(document.createTextNode(j));var row=el.querySelector('.row');if(row&&row.nextSibling)el.insertBefore(d,row.nextSibling);else el.appendChild(d);}}catch(e){}return el;});}
+
+  /* 3. two pairs shared one job: the Minigun (was the SMG's job) and the Revolver (was the Pistol's) now have their own.
+        Their hit effects stay (Minigun slows like the SMG, Revolver can crit like the Pistol). */
+  var SUB={mg:{n:'Minigun',t:'Boss shredder: +35% to bosses and minibosses',f:function(e){return e.boss||e.mini||e.hkb||e.hkMini||e.duel?1.35:1;}},
+    revolver:{n:'Revolver',t:'Showdown: +50% to elite foes (Armored, Swift, Splitting, Explosive and the rest)',f:function(e){return e.pkElite?1.5:1;}}};
+  function sub(w){return w&&w.kind==='gun'&&SUB[w.cls]?SUB[w.cls]:null;}
+  var _rt3=window.pkRoleTxt,_rm3=window.pkRoleMul;
+  window.pkRoleTxt=pkRoleTxt=function(w){var s=sub(w),t=_rt3(w);if(!s)return t;var i=String(t).indexOf(' · ');return s.t+(i>=0?String(t).slice(i):'');};
+  window.pkRoleMul=pkRoleMul=function(w,e){var s=sub(w);if(!s)return _rm3.apply(this,arguments);if(!e)return 1;try{return s.f(e)||1;}catch(x){return 1;}};
+  window.pkJobSub=SUB;
+  /* 2. the guide window */
+  function guide(){var old=document.getElementById('pkJobs');if(old){old.remove();return;}
+    var ov=document.createElement('div');ov.id='pkJobs';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Weapon jobs');
+    ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(8,6,16,.86);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 12px 24px;overflow:auto';
+    var box=document.createElement('div');box.className='px';box.style.cssText='--edge:var(--gold);max-width:760px;width:100%;padding:16px 18px;display:flex;flex-direction:column;gap:12px';
+    var top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px';
+    var h=document.createElement('h2');h.style.cssText='margin:0;font-size:1.3rem';h.textContent='Weapon jobs';var x=document.createElement('button');x.className='btn';x.type='button';x.textContent='Close';x.onclick=function(){ov.remove();};
+    top.appendChild(h);top.appendChild(x);box.appendChild(top);
+    var p=document.createElement('p');p.className='label';p.style.margin='0';p.textContent='Every weapon type is best at one job. Hit the right foe and you see STRONG! Keep two or three types in your hotbar and switch '+((typeof window.pkIsTouch==='function'&&window.pkIsTouch())?'with the Swap button.':'with 1-5.');box.appendChild(p);
+    var cls=(typeof HKCLS!=='undefined'?HKCLS:[]),CW=window.PKCW||{},TN=window.PKTN||{};
+    var grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px';
+    ORDER.concat(['@mg','@revolver']).forEach(function(t){var w=t.charAt(0)==='@'?repCls(t.slice(1)):rep(t);if(!w)return;var c=document.createElement('div');c.className='px';c.style.cssText='padding:10px;display:flex;flex-direction:column;gap:4px;min-width:0';
+      var n=document.createElement('b');n.textContent=t.charAt(0)==='@'?SUB[t.slice(1)].n:(t==='smg'?'SMG':t==='pistol'?'Pistol':(TN[t]||w.clsName));n.style.color='var(--gold)';c.appendChild(n);
+      var parts=jobOf(w).split(' · ');var j=document.createElement('div');j.style.cssText='font-size:.86rem;color:var(--text)';j.textContent=parts[0]||'';c.appendChild(j);
+      if(parts[1]){var f=document.createElement('div');f.style.cssText='font-size:.82rem;color:#9be37a';f.textContent='On hit: '+parts.slice(1).join(' · ');c.appendChild(f);}
+      var tt=t==='@mg'?'smg':t==='@revolver'?'pistol':t;var who=cls.filter(function(k){return CW[k.id]&&CW[k.id].w&&CW[k.id].w.indexOf(tt)>=0;}).map(function(k){return k.n;});
+      if(who.length){var u=document.createElement('div');u.style.cssText='font-size:.76rem;color:var(--dim)';u.textContent='Classes: '+who.join(', ')+' (Neutral uses all)';c.appendChild(u);}
+      grid.appendChild(c);});
+    box.appendChild(grid);
+    var kh=document.createElement('h3');kh.style.cssText='margin:6px 0 0;font-size:1.05rem';kh.textContent='Which foes are which';box.appendChild(kh);
+    var kl=document.createElement('div');kl.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;font-size:.84rem';
+    KINDS.forEach(function(k){var r=document.createElement('div');var b=document.createElement('b');b.textContent=k[1]+': ';r.appendChild(b);var s=document.createElement('span');s.style.color='var(--dim)';s.textContent=k[2];r.appendChild(s);kl.appendChild(r);});
+    box.appendChild(kl);
+    var e2=document.createElement('p');e2.className='label';e2.style.margin='0';e2.textContent='Elite tags count too: Armored, Swift, Splitting and Explosive foes. Bosses and minibosses count as bosses.';box.appendChild(e2);
+    ov.appendChild(box);ov.addEventListener('click',function(ev){if(ev.target===ov)ov.remove();});document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){ov.remove();document.removeEventListener('keydown',k);}});
+    document.body.appendChild(ov);try{x.focus();}catch(e){}}
+  window.pkJobsGuide=guide;
+  try{var tools=document.getElementById('armTools');if(tools&&!document.getElementById('armJobs')){var bt=document.createElement('button');bt.id='armJobs';bt.className='btn';bt.type='button';bt.textContent='Weapon jobs';bt.onclick=guide;tools.appendChild(bt);}}catch(e){}
 })();
 
 /* ===== qzw: Box shop codes. The Box website sells Pixel Knight items and hands out a code for each
