@@ -3278,7 +3278,23 @@ $('tPhoto').addEventListener('click', () => { togglePhoto(); sfx('click'); });
 let SNAP = false;
 function togglePhoto(on){ PHOTO = on === undefined ? !PHOTO : on; $('photoBar').hidden = !PHOTO; $('photoView').hidden = true; if (PHOTO){ camManualT = clock + 3; sfx('click'); } }
 function snapPhoto(){ if (PHOTO) SNAP = true; }
-function photoTaken(url){ $('photoImg').src = url; $('photoDl').href = url; $('photoView').hidden = false; sfx('chime'); S.photos = Math.min(1e6, (S.photos||0) + 1); try { $('photoDl').click(); } catch(e){} }
+let PHOTO_DL = null;   // on claude.ai a page can't use plain download links; it saves through the downloads capability instead
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { PHOTO_DL = d; }, () => {}); } catch(e){}
+function photoTaken(url){ $('photoImg').src = url; $('photoDl').href = url; $('photoView').hidden = false; sfx('chime'); S.photos = Math.min(1e6, (S.photos||0) + 1); if (!PHOTO_DL) try { $('photoDl').click(); } catch(e){} }
+$('photoDl').addEventListener('click', ev => {
+  if (!PHOTO_DL) return;   // GitHub Pages and other sites: the normal download link works
+  ev.preventDefault();
+  try {
+    const b64 = String($('photoDl').href).split(',')[1] || '', bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    PHOTO_DL.save({filename: 'mech-wars-photo.png', data: bytes}).then(() => note('Photo saved!'), err => {
+      const c = err && err.code;
+      if (c === 'declined') return;
+      if (c === 'rate_limited') return note('One moment, then tap Download again.');
+      note('Saving is not available here. Press and hold (or right-click) the picture to save it.');
+    });
+  } catch(e){ note('Press and hold (or right-click) the picture to save it.'); }
+});
 $('photoSnap').addEventListener('click', snapPhoto);
 $('photoExit').addEventListener('click', () => togglePhoto(false));
 $('photoBack').addEventListener('click', () => { $('photoView').hidden = true; });
