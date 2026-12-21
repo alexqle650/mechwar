@@ -24,11 +24,13 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 const start = async (opts = {}) => {
-  const ctx = await browser.newContext(opts); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+  const { comic, ...copts } = opts; const ctx = await browser.newContext(copts); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
   await p.goto(URL_); await p.waitForTimeout(1500);
   await p.locator('#playBtn').scrollIntoViewIfNeeded(); if (opts.hasTouch) await p.locator('#playBtn').tap(); else await p.click('#playBtn');
-  await p.waitForTimeout(800); return {ctx, p};
+  await p.waitForTimeout(800);
+  if (!opts.comic) await p.evaluate(() => window.__mw.ev("if (!$('ovComic').hidden) endComic(false); 1"));   // the story comic opens on a new game; most checks skip it
+  return {ctx, p};
 };
 const ev = (p, src) => p.evaluate(s => window.__mw.ev(s), src);
 try {
@@ -430,12 +432,42 @@ try {
     check(off.length === 0, 'no HUD text runs off an upright phone screen' + (off.length ? ': ' + off.join(' | ') : ''));
     await ctx.close(); }
 
+  // ---- story comic, builds, part sets, key changes, photo mode, pet moves, the Scrap King, crash screen ----
+  { const {ctx, p} = await start({viewport: {width: 1280, height: 800}, comic: true});
+    check(await ev(p, "!$('ovComic').hidden"), 'a new game opens the story comic');
+    for (let i = 0; i < 4; i++){ await p.keyboard.press('Space'); await p.waitForTimeout(250); }
+    check(await ev(p, "$('ovComic').hidden && S.storyDone === 1"), 'finishing the comic closes it and gives "Once Upon a Mech"');
+    await ev(p, "S.tut = 99; S.hints = false; for (const k in CTL_TEACH) S.ctl[k] = 1; S.zBeat = 13; S.maxArea = 13; 1");
+    await p.evaluate(() => window.__mw.build(5, 4));
+    check(await ev(p, "afterGearChange(); ST.asets.includes('frost') && !!S.setsUsed.frost"), 'six Frost Peaks parts turn on the Frost set');
+    check(await ev(p, "const e = makeEnemy('guard', 4, P.x + 900, P.y, {zone:4, noElite:true}); enemies.push(e); hurtEnemy(e, 1); const s0 = e.slowT > 0; e.dead = true; s0"), 'Frost set shots slow bots down');
+    check(await ev(p, "renderBuilds(); document.querySelector('[data-bsave=\"0\"]').click(); const was = S.eq.Weapon; const q = newPart(1, 'Weapon', 1, 1); S.parts.push(q); S.eq.Weapon = q.id; useBuild(0); S.eq.Weapon === was && S.builds[0].n.length > 0"), 'a saved build swaps back in one click');
+    check(await ev(p, "setBind(ACTS.find(a => a[0] === 'jump'), 'key', 'KeyK'); applyBinds(); KEYIN.KeyK === 'Space' && !!S.keyBind"), 'jump can move to K');
+    check(await ev(p, "$('ctlReset').click(); !S.keyBind && KEYIN.Space === 'Space'"), 'Reset to default puts the keys back');
+    await p.keyboard.press('p'); await p.waitForTimeout(300);
+    check(await ev(p, 'PHOTO === true'), 'P opens photo mode');
+    await p.keyboard.press('Space'); await p.waitForTimeout(800);
+    check(await ev(p, "!$('photoView').hidden && $('photoImg').src.startsWith('data:image/png')"), 'photo mode saves a picture');
+    await ev(p, "$('photoBack').click(); 1"); await p.keyboard.press('p'); await p.waitForTimeout(300);
+    check(await ev(p, 'PHOTO === false'), 'P leaves photo mode');
+    check(await ev(p, "S.cb = 1; dangerMark && typeof dangerMark === 'function'"), 'the shapes-too colour help is there');
+    check(await ev(p, "PET_MOVES.filter(Boolean).length === 12 && PETS.every((pt, i) => !pt || (PET_MOVES[i] && PET_MOVES[i].n))"), 'every pet kind has a fight move');
+    await ev(p, "P.x = PORT_KING.x; P.y = PORT_KING.y; tryEndgamePortal(); KING.at = 0; 1"); await p.waitForTimeout(1500);
+    check(await ev(p, "KING.on && !!KING.e && KING.e.king"), 'the gold portal starts the Mega Scrap King showdown');
+    check(await ev(p, "BOSS_INTRO = null; KING.e.hp = 0; killEnemy(KING.e); !KING.on && S.kingBeat === 1 && S.skins.includes('Golden King') && bosses[1].at < 1e9"), 'beating the King gives the Golden King skin');
+    check(await ev(p, "achT = 0; achTick(0.1); ['story', 'set1', 'build1', 'kingdown'].every(k => S.ach[k])"), 'the story, set, build and King achievements are earned');
+    await ev(p, "setTimeout(() => { null.boom; }); 1"); await p.waitForTimeout(500);
+    check(await ev(p, "!$('ovCrash').hidden && $('crashErr').textContent.length > 0"), 'an error shows the "blew a fuse" screen');
+    errors.splice(0, errors.length, ...errors.filter(m => !/boom/.test(m)));
+    await ctx.close(); }
+
   // ---- a damaged save doesn't stop the game ----
   for (const bad of ['{"parts":[{"id":1', '{"parts":[{"id":1,"slot":"Head","tier":99,"area":42,"power":"x"}],"eq":{"Head":1},"scrap":-5,"zBeat":"a","missions":"no","pets":7}']){
     const c3 = await browser.newContext(); await c3.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     await c3.addInitScript(v => { if (!sessionStorage.getItem('seeded')){ localStorage.setItem('mechwars-v2', v); sessionStorage.setItem('seeded', '1'); } }, bad);
     const q = await c3.newPage(); const errs3 = []; q.on('pageerror', e => errs3.push(e.message)); await q.goto(URL_); await q.waitForTimeout(1200);
-    await q.evaluate(() => document.getElementById('playBtn').click()); await q.waitForTimeout(2500);
+    await q.evaluate(() => document.getElementById('playBtn').click()); await q.waitForTimeout(800);
+    await q.evaluate(() => { const c = document.getElementById('ovComic'); if (c && !c.hidden) document.getElementById('comicSkip').click(); }); await q.waitForTimeout(1700);
     const ok = await q.evaluate(() => !!window.__mw && window.__mw.ev('clock') > 0 && window.__mw.S.parts.length > 0).catch(() => false);
     check(ok && !errs3.length, 'a damaged save still starts the game (' + bad.slice(0, 24) + '...)' + (errs3.length ? ': ' + errs3[0] : ''));
     await c3.close(); }

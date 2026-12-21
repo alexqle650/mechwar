@@ -30,7 +30,7 @@ try {
   await ctx.addInitScript({ content: fs.readFileSync(path.join(ROOT, 'tests/fakepeer.js'), 'utf8') });
   const errors = [];
   const open = async tag => { const p = await ctx.newPage(); p.on('pageerror', e => errors.push(tag + ': ' + e.message));
-    await p.goto(URL_); await p.waitForTimeout(600); await p.click('#playBtn'); await p.waitForTimeout(1500); return p; };
+    await p.goto(URL_); await p.waitForTimeout(600); await p.click('#playBtn'); await p.waitForTimeout(1500); await p.evaluate(() => { const c = document.getElementById('ovComic'); if (c && !c.hidden) document.getElementById('comicSkip').click(); }); return p; };
 
   const A = await open('A');
   check(await A.evaluate(() => !!window.__mw && window.__mw.P.hp > 0), 'game starts and the pilot is alive');

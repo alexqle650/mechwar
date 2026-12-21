@@ -143,6 +143,9 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   #whatsNew{margin:10px 0 0;padding:8px 10px;border:1px solid #5fe0ff;border-radius:6px;background:rgba(95,224,255,.08);font-size:.85rem;line-height:1.4}
   #whatsNew b{color:#5fe0ff}
   .keys span[data-k].hid{display:none}
+#ovCrash[hidden], #photoView[hidden], #photoBar[hidden]{display:none !important}
+@media (max-width:520px){#ctlList{grid-template-columns:1fr 1fr !important}#ctlList>span{grid-column:1/-1;margin-top:6px}#ctlList .btn{min-width:0 !important}}   /* phones: action name on its own line, then its two buttons */
+.stage #comicCv{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:max(180px,calc(100vh - 360px));margin:0 auto;cursor:pointer}   /* the story comic sits in its panel, not over the whole game */   /* their inline display:flex would beat [hidden] */
 </style>
 </head>
 <body>
@@ -176,6 +179,19 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <canvas id="cv" width="640" height="360" role="img" aria-label="Mech Wars game view"></canvas>
     <canvas id="hud" width="1280" height="720" aria-hidden="true"></canvas>
     <div id="teachPop" hidden role="status"></div>
+    <div class="ov" id="ovComic" hidden>
+      <div class="panel wide px" style="--edge:#ffd23f;max-width:720px">
+        <canvas id="comicCv" width="640" height="360" role="img" aria-label="Story comic" style="display:block;border:3px solid #10131c"></canvas>
+        <p class="body" id="comicCap" style="margin:8px 0 6px;font-size:1rem;min-height:2.6em"></p>
+        <div class="btns" style="justify-content:space-between"><span class="label" id="comicNum" style="margin:0"></span><span class="btns" style="margin:0"><button class="btn" id="comicBack">Back</button><button class="btn primary" id="comicNext">Next</button><button class="btn" id="comicSkip">Skip</button></span></div>
+      </div>
+    </div>
+    <div id="photoBar" hidden style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;display:flex;gap:6px"><button class="btn primary" id="photoSnap">Save picture</button><button class="btn" id="photoExit">Exit photo mode</button></div>
+    <div id="photoView" hidden style="position:absolute;inset:0;z-index:7;background:rgba(8,10,16,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px">
+      <img id="photoImg" alt="Your mech photo" style="max-width:92%;max-height:72%;border:3px solid #ffd23f">
+      <p class="body" style="margin:0;font-size:.85rem;text-align:center">If the download doesn't start, right-click the picture (or press and hold on a phone) to save it.</p>
+      <div class="btns"><a class="btn primary" id="photoDl" download="mech-wars-photo.png" style="text-decoration:none">Download</a><button class="btn" id="photoBack">Back</button></div>
+    </div>
 
     <div class="ov" id="ovStart">
       <div class="panel px">
@@ -230,6 +246,8 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
               <button class="btn" id="sellLowBtn">Scrap all Common + Uncommon</button>
               <button class="btn" id="sellWeakBtn">Scrap weaker parts (up to Epic)</button>
             </div>
+            <p class="label" style="margin-top:10px">Saved builds</p>
+            <div id="buildSlots" style="display:flex;flex-direction:column;gap:6px"></div>
           </div>
           <div>
             <p class="label" id="invLabel">Parts</p>
@@ -346,13 +364,20 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
           <p class="label">Mech look</p><div class="btns"><button class="btn" id="matchBtn">Matching look: Off</button></div>
           <p class="label">Difficulty</p><div class="btns"><button class="btn" id="diffBtn">Difficulty: Normal</button></div><p class="body" id="diffInfo" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)"></p>
-          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button><button class="btn" id="tipsAgainBtn">Show control tips again</button><button class="btn" id="botTipsBtn">Bot tips: On</button></div>
+          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button><button class="btn" id="tipsAgainBtn">Show control tips again</button><button class="btn" id="botTipsBtn">Bot tips: On</button><button class="btn" id="ctlEditBtn">Change controls</button></div>
           <p class="label">Camera</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button><button class="btn" id="invBtn">Up/down: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
           <p class="label">Text size</p><div class="btns"><button class="btn" id="txtBtn">Text: Normal</button></div>
           <p class="label">Motion</p><div class="btns"><button class="btn" id="calmBtn">Shake, flashes &amp; rumble: On</button></div>
-          <p class="label">Hints</p><div class="btns"><button class="btn" id="hintBtn">Control hints: On</button><button class="btn" id="tutBtn">Restart guide</button></div>
+          <p class="label">Color-blind help</p><div class="btns"><button class="btn" id="cbBtn">Shapes too: Off</button></div><p class="body" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)">Adds shapes as well as colors: X marks on danger zones, rarity pips on crates (1 pip = Common, more pips = rarer) and enemy X / friend circle / special bot diamond on the map.</p>
+          <p class="label">Hints</p><div class="btns"><button class="btn" id="hintBtn">Control hints: On</button><button class="btn" id="tutBtn">Restart guide</button><button class="btn" id="storyBtn">Watch the story</button></div>
+        </div>
+        <div id="ctlBox" hidden style="margin-top:10px;padding:10px;border:2px solid var(--cyan)">
+          <p class="label" style="margin:0 0 4px">Change controls</p>
+          <p class="body" id="ctlHelp" style="margin:0 0 8px;font-size:.85rem">Click a key box, then press the new key. Click a controller box, then press a controller button. Esc cancels. If the key is already used, the two actions swap.</p>
+          <div id="ctlList" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center"></div>
+          <div class="btns" style="margin-top:8px"><button class="btn" id="ctlReset">Reset to default</button><button class="btn" id="ctlDone">Done</button></div>
         </div>
         <div class="btns" style="margin-top:10px"><button class="btn" id="admShow" hidden>Admin tools</button></div>
         <div id="admBox" hidden style="margin-top:8px;padding:10px;border:2px dashed #ff9a2e">
@@ -450,6 +475,17 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <button class="btn" id="tPing">Ping</button>
     <button class="btn" id="tPhoto">Photo</button>
     <button class="btn" id="tChat">Chat</button>
+  </div>
+</div>
+
+<div id="ovCrash" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(8,10,16,.94);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="panel px" style="--edge:#ff5d4a;max-width:560px;width:100%">
+    <h2 style="color:#ff5d4a;margin:0 0 6px">Your mech blew a fuse!</h2>
+    <p class="body" style="margin:0 0 8px">Something went wrong inside the game. Your progress is saved. Reload to keep playing, or copy your save code first to keep it extra safe.</p>
+    <pre id="crashErr" style="white-space:pre-wrap;word-break:break-word;max-height:140px;overflow:auto;background:#0b0e15;border:2px solid var(--line);padding:8px;font-size:.75rem;color:#ffb3a8;margin:0 0 10px"></pre>
+    <div class="btns"><button class="btn primary" id="crashReload">Reload</button><button class="btn" id="crashCopy">Copy my save code</button><button class="btn" id="crashKeep">Try to keep playing</button></div>
+    <p class="body" id="crashMsg" style="margin:8px 0 0;font-size:.85rem;color:var(--dim)"></p>
+    <textarea id="crashCode" readonly hidden style="width:100%;height:70px;margin-top:6px;font-size:.7rem;background:#0b0e15;color:#e8eef7;border:2px solid var(--line)"></textarea>
   </div>
 </div>
 
@@ -588,6 +624,27 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 {
 'use strict';
 const $ = id => document.getElementById(id);
+// ---------- crash screen: if the game hits an error, show "Your mech blew a fuse!" with Reload and Copy my save code ----------
+let CRASHED = false;
+function crash(err){
+  const msg = err && (err.stack || err.message) ? String(err.stack || err.message) : String(err || 'Unknown error');
+  if (/ResizeObserver loop/.test(msg)) return;   // a harmless browser warning, not a real problem
+  try { console.error(err); } catch(e){}
+  CRASHED = true; const o = $('ovCrash'); if (!o) return;
+  $('crashErr').textContent = msg.slice(0, 1200); $('crashMsg').textContent = ''; $('crashCode').hidden = true; o.hidden = false;
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch(e){}
+}
+addEventListener('error', ev => { if (ev.target && ev.target !== window) return; if (!ev.error && /^Script error\.?$/.test(ev.message || '')) return; crash(ev.error || ev.message); });   // not for pictures or scripts that fail to load
+$('crashReload').addEventListener('click', () => location.reload());
+$('crashCopy').addEventListener('click', async () => {
+  let code = '';
+  try { code = await packSave(); } catch(e){ try { code = localStorage.getItem('mechwars-v2') || ''; } catch(e2){} }
+  const t = $('crashCode'); t.value = code; t.hidden = !code;
+  if (!code){ $('crashMsg').textContent = 'Could not read your save, sorry. It is still kept in this browser.'; return; }
+  try { await navigator.clipboard.writeText(code); $('crashMsg').textContent = 'Copied! Paste it somewhere safe. Load it later in Codes & Save.'; }
+  catch(e){ t.select(); $('crashMsg').textContent = 'Copy the code in the box below (select all and copy). Load it later in Codes & Save.'; }
+});
+$('crashKeep').addEventListener('click', () => { $('ovCrash').hidden = true; CRASHED = false; try { if (performance.now() - last > 400){ last = performance.now(); requestAnimationFrame(frame); } } catch(e){} });   // restart the game loop only if the error stopped it
 const cv = $('cv'), hud = $('hud'), ctx = hud.getContext('2d');
 let W = 640, H = 360;   // HUD space; shrinks when Large text is on so everything draws bigger
 
@@ -733,6 +790,7 @@ const REPAIR = {x:300, y:1380};
 const TREADS = [{x:430, y:1180, rate:2, need:0, n:'Basic'}, {x:560, y:1180, rate:5, need:10, n:'Pro'}, {x:690, y:1180, rate:12, need:25, n:'Turbo'}];
 const FOUNTAIN = {x:0, y:820};
 const HANGAR = {x:-470, y:950};
+const ACT_IDS = ['fwd','back','left','right','camL','camR','jump','use','pulse','mech','skill','equip','map','photo','lock','bay','home','ping','missions','index','skins','pets','up','mute','chat','fight','flee','shift','net'];   // the actions you can move to other keys (ACTS)
 const MP_OFF = !/[?&]mp=1/.test(location.search);   // multiplayer is switched off for now (the code stays); add ?mp=1 to the address to turn it back on
 // multiplayer: up to 5 plots side by side, DX apart. Everyone sees their own plot at x=0 and the others in room order,
 // joined by gates in the side walls
@@ -781,6 +839,9 @@ const hadSave = !!load();
 if (!S.up) S.up = {cspd:0, cluck:0, csize:0, php:0, pdmg:0, drones:0};
 const partById = id => S.parts.find(p => p.id === id);
 const rbScrap = () => (1 + 0.25*(S.rb||0)) * (1 + 0.1*((S.rbs||{}).scrap||0));
+// part sets (Dec 2026): wear 3+ parts from one of these areas for a bonus (on top of the rarity set bonus)
+var PSETS = [{id:'jungle', a:2, n:'Jungle set', fx:'every bot you beat heals you a little'}, {id:'frost', a:4, n:'Frost set', fx:'your shots slow bots down'},
+  {id:'magma', a:6, n:'Magma set', fx:'your shots set bots on fire'}, {id:'clock', a:13, n:'Clockwork set', fx:'you shoot 15% faster'}];
 function stats(){
   const e = {}, K = {}, T = {}; let power = S.core*3, sz = 0, nsz = 0;
   for (const sl of SLOTS){ const p = partById(S.eq[sl]); e[sl] = p ? p.power : 0; K[sl] = kindOf(p); T[sl] = p ? p.tier : 1; power += e[sl]; if (p){ sz += SIZES[p.size||1].s; nsz++; } }
@@ -805,6 +866,8 @@ function stats(){
   let setT = 0, setN = 0; for (const t in setC) if (setC[t] > setN || (setC[t] === setN && +t > setT)){ setN = setC[t]; setT = +t; }
   const setK = setN >= 6 ? 0.25 : setN >= 5 ? 0.15 : setN >= 3 ? 0.08 : 0;
   maxhp *= 1 + setK; dmg *= 1 + setK; if (setN >= 6) speed *= 1.1;
+  const areaC = {}; for (const sl of SLOTS){ const p = partById(S.eq[sl]); if (p) areaC[p.area||1] = (areaC[p.area||1]||0) + 1; }
+  const asets = PSETS.filter(q => (areaC[q.a]||0) >= 3).map(q => q.id); if (asets.includes('clock')) cd *= 0.85;
   const drones = (K.Torso === 'Drone Bay' ? 1 : 0) + (K.Arms === 'Drone Arms' ? 1 : 0) + (K.Core === 'Drone Core' ? 2 : 0);
   return petApply({power, maxhp:Math.floor(maxhp), dmg:Math.floor(dmg), speed, cd:Math.max(0.06,cd), pulse:Math.floor(pulse), pulseCd, K, T, weapon:K.Weapon || 'Blaster',
     shield: K.Torso === 'Shield Frame' ? Math.floor(maxhp*(0.2+0.04*T.Torso)) : 0,
@@ -816,7 +879,7 @@ function stats(){
     od: 2.5+0.5*T.Core, heal: 0.1+0.04*T.Core, luck: (K.Head === 'Lucky Helm' ? 0.08+0.03*T.Head : 0) + 0.03*((S.rbs||{}).luck||0),
     rage: K.Arms === 'Rage Arms' ? 0.4+0.08*T.Arms : 0, vamp: K.Torso === 'Vampire Frame' ? 0.03+0.01*T.Torso : 0,
     freeze: K.Core === 'Freeze Core' ? 2+0.4*T.Core : 0, drones, droneMul: K.Torso === 'Drone Bay' ? 1.1+0.05*T.Torso : 1,
-    scale: Math.min(1.9, 1 + sz - nsz), setT, setN, setK});   // every Big/Gigantic/Colossal part adds its own growth, so one big part is visible
+    scale: Math.min(1.9, 1 + sz - nsz), setT, setN, setK, areaC, asets});   // every Big/Gigantic/Colossal part adds its own growth, so one big part is visible
 }
 const setText = st => st.setK ? TIERS[st.setT].r+' set '+st.setN+'/6: +'+Math.round(st.setK*100)+'% damage and HP'+(st.setN >= 6 ? ', +10% speed' : '') :
   st.setN ? 'No set bonus yet. Wear 3 parts of the same rarity ('+TIERS[st.setT].r+' '+st.setN+'/3)' : '';
@@ -846,6 +909,10 @@ const ENDGAME_AT = 12;   // Boss Rush and Overdrive open after area 12 (kept the
 const endgameOpen = () => (S.zBeat||0) >= ENDGAME_AT;
 const mmss = t => { const m = Math.floor(t/60), x = t - m*60; return m + ':' + (x < 10 ? '0' : '') + x.toFixed(1); };
 function tryEndgamePortal(){
+  if (Math.hypot(P.x - PORT_KING.x, P.y - PORT_KING.y) < 62){
+    if (!kingOpen()){ note('This gold portal opens after you beat the Gear Titan, the boss of area 13.', '#ff8c7a'); sfx('error'); return true; }
+    if (!P.inMech){ note('Get in your mech first (press R), then use the portal.', '#ff8c7a'); sfx('error'); return true; }
+    if (!RUSH.on && !OD.on && !KING.on) startKing(); return true; }
   for (const [pt, kind] of [[PORT_RUSH, 'rush'], [PORT_OD, 'od']]) if (Math.hypot(P.x - pt.x, P.y - pt.y) < 62){
     if (!endgameOpen()){ note('This portal opens after you beat the Storm Tyrant, the boss of area 12.', '#ff8c7a'); sfx('error'); return true; }
     if (!P.inMech){ note('Get in your mech first (press R), then use the portal.', '#ff8c7a'); sfx('error'); return true; }
@@ -879,6 +946,99 @@ function rushEnd(why){
   RUSH.on = false; RUSH.nextAt = 0; note('BOSS RUSH OVER: ' + why + ' You reached boss ' + RUSH.i + ' of ' + NZ + '.', '#ff8c7a'); sfx('error');
   setTimeout(() => { if (!P.dead && arenaAt(P.x, P.y)){ P.portalT = clock + 2; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); } }, 2500);
 }
+// ---------- the story (Dec 2026): a comic at the start, boss taunts, and the Mega Scrap King after area 13 ----------
+const COMIC = [
+  'Scrap City was a happy place... until the SCRAP KING grabbed every robot part he could find!',
+  'He built 13 giant boss bots and sent them to guard every corner of the world.',
+  'But one pilot didn\'t give up: YOU! Build a mech from scraps, open crates and grow stronger.',
+  'Beat his bosses one area at a time... then face the Scrap King himself!'];
+let COMIC_I = 0;
+function comicBubble(g, x, y, w, h, tx, txt){ g.fillStyle = '#ffffff'; g.strokeStyle = '#10131c'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(tx + 14, y + h); g.lineTo(tx, y + h + 18); g.lineTo(tx - 2, y + h); g.lineTo(x, y + h); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#10131c'; g.font = '700 15px ' + getComputedStyle(document.documentElement).getPropertyValue('--f-label'); g.textAlign = 'center'; g.textBaseline = 'middle'; const ls = txt.split('|'); ls.forEach((l, i) => g.fillText(l, x + w/2, y + h/2 + (i - (ls.length-1)/2)*17)); }
+function comicMech(g, x, y, s, body, dark, glow, face, king){   // a chunky mech standing with its feet at (x, y), drawn like the game's blocky models
+  const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a*s, y + b*s, w*s, h*s); }, fx = a => face > 0 ? a : -a;
+  if (king){ g.fillStyle = '#7a1a4a'; g.beginPath(); g.moveTo(x - 20*s, y - 52*s); g.lineTo(x + 20*s, y - 52*s); g.lineTo(x + 30*s, y - 4*s); g.lineTo(x - 30*s, y - 4*s); g.closePath(); g.fill(); }   // cape
+  R(-15, -24, 11, 22, dark); R(4, -24, 11, 22, dark); R(-19, -5, 17, 5, shade(dark, 0.8)); R(2, -5, 17, 5, shade(dark, 0.8));   // legs, feet
+  R(-21, -54, 42, 32, body); R(-21, -54, 42, 5, shade(body, 1.25)); R(-21, -26, 42, 4, shade(body, 0.75)); R(-6, -46, 12, 11, glow);   // body, core
+  R(-15, -73, 30, 20, shade(body, 1.1)); R(fx(-10) - (face > 0 ? 0 : 20), -67, 20, 6, glow);   // head, visor
+  R(-31, -52, 10, 28, dark); R(21, -52, 10, 28, dark);   // arms
+  R(face > 0 ? 24 : -46, -38, 22, 7, '#59616c'); R(face > 0 ? 44 : -50, -40, 6, 11, '#3a3f4a');   // blaster
+  if (king){ g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x - 16*s, y - 73*s); g.lineTo(x - 16*s, y - 88*s); g.lineTo(x - 8*s, y - 79*s); g.lineTo(x, y - 92*s); g.lineTo(x + 8*s, y - 79*s); g.lineTo(x + 16*s, y - 88*s); g.lineTo(x + 16*s, y - 73*s); g.closePath(); g.fill();
+    R(-3, -85, 6, 5, '#ff3b5c'); }
+}
+function drawComic(i){
+  const c = $('comicCv'), g = c.getContext('2d'), W_ = 640, H_ = 360, lab = getComputedStyle(document.documentElement).getPropertyValue('--f-label');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W_, H_); let rnd = 7 + i*31; const rr_ = () => (rnd = (rnd*16807) % 2147483647)/2147483647;
+  const grad = (a, b) => { const q = g.createLinearGradient(0, 0, 0, H_); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, W_, H_); };
+  if (i === 0){ grad('#ff9a4a', '#5a2a6a'); g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(480, 150, 60, 0, 6.283); g.fill();
+    for (let k=0;k<9;k++){ const x = rr_()*W_, w = 90 + rr_()*120, h = 40 + rr_()*70; g.fillStyle = ['#5a4a42','#4a4f5a','#6a5a4a'][k%3]; g.beginPath(); g.moveTo(x - w/2, 300); g.lineTo(x - w*0.2, 300 - h); g.lineTo(x + w*0.15, 300 - h*0.8); g.lineTo(x + w/2, 300); g.fill(); }
+    g.fillStyle = '#3a3240'; g.fillRect(0, 296, W_, 64); g.fillStyle = '#5a4a42'; g.beginPath(); g.moveTo(170, 300); g.lineTo(260, 215); g.lineTo(360, 230); g.lineTo(440, 300); g.fill();
+    comicMech(g, 300, 226, 1.6, '#8a6a3a', '#3a2c1c', '#ff3b3b', -1, true); comicBubble(g, 40, 40, 230, 66, 230, 'HA HA HA!|EVERY PART IS MINE!'); }
+  if (i === 1){ grad('#2a1440', '#0c0a18'); for (let k=0;k<60;k++){ g.fillStyle = '#ffffff'; g.fillRect(rr_()*W_, rr_()*200, 2, 2); }
+    for (let k=0;k<13;k++){ const row = k < 7 ? 0 : 1, col = row ? k - 7 : k, n = row ? 6 : 7, x = 60 + (col + (row ? 0.5 : 0))*(520/(7-1)), y = row ? 330 : 250, sz = 0.85 + (k%3)*0.12;
+      g.fillStyle = '#16121f'; g.fillRect(x - 24*sz, y - 70*sz, 48*sz, 70*sz); g.fillRect(x - 16*sz, y - 92*sz, 32*sz, 24*sz); g.fillRect(x - 34*sz, y - 64*sz, 10*sz, 34*sz); g.fillRect(x + 24*sz, y - 64*sz, 10*sz, 34*sz);
+      g.fillStyle = ZONES[k].acc; g.fillRect(x - 10*sz, y - 84*sz, 7*sz, 6*sz); g.fillRect(x + 3*sz, y - 84*sz, 7*sz, 6*sz); }
+    comicMech(g, 320, 150, 0.9, '#8a6a3a', '#3a2c1c', '#ff3b3b', 1, true); g.font = '700 26px ' + lab; g.textAlign = 'center'; g.fillStyle = '#ff5d4a'; g.fillText('13 BOSSES!', 320, 36); }
+  if (i === 2){ grad('#3a4250', '#20242c'); g.fillStyle = '#2a2f3a'; g.fillRect(0, 250, W_, 110); for (let k=0;k<8;k++){ g.fillStyle = k%2 ? '#323845' : '#2c313c'; g.fillRect(k*80, 250, 80, 110); }
+    g.fillStyle = '#4a3a2a'; g.fillRect(380, 210, 200, 14); g.fillRect(392, 224, 10, 40); g.fillRect(558, 224, 10, 40);   // workbench
+    const tc = [TIERS[1].c, TIERS[3].c, TIERS[5].c]; for (let k=0;k<3;k++){ const x = 60 + k*70; g.fillStyle = '#3d434f'; g.fillRect(x, 262, 54, 38); g.fillStyle = tc[k]; g.fillRect(x, 270, 54, 5); g.fillRect(x + 22, 280, 10, 10); }
+    comicMech(g, 470, 252, 1.25, '#4b525c', '#1f2329', '#ff8a3a', -1, false);
+    g.strokeStyle = '#ffd23f'; g.lineWidth = 3; for (let k=0;k<7;k++){ const a = rr_()*6.283, r = 10 + rr_()*24; g.beginPath(); g.moveTo(420, 150); g.lineTo(420 + Math.cos(a)*r, 150 + Math.sin(a)*r); g.stroke(); }
+    comicBubble(g, 380, 34, 200, 52, 460, 'TIME TO BUILD!'); }
+  if (i === 3){ g.fillStyle = '#1e4a8a'; g.beginPath(); g.moveTo(0, 0); g.lineTo(380, 0); g.lineTo(260, H_); g.lineTo(0, H_); g.fill(); g.fillStyle = '#8a1e2a'; g.beginPath(); g.moveTo(380, 0); g.lineTo(W_, 0); g.lineTo(W_, H_); g.lineTo(260, H_); g.fill();
+    g.strokeStyle = '#ffe066'; g.lineWidth = 6; g.beginPath(); g.moveTo(390, 0); g.lineTo(330, 120); g.lineTo(360, 140); g.lineTo(290, 260); g.lineTo(320, 270); g.lineTo(270, H_); g.stroke();
+    comicMech(g, 150, 330, 1.9, '#4b525c', '#1f2329', '#5fe0ff', 1, false); comicMech(g, 500, 330, 2.1, '#8a6a3a', '#3a2c1c', '#ff3b3b', -1, true);
+    g.font = '700 64px ' + lab; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#10131c'; g.strokeText('VS', 320, 70); g.fillStyle = '#ffd23f'; g.fillText('VS', 320, 70); }
+  g.lineWidth = 6; g.strokeStyle = '#10131c'; g.strokeRect(3, 3, W_ - 6, H_ - 6);
+  $('comicCap').textContent = COMIC[i]; $('comicNum').textContent = (i + 1) + ' / ' + COMIC.length; $('comicBack').disabled = i === 0; $('comicNext').textContent = i === COMIC.length - 1 ? "Let's go!" : 'Next';
+}
+function showComic(){ COMIC_I = 0; showOv('ovComic', true); try { drawComic(0); } catch(e){ showOv('ovComic', false); } }
+function endComic(done){ showOv('ovComic', false); S.storySeen = 1; if (done) S.storyDone = 1; save(); }
+$('comicNext').addEventListener('click', () => { if (COMIC_I >= COMIC.length - 1) return endComic(true); drawComic(++COMIC_I); sfx('click'); });
+$('comicBack').addEventListener('click', () => { if (COMIC_I > 0) drawComic(--COMIC_I); });
+$('comicSkip').addEventListener('click', () => endComic(false));
+$('comicCv').addEventListener('click', () => $('comicNext').click());
+addEventListener('keydown', e => { if ($('ovComic').hidden) return; if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight'){ e.preventDefault(); $('comicNext').click(); } else if (e.code === 'ArrowLeft') $('comicBack').click(); });
+$('storyBtn').addEventListener('click', () => { toggleSet(false); showComic(); });
+const BOSS_TAUNT = [null, 'This junkyard is MINE! Hand over your parts, tiny pilot!', 'The Scrap King says you are compost! Time to get tangled!', 'Rocks, spikes and ME. You will never get past this canyon!',
+  'Brrr... is that fear? The King sent me to freeze you solid!', 'Lights out, pilot! My lasers never miss... much.', 'Too hot to handle? The King wants you melted!',
+  'You fell into my void. Nobody gets out!', 'I eat stars for breakfast. You will be dessert!', 'Shiny, sharp and smashy. Say goodbye!', 'Down here, the King\'s rules are MY rules. Glub glub!',
+  'Three heads, zero mercy. Hope you like slime!', 'You made it to the sky? Now face the storm!', 'Tick tock, pilot! Your time is up. The King is waiting!'];
+const KING_TAUNT = 'So YOU beat all my bosses? Fine. I will crush you MYSELF!';
+// the final showdown: a gold portal at your base after the Gear Titan (area 13) falls; the Mega Scrap King fights in his old arena
+const PORT_KING = {x:-455, y:1230}, KING = {on:false, e:null, at:0, grace:0, held:0};
+const KING_ATKS = ['junk', 'spiral', 'lava', 'orbs', 'rockets', 'gears', 'lightning'];
+const kingOpen = () => (S.zBeat||0) >= NZ;
+function startKing(){
+  const B = bosses[1]; if (B.e && !B.e.dead) despawn(B.e); B.alive = false; B.e = null; KING.held = B.at; B.at = Infinity;   // the normal Scrap King waits while his mega self fights
+  for (const m of enemies) if (!m.dead && arenaAt(m.x, m.y) === 1) despawn(m);
+  Object.assign(KING, {on:true, e:null, at:clock + 3, grace:clock + 2.5}); P.hp = CS().maxhp || P.hp; P.portalT = clock + 2.5;
+  const a = ARENA(1); teleport(a.x, a.y + a.r - 260, -Math.PI/2); sfx('alarm');
+  note('THE FINAL SHOWDOWN! The Scrap King is coming. Win to free the world!', '#ffd23f');
+}
+function spawnKing(){
+  const a = ARENA(1), e = makeEnemy('boss', NZ, a.x, a.y - 150, {home:{x:a.x, y:a.y}, hpm:35*1.5, dm:0.45*1.05, zone:1});
+  Object.assign(e, {king:true, spd:66, name:'Mega Scrap King', zone:1, slamT:5, sumT:10, warn:0, idle:0, bornT:clock, p2z:2 + ri(0, NZ - 2)}); e.sc *= 1.3; e.r *= 1.3; KING.e = e;
+  BOSS_INTRO = {t:4.2, t0:4.2, name:'MEGA SCRAP KING', sub:'THE FINAL SHOWDOWN', taunt:KING_TAUNT, col:'#ffd23f'}; sfx('roar'); shake = 6; flash('#ffd23f', 0.4);
+  note('MEGA SCRAP KING: "' + KING_TAUNT + '"', '#ffd23f');
+}
+function kingEnd(why){
+  const e = KING.e; KING.on = false; KING.e = null; if (e && !e.dead) despawn(e); for (const m of enemies) if (m.minion && !m.dead) despawn(m);
+  bosses[1].at = clock + 10; note('THE SHOWDOWN IS OVER: ' + why + ' Try again from the gold portal at your base.', '#ff8c7a'); sfx('error');
+  setTimeout(() => { if (!P.dead && arenaAt(P.x, P.y)){ P.portalT = clock + 2; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); } }, 2500);
+}
+function kingDown(e){
+  const first = !(S.kingBeat > 0); KING.on = false; KING.e = null; S.kingBeat = (S.kingBeat||0) + 1; S.bossKills = (S.bossKills||0) + 1; bosses[1].at = clock + 10;
+  for (const m of enemies) if (m.minion && !m.dead) despawn(m);
+  sfx('bigboom'); sfx('fanfare'); shake = 8; hitStop = 0.4; flash('#ffd23f', 0.7); for (let k=0;k<12;k++) burst(e.x + rr(-100, 100), e.y + rr(-100, 100), k%2 ? '#ffd23f' : '#ff5d4a', 36, 360); ring(e.x, e.y, '#ffd23f', 420);
+  bossWreck(e); petCheer(); mission('kill'); mission('boss'); S.kills++;
+  if (first && !S.skins.includes('Golden King')) S.skins.push('Golden King');
+  BOSS_INTRO = {t:4.5, t0:4.5, name:'MEGA SCRAP KING DEFEATED!', sub: first ? 'THE WORLD IS FREE!  GOLDEN KING SKIN UNLOCKED (SKINS, K)' : 'FIGHT TIME ' + Math.round(clock - e.bornT) + 'S', col:'#ffd23f', win:true};
+  const parts = [newPart(NR, null, NZ), newPart(NR, null, NZ)]; if (first) parts.push(odPart());
+  setTimeout(() => giveLoot(parts, Math.round(600*NZ*NZ*rbScrap()), first ? 'YOU SAVED THE WORLD! The Scrap King dropped his treasure:' : 'The Scrap King is beaten again! He dropped:'), 1800);
+  if (first) setTimeout(() => note('"No! My crown! ...Fine, you win, pilot. The parts belong to everyone again." The Golden King skin is yours: open Skins (K).', '#ffd23f'), 4200);
+  save(); setTimeout(() => { if (!P.dead && arenaAt(P.x, P.y)){ P.portalT = clock + 2; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); } }, 9000);
+}
 const ODZ = 12;   // Endless Overdrive runs in the Storm Tyrant's arena with area-12 bots and parts, as it did before area 13
 // an Overdrive part: only from Endless Overdrive (and a Boss Rush win). A Secret part from area 12 (where Overdrive runs), 1.6x as strong.
 function odPart(){ const q = newPart(NR, null, ODZ); q.power = Math.round(q.power*1.6); q.od = 1; return q; }
@@ -904,6 +1064,11 @@ function odEnd(why){
   setTimeout(() => { if (!P.dead && arenaAt(P.x, P.y)){ P.portalT = clock + 2; teleport(SPAWN.x, SPAWN.y, -Math.PI/2); } }, 2500);
 }
 function endgameTick(dt){
+  if (KING.on){
+    if (P.dead || !P.inMech) return kingEnd('your mech went down.');
+    if (clock > KING.grace && arenaAt(P.x, P.y) !== 1) return kingEnd('you left the arena.');
+    if (!KING.e && clock >= KING.at) spawnKing();
+  }
   if (RUSH.on){
     if (P.dead || !P.inMech) return rushEnd('your mech went down.');
     if (RUSH.nextAt && clock >= RUSH.nextAt){ RUSH.nextAt = 0; rushGo(RUSH.i + 1); }
@@ -936,6 +1101,8 @@ function endgameHUD(){
   if (RUSH.on || OD.on){ const t = RUSH.on ? 'BOSS RUSH  ' + Math.min(RUSH.i, NZ) + '/' + NZ + '  ' + mmss(clock - RUSH.t0) + (S.rushBest ? '  BEST ' + mmss(S.rushBest) : '') : (W < 560 ? 'OVERDRIVE  WAVE ' : 'ENDLESS OVERDRIVE  WAVE ') + OD.w + (OD.alive > 0 ? (W < 560 ? '  LEFT ' : '  BOTS LEFT ') + OD.alive : '') + '  BEST ' + (S.odBest||0);   // shorter on narrow screens
     const y = 36; px(W/2 - t.length*2.9 - 10, y - 4, t.length*5.8 + 20, 16, 'rgba(8,12,24,.85)'); text(t, W/2, y, RUSH.on ? '#ff5d4a' : '#ff5cf0', 8, 'center'); }
   if (!inMyBase(P.x, P.y)) return;
+  if (Math.hypot(P.x - PORT_KING.x, P.y - PORT_KING.y) < 520){ const p = proj(PORT_KING.x, 86, PORT_KING.y); if (p){ const nm = 'FINAL SHOWDOWN', l2 = kingOpen() ? (S.kingBeat ? 'SCRAP KING BEATEN ' + S.kingBeat + 'X' : 'FACE THE SCRAP KING') + (Math.hypot(P.x - PORT_KING.x, P.y - PORT_KING.y) < 62 ? (isTouch ? '  -  TAP OPEN' : padMode ? '  -  PRESS B' : '  -  PRESS E') : '') : 'BEAT THE GEAR TITAN TO OPEN';
+    const wdt = Math.max(nm.length, l2.length)*5.6 + 14; px(p.x - wdt/2, p.y - 4, wdt, 26, 'rgba(8,12,24,.82)'); text(nm, p.x, p.y, kingOpen() ? '#ffd23f' : '#9aa6bd', 8, 'center'); text(l2, p.x, p.y + 11, '#e8eef7', 8, 'center'); } }
   for (const [pt, nm, sub] of [[PORT_RUSH, 'BOSS RUSH', S.rushBest ? 'BEST ' + mmss(S.rushBest) : 'ALL ' + NZ + ' BOSSES IN A ROW'], [PORT_OD, 'ENDLESS OVERDRIVE', S.odBest ? 'BEST WAVE ' + S.odBest : 'WAVES THAT NEVER STOP']]){
     if (Math.hypot(P.x - pt.x, P.y - pt.y) > 520) continue; const p = proj(pt.x, 86, pt.y); if (!p) continue;
     const line2 = endgameOpen() ? sub + (Math.hypot(P.x - pt.x, P.y - pt.y) < 62 ? (isTouch ? '  -  TAP OPEN' : padMode ? '  -  PRESS B' : '  -  PRESS E') : '') : 'BEAT THE STORM TYRANT TO OPEN';
@@ -974,6 +1141,11 @@ function trophyHUD(){
 }
 function drawPortals(bt){
   if (Math.hypot(P.x - (PORT_RUSH.x + PORT_OD.x)/2, P.y - PORT_RUSH.y) > 1400) return;
+  { const pt = PORT_KING, ko = kingOpen(), c = ko ? '#ffd23f' : '#6a7080';   // the gold portal to the final showdown
+    cyl(bt, pt.x, pt.y, 0, 92, 4, 92, 0, '#2a2f3a'); cyl(bt, pt.x, pt.y, 4, 80, 1, 80, 0, c, 1);
+    for (let k=0;k<16;k++){ const a = k/16*6.283 + (ko ? clock*1.1 : 0); box(bt, pt.x + Math.cos(a)*36, pt.y, 42 + Math.sin(a)*36, 7, 7, 7, a, k%4 ? c : '#ff3b5c', 1); }
+    for (const sd of [-1, 0, 1]) box(bt, pt.x + sd*12, pt.y, 84 + (sd ? 0 : 6), 6, 12, 6, 0.785, c, 1);   // a crown on top
+    if (ko){ sph(ALPHA, pt.x, pt.y, 8, 64, 68, 6, 0, c, 5); if (R() < 0.3) parts.push({x:pt.x + rr(-30, 30), y:pt.y, h:rr(10, 70), vh:20, vx:0, vy:0, life:0.6, max:0.6, col:c}); } }
   const open = endgameOpen();
   for (const [pt, col] of [[PORT_RUSH, '#ff5d4a'], [PORT_OD, '#ff5cf0']]){ const c = open ? col : '#6a7080';
     cyl(bt, pt.x, pt.y, 0, 92, 4, 92, 0, '#2a2f3a'); cyl(bt, pt.x, pt.y, 4, 80, 1, 80, 0, c, 1);
@@ -990,9 +1162,12 @@ function bossIntroHUD(dt){
   { const ai = arenaAt(P.x, P.y), B = ai && bosses[ai]; if (B && !B.alive && B.at > clock && !BOSS_INTRO){ let t = BOSS_NAMES[ai-1].toUpperCase() + ' RETURNS IN ' + fmt(B.at - clock) + '  -  LEAVE THROUGH THE PORTAL OR WAIT'; if (t.length*5.6 > W - 200) t = BOSS_NAMES[ai-1].toUpperCase() + ' RETURNS IN ' + fmt(B.at - clock);
       const ty = H*0.42; px(W/2 - t.length*2.8 - 8, ty - 4, t.length*5.6 + 16, 16, 'rgba(8,12,24,.8)'); text(t, W/2, ty, '#ffcf3a', 8, 'center'); } }
   const b = BOSS_INTRO; if (!b) return; b.t -= dt; if (b.t <= 0){ BOSS_INTRO = null; return; }
-  const k = Math.min(1, (2.8 - b.t)*4, b.t*2), y = H*0.46, sz = Math.min(22, Math.max(14, W/26));
-  ctx.globalAlpha = k*0.85; px(0, y - 8, W, sz*1.15 + 26, 'rgba(8,4,8,.7)'); px(0, y - 8, W, 2, b.col); px(0, y + sz*1.15 + 16, W, 2, b.col);
-  ctx.globalAlpha = k; text(b.name, W/2, y, b.win ? '#7ee08a' : '#ff5d4a', sz, 'center'); text(b.sub, W/2, y + sz*1.15 + 4, '#e8eef7', 8, 'center'); ctx.globalAlpha = 1;
+  const k = Math.min(1, ((b.t0 || 2.8) - b.t)*4, b.t*2), y = H*0.46, sz = Math.min(22, Math.max(14, W/26)), tl = b.taunt ? '"' + b.taunt.toUpperCase() + '"' : '';
+  const tw = tl ? Math.max(1, Math.ceil(tl.length*5.6/(W - 40))) : 0, tlines = []; if (tl){ const words = tl.split(' '); let cur = ''; for (const w of words){ if ((cur + ' ' + w).length*5.6 > W - 40 && cur){ tlines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) tlines.push(cur); }
+  const bh = sz*1.15 + 26 + tlines.length*11;
+  ctx.globalAlpha = k*0.85; px(0, y - 8, W, bh, 'rgba(8,4,8,.7)'); px(0, y - 8, W, 2, b.col); px(0, y - 8 + bh - 2, W, 2, b.col);
+  ctx.globalAlpha = k; text(b.name, W/2, y, b.win ? '#7ee08a' : '#ff5d4a', sz, 'center'); text(b.sub, W/2, y + sz*1.15 + 4, '#e8eef7', 8, 'center');
+  tlines.forEach((l, j) => text(l, W/2, y + sz*1.15 + 16 + j*11, '#ffcf3a', 8, 'center')); ctx.globalAlpha = 1;   // the boss's taunt
 }
 function unlocked(i){ return i <= 1 || (S.zBeat||0) >= i-1; }
 const trainMul = () => 1 + 0.03*(S.speedLvl||0);
@@ -1328,9 +1503,10 @@ function mission(t, n, key){
 }
 let missionFlash = 0, hitMark = 0, dmgFlash = 0;
 // messages name the touch button (phones) or controller button instead of the keyboard key
-const KEYN = {touch:{B:'Bay', R:'Mech', E:'Open', N:'tap the minimap', P:'Multiplayer', Q:'Pulse', X:'Skill', H:'Home', Y:'Ping'},
-  pad:{B:'D-pad up', R:'Y', E:'B', N:'View', P:'Multiplayer', Q:'X', X:'LB', T:'RB', H:'D-pad down', Y:'D-pad left'}};
-function keyWords(t){ let m; try { m = padMode ? KEYN.pad : isTouch ? KEYN.touch : null; } catch(e){ return t; } if (!m) return t;
+const KEYN = {touch:{B:'Bay', R:'Mech', E:'Open', N:'tap the minimap', P:MP_OFF ? 'Photo' : 'Multiplayer', Q:'Pulse', X:'Skill', H:'Home', Y:'Ping'},
+  pad:{B:'D-pad up', R:'Y', E:'B', N:'View', P:MP_OFF ? 'L3' : 'Multiplayer', Q:'X', X:'LB', T:'RB', H:'D-pad down', Y:'D-pad left'}};
+function keyWords(t){ let m; try { m = padMode ? KEYN.pad : isTouch ? KEYN.touch : null; } catch(e){ return t; }
+  if (!m){ try { if (S.keyBind) return t.replace(/\b([Pp]ress|[Hh]old) ([A-Z])\b(?!-)/g, (w, p, k) => p + ' ' + keyFor(k)).replace(/\(([A-Z])\)/g, (w, k) => '(' + keyFor(k) + ')'); } catch(e){} return t; }   // keys you moved in Settings
   const tap = m === KEYN.touch ? 'tap ' : 'press ';
   return t.replace(/\b([Pp])ress ([A-Z])\b(?!-)/g, (w, p, k) => m[k] ? (p === 'P' ? tap[0].toUpperCase() + tap.slice(1) : tap) + m[k] : w)
           .replace(/\(([A-Z])\)/g, (w, k) => m[k] ? '(' + m[k] + ')' : w).replace(/\bhold E\b/g, 'hold ' + m.E); }
@@ -1564,15 +1740,17 @@ function spWorldTick(dt){
   if (P.poisonT > 0){ P.poisonT -= dt; P.poisonK = (P.poisonK||0) - dt; if (P.poisonK <= 0){ P.poisonK = 0.5; hurtPlayer(P.poisonD||1, null); } }
   let n = 0; for (const e of enemies) if (e.hid && !e.dead) n++; HID_N = n;
 }
+// color-blind help (S.cb): a white X across every danger circle, so it doesn't rely on red alone
+function dangerMark(bt, x, y, d){ if (!S.cb || !(d > 6)) return; for (const a of [0.785, -0.785]) box(bt, x, y, 0.7, d*0.78, 0.6, Math.max(2.4, d*0.05), a, '#ffffff', 1); }
 function drawSpHidden(bt, e){   // what you see of a hidden bot
   if (e.sp === 'spring'){ const f = Math.max(0, Math.min(1, 1 - e.jT/0.8)), C = CREATURE[e.zone] || {}, h = e.jH || 0, s = e.sc;   // in the air: the bot on its spring, and a red circle where it lands
-    cyl(ALPHA, e.jX1, e.jY1, 0.5, 60*f + 10, 1, 60*f + 10, 0, '#ff3b3b', 5); if (Math.floor(clock*10)%2) cyl(bt, e.jX1, e.jY1, 0.4, 8, 1, 8, 0, '#ff3b3b', 1);
+    cyl(ALPHA, e.jX1, e.jY1, 0.5, 60*f + 10, 1, 60*f + 10, 0, '#ff3b3b', 5); dangerMark(bt, e.jX1, e.jY1, 60*f + 10); if (Math.floor(clock*10)%2) cyl(bt, e.jX1, e.jY1, 0.4, 8, 1, 8, 0, '#ff3b3b', 1);
     for (let k=0;k<4;k++) cyl(bt, e.x, e.y, h + k*3*s, 6*s, 1.2*s, 6*s, 0, '#c9d2e3');
     sph(bt, e.x, e.y, h + 18*s, 11*s, 11*s, 11*s, 0, C.body || '#a07a42'); sph(bt, e.x, e.y, h + 30*s, 3.4*s, 3.4*s, 3.4*s, 0, SP_COL.spring, 1); }
   if (e.sp === 'lurker'){ const w = 1 + Math.sin(clock*2 + e.born)*0.04; sph(bt, e.x, e.y, 0, 34*e.sc*w, 22*e.sc, 30*e.sc, e.born, '#2f7a2a'); sph(bt, e.x + 6, e.y - 4, 6*e.sc, 22*e.sc, 16*e.sc, 20*e.sc, 0, '#3f9a3a');
     if (Math.floor(clock*2 + e.born) % 4 === 0) for (const sd of [-3, 3]) sph(bt, e.x + sd, e.y, 15*e.sc, 2.4, 2.4, 2.4, 0, '#ff3b3b', 1); }   // two red eyes blink in the leaves
   if (e.sp === 'burrow'){ sph(bt, e.x, e.y, 0, 26*e.sc, 6*e.sc, 26*e.sc, 0, '#7a5232'); if (R() < 0.3) burst(e.x, e.y, '#a87a4a', 1, 60, true); }
-  if (e.sp === 'dive'){ const k = Math.max(0, Math.min(1, 1 - e.spT/1.4)); cyl(ALPHA, e.dX, e.dY, 0.5, 120*k + 10, 1, 120*k + 10, 0, '#ff3b3b', 5); if (Math.floor(clock*10)%2) cyl(bt, e.dX, e.dY, 0.4, 8, 1, 8, 0, '#ff3b3b', 1); }
+  if (e.sp === 'dive'){ const k = Math.max(0, Math.min(1, 1 - e.spT/1.4)); cyl(ALPHA, e.dX, e.dY, 0.5, 120*k + 10, 1, 120*k + 10, 0, '#ff3b3b', 5); dangerMark(bt, e.dX, e.dY, 120*k + 10); if (Math.floor(clock*10)%2) cyl(bt, e.dX, e.dY, 0.4, 8, 1, 8, 0, '#ff3b3b', 1); }
 }
 // enemy roles (Zone 2 and up) and elite modifiers
 const ELITE_MODS = ['Swift', 'Armored', 'Volatile', 'Regen', 'Giant', 'Phantom', 'Champion', 'Vampire'];
@@ -1663,14 +1841,18 @@ function spawnBoss(i){
   e.spd = 60; e.name = BOSS_NAMES[i-1]; e.zone = i; e.slamT = 5; e.sumT = 10; e.warn = 0; e.idle = 0; e.bornT = clock;   // bornT: for personal best fight times
   B.alive = true; B.e = e; B.away = 0;
   note('BOSS: '+e.name+' has entered the arena! It '+BOSS_ATK_TXT[i]+'. Watch for red circles.', '#ff5d4a'); sfx('roar'); shake = 4;
-  BOSS_INTRO = {t:2.8, name:e.name.toUpperCase(), sub:ZONES[i-1].n.toUpperCase() + ' BOSS  -  SUGGESTED POWER ' + bossPow(i) + '+', col:ZONES[i-1].acc};
+  BOSS_INTRO = {t:4, t0:4, name:e.name.toUpperCase(), sub:ZONES[i-1].n.toUpperCase() + ' BOSS  -  SUGGESTED POWER ' + bossPow(i) + '+', col:ZONES[i-1].acc, taunt:BOSS_TAUNT[i]};
+  if (BOSS_TAUNT[i]) setTimeout(() => note(e.name.toUpperCase() + ': "' + BOSS_TAUNT[i] + '"', ZONES[i-1].acc), 600);
 }
 function bossDown(e){
+  if (e.king) return kingDown(e);
   S.bossKills = (S.bossKills||0) + 1;
   const first = (e.zone||1) > (S.zBeat||0);   // first time beating this area's boss: bonus part and a sure pet capsule
   if (first || R() < 0.4) setTimeout(() => hatch(Math.min(NR, Math.max(1, (e.zone||1) - 1 + ri(0, 2))), 'The boss dropped a pet capsule. Hatched'), 1500);
   addXp(250*(e.zone||1)); hitStop = 0.3; flash('#ffffff', 0.6);
   const B = bosses[e.zone]; B.alive = false; B.at = clock + 300; B.e = null;
+  if (e.zone === 1 && first) setTimeout(() => note('The Scrap King escapes in a puff of smoke: "You got lucky, pilot! My 12 other bosses will stop you!"', '#ffd23f'), 5200);
+  if (e.zone === NZ && first) setTimeout(() => note('The Scrap King is furious! A GOLD PORTAL opened at your base. Use it for the final showdown!', '#ffd23f'), 6000);
   if (e.zone > (S.zBeat||0)){ S.zBeat = e.zone; if (e.zone < NZ) setTimeout(() => { note('GATE OPEN: ' + ZONES[e.zone].n + ' is unlocked! Head north over the next bridge.', '#7ee08a'); sfx('chime'); }, 2500); else setTimeout(() => note('You beat every area boss! The whole map is yours, pilot.', '#ffd23f'), 2500); save(); }
   sfx('bigboom'); sfx('fanfare'); shake = 6;
   for (let k=0;k<8;k++) burst(e.x+rr(-80,80), e.y+rr(-80,80), k%2 ? '#ffb347' : ZONES[e.zone-1].acc, 34, 320);
@@ -1715,6 +1897,7 @@ function updateBosses(dt){
     else B.away = 0;
   }
   bossFocus = null;
+  if (KING.on && KING.e && !KING.e.dead && arenaAt(P.x, P.y) === 1){ bossFocus = KING.e; return; }
   for (let i=1;i<=NZ;i++){ const B = bosses[i]; if (B.alive && B.e && !B.e.dead && ai === i) bossFocus = B.e; }
   if (!bossFocus) for (const e of enemies) if (e.mini && !e.dead && dist(e,P) < 700){ bossFocus = e; break; }
 }
@@ -1730,7 +1913,7 @@ const BOSS_P2 = [null, ['Scrap Storm', 'A spinning storm of scrap: keep moving r
   ['Thunderstorm', 'Lightning strikes all over: keep moving'], ['Gear Storm', 'Three rings of spinning gears: weave through the gaps']];
 let P2WARN = null, RUSH_FREEZE = false;
 function bossP2(e){
-  const B = BOSS_MECH[e.zone] || BOSS_MECH[1], col = B.glow, nd = isNight ? 1.5 : 1, z = e.zone;
+  const B = BOSS_MECH[e.zone] || BOSS_MECH[1], col = B.glow, nd = isNight ? 1.5 : 1, z = e.king ? e.p2z : e.zone;
   const shoot = (a, sp, k, o2) => bullets.push(Object.assign({x:e.x+Math.cos(a)*e.r, y:e.y+Math.sin(a)*e.r, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:3.6, dmg:e.dmg*k*nd, from:'e', h:e.sc*12, src:e, col, r:8}, o2||{}));
   shake = Math.max(shake, 4); ring(e.x, e.y, col, e.r*2.4);
   if (z === 1){ e.spT = 3.2; e.spA = e.ang; sfx('zap'); }
@@ -1757,7 +1940,7 @@ function bossP2Tick(e, dt){   // attacks that last a while: the laser sweep and 
 }
 function bossSignature(e, dt, rage){
   bossP2Tick(e, dt);
-  const B = BOSS_MECH[e.zone] || BOSS_MECH[1], col = B.glow, nd = isNight ? 1.5 : 1, kind = BOSS_ATK[e.zone] || 'junk';
+  const B = BOSS_MECH[e.zone] || BOSS_MECH[1], col = B.glow, nd = isNight ? 1.5 : 1, kind = e.king ? KING_ATKS[Math.floor((clock - e.bornT)/6) % KING_ATKS.length] : BOSS_ATK[e.zone] || 'junk';   // the Mega Scrap King uses his bosses' attacks, a new one every 6 seconds
   const shoot = (a, sp, k, o2) => bullets.push(Object.assign({x:e.x+Math.cos(a)*e.r, y:e.y+Math.sin(a)*e.r, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:3.2, dmg:e.dmg*k*nd, from:'e', h:e.sc*12, src:e, col, r:7}, o2||{}));
   if (e.lobs){ for (const L of e.lobs){ L.t += dt; if (L.t >= L.land && !L.done){ L.done = true;
       burst(L.x, L.y, col, 22, 220); burst(L.x, L.y, '#555', 8, 100, true); ring(L.x, L.y, col, L.r); sfx('boom'); shake = Math.max(shake, 2);
@@ -1791,7 +1974,7 @@ function drawBossLobs(bt, e){
         for (let j=0;j<3;j++){ const b = (clock*1.3 + j/3 + L.x*0.01) % 1; sph(bt, L.x + Math.cos(j*2.1)*L.r*0.5, L.y + Math.sin(j*2.1)*L.r*0.5, b*14, 5*(1-b)+1, 5*(1-b)+1, 5*(1-b)+1, 0, '#b6ff6a', 1); } } continue; }
     const k = Math.min(1, L.t/L.land), on = Math.floor(clock*12)%2 === 0;
     if (L.bolt){ cyl(ALPHA, L.x, L.y, 0.6, L.r*2*k, 1, L.r*2*k, 0, '#ffe066', 5); if (on) cyl(bt, L.x, L.y, 0.4, 6, 1, 6, 0, '#ffe066', 1); if (L.land - L.t < 0.12) cyl(bt, L.x, L.y, 0, 7, 600, 7, 0, '#fff7c2', 1); continue; }   // lightning: a bolt from the sky
-    cyl(ALPHA, L.x, L.y, 0.6, L.r*2*k, 1, L.r*2*k, 0, '#ff3b3b', 5); if (on) cyl(bt, L.x, L.y, 0.4, 6, 1, 6, 0, '#ff3b3b', 1);
+    cyl(ALPHA, L.x, L.y, 0.6, L.r*2*k, 1, L.r*2*k, 0, '#ff3b3b', 5); dangerMark(bt, L.x, L.y, L.r*2*k); if (on) cyl(bt, L.x, L.y, 0.4, 6, 1, 6, 0, '#ff3b3b', 1);
     const hh = (1-k)*420 + 8; sph(bt, L.x, L.y, hh, 12, 12, 12, 0, col, 1); }
 }
 function bossAI(e, dt){
@@ -1802,7 +1985,7 @@ function bossAI(e, dt){
   if (e.warn <= 0 && dp > e.r + 60){ tx = P.x; ty = P.y; }
   e.slamT -= dt; e.sumT -= dt;
   if (rage && !e.phase2){ e.phase2 = true; e.spd *= 1.35; e.sumT = 0; e.ringT = 1; flash('#ff3b3b', 0.5); shake = 5; sfx('roar');
-    note('PHASE 2! '+e.name+' is enraged: faster, more minions, bullet rings and a new attack: ' + (BOSS_P2[e.zone] || BOSS_P2[1])[0] + '!', '#ff3b3b'); ring(e.x, e.y, '#ff3b3b', e.r*2); }
+    note('PHASE 2! '+e.name+' is enraged: faster, more minions, bullet rings and a new attack: ' + (BOSS_P2[e.king ? e.p2z : e.zone] || BOSS_P2[1])[0] + '!', '#ff3b3b'); ring(e.x, e.y, '#ff3b3b', e.r*2); }
   if (e.hp < e.max*0.2 && !e.phase3){ e.phase3 = true; e.dashT = 1.5; flash('#ffffff', 0.4); shake = 6; sfx('roar');
     note('FINAL PHASE! '+e.name+' starts charging at you. Dodge sideways!', '#ff3b3b'); }
   if (e.phase3){
@@ -1817,7 +2000,7 @@ function bossAI(e, dt){
     for (let k=0;k<n;k++){ const a = off + k*Math.PI*2/n, sp = 200 + e.tier*10; bullets.push({x:e.x+Math.cos(a)*e.r, y:e.y+Math.sin(a)*e.r, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:3.5, dmg:e.dmg*0.8*(isNight?1.5:1), from:'e', h:e.sc*8, src:e, col:'#ff3b3b', r:6}); } sfx('rocket'); } }
   if (e.phase2 && !RUSH_FREEZE){
     if (e.p2W > 0){ e.p2W -= dt; if (e.p2W <= 0) bossP2(e); }
-    else if ((e.p2T = (e.p2T ?? 3) - dt) <= 0 && e.warn <= 0 && !(e.charge > 0)){ e.p2T = 8.5; e.p2W = 1.3; const A = BOSS_P2[e.zone] || BOSS_P2[1];
+    else if ((e.p2T = (e.p2T ?? 3) - dt) <= 0 && e.warn <= 0 && !(e.charge > 0)){ e.p2T = 8.5; e.p2W = 1.3; const A = BOSS_P2[e.king ? e.p2z : e.zone] || BOSS_P2[1];
       flash('#ff3b3b', 0.35); sfx('alarm'); sfx('roar'); P2WARN = {t:1.3, text:'!! ' + A[0].toUpperCase() + ' !!', sub:A[1]}; } }
   bossSignature(e, dt, rage);
   const SR = e.r + 200;
@@ -1861,6 +2044,7 @@ function updateDrones(dt){
   });
 }
 function despawn(e){ if (e.dead) return; e.dead = true; burst(e.x,e.y,'#9be7ff',12); }
+let BURN_TICK = false;
 function hurtEnemy(e, d, crit){
   if (e.dead) return;
   if (e.pvp){ pvpHit(d, crit, e.R); return; }
@@ -1874,6 +2058,8 @@ function hurtEnemy(e, d, crit){
     if (e.sh <= 0){ ring(e.x, e.y, '#5fb8ff', e.r*3); burst(e.x, e.y, '#5fb8ff', 16, 160); sfx('block'); floater(e.x, e.y, 'SHIELD BROKEN', '#5fb8ff', 40*e.sc); }
     if (d <= 0){ e.hitT = 0.1; hitMark = 0.12; sfx('shield'); return; } }
   e.hp -= d; e.hitT = 0.1; e.aggro = 5;
+  if (ST.asets && ST.asets.length && P.inMech){ if (ST.asets.includes('frost')) e.slowT = Math.max(e.slowT, 1.2);   // Frost set
+    if (ST.asets.includes('magma') && !BURN_TICK){ if (!(e.burnT > 0)) e.burnD = 0; e.burnT = 2; e.burnD = Math.max(e.burnD, d*0.1); } }   // Magma set
   if (e.kind !== 'boss' && !e.mini && (e.size||1) <= 2){ const a = Math.atan2(e.y - P.y, e.x - P.x), kb = Math.min(10, 2 + d/Math.max(1, e.max)*40)/(e.size||1);   // small shove away from you
     e.x += Math.cos(a)*kb; e.y += Math.sin(a)*kb; collide(e, false); }
   hitMark = crit ? -0.16 : 0.12; sfx(crit ? 'crit' : 'hit');
@@ -1889,6 +2075,7 @@ function killEnemy(e){
   if (e.kind === 'boss'){ bossDown(e); return; }
   sfx('kill'); if (e.r > 14) sfx('boom');
   mission('kill'); if (isNight){ mission('night'); if (e.zone) mission('nightz', 1, e.zone); }
+  if (ST.asets && ST.asets.includes('jungle') && P.inMech && !P.dead){ P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp*0.03); }   // Jungle set: heal a little
   burst(e.x,e.y,'#ffb347',26,180); burst(e.x,e.y,'#555',10,90); ring(e.x,e.y,'#ffdd88',30*e.sc); spillDebris(e);
   const sqn = squadCount(), sqm = 1 + 0.1*sqn; if (sqn > (S.squadMax||0)) S.squadMax = sqn;   // +10% for each other player fighting nearby
   const reward = Math.round(3*e.tier*e.tier*ESIZE[e.size||1].rw * (P.inMech ? ST.scrapMul : 1) * sqm * diff().rw);
@@ -2094,10 +2281,10 @@ function goldenDown(e){
 }
 function drawEvent(bt){
   for (const g of BAGS){ const f = Math.sin(clock*4 + g.x)*2; sph(bt, g.x, g.y, 0, 22, 20, 22, 0, '#8a6a3c'); sph(bt, g.x, g.y, 16 + f*0.3, 10, 8, 10, 0, '#6a5236'); box(bt, g.x, g.y, 8, 6, 8, 23, 0, '#ffcf3a', 1); box(bt, g.x, g.y, 0, 2, 90, 2, 0, '#ffcf3a', 1); }   // golden bot scrap bags
-  for (const h of HAZ){ const k = Math.min(1, h.t*4)*(h.t > h.life - 0.8 ? (h.life - h.t)/0.8 : 1); cyl(ALPHA, h.x, h.y, 0.5, h.r*2*k, 1, h.r*2*k, 0, h.poison ? '#9dff3a' : '#ff7a1a', 5); if (R() < 0.1) parts.push({x:h.x + rr(-h.r, h.r)*0.6, y:h.y + rr(-h.r, h.r)*0.6, h:2, vh:40, vx:0, vy:0, life:0.4, max:0.4, col:'#ffb347'}); }   // Lava Walker puddles
+  for (const h of HAZ){ const k = Math.min(1, h.t*4)*(h.t > h.life - 0.8 ? (h.life - h.t)/0.8 : 1); cyl(ALPHA, h.x, h.y, 0.5, h.r*2*k, 1, h.r*2*k, 0, h.poison ? '#9dff3a' : '#ff7a1a', 5); dangerMark(bt, h.x, h.y, h.r*2*k); if (R() < 0.1) parts.push({x:h.x + rr(-h.r, h.r)*0.6, y:h.y + rr(-h.r, h.r)*0.6, h:2, vh:40, vx:0, vy:0, life:0.4, max:0.4, col:'#ffb347'}); }   // Lava Walker puddles
   const E = EV.cur; if (!E) return;
   if (E.kind === 'meteor') for (const m of E.rocks){ const k = Math.min(1, m.t/m.land), on = Math.floor(clock*10)%2 === 0;
-    cyl(ALPHA, m.x, m.y, 0.6, 92*k, 1, 92*k, 0, '#ff3b3b', 5); if (on) cyl(bt, m.x, m.y, 0.4, 8, 1, 8, 0, '#ff3b3b', 1);
+    cyl(ALPHA, m.x, m.y, 0.6, 92*k, 1, 92*k, 0, '#ff3b3b', 5); dangerMark(bt, m.x, m.y, 92*k); if (on) cyl(bt, m.x, m.y, 0.4, 8, 1, 8, 0, '#ff3b3b', 1);
     const hh = (1 - k)*520 + 10; sph(bt, m.x + (1-k)*120, m.y, hh, 16, 16, 16, 0, '#3a2a22'); sph(bt, m.x + (1-k)*120 + 6, m.y, hh + 4, 12, 12, 12, 0, '#ff7a1a', 1);
     for (let j=1;j<5;j++) sph(bt, m.x + (1-k)*120 + j*9, m.y, hh + j*26, 10 - j*1.8, 10 - j*1.8, 10 - j*1.8, 0, j < 3 ? '#ffb347' : '#ff7a1a', 1); }
   if (E.kind === 'cache'){ const f = 0.6 + 0.4*Math.sin(clock*5);
@@ -2155,6 +2342,7 @@ function updateEnemies(dt){
   for (const e of enemies){
     if (e.dead) continue;
     e.fireT -= dt*(e.slowT > 0 ? 0.5 : 1); e.hitT -= dt; e.aggro -= dt; e.slowT -= dt;
+    if (e.burnT > 0){ e.burnT -= dt; e.burnAcc = (e.burnAcc||0) + dt; if (e.burnAcc >= 0.5){ e.burnAcc = 0; BURN_TICK = true; hurtEnemy(e, Math.max(1, e.burnD), false); BURN_TICK = false; burst(e.x, e.y, '#ff7a1a', 4, 60); } if (e.dead) continue; }   // Magma set burn
     if (e.burnT > 0){ e.burnT -= dt; e.burnAcc = (e.burnAcc||0) + dt; if (R() < 0.4) parts.push({x:e.x+rr(-e.r,e.r)*0.6, y:e.y+rr(-e.r,e.r)*0.6, h:rr(4,20)*e.sc, vh:40, vx:0, vy:0, life:0.4, max:0.4, col:R()<0.5?'#ff7a1a':'#ffd23f', s:3});
       if (e.burnAcc >= 0.4){ e.burnAcc = 0; hurtEnemy(e, e.burnD, false); if (e.dead) continue; } }
     let tx = null, ty = null, shoot = false;
@@ -2262,6 +2450,32 @@ const CAPS = [{n:'Basic capsule', cost:3000, w:[60,28,10,2,0,0,0,0]}, {n:'Rare c
 function petMul(t, lv){ return (1 + (t-1)*0.32)*(1 + ((lv||1)-1)*0.06); }   // rarity, then level (up to 10)
 const petName = p => (p.nm ? p.nm + ' the ' : '') + TIERS[p.t].r + ' ' + PETS[p.k].n + ((p.lv||1) > 1 ? ' Lv ' + p.lv : '');   // p.nm: optional name you give it (cleanMechName rules)
 const petNeed = lv => 20 + lv*lv*15;   // kills to the next level
+// pet moves (Dec 2026): every few seconds your pet does a small move on its own
+const PET_MOVES = [null, {n:'Dig up scrap', cd:14}, {n:'Healing hop', cd:9}, {n:'Ground stomp', cd:8}, {n:'Freeze breath', cd:8}, {n:'Chain zap', cd:8}, {n:'Fire burst', cd:9},
+  {n:'Lucky find', cd:18}, {n:'Night vision', cd:10}, {n:'Shard storm', cd:9}, {n:'Bubble shield', cd:12}, {n:'Goo puddle', cd:9}, {n:'Dive attack', cd:8}];
+let PET_BUBBLE = 0;
+function petMove(p){
+  const k = p.k, pm = petMul(p.t, p.lv), cs = CS(), base = Math.max(6, cs.dmg || 8)*(0.5 + 0.3*pm), mx = cs.maxhp || 60;
+  const near = enemies.filter(e => !e.dead && !e.hid && !e.pvp && Math.hypot(e.x - petPos.x, e.y - petPos.y) < 380).sort((a, b) => Math.hypot(a.x - petPos.x, a.y - petPos.y) - Math.hypot(b.x - petPos.x, b.y - petPos.y));
+  const say = (t, c) => { floater(petPos.x, petPos.y, t, c, 26); ring(petPos.x, petPos.y, c, 40); }, z = Math.max(1, zoneAt(P.x, P.y) || 1);
+  if (k === 1 || k === 7){ if (near.length || !zoneAt(P.x, P.y)) return false; const amt = Math.round((k === 7 ? 40 : 20)*z*z*pm*rbScrap()); S.scrap += amt; spillCoins(petPos.x, petPos.y, 6); say('+' + shortN(amt) + ' SCRAP', '#ffcf3a'); sfx('coin'); return true; }   // finds scrap
+  if (k === 2){ if (P.hp >= mx*0.95) return false; P.hp = Math.min(mx, P.hp + mx*(0.04 + 0.01*pm)); say('+HEAL', '#7ee08a'); sfx('chime'); return true; }
+  if (k === 10){ if (!near.length || PET_BUBBLE) return false; PET_BUBBLE = 1; say('BUBBLE SHIELD', '#3fe0c8'); sfx('shield'); return true; }   // blocks your next hit
+  if (k === 8){ const hid = enemies.filter(e => !e.dead && e.hid && e.sp === 'lurker' && Math.hypot(e.x - P.x, e.y - P.y) < 500); if (!hid.length && !near.length) return false;
+    for (const e of hid){ e.hid = false; e.spT = 0.5; ring(e.x, e.y, '#ffe066', 40); } if (near[0]) near[0].slowT = Math.max(near[0].slowT, 2); say('HOOT!', '#ffe066'); sfx('click'); return true; }   // finds hiding bots
+  if (!near.length) return false;
+  const hit = (e, d, c) => { hurtEnemy(e, d, false); burst(e.x, e.y, c, 10, 140); };
+  if (k === 3){ for (const e of near) if (Math.hypot(e.x - petPos.x, e.y - petPos.y) < 140){ hit(e, base*0.8, '#c9a24a'); const a = Math.atan2(e.y - petPos.y, e.x - petPos.x); if (e.kind !== 'boss'){ e.x += Math.cos(a)*30; e.y += Math.sin(a)*30; collide(e, false); } }
+    ring(petPos.x, petPos.y, '#c9a24a', 140); say('STOMP!', '#c9a24a'); sfx('smash'); return true; }
+  if (k === 4){ const e = near[0]; e.slowT = Math.max(e.slowT, 3); hit(e, base*0.6, '#bfe8ff'); say('FREEZE!', '#bfe8ff'); sfx('zap'); return true; }
+  if (k === 5){ for (const e of near.slice(0, 3)) hit(e, base*0.7, '#ff4fd0'); say('CHAIN ZAP!', '#ff4fd0'); sfx('zap'); return true; }
+  if (k === 6){ const e = near[0]; for (const m of near) if (Math.hypot(m.x - e.x, m.y - e.y) < 90) hit(m, base, '#ff7a1a'); ring(e.x, e.y, '#ff7a1a', 90); say('FIRE BURST!', '#ff7a1a'); sfx('boom'); return true; }
+  if (k === 9){ for (let i=0;i<8;i++){ const a = i/8*6.283; bullets.push({x:petPos.x, y:petPos.y, h:10, vx:Math.cos(a)*480, vy:Math.sin(a)*480, life:0.8, dmg:base*0.5, from:'p', col:'#8ff7ff', r:3, pet:true}); } say('SHARD STORM!', '#8ff7ff'); sfx('zap'); return true; }
+  if (k === 11){ for (const e of near) if (Math.hypot(e.x - petPos.x, e.y - petPos.y) < 220) e.slowT = Math.max(e.slowT, 3); ring(petPos.x, petPos.y, '#9dff3a', 220); say('GOO!', '#9dff3a'); sfx('splash'); return true; }
+  if (k === 12){ const e = near.reduce((a, b) => b.hp > a.hp ? b : a); hit(e, base*1.5, '#ffe066'); say('DIVE ATTACK!', '#ffe066'); sfx('dash'); return true; }
+  return false;
+}
+const petMoveText = p => PET_MOVES[p.k] ? 'Move: ' + PET_MOVES[p.k].n + ' (every ' + PET_MOVES[p.k].cd + 's)' : '';
 const petPerk = p => PETS[p.k].t.replace('{p}', +(PETS[p.k].v*petMul(p.t, p.lv)*100).toFixed(1));
 const petValue = p => Math.round(CAPS[Math.min(3, Math.floor((p.t-1)/2))].cost*0.25*(1 + (p.t-1)%2*0.5));
 function myPet(){ return S.pet && S.pets ? S.pets.find(q => q.id === S.pet) || null : null; }   // a function declaration: stats() calls it before this line runs
@@ -2304,7 +2518,7 @@ function renderPets(){
   const groups = {}; for (const p of S.pets) if (p.id !== S.pet && p.t < NR){ const g = p.k + ':' + p.t; groups[g] = (groups[g]||0) + 1; }
   const fuse = Object.entries(groups).filter(([, n]) => n >= 3).map(([g]) => g.split(':').map(Number));
   $('fuseRow').innerHTML = fuse.length ? fuse.map(([k, t]) => '<button class="btn" data-fuse="'+k+':'+t+'">Fuse 3 '+TIERS[t].r+' '+PETS[k].n+'s → '+TIERS[t+1].r+'</button>').join('') : '<span class="label">Have 3 of the same pet and rarity (not equipped) to fuse them into the next rarity.</span>';
-  $('petGrid').innerHTML = list.length ? list.map(p => '<div class="scard'+(S.pet === p.id ? ' on' : '')+'" style="border-color:'+TIERS[p.t].c+'"><b style="color:'+TIERS[p.t].c+'">'+petName(p)+'</b><span class="label">'+petPerk(p)+'</span>'+
+  $('petGrid').innerHTML = list.length ? list.map(p => '<div class="scard'+(S.pet === p.id ? ' on' : '')+'" style="border-color:'+TIERS[p.t].c+'"><b style="color:'+TIERS[p.t].c+'">'+petName(p)+'</b><span class="label">'+petPerk(p)+'</span><span class="label" style="color:#9be7ff">'+petMoveText(p)+'</span>'+
     ((p.lv||1) < 10 ? '<span class="label">Level '+(p.lv||1)+' · '+(p.xp||0)+' / '+petNeed(p.lv||1)+' kills to level up</span>' : '<span class="label">Max level</span>')+
     '<input class="petNm" data-pnm="'+p.id+'" maxlength="14" placeholder="Name your pet" value="'+(p.nm||'')+'" style="font:inherit;font-size:.8rem;padding:4px 6px;background:#0b0f1a;color:#e8eef7;border:1px solid #3a4260;width:100%;box-sizing:border-box" aria-label="Pet name">'+
     '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-pet="'+p.id+'" data-act="eq">'+(S.pet === p.id ? 'Unequip' : 'Equip')+'</button><button class="btn" data-pet="'+p.id+'" data-act="rel">Release +'+petValue(p).toLocaleString()+'</button></span></div>').join('')
@@ -2328,6 +2542,7 @@ function petTick(dt){
   const dx = want.x - petPos.x, dy = want.y - petPos.y, d = Math.hypot(dx, dy), sp = Math.min(d*4, 520);
   if (d > 2){ petPos.x += dx/d*sp*dt; petPos.y += dy/d*sp*dt; petPos.yaw = Math.atan2(dy, dx); petPos.walk += sp*dt*0.15; }
   petPos.mv = Math.min(1, sp/120);
+  if (!P.dead && (petPos.moveT = (petPos.moveT ?? 5) - dt) <= 0) petPos.moveT = petMove(p) ? PET_MOVES[p.k].cd : 1;   // pet move
   if (D.perk === 'regen' && !P.dead){ const mx = CS().maxhp || 60; P.hp = Math.min(mx, P.hp + mx*v*dt); }
   if (D.perk === 'shard' && !P.dead && (petPos.fireT -= dt) <= 0){   // Crystal Bat: a shard at each of the 3 closest bots
     const near = enemies.filter(e => !e.dead && Math.hypot(e.x - petPos.x, e.y - petPos.y) < 360).sort((a, b) => Math.hypot(a.x - petPos.x, a.y - petPos.y) - Math.hypot(b.x - petPos.x, b.y - petPos.y)).slice(0, 3);
@@ -2526,7 +2741,8 @@ const SKINS = [
   {train:1.6, n:'Candy',    cost:800,  p:['#ff8fc8','#7a3a6a','#ffc2e2','#7ee0ff','#7ee0ff','#ffd23f'], m:['#f08cc0','#6a3a5c','#ffb3dc']},
   {train:2, n:'Shadow',   cost:1200, p:['#24262e','#0c0d12','#3a3d48','#4b2d6b','#b46cff','#b46cff'], m:['#26282f','#101116','#33363f']},
   {train:2.5, n:'Gold Rush',cost:1500, p:['#d9a520','#3a2c10','#e6c36a','#7a5a10','#ff4f93','#ffd23f'], m:['#c8961c','#4a3610','#e6b83a']},
-  {train:3.5, n:'Neon',     cost:2500, p:['#14161c','#0a0b0f','#20232c','#2bff88','#2bff88','#ff4fd0'], m:['#16181e','#0b0c10','#22252d']}];
+  {train:3.5, n:'Neon',     cost:2500, p:['#14161c','#0a0b0f','#20232c','#2bff88','#2bff88','#ff4fd0'], m:['#16181e','#0b0c10','#22252d']},
+  {train:4, n:'Golden King', cost:0, story:1, p:['#e8b830','#5a4010','#ffe08a','#8a6a10','#ffffff','#ffd23f'], m:['#e8b830','#6a4a10','#ffd860']}];   // story prize: beat the Mega Scrap King
 const TRAILS = [
   {n:'Dust',    cost:0,     mult:1.00, c:['#8a8070']},
   {n:'Spark',   cost:400,   mult:1.05, c:['#ffd23f','#ffffff']},
@@ -2546,7 +2762,7 @@ function renderSkins(){
   const sw = cols => cols.map(c => '<i style="background:'+c+'"></i>').join('');
   $('skinGrid').innerHTML = SKINS.map(k => { const own = S.skins.includes(k.n), on = S.skin === k.n;
     return '<div class="scard'+(on?' on':'')+'"><b>'+k.n+' <span style="color:var(--hazard)">train x'+k.train+'</span></b><span class="sw">'+sw(k.p.slice(0,4))+sw(k.m)+'</span>'+
-      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-skin="'+k.n+'">Equip</button>' : '<button class="btn" data-skin="'+k.n+'"'+(S.scrap < k.cost ? ' disabled' : '')+'>Buy '+k.cost.toLocaleString()+'</button>')+'</div>'; }).join('');
+      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-skin="'+k.n+'">Equip</button>' : k.story ? '<span class="label" style="color:#ffd23f">Beat the Mega Scrap King</span>' : '<button class="btn" data-skin="'+k.n+'"'+(S.scrap < k.cost ? ' disabled' : '')+'>Buy '+k.cost.toLocaleString()+'</button>')+'</div>'; }).join('');
   $('trailGrid').innerHTML = TRAILS.map(t => { const own = S.trails.includes(t.n), on = S.trail === t.n;
     const cols = t.c === 'rainbow' ? ['#ff4f4f','#ffcf3a','#7eff5a','#5fe0ff','#b46cff'] : t.c;
     return '<div class="scard'+(on?' on':'')+'"><b>'+t.n+' <span style="color:var(--hazard)">x'+t.mult.toFixed(2)+'</span></b><span class="sw">'+sw(cols)+'</span>'+
@@ -2614,7 +2830,14 @@ function ensureSave(){
   for (let i=1; i<=Math.min(NZ, S.zBeat||0); i++) if (!S.bk['b' + i]) S.bk['b' + i] = 1;   // bosses you beat before the Bestiary existed
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
-  S.bountyDay = +S.bountyDay || 0; S.noBotTips = S.noBotTips === true; S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
+  S.bountyDay = +S.bountyDay || 0;
+  for (const f of ['kingBeat','buildSaves','buildSwaps','photos']) if (S[f] !== undefined) S[f] = Math.max(0, Math.min(1e9, Math.floor(+S[f] || 0)));
+  for (const f of ['storySeen','storyDone']) if (S[f] !== undefined) S[f] = S[f] ? 1 : 0;
+  if (S.setsUsed !== undefined){ const u = {}; if (S.setsUsed && typeof S.setsUsed === 'object') for (const q of ['jungle','frost','magma','clock']) if (S.setsUsed[q]) u[q] = 1; if (Object.keys(u).length) S.setsUsed = u; else delete S.setsUsed; }
+  if (S.builds !== undefined){ const okB = b => b && typeof b === 'object' && b.eq && typeof b.eq === 'object' ? {n:cleanMechName(b.n) || 'BUILD', eq:Object.fromEntries(SLOTS.filter(sl => Number.isInteger(b.eq[sl])).map(sl => [sl, b.eq[sl]]))} : null;
+    S.builds = Array.isArray(S.builds) ? [0,1,2].map(i => okB(S.builds[i])) : undefined; if (!S.builds || !S.builds.some(Boolean)) delete S.builds; } S.cb = S.cb === true;
+  if (S.keyBind !== undefined){ const k = {}; if (S.keyBind && typeof S.keyBind === 'object') for (const id in S.keyBind) if (typeof S.keyBind[id] === 'string' && /^[A-Za-z0-9]{1,24}$/.test(S.keyBind[id]) && S.keyBind[id] !== 'Escape' && ACT_IDS.includes(id)) k[id] = S.keyBind[id]; if (Object.keys(k).length) S.keyBind = k; else delete S.keyBind; }
+  if (S.padBind !== undefined){ const k = {}; if (S.padBind && typeof S.padBind === 'object') for (const id in S.padBind){ const v = S.padBind[id]; if (Number.isInteger(v) && v >= -1 && v <= 15 && ![6,7,9].includes(v) && ACT_IDS.includes(id)) k[id] = v; } if (Object.keys(k).length) S.padBind = k; else delete S.padBind; } S.noBotTips = S.noBotTips === true; S.playT = Math.max(0, Math.min(1e9, +S.playT || 0)); S.misDone = Math.max(0, Math.min(1e9, Math.floor(+S.misDone || 0))); S.hardBoss = S.hardBoss === 1 ? 1 : 0;   S.seenId = Number.isFinite(+S.seenId) && S.seenId !== null && S.seenId !== undefined ? Math.max(0, Math.floor(+S.seenId)) : (S.nextId||1) - 1; S.spinDay = +S.spinDay || 0; S.spinStreak = Math.max(0, Math.min(7, Math.floor(+S.spinStreak || 0))); S.mechName = cleanMechName(S.mechName);
   S.allCtl = !!S.allCtl; S.rushBest = +S.rushBest > 0 ? +S.rushBest : 0;
   if (S.rushV !== 2){ if (S.rushBest) S.rushBest12 = S.rushBest; S.rushBest = 0; delete S.rushSplits; S.rushV = 2; }   // area 13 made Boss Rush 13 bosses long
   S.rushBest12 = +S.rushBest12 > 0 ? +S.rushBest12 : 0; S.rushDone = Math.max(0, S.rushDone|0); S.odBest = Math.max(0, S.odBest|0); S.odCrates = Math.max(0, S.odCrates|0);
@@ -2659,7 +2882,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 24, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 25, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2695,9 +2918,12 @@ const NEWS_VER = 24, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   NEWS21 = ['New elite: the VAMPIRE (red glow). It heals every time it hits you, so fight it from far away!'],   // v21
   NEWS22 = ['DAILY BOUNTY: every day one special bot is the bounty target. Beat one for a big prize! See it in the Index (I).', 'Watch out for the rare GOLDEN DRONE: 3 great parts if you shoot it down.'],   // v22
   NEWS23 = ['The Bestiary (I) now has the 12 mini-bosses too, and your pet cheers with you when something good happens!'],   // v23
-  NEWS = ['NEW AREA 13: CLOCKWORK CITADEL! Beat the Storm Tyrant to open it: wind-up bots, giant gears, clock towers and its own music.',
+  NEWS24 = ['NEW AREA 13: CLOCKWORK CITADEL! Beat the Storm Tyrant to open it: wind-up bots, giant gears, clock towers and its own music.',
   'Meet the Spring Bot, the Tick-Tock Bot, the Cog Sentinel and the Gear Titan, plus 30 new Brass parts.',
-  'Boss Rush now has 13 bosses. Your old 12-boss best time is kept in your stats.'];   // v24: area 13
+  'Boss Rush now has 13 bosses. Your old 12-boss best time is kept in your stats.'],   // v24: area 13
+  NEWS = ['A STORY! The Scrap King sent the bosses. Watch the comic in Settings, hear each boss taunt you, then beat the Mega Scrap King after area 13 for a golden skin.',
+  'Workshop: save 3 builds and swap in one click, plus 4 PART SETS (Jungle, Frost, Magma, Clockwork) for wearing 3 parts from one area.',
+  'Pets now do a move on their own every few seconds. New: photo mode (P) can save a picture, change any key in Settings, and color-blind shapes.'];   // v25: story, builds, sets, pet moves
 if (S.mechBuilt && (S.zBeat||0) >= 1) setTimeout(() => { if (!bountyDone()) note('TODAY\'S BOUNTY: ' + bountyText() + '. Beat one today for a big prize!', '#ffd23f'); }, 14000);   // once per visit
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
@@ -2782,10 +3008,75 @@ let camYaw = -Math.PI/2, camPitch = 0.34, firing = false, locked = false, dragLo
 // a phone or tablet is a touch screen from the start (before this waited for the first touch, so keyboard hints showed until then)
 let pinch = null, stick = null, look = null, touchOpen = false, touchFire = false, isTouch = matchMedia('(pointer:coarse)').matches;
 const toCanvas = (cx,cy) => { const r = cv.getBoundingClientRect(); return {x:(cx-r.left)/r.width*W, y:(cy-r.top)/r.height*H}; };
-addEventListener('keydown', e => {
-  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+// ---------- changeable controls (Settings > Change controls) ----------
+// The game listens for each action's usual key ("logical" code). S.keyBind / S.padBind (optional save fields) hold the keys and
+// controller buttons you picked; keyLog() turns the key you pressed into the action's usual code, so the rest of the game is unchanged.
+const ACTS = [   // [id, name, usual key, controller button (-1: none)]
+  ['fwd','Move forward','KeyW',-1], ['back','Move back','KeyS',-1], ['left','Move left','KeyA',-1], ['right','Move right','KeyD',-1],
+  ['camL','Turn camera left','KeyZ',-1], ['camR','Turn camera right','KeyC',-1], ['jump','Jump','Space',0], ['use','Open, buy, steal','KeyE',1],
+  ['pulse','Pulse blast','KeyQ',2], ['mech','Get in or out of your mech','KeyR',3], ['skill','Dodge or leg skill','KeyX',4], ['equip','Equip a better drop','KeyT',5],
+  ['map','World map','KeyN',8], ['photo','Photo mode','KeyO',10], ['lock','Lock your base','KeyL',11], ['bay','Workshop','KeyB',12],
+  ['home','Teleport home','KeyH',13], ['ping','Ping a spot','KeyY',14], ['missions','Missions','Tab',15], ['index','Index','KeyI',-1],
+  ['skins','Skins','KeyK',-1], ['pets','Pets','KeyJ',-1], ['up','Upgrades','KeyU',-1], ['mute','Sound on/off','KeyM',-1],
+  ['chat','Quick chat (hold, then 1-6)','KeyV',-1], ['fight','Fight a crate','KeyF',-1], ['flee','Flee a crate','KeyG',-1], ['shift','Shift lock','ShiftLeft',-1]];
+if (!MP_OFF) ACTS.push(['net','Multiplayer','KeyP',-1]);
+const PAD_NAMES = ['A','B','X','Y','LB','RB','LT','RT','View','Menu','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right'];
+const actKey0 = a => a[0] === 'photo' && MP_OFF ? 'KeyP' : a[2];   // photo mode is on P while multiplayer is off (O works too)
+const bindOf = a => (S.keyBind && S.keyBind[a[0]]) || actKey0(a);
+const padOf = a => S.padBind && S.padBind[a[0]] !== undefined ? S.padBind[a[0]] : a[3];
+const keyLabel = c => !c ? '-' : c.startsWith('Key') ? c.slice(3) : c.startsWith('Digit') ? c.slice(5) : c.startsWith('Numpad') ? 'Num ' + c.slice(6)
+  : ({Space:'Space', ShiftLeft:'Left Shift', ShiftRight:'Right Shift', ControlLeft:'Left Ctrl', ControlRight:'Right Ctrl', AltLeft:'Left Alt', AltRight:'Right Alt', ArrowUp:'Up arrow', ArrowDown:'Down arrow', ArrowLeft:'Left arrow', ArrowRight:'Right arrow', Enter:'Enter', Tab:'Tab', Backquote:'`', Minus:'-', Equal:'=', BracketLeft:'[', BracketRight:']', Semicolon:';', Quote:"'", Comma:',', Period:'.', Slash:'/', Backslash:'\\'})[c] || c;
+let KEYIN = {}, PAD_SEND = false, BIND_WAIT = null;
+const keyLog = c => PAD_SEND ? c : c in KEYIN ? KEYIN[c] : c;   // the key you pressed -> the action's usual key ('' = not used any more)
+function applyBinds(){
+  KEYIN = {}; for (const a of ACTS) KEYIN[bindOf(a)] = a[2];
+  for (const a of ACTS){ const k = actKey0(a); if (!(k in KEYIN)) KEYIN[k] = ''; }   // a usual key you moved away from does nothing now
+  for (const i of [0,1,2,3,4,5,8,10,11,12,13,14,15]) delete PAD_KEYS[i];
+  for (const a of ACTS){ const b = padOf(a); if (b >= 0) PAD_KEYS[b] = a[2]; }
+  for (const k in keys) keys[k] = false;
+  keyLabels();
+}
+const KEYS_MOVED = () => !!(S.keyBind && Object.keys(S.keyBind).length) || MP_OFF;
+const keyFor = L => { const a = ACTS.find(x => x[2] === 'Key' + L); return a ? keyLabel(bindOf(a)) : L; };
+function keyLabels(){   // the key strip under the game, menu buttons and the controls list show the keys you picked
+  document.querySelectorAll('.keys kbd').forEach(k => { if (!k.dataset.k0) k.dataset.k0 = k.textContent; const t = k.dataset.k0;
+    k.textContent = t === 'WASD' ? ['fwd','left','back','right'].map(id => keyLabel(bindOf(ACTS.find(a => a[0] === id)))).join('') : /^[A-Z]$/.test(t) ? keyFor(t) : t === 'Space' ? keyLabel(bindOf(ACTS[6])) : t; });
+  if (!isTouch) document.querySelectorAll('button').forEach(b => { if (b.childElementCount) return; if (!b.dataset.k0){ const m = /\(([A-Z])\)\s*$/.exec(b.textContent); if (!m) return; b.dataset.k0 = m[1]; }
+    b.textContent = b.textContent.replace(/\(([^()]+)\)\s*$/, '(' + keyFor(b.dataset.k0) + ')'); });
+  const kl = $('ctrlKeys'); if (kl) kl.innerHTML = ACTS.map(a => a[1] + ' <b>' + keyLabel(bindOf(a)) + '</b>').join(' · ') + ' · Aim with the mouse · Shoot: click or hold · Zoom: wheel · Turn camera: right-drag · Esc pause'
+    + '<br>Controller: left stick move · right stick look · RT fire · ' + ACTS.filter(a => padOf(a) >= 0).map(a => a[1] + ' ' + PAD_NAMES[padOf(a)]).join(' · ') + ' · Menu pause';
+}
+function setBind(a, kind, v){
+  const key = kind === 'key' ? 'keyBind' : 'padBind', get = kind === 'key' ? bindOf : padOf, old = get(a);
+  if (!S[key]) S[key] = {};
+  const other = ACTS.find(x => x !== a && get(x) === v); if (other) S[key][other[0]] = old;   // already used: the two swap
+  S[key][a[0]] = v;
+  for (const x of ACTS){ const d = kind === 'key' ? actKey0(x) : x[3]; if (S[key][x[0]] === d) delete S[key][x[0]]; }   // keep only real changes
+  if (!Object.keys(S[key]).length) delete S[key];
+  applyBinds(); save(); renderCtl(); sfx('click');
+  if (other) note(a[1] + ' and ' + other[1] + ' swapped ' + (kind === 'key' ? 'keys' : 'buttons') + '.', '#ffcf3a');
+}
+function renderCtl(){
+  $('ctlList').innerHTML = ACTS.map(a => { const w = BIND_WAIT && BIND_WAIT.a === a;
+    return '<span style="font-size:.85rem">' + a[1] + '</span><button class="btn" data-bk="' + a[0] + '" style="min-width:96px">' + (w && BIND_WAIT.kind === 'key' ? 'Press a key...' : keyLabel(bindOf(a))) + '</button>'
+      + '<button class="btn" data-bp="' + a[0] + '" style="min-width:96px">' + (w && BIND_WAIT.kind === 'pad' ? 'Press a button...' : padOf(a) >= 0 ? PAD_NAMES[padOf(a)] : 'Controller: none') + '</button>'; }).join('');
+}
+$('ctlList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.bk || b.dataset.bp, a = ACTS.find(x => x[0] === id); if (!a) return;
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  BIND_WAIT = {a, kind: b.dataset.bk ? 'key' : 'pad', held: new Set(pads.flatMap(g => g.buttons.map((x, i) => x.pressed ? i : -1)).filter(i => i >= 0))}; renderCtl(); });
+$('ctlEditBtn').addEventListener('click', () => { $('ctlBox').hidden = !$('ctlBox').hidden; BIND_WAIT = null; renderCtl(); if (!$('ctlBox').hidden) $('ctlBox').scrollIntoView({block:'nearest'}); });
+$('ctlDone').addEventListener('click', () => { $('ctlBox').hidden = true; BIND_WAIT = null; });
+$('ctlReset').addEventListener('click', () => { delete S.keyBind; delete S.padBind; BIND_WAIT = null; applyBinds(); save(); renderCtl(); note('Controls are back to the usual keys and buttons.', '#7ee08a'); });
+addEventListener('keydown', e0 => {   // waiting for a new key in Settings > Change controls
+  if (!BIND_WAIT || BIND_WAIT.kind !== 'key' || PAD_SEND) return; e0.preventDefault(); e0.stopImmediatePropagation();
+  if (e0.code === 'Escape'){ BIND_WAIT = null; renderCtl(); return; }
+  const a = BIND_WAIT.a; BIND_WAIT = null; setBind(a, 'key', e0.code); }, true);
+addEventListener('keydown', e0 => {
+  if (e0.target && (e0.target.tagName === 'INPUT' || e0.target.tagName === 'TEXTAREA')) return;
+  const code = keyLog(e0.code); if (!code){ e0.preventDefault(); return; }
+  const e = {code, repeat: e0.repeat, target: e0.target};
   keys[e.code] = true;
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code)) e.preventDefault();
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code) || ['Space','Tab'].includes(e0.code)) e0.preventDefault();
   if (e.repeat) return;
   if (e.code==='KeyB') toggleBay();
   if (e.code==='KeyI') toggleIndex();
@@ -2807,24 +3098,30 @@ addEventListener('keydown', e => {
   if (e.code==='KeyE' && !tryStealOrBuy()) tryBuy();
   if (e.code==='KeyL') toggleLock();
   if (e.code==='KeyY') placePing();
-  if (e.code==='KeyO') PHOTO = !PHOTO;
+  if (e.code==='KeyO') togglePhoto();
+  if (PHOTO && (e.code === 'Space' || e.code === 'Enter')){ snapPhoto(); return; }   // in photo mode, Space or Enter (A on a controller) saves a picture
   if (e.code==='KeyT') quickEquip();
   if (e.code==='KeyR') enterMech();
   if (e.code==='Space') jump();
   if (e.code==='KeyX') ability();
   if ((e.code==='ShiftLeft' || e.code==='ShiftRight') && !paused()) setShiftLock(!shiftLock);
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keyup', e => { const c = keyLog(e.code); if (c) keys[c] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
 // ---------- gamepad: sticks move and look, triggers fire; buttons press the same keys as the keyboard ----------
 const PAD_KEYS = {0:'Space', 1:'KeyE', 2:'KeyQ', 3:'KeyR', 4:'KeyX', 5:'KeyT', 8:'KeyN', 9:'Escape', 10:'KeyO', 11:'KeyL', 12:'KeyB', 13:'KeyH', 14:'KeyY', 15:'Tab'};
 let padMode = false, RUMBLE_T = 0, MAP_SEL = 0, padHeld = {}, padFire = false, PAD_TOLD = false;
 const GP = {lx:0, ly:0, rx:0, ry:0};
 const padDz = v => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v)*0.18)/0.82;
-const padKey = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, bubbles: true, cancelable: true}));
+const padKey = (code, down) => { PAD_SEND = true; try { dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {code, bubbles: true, cancelable: true})); } finally { PAD_SEND = false; } };   // controller presses are already the action's usual key
 function padTick(){
   const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null;
   if (!gp){ if (padFire){ padFire = false; touchFire = false; } GP.lx = GP.ly = GP.rx = GP.ry = 0; return; }
+  if (BIND_WAIT && BIND_WAIT.kind === 'pad'){   // Settings > Change controls: the next button you press
+    for (let i=0;i<Math.min(16, gp.buttons.length);i++){ const pr = !!(gp.buttons[i] && gp.buttons[i].pressed);
+      if (pr && !BIND_WAIT.held.has(i)){ const a = BIND_WAIT.a; BIND_WAIT = null; padHeld[i] = true; if (i === 9 || i === 6 || i === 7) renderCtl(); else setBind(a, 'pad', i); break; }
+      if (!pr) BIND_WAIT.held.delete(i); }
+    return; }
   const ax = gp.axes, bt = gp.buttons, inMenu = $('ovChoice').hidden && !!padMenu(), nav = inMenu || BIGMAP;
   const stickDir = i => (i === 12 && nav && (ax[1]||0) < -0.6) || (i === 13 && nav && (ax[1]||0) > 0.6) || (i === 14 && inMenu && (ax[0]||0) < -0.6) || (i === 15 && inMenu && (ax[0]||0) > 0.6);   // the left stick also moves around menus and the map
   const on = i => !!(bt[i] && (bt[i].pressed || bt[i].value > 0.5)) || stickDir(i);
@@ -2976,12 +3273,20 @@ $('tSkill').addEventListener('click', () => ability());
 $('tJump').addEventListener('click', () => jump());
 $('tBay').addEventListener('click', () => toggleBay());
 $('tHome').addEventListener('click', () => goHome());
-$('tPhoto').addEventListener('click', () => { PHOTO = !PHOTO; sfx('click'); });
+$('tPhoto').addEventListener('click', () => { togglePhoto(); sfx('click'); });
+// ---------- photo mode: the game freezes, you turn the camera around your mech, the HUD hides, and you can save a picture ----------
+let SNAP = false;
+function togglePhoto(on){ PHOTO = on === undefined ? !PHOTO : on; $('photoBar').hidden = !PHOTO; $('photoView').hidden = true; if (PHOTO){ camManualT = clock + 3; sfx('click'); } }
+function snapPhoto(){ if (PHOTO) SNAP = true; }
+function photoTaken(url){ $('photoImg').src = url; $('photoDl').href = url; $('photoView').hidden = false; sfx('chime'); S.photos = Math.min(1e6, (S.photos||0) + 1); try { $('photoDl').click(); } catch(e){} }
+$('photoSnap').addEventListener('click', snapPhoto);
+$('photoExit').addEventListener('click', () => togglePhoto(false));
+$('photoBack').addEventListener('click', () => { $('photoView').hidden = true; });
 $('tChat').addEventListener('click', () => { CHAT_TAP = !CHAT_TAP; sfx('click'); });   // quick chat on phones (hold V on a keyboard)   // photo mode (O on a keyboard): the HUD hides and the camera circles; tap again to leave
 $('homeBtn').addEventListener('click', () => goHome());
 
 /* ================= overlays ================= */
-const OVS = ['ovStart','ovChoice','ovBay','ovDead','ovNew','ovIndex','ovSkins','ovUp','ovCodes','ovGame','ovNet','ovSet','ovPets','ovSpin'];
+const OVS = ['ovStart','ovChoice','ovBay','ovDead','ovNew','ovIndex','ovSkins','ovUp','ovCodes','ovGame','ovNet','ovSet','ovPets','ovSpin','ovComic'];
 const UPGRADES = [
   {id:'cspd',  n:'Conveyor speed',     max:10, cost:l => Math.round(200*Math.pow(1.8,l)), d:l => 'A new part every '+(3.2*Math.pow(0.88,l)).toFixed(1)+'s'},
   {id:'cluck', n:'Conveyor luck',      max:10, cost:l => Math.round(300*Math.pow(2,l)),   d:l => 'Rarer parts on the belt (luck '+l+')'},
@@ -3108,6 +3413,12 @@ const ACH = [
   ['boss1', 'Giant Slayer', 'Beat any boss', () => (S.bossKills||0) >= 1, 3000],
   ['boss8', 'Champion of the Stars', 'Beat 8 bosses', () => (S.bossKills||0) >= 8, 100000],
   ['skyking', 'Top of the World', 'Beat the Storm Tyrant in Sky Islands', () => (S.zBeat||0) >= 12, 400000],
+  ['story', 'Once Upon a Mech', 'Watch the whole story comic', () => !!S.storyDone, 500],
+  ['kingdown', 'Crown Taker', 'Beat the Mega Scrap King in the final showdown', () => (S.kingBeat||0) >= 1, 1000000],
+  ['set1', 'Matching Set', 'Wear 3 parts from one part set (Workshop)', () => !!(S.setsUsed && Object.keys(S.setsUsed).length), 5000],
+  ['setall', 'Set Collector', 'Use all 4 part sets (one at a time is fine)', () => PSETS.every(q => (S.setsUsed||{})[q.id]), 50000],
+  ['build1', 'Blueprint', 'Save a mech build in the Workshop', () => (S.buildSaves||0) >= 1, 1000],
+  ['build10', 'Quick Change', 'Swap between saved builds 10 times', () => (S.buildSwaps||0) >= 10, 10000],
   ['gearking', 'Master of Time', 'Beat the Gear Titan in Clockwork Citadel', () => (S.zBeat||0) >= 13, 600000],
   ['gold', 'Jackpot', 'Catch a golden bot', () => (S.goldCaught||0) >= 1, 2000],
   ['meteor', 'Stargazer', 'Survive a meteor shower', () => (S.meteors||0) >= 1, 1000],
@@ -3153,7 +3464,7 @@ function achHUD(dt){
 const ACH_PROG = {k10:() => [S.kills||0, 10], k100:() => [S.kills||0, 100], k1000:() => [S.kills||0, 1000], k10000:() => [S.kills||0, 10000],
   boss8:() => [S.bossKills||0, 8], idx50:() => [Object.keys(S.found||{}).length, 50], visit12:() => [Object.keys(S.visited||{}).filter(k => +k >= 1 && +k <= NZ).length, NZ],
   core20:() => [S.core||0, 20], pet8:() => [new Set((S.pets||[]).map(p => p.k)).size, 8], pet12:() => [new Set((S.pets||[]).map(p => p.k)).size, 12],
-  daily7:() => [S.dailyDone||0, 7], bounty7:() => [S.bounties||0, 7], spin7:() => [spinStreakNow(), 7], mis10:() => [S.misDone||0, 10], mis100:() => [S.misDone||0, 100], time1:() => [Math.floor((S.playT||0)/60), 60], time10:() => [Math.floor((S.playT||0)/60), 600],
+  daily7:() => [S.dailyDone||0, 7], build10:() => [S.buildSwaps||0, 10], setall:() => [PSETS.filter(q => (S.setsUsed||{})[q.id]).length, PSETS.length], bounty7:() => [S.bounties||0, 7], spin7:() => [spinStreakNow(), 7], mis10:() => [S.misDone||0, 10], mis100:() => [S.misDone||0, 100], time1:() => [Math.floor((S.playT||0)/60), 60], time10:() => [Math.floor((S.playT||0)/60), 600],
   best25:() => [bestiaryKeys().filter(k => (S.bk||{})[k]).length, 25], miniall:() => [Array.from({length:NZ}, (_, i) => i + 1).filter(i => (S.bk||{})['m' + i]).length, NZ], eliteall:() => [ELITE_MODS.filter(m => (S.bk||{})['e:' + m]).length, ELITE_MODS.length], od10:() => [S.odBest||0, 10]};
 let ACH_HIDE = false, BEST_HIDE = false;   // Index: hide achievements you have already earned
 const achProg = id => { const f = ACH_PROG[id]; if (!f) return ''; try { const [h, n] = f(); return ' (' + Math.min(h, n).toLocaleString() + ' / ' + n.toLocaleString() + (id.startsWith('time') ? ' min' : '') + ')'; } catch(e){ return ''; } };
@@ -3230,7 +3541,7 @@ if (isTouch){   // the title screen names the touch buttons instead of keys
   st[3].innerHTML = MP_OFF ? '<b>Show off.</b> Spare parts on display pads earn scrap while you play.' : '<b>Show off.</b> Spare parts on display pads earn scrap. Play with up to 4 friends (Multiplayer, below the game) to ambush, steal and team up.';
   $('startKeys').textContent = 'Drag the left side to move, the right side to look. Fire, Jump, Skill and Pulse are buttons. Progress saves in this browser.'; }
 const SIDEWAYS = matchMedia('(pointer:coarse) and (max-height:900px) and (orientation:landscape)');
-$('playBtn').addEventListener('click', () => { showOv('ovStart', false);
+$('playBtn').addEventListener('click', () => { showOv('ovStart', false); if (!S.storySeen && !S.mechBuilt) showComic();
   // on a sideways phone, bring the whole game into view
   if (SIDEWAYS.matches) $('stage').scrollIntoView({block:'start', behavior:'smooth'}); });
 // turning the phone sideways mid-game: scroll the game back into full view (it was only done when pressing Play)
@@ -3522,7 +3833,7 @@ $('muteBtn').textContent = 'Sound: '+(S.muted ? 'Off' : 'On')+' (M)';
 $('skinClose').addEventListener('click', () => toggleSkins(false));
 $('ovSkins').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.skin){ const k = SKINS.find(x => x.n === b.dataset.skin); if (!S.skins.includes(k.n)){ if (S.scrap < k.cost) return; S.scrap -= k.cost; S.skins.push(k.n); note('Unlocked the '+k.n+' skin!', '#ff4fd0'); } S.skin = k.n; }
+  if (b.dataset.skin){ const k = SKINS.find(x => x.n === b.dataset.skin); if (k.story && !S.skins.includes(k.n)) return; if (!S.skins.includes(k.n)){ if (S.scrap < k.cost) return; S.scrap -= k.cost; S.skins.push(k.n); note('Unlocked the '+k.n+' skin!', '#ff4fd0'); } S.skin = k.n; }
   if (b.dataset.trail){ const t = TRAILS.find(x => x.n === b.dataset.trail); if (!S.trails.includes(t.n)){ if (S.scrap < t.cost) return; S.scrap -= t.cost; S.trails.push(t.n); note('Unlocked the '+t.n+' trail! Speed is now x'+trailMul().toFixed(2), '#ff4fd0'); } S.trail = t.n; }
   save(); renderSkins();
 });
@@ -3537,7 +3848,7 @@ $('newBtn').addEventListener('click', () => showOv('ovNew', true));
 $('newNo').addEventListener('click', () => showOv('ovNew', false));
 $('newYes').addEventListener('click', () => {
   try { save(); localStorage.setItem(KEY + '-backup', localStorage.getItem(KEY) || ''); } catch(x){}   // the wiped save can be restored from Codes & Save
-  S = newSave(); ensureSave(); ensureMissions(); save(); ST = stats(); refreshPilot(); drones = [];
+  S = newSave(); ensureSave(); ensureMissions(); save(); ST = stats(); refreshPilot(); drones = []; applyBinds();
   for (let i=1;i<=NZ;i++){ bosses[i].alive = false; bosses[i].at = 0; bosses[i].e = null; }
   flee = null;
   wave = null; pending = null; enemies = []; bullets = []; belt = [];
@@ -3546,7 +3857,7 @@ $('newYes').addEventListener('click', () => {
   P.x = SPAWN.x; P.y = SPAWN.y; P.inMech = false; P.r = 6; P.hp = PILOT.maxhp; P.dead = false; camYaw = -Math.PI/2;
   MECH.state = 'none'; MECH.x = HANGAR.x; MECH.y = HANGAR.y; MECH.hp = 0;
   OVS.forEach(id => showOv(id,false));
-  note('New pilot registered. Good luck!', '#5fe0ff');
+  note('New pilot registered. Good luck!', '#5fe0ff'); showComic();
 });
 let BAY_NEW = 1e15;
 function toggleBay(force){
@@ -3564,7 +3875,9 @@ function renderBay(){
     return '<div class="slot" data-slot="'+sl+'" title="Show '+sl+' parts"><span>'+sl+(nNew ? ' <span style="background:#ffd23f;color:#10131c;padding:0 4px;font-size:.7em">'+nNew+' NEW</span>' : '')+'</span><span style="color:'+(p?TIERS[p.tier].c:'#777')+';text-align:right">'+(p ? (p.od ? 'OVERDRIVE ' : '')+p.name+' +'+p.power+'<small style="display:block;color:#9aa6bd;font-size:.75rem">'+TIERS[p.tier].r+' · '+perkText(p)+'</small>' : 'empty')+'</span></div>'; }).join('');
   const st = [['Power',ST.power],['Max HP',ST.maxhp],['Damage',ST.dmg],['Speed',ST.speed.toFixed(1)],['Fire delay',ST.cd.toFixed(2)+'s'],['Pulse',ST.pulse]];
   $('statgrid').innerHTML = st.map(([k,v]) => '<div><span class="label">'+k+'</span><b>'+v+'</b></div>').join('') +
-    (ST.setN ? '<div style="grid-column:1/-1"><span class="label">Set bonus</span><b style="color:'+(ST.setK ? TIERS[ST.setT].c : '#9aa6bd')+'">'+setText(ST)+'</b></div>' : '');
+    (ST.setN ? '<div style="grid-column:1/-1"><span class="label">Set bonus</span><b style="color:'+(ST.setK ? TIERS[ST.setT].c : '#9aa6bd')+'">'+setText(ST)+'</b></div>' : '') +
+    '<div style="grid-column:1/-1"><span class="label">Part sets (3 parts from one area)</span>' + PSETS.map(q => { const n = Math.min(3, (ST.areaC||{})[q.a]||0), on = n >= 3;
+      return '<div style="font-size:.85rem;color:'+(on ? ZONES[q.a-1].acc : n ? '#c9d2e3' : '#7f8aa3')+'">'+(on ? '★ ' : '')+q.n+' ('+ZONES[q.a-1].n+' parts) '+n+'/3: '+q.fx+'</div>'; }).join('') + '</div>';
   const cost = upCost(S.core);
   $('upBtn').textContent = 'Core Lv '+S.core+' → '+(S.core+1)+' ('+cost+' scrap)';
   $('upBtn').disabled = S.scrap < cost || S.core >= 50;
@@ -3574,6 +3887,7 @@ function renderBay(){
   $('buildRow').hidden = S.mechBuilt;
   $('buildBtn').disabled = !ready;
   $('buildMsg').textContent = ready ? 'All 6 slots filled. Build it!' : 'Install a part in all 6 slots to build your mech ('+SLOTS.filter(sl => partById(S.eq[sl])).length+'/6). Buy missing parts on the conveyor.';
+  renderBuilds();
   $('padInfo').textContent = 'Display pads: '+S.pads.filter(Boolean).length+'/6 used, earning '+padRate().toFixed(1)+' scrap a second. Walk over a pad at base to collect.';
   const eqIds = new Set(Object.values(S.eq)), padIds = new Set(S.pads.filter(Boolean));
   const freePad = S.pads.indexOf(null) >= 0;
@@ -3598,6 +3912,29 @@ function renderBay(){
       (eq ? '' : '<button class="btn" data-lock="'+p.id+'">'+(lk ? 'Unlock' : 'Lock')+'</button>')+
       (eq || lk ? '' : '<button class="btn" data-sc="'+p.id+'">Scrap +'+scrapValue(p)+'</button>')+'</div>'; }).join('') +
     (more > 0 ? '<button class="btn" data-more="1" style="width:100%;margin-top:6px">Show '+Math.min(60, more)+' more parts ('+more+' weaker parts hidden)</button>' : '');
+}
+// ---------- saved builds: 3 slots in the Workshop. Save the parts you wear, name it, swap in one click (S.builds, optional) ----------
+function renderBuilds(){
+  const B = S.builds || [];
+  $('buildSlots').innerHTML = [0,1,2].map(i => { const b = B[i], have = b ? SLOTS.filter(sl => partById(b.eq[sl])).length : 0, pw = b ? SLOTS.reduce((t, sl) => t + ((partById(b.eq[sl])||{}).power||0), 0) : 0, on = b && SLOTS.every(sl => b.eq[sl] === S.eq[sl]);
+    return '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px;border:2px solid '+(on ? 'var(--cyan)' : 'var(--line)')+'">'
+      + '<input data-bname="'+i+'" maxlength="14" placeholder="BUILD '+(i+1)+'" value="'+(b ? b.n : '')+'" aria-label="Build '+(i+1)+' name" style="width:9.5em;font:inherit;font-size:.8rem;padding:4px;background:#0b0f1a;color:#e8eef7;border:1px solid #3a4260;text-transform:uppercase">'
+      + '<button class="btn" data-bsave="'+i+'">'+(b ? 'Save over' : 'Save current')+'</button><button class="btn'+(b && !on ? ' primary' : '')+'" data-buse="'+i+'"'+(b && !on ? '' : ' disabled')+'>'+(on ? 'Wearing' : 'Use')+'</button>'
+      + '<span style="font-size:.75rem;color:var(--dim)">'+(b ? 'Power '+shortN(pw)+(have < 6 ? ', '+(6-have)+' part'+(6-have === 1 ? '' : 's')+' missing' : '') : 'Empty')+'</span></div>'; }).join('');
+}
+$('buildSlots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.bsave !== undefined){ const i = +b.dataset.bsave; if (!S.builds) S.builds = [null, null, null];
+    const nm = cleanMechName(document.querySelector('[data-bname="'+i+'"]').value) || (S.builds[i] && S.builds[i].n) || 'BUILD ' + (i+1);
+    S.builds[i] = {n:nm, eq:Object.assign({}, S.eq)}; S.buildSaves = (S.buildSaves||0) + 1; save(); sfx('power'); note('Saved your mech as "' + nm + '".', '#5fe0ff'); renderBuilds(); }
+  if (b.dataset.buse !== undefined) useBuild(+b.dataset.buse); });
+$('buildSlots').addEventListener('change', e => { const i = e.target.dataset.bname; if (i === undefined || !S.builds || !S.builds[+i]) return; const nm = cleanMechName(e.target.value); if (nm){ S.builds[+i].n = nm; save(); } renderBuilds(); });
+$('buildSlots').addEventListener('keydown', e => { if (e.target.dataset.bname !== undefined){ e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); } });
+function useBuild(i){
+  const b = S.builds && S.builds[i]; if (!b) return; let miss = 0;
+  for (const sl of SLOTS){ const p = partById(b.eq[sl]); if (!p || p.slot !== sl){ miss++; continue; }
+    const k = S.pads.indexOf(p.id); if (k >= 0){ S.scrap += Math.floor(S.padCash[k]); S.padCash[k] = 0; S.pads[k] = null; } S.eq[sl] = p.id; }
+  S.buildSwaps = (S.buildSwaps||0) + 1; afterGearChange(); renderBay(); sfx('power');
+  note('Swapped to "' + b.n + '"' + (miss ? '. ' + miss + ' of its parts are gone (scrapped or fused), so those slots kept your current part.' : '!'), '#5fe0ff');
 }
 $('inv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -3683,6 +4020,7 @@ $('upBtn').addEventListener('click', () => {
 });
 function afterGearChange(){
   const old = ST.maxhp; ST = stats();
+  for (const id of ST.asets || []){ if (!S.setsUsed) S.setsUsed = {}; if (!S.setsUsed[id]){ S.setsUsed[id] = 1; const q = PSETS.find(x => x.id === id); note('PART SET ON: ' + q.n + '! Now ' + q.fx + '.', ZONES[q.a-1].acc); } }   // part sets you have used (achievements)
   if (P.inMech) P.hp = Math.max(1, Math.min(ST.maxhp, P.hp * ST.maxhp / old));
   else if (MECH.state === 'parked') MECH.hp = Math.min(ST.maxhp, MECH.hp * ST.maxhp / Math.max(1,old));
   save();
@@ -3835,6 +4173,7 @@ function hurtPlayer(d, src, pvp){
   if (P.dead || (S.adm && S.adm.god)) return;
   if (!pvp) d *= diff().dmg;
   if (!pvp && src && src.mod === 'Vampire' && !src.dead && src.hp < src.max){ src.hp = Math.min(src.max, src.hp + src.max*0.08); floater(src.x, src.y, '+HEAL', '#ff3b5c', 40*src.sc); ring(src.x, src.y, '#ff3b5c', 26*src.sc); }   // Vampire elite drinks 8% health back on every hit
+  if (!pvp && PET_BUBBLE){ PET_BUBBLE = 0; floater(P.x, P.y, 'BUBBLE BLOCK', '#3fe0c8'); ring(P.x, P.y, '#3fe0c8', 34); sfx('shield'); return; }   // Tide Turtle's bubble shield
   if (!pvp && R() < Math.min(0.35, petV('block'))){ floater(P.x, P.y, 'BLOCKED', '#3fe0c8'); ring(P.x, P.y, '#3fe0c8', 30); return; }   // Tide Turtle
   if (P.inMech){
     d *= 1 - ST.resist;
@@ -5594,7 +5933,7 @@ function drawEnemyDyn(bt, e){
   if (e.sp === 'front'){ const a = e.shA, c = Math.cos(a), s2 = Math.sin(a); box(ALPHA, e.x + c*18*e.sc, e.y + s2*18*e.sc, 2*e.sc, 3*e.sc, 30*e.sc, 30*e.sc, a, '#5fe0ff', 5); box(bt, e.x + c*19*e.sc, e.y + s2*19*e.sc, 31*e.sc, 2*e.sc, 1.2*e.sc, 30*e.sc, a, '#5fe0ff', 1); }
   if (e.sp === 'charge' && e.warnT > 0){ const c = Math.cos(e.chA), s2 = Math.sin(e.chA); box(ALPHA, e.x + c*170, e.y + s2*170, 0.5, 340, 1, 24*e.sc, e.chA, '#ff3b3b', 5); }
   if (e.sp === 'chill') cyl(ALPHA, e.x, e.y, 0.4, 340, 1, 340, 0, '#bff4ff', 5);
-  if (e.sp === 'storm' && e.stT > 0){ cyl(ALPHA, e.sX, e.sY, 0.5, 110*(1.1 - e.stT) + 10, 1, 110*(1.1 - e.stT) + 10, 0, '#ff3b3b', 5); if (Math.floor(clock*10)%2) cyl(bt, e.sX, e.sY, 0.4, 10, 1, 10, 0, '#ffe066', 1); }
+  if (e.sp === 'storm' && e.stT > 0){ cyl(ALPHA, e.sX, e.sY, 0.5, 110*(1.1 - e.stT) + 10, 1, 110*(1.1 - e.stT) + 10, 0, '#ff3b3b', 5); dangerMark(bt, e.sX, e.sY, 110*(1.1 - e.stT) + 10); if (Math.floor(clock*10)%2) cyl(bt, e.sX, e.sY, 0.4, 10, 1, 10, 0, '#ffe066', 1); }
   if (e.sp === 'storm' && e.boltT > clock) box(bt, e.sX, e.sY, 0, 5, 420, 5, 0, '#fff7b0', 1);
   if (e.sp === 'thief' && e.stolen > 0) sph(bt, e.x - Math.cos(e.ang)*8*e.sc, e.y - Math.sin(e.ang)*8*e.sc, 22*e.sc, 10*e.sc, 10*e.sc, 10*e.sc, 0, '#8a6a3c');
   if (e.sp === 'bloat') sph(ALPHA, e.x, e.y, 6*e.sc, 34*e.sc*(1 + Math.sin(clock*4 + e.born)*0.06), 28*e.sc, 34*e.sc, 0, '#b6ff5a', 5);
@@ -5614,7 +5953,8 @@ function drawEnemyDyn(bt, e){
 const ZONE1_KIT = {Head:1, Torso:1, Arms:1, Legs:1};   // Scrapyard bots wear the Scrapyard kit
 function drawEnemyBody(bt, e){
   const boss = e.kind === 'boss', zone = e.zone || e.tier || 1;
-  if (boss){ cyl(ALPHA, e.x, e.y, 0.3, 60*e.sc, 1, 60*e.sc, 0, e.warn > 0 || e.p2W > 0 ? '#ff3b3b' : ZONES[zone-1].acc, 5); if (e.p2W > 0 && Math.floor(clock*8)%2) cyl(ALPHA, e.x, e.y, 0.5, 90*e.sc, 1, 90*e.sc, 0, '#ff3b3b', 5); }
+  if (boss && e.king){ cyl(ALPHA, e.x, e.y, 0.5, 90*e.sc + Math.sin(clock*4)*8, 1, 90*e.sc + Math.sin(clock*4)*8, 0, '#ffd23f', 5); for (let k=0;k<5;k++){ const a = clock*2 + k*1.2566; box(bt, e.x + Math.cos(a)*14*e.sc, e.y + Math.sin(a)*14*e.sc, 78*e.sc, 4*e.sc, 9*e.sc, 4*e.sc, a, '#ffd23f', 1); } }   // gold aura and a spinning crown
+  if (boss){ cyl(ALPHA, e.x, e.y, 0.3, 60*e.sc, 1, 60*e.sc, 0, e.warn > 0 || e.p2W > 0 ? '#ff3b3b' : ZONES[zone-1].acc, 5); if (e.p2W > 0 && Math.floor(clock*8)%2) cyl(ALPHA, e.x, e.y, 0.5, 90*e.sc, 1, 90*e.sc, 0, '#ff3b3b', 5); dangerMark(bt, e.x, e.y, 90*e.sc); }
   if (e.elite || e.mini){ const pul = 1 + Math.sin(clock*5)*0.08; cyl(ALPHA, e.x, e.y, 0.4, e.r*2.8*pul, 1, e.r*2.8*pul, 0, e.mini ? '#ff9a2e' : '#ffd23f', 5); sph(bt, e.x, e.y, (e.mini ? 46 : 38)*e.sc, 5*e.sc, 5*e.sc, 5*e.sc, clock*3, e.mini ? '#ff9a2e' : '#ffd23f', 1); }
   if (boss){ drawBossMech(bt, e, zone); return; }
   if (e.drone) return drawDrone(bt, e);
@@ -5997,6 +6337,7 @@ function drawCrateDyn(bt, c){
   const B = (lx, lz, h, sx, sh, sz_, cl, md) => { const [x, z] = at(lx, lz); box(bt, x, z, h, sx, sh, sz_, yaw, cl, md); };
   cyl(ALPHA, c.x, c.y, 0.3, sz*2.4, 0.6, sz*2.4, 0, col, 5);
   shadow(c.x, c.y, sz*1.4);
+  if (S.cb) for (let k=0;k<t;k++){ const [x, z] = at((k - (t-1)/2)*sz*0.26, 0); box(bt, x, z, Hb + sz*0.4 + Math.sin(clock*2 + c.id)*0.8, sz*0.16, sz*0.16, sz*0.16, yaw + 0.785, '#ffffff', 1); }   // color-blind help: 1 pip = Common, more = rarer
   B(0, 0, 0, L*1.08, sz*0.08, Wd*1.1, dark);                                    // base plinth
   B(0, 0, sz*0.08, L, Hb - sz*0.08, Wd, metal);                                 // body
   for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) B(sx*L/2, sz2*Wd/2, 0, sz*0.16, Hb + sz*0.12, sz*0.16, dark);   // corner bumpers
@@ -6307,7 +6648,10 @@ function mapWorld(ctx2, sc, lw){   // draws the world in world coordinates (call
   for (const a of PLOT_LINKS){ ctx2.fillStyle = '#5fe0ff'; ctx2.fillRect(a*DX + HUB.w/2, DOOR_Y0, DX - HUB.w, DOOR_Y1 - DOOR_Y0); }
 }
 function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
-  const dot = (x, y, r, col, sq) => { if (range && Math.hypot(x-P.x, y-P.y) > range) return; ctx2.fillStyle = col; if (sq) ctx2.fillRect(x - r/sc, y - r/sc, 2*r/sc, 2*r/sc); else { ctx2.beginPath(); ctx2.arc(x, y, r/sc, 0, 6.283); ctx2.fill(); } };
+  const dot = (x, y, r, col, sq, shp) => { if (range && Math.hypot(x-P.x, y-P.y) > range) return; ctx2.fillStyle = col; const q = r/sc;
+    if (S.cb && shp === 'x'){ ctx2.strokeStyle = col; ctx2.lineWidth = Math.max(q*0.7, 1/sc); ctx2.beginPath(); ctx2.moveTo(x-q*1.2, y-q*1.2); ctx2.lineTo(x+q*1.2, y+q*1.2); ctx2.moveTo(x+q*1.2, y-q*1.2); ctx2.lineTo(x-q*1.2, y+q*1.2); ctx2.stroke(); return; }   // color-blind help: enemies are an X
+    if (S.cb && shp === 'd'){ ctx2.beginPath(); ctx2.moveTo(x, y-q*1.4); ctx2.lineTo(x+q*1.4, y); ctx2.lineTo(x, y+q*1.4); ctx2.lineTo(x-q*1.4, y); ctx2.closePath(); ctx2.fill(); return; }   // special bots a diamond
+    if (sq) ctx2.fillRect(x - q, y - q, 2*q, 2*q); else { ctx2.beginPath(); ctx2.arc(x, y, q, 0, 6.283); ctx2.fill(); } };
   const sensor = P.inMech && ST.K && ST.K.Head === 'Sensor Dome';
   if (!range || !zoneAt(P.x,P.y)){   // base landmarks
     ctx2.fillStyle = '#ffcf3a'; ctx2.fillRect(BELT_X0, BELT_Y0, BELT_X1-BELT_X0, BELT_Y1-BELT_Y0);
@@ -6317,13 +6661,13 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
     for (const t of TREADS) dot(t.x, t.y, 1.6, '#ff9a4a', true);
     if (S.zBeat) dot(TROPHY(7).x, TROPHY(7).y, 2, '#ffd23f', true);   // trophy shelf
   }
-  for (let i=1;i<=NZ;i++) if (bosses[i]){ const a = ARENA(i); dot(a.x, a.y, bosses[i].alive ? 4 : 2.5, bosses[i].alive ? '#ff3b3b' : '#7a3030'); const c = arenaC(i); dot(c.x, c.y, 2.4, '#ff5cf0'); }
+  for (let i=1;i<=NZ;i++) if (bosses[i]){ const a = ARENA(i); dot(a.x, a.y, bosses[i].alive ? 4 : 2.5, bosses[i].alive ? '#ff3b3b' : '#7a3030', false, bosses[i].alive ? 'x' : ''); const c = arenaC(i); dot(c.x, c.y, 2.4, '#ff5cf0'); }
   for (const c of crates){ if (range && !sensor && Math.hypot(c.x-P.x, c.y-P.y) > 650) continue; dot(c.x, c.y, c.supply && Math.floor(clock*4)%2 ? 3 : 2.2, TIERS[c.tier].c, true); }
   for (const e of enemies){ if (e.dead) continue; const boss = e.kind === 'boss', big = boss || e.mini;
-    if (e.sp && !e.hid && !big){ if (isBounty(e)) dot(e.x, e.y, 4.2, Math.floor(clock*3)%2 ? '#ffd23f' : '#ffffff'); dot(e.x, e.y, 2.4, SP_COL[e.sp] || '#ffffff'); continue; }   // special bots show on the small map too, in their colour
-    if (!range && !big) continue; dot(e.x, e.y, boss ? 4 : e.mini ? 3 : 1.6, boss ? '#ff3b3b' : e.mini ? '#ff9a2e' : e.kind === 'rival' ? '#ff3b3b' : '#ff8c7a'); }
+    if (e.sp && !e.hid && !big){ if (isBounty(e)) dot(e.x, e.y, 4.2, Math.floor(clock*3)%2 ? '#ffd23f' : '#ffffff'); dot(e.x, e.y, 2.4, SP_COL[e.sp] || '#ffffff', false, 'd'); continue; }   // special bots show on the small map too, in their colour
+    if (!range && !big) continue; dot(e.x, e.y, boss ? 4 : e.mini ? 3 : 1.6, boss ? '#ff3b3b' : e.mini ? '#ff9a2e' : e.kind === 'rival' ? '#ff3b3b' : '#ff8c7a', false, 'x'); }
   if (MECH.state === 'parked' || MECH.state === 'repair') dot(MECH.state === 'repair' ? HANGAR.x : MECH.x, MECH.state === 'repair' ? HANGAR.y : MECH.y, 2.6, '#9be7ff', true);
-  for (const R of NET.RS.values()) if (R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive(R) ? '#ff6b6b' : '#7ee08a');
+  for (const R of NET.RS.values()) if (R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive(R) ? '#ff6b6b' : '#7ee08a', false, pvpLive(R) ? 'x' : '');
   for (const g of PINGS) if (Math.floor(clock*4)%2) dot(g.x, g.y, 3.4, g.col, true);
   if (EV.cur && EV.cur.kind === 'cache') dot(EV.cur.x, EV.cur.y, 3.6, Math.floor(clock*3)%2 ? '#5fe0ff' : '#ffffff', true);
   if (EV.cur && EV.cur.kind === 'golden' && EV.cur.bot && !EV.cur.bot.dead) dot(EV.cur.bot.x, EV.cur.bot.y, 3.4, '#ffcf3a');
@@ -6332,6 +6676,7 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
   if (EV.cur && EV.cur.kind === 'convoy') for (const b of EV.cur.bots) if (!b.dead) dot(b.x, b.y, 3, '#7ee08a', true);
   for (const g of BAGS) dot(g.x, g.y, 3.4, Math.floor(clock*3)%2 ? '#ffcf3a' : '#ffffff', true);
   if (endgameOpen() && (!range || !zoneAt(P.x, P.y))){ dot(PORT_RUSH.x, PORT_RUSH.y, 2.6, '#ff5d4a'); dot(PORT_OD.x, PORT_OD.y, 2.6, '#ff5cf0'); }
+  if (kingOpen() && (!range || !zoneAt(P.x, P.y))) dot(PORT_KING.x, PORT_KING.y, 3, Math.floor(clock*2)%2 ? '#ffd23f' : '#ffffff');
 }
 function drawMinimap(){
   if (BIGMAP) return drawBigMap();
@@ -6428,7 +6773,7 @@ let VIGK = 0, HUDK = 1;
 let PHOTO = false;
 function drawHUD(){
   if (PHOTO && !BIGMAP){ const hk = hud.width/640; ctx.setTransform(hk,0,0,hk,0,0); ctx.clearRect(0,0,640,360); W = 640; H = 360;
-    ctx.globalAlpha = 0.7; text(padMode ? 'PHOTO MODE  ·  L3 TO EXIT' : isTouch ? 'PHOTO MODE  ·  TAP PHOTO TO EXIT  ·  PINCH TO ZOOM' : 'PHOTO MODE  ·  O TO EXIT  ·  WHEEL TO ZOOM', 320, 346, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
+    ctx.globalAlpha = 0.7; text(padMode ? 'PHOTO MODE  ·  RIGHT STICK TURNS  ·  A SAVES A PICTURE  ·  L3 EXITS' : isTouch ? 'PHOTO MODE  ·  DRAG TO TURN  ·  PINCH TO ZOOM' : 'PHOTO MODE  ·  A/D TURN  ·  W/S TILT  ·  WHEEL ZOOM  ·  SPACE SAVES  ·  ' + keyLabel(bindOf(ACTS.find(a => a[0] === 'photo'))).toUpperCase() + ' EXITS', 320, 12, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
   // small game area (an upright phone): draw the HUD bigger automatically, like the Large text setting but more
   // the Large text setting stacks on top of that (capped so the HUD still fits)
   const cw = hud.clientWidth || 640, k = Math.min(1.45, (cw < 520 ? 1.4 : cw < 700 ? 1.15 : 1) * (S.bigText ? 1.2 : 1)); W = 640/k; H = 360/k; HUDK = k;
@@ -7133,6 +7478,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('calmBtn').textContent = 'Shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
   $('allCtlBtn').textContent = 'Show all controls: ' + (S.allCtl ? 'On' : 'Off');
   $('botTipsBtn').textContent = 'Bot tips: ' + (S.noBotTips ? 'Off' : 'On');
+  $('cbBtn').textContent = 'Shapes too: ' + (S.cb ? 'On' : 'Off');
   $('diffBtn').textContent = 'Difficulty: ' + diff().n; $('diffInfo').textContent = diff().t;
   { const ma = matchArea(mechLook0()); $('matchBtn').textContent = 'Matching look: ' + (S.matchLook ? 'On' + (ma ? ' (' + AREA_PREFIX[ma-1] + ')' : '') : 'Off'); $('matchBtn').title = 'Every part wears the look of the area you have the most parts from. Looks only: stats stay the same.'; }
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
@@ -7152,6 +7498,7 @@ $('calmBtn').addEventListener('click', () => { S.calm = !calmMode(); save(); ren
   if (onClaude){ b.href = box; b.target = '_blank'; b.rel = 'noopener'; } else { b.href = '../'; b.target = '_self'; } }
 $('teachPop').addEventListener('click', () => { $('teachPop').hidden = true; teachT = 0; teachCur = null; });
 $('diffBtn').addEventListener('click', () => { S.diff = ((S.diff ?? 1) + 1) % 3; save(); renderSet(); note('Difficulty: ' + diff().n + '. ' + diff().t + ' It works on bots that show up from now on.', '#5fe0ff'); });
+$('cbBtn').addEventListener('click', () => { S.cb = !S.cb; save(); renderSet(); });   // color-blind help: shapes as well as colors
 $('botTipsBtn').addEventListener('click', () => { S.noBotTips = !S.noBotTips; save(); renderSet(); });   // the tips when you first meet a special bot or elite
 $('tipsAgainBtn').addEventListener('click', () => { S.ctl = {}; TEACH_Q.length = 0; save(); ctlStrip(); note('Control tips will show again as each control comes up, like for a new player.', '#5fe0ff'); });
 $('allCtlBtn').addEventListener('click', () => { S.allCtl = !S.allCtl; save(); renderSet(); ctlStrip(); });
@@ -7166,7 +7513,7 @@ $('quitBtn').addEventListener('click', () => { toggleSet(false); save(); showOv(
 addEventListener('keydown', e => {
   if (e.code !== 'Escape' || e.target.tagName === 'INPUT') return;
   if (!$('ovSet').hidden){ toggleSet(false); return; }
-  const CLOSE = {ovPets:'petClose', ovBay:'bayClose', ovIndex:'idxClose', ovSkins:'skinClose', ovUp:'upClose', ovCodes:'codesClose', ovNet:'netClose', ovSpin:'spinClose'};
+  const CLOSE = {ovPets:'petClose', ovBay:'bayClose', ovIndex:'idxClose', ovSkins:'skinClose', ovUp:'upClose', ovCodes:'codesClose', ovNet:'netClose', ovSpin:'spinClose', ovComic:'comicSkip'};
   for (const id in CLOSE) if (!$(id).hidden){ $(CLOSE[id]).click(); return; }   // Esc closes whatever panel is open
   if (!OVS.some(id => id !== 'ovSet' && !$(id).hidden)) toggleSet(true);
 });
@@ -7472,7 +7819,7 @@ function netBadge(){
 /* ================= loop ================= */
 let glOk = false;
 try { glOk = initGL(); } catch(err){ console.error(err); glOk = false; }
-applyGfx(); applyStyle();
+applyGfx(); applyStyle(); applyBinds();
 for (let i=1;i<=NZ;i++) for (let k=0;k<3;k++) spawnCrate(i,false);
 note(S.mechBuilt ? 'Welcome back, pilot! Your mech is parked at the bench. Press R next to it.' : 'Welcome, pilot! Follow the yellow arrow and the NEXT step at the bottom of the screen to build your first mech.', '#5fe0ff');
 if (hadSave && S.savedAt){
@@ -7485,13 +7832,16 @@ function awayPay(sec){   // display pads keep earning at half rate while you're 
 let last = performance.now(), chipT = 0;
 function frame(now){
   const dt = Math.min(0.05, (now-last)/1000); last = now;
-  if (!paused() && !document.hidden){ S.playT = (S.playT||0) + dt; sessionT += dt; teachTick(dt); if (hitStop > 0) hitStop -= dt; else { update(dt); updateBase(dt); } comboT -= dt; if (comboT <= 0) combo = 0; }
+  if (!paused() && !document.hidden && !PHOTO){ S.playT = (S.playT||0) + dt; sessionT += dt; teachTick(dt); if (hitStop > 0) hitStop -= dt; else { update(dt); updateBase(dt); } comboT -= dt; if (comboT <= 0) combo = 0; }
   flashT = Math.max(0, flashT - dt);
   hitMark = hitMark > 0 ? Math.max(0, hitMark - dt) : hitMark < 0 ? Math.min(0, hitMark + dt) : 0;
   dmgFlash = Math.max(0, dmgFlash - dt*1.5); missionFlash = Math.max(0, missionFlash - dt);
-  padTick(); netTick(dt); musicTick(); if (!paused()){ animTick(dt); gfxWatch(dt); tutTick(); }
-  if (PHOTO){ camYaw += dt*0.35; camManualT = clock + 3; }
+  padTick(); netTick(dt); musicTick(); if (!paused() && !PHOTO){ animTick(dt); gfxWatch(dt); tutTick(); }
+  if (PHOTO){ camManualT = clock + 3;   // photo mode: A/D (or the arrows, Z/C, right stick) turn around your mech, W/S tilt
+    const tl = (keys.KeyA || keys.ArrowLeft || keys.KeyZ ? -1 : 0) + (keys.KeyD || keys.ArrowRight || keys.KeyC ? 1 : 0) + GP.rx, tp = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - GP.ry;
+    camYaw += tl*1.8*dt; camPitch = clamp(camPitch + tp*0.9*dt, -0.2, 1.1); }
   render3D();
+  if (SNAP){ SNAP = false; try { photoTaken(cv.toDataURL('image/png')); } catch(e){ note('Could not save the picture here, sorry.', '#ff8c7a'); } }   // read right after drawing, before the browser clears it
   drawHUD();
   chipT -= dt;
   if (chipT <= 0){ chipT = 0.25; $('cPow').textContent = ST.power; $('cScrap').textContent = S.scrap; $('cCore').textContent = S.core; $('cKills').textContent = S.kills; $('cSpeed').textContent = 'x'+(trailMul()*trainMul()).toFixed(2); }
