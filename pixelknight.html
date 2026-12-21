@@ -340,7 +340,7 @@ var PK_BAL={
       2.7, /* 0 Tower Isle */ 2.6, /* 1 Mountain */ 1.9, /* 2 Kraken Bay */ 2.1, /* 3 City */
       3.6, /* 4 Cherry Blossom */ 3.6, /* 5 Eternal Forest */ 4.0, /* 6 Hell */ 3.1, /* 7 Heaven */
       3.8, /* 8 God's Gardens */ 3.1, /* 9 Devil's Barrens */ 4.5, /* 10 Sands of Time */ 6.9, /* 11 Cogwork */
-      4.7, /* 12 Scrapyard */ 7.0, /* 13 Exo Armaments */ 6.8, /* 14 Nightmare Crypt */ 1, /* 15 Unicorn Land */
+      4.7, /* 12 Scrapyard */ 7.0, /* 13 Exo Armaments */ 6.8, /* 14 Nightmare Crypt */ 6.1, /* 15 Unicorn Land */
       6.9, /* 16 Leviathan Abyss */ 9.1, /* 17 Void Abyss */ 2.7, /* 18 Dragon Island */ 10.3, /* 19 Lunar Outpost */
       10.4, /* 20 Asteroid Belt */ 11.4, /* 21 Nebula Gardens */ 13.0, /* 22 Xeno Hive */ 12.4, /* 23 Starforge Throne */
       11.5, /* 24 Acid Isle */ 2.6, /* 25 Military Base */ 3.4, /* 26 Dino Valley */ 3.2, /* 27 The Office */
@@ -362,6 +362,15 @@ var PK_BAL={
 
 /* ===== game timers (clean-up step 5): game logic that used to run on its own clock now runs inside the game loop,
    so it stops while the game is paused or a menu is open. pkEvery(fn, ms) runs fn every ms milliseconds of play. ===== */
+/* ===== screen timers (clean-up, Dec 20): small jobs that keep menus and buttons up to date (show or hide a button, add a
+   row to a panel, re-sort the bag...) all share ONE timer, which rests while the game tab is hidden. pkUi(fn, ms) runs fn
+   about every ms milliseconds. Music, saving, dialogue typing and timed runs keep their own exact timers. ===== */
+var PK_UI=[];
+function pkUi(fn,ms){PK_UI.push({f:fn,ms:Math.max(100,ms|0),t:0});
+  if(!pkUi.on){pkUi.on=1;setInterval(function(){if(document.hidden)return;var now=Date.now();
+    for(var i=0;i<PK_UI.length;i++){var T=PK_UI[i];if(now-T.t>=T.ms){T.t=now;try{T.f();}catch(e){setTimeout(function(){throw e;},0);}}}},100);}
+  return PK_UI.length;}
+
 var PK_TIMERS=[];
 function pkEvery(fn,ms){PK_TIMERS.push({f:fn,ms:ms,t:0});
   if(!pkEvery.on){pkEvery.on=1;var up=pkNow('update',update__base);
@@ -9472,7 +9481,7 @@ function mechPaintSave(px){MECHPAINT=px;MPON=true;mpCache={};mechPaintStore();tr
   cv.parentNode.appendChild(b);
   ['pointerdown','touchstart','mousedown'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();},{passive:true});});
   b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();try{togglePause();}catch(er){}b.blur();});
-  setInterval(function(){try{var on=G.screen==='play'&&(G.state==='play'||G.state==='paused');b.style.display=on?'':'none';b.textContent=G.state==='paused'?'▶ Resume':'II Pause';}catch(e){}},200);
+  pkUi(function(){try{var on=G.screen==='play'&&(G.state==='play'||G.state==='paused');b.style.display=on?'':'none';b.textContent=G.state==='paused'?'▶ Resume':'II Pause';}catch(e){}},200);
 })();
 /* ---- Hard Mode: every enemy has 5x health and hits 5x harder ---- */
 (function(){
@@ -18206,7 +18215,7 @@ var HKBGART={};
 function hkSpdMul(){try{return (typeof ADM!=='undefined'&&ADM.on&&HKADM.spd3)?3:1;}catch(e){return 1;}}
 (function(){var box=document.getElementById('admBox');if(!box)return;
   function add(){var x=box.querySelector('#hkAdmX');if(!x||x.querySelector('[data-hkspd]'))return;var b=document.createElement('button');b.type='button';b.dataset.hkspd='1';b.className='btn'+(HKADM.spd3?' primary':'');b.textContent='Speed 300%: '+(HKADM.spd3?'ON':'OFF');var ref=x.querySelector('p.meta');x.insertBefore(b,ref||null);}
-  new MutationObserver(add).observe(box,{childList:true,subtree:true});setInterval(add,1000);
+  new MutationObserver(add).observe(box,{childList:true,subtree:true});pkUi(add,1000);
   box.addEventListener('click',function(e){var b=e.target.closest('[data-hkspd]');if(!b)return;e.stopImmediatePropagation();HKADM.spd3=!HKADM.spd3;hkAdmBkSave();b.classList.toggle('primary',!!HKADM.spd3);b.textContent='Speed 300%: '+(HKADM.spd3?'ON':'OFF');try{hkToast('Admin',HKADM.spd3?'You run 3× as fast.':'Normal speed.','#ffd36a');}catch(er){}},true);})();
 /* secret areas need a skill: the one whose shrine is in this realm (or the next one) */
 function hkSecretSkill(){var c=PKSTEPS["hkSecretSkill"];return (c?c[c.length-1].f:hkSecretSkill__base).apply(this,arguments);}
@@ -22268,7 +22277,7 @@ var PK_SKINS={"0":{"rows":["......yLy.......",".....yLLLy......","......RRR.....
   function next(){var c=cur(),n=ORDER[(ORDER.indexOf(c)+1)%ORDER.length];hkSetLook(n);paint();
     try{var msg=n==='lr'?'Showing your realm armor':n==='ls'?((S.aEq|0)>0&&ARMOR[S.aEq]?'Showing '+ARMOR[S.aEq].n:'No Wardrobe skin worn: pick one in the Wardrobe'):'Showing the classic knight';if(G&&G.P)txt(G.P.x+5,G.P.y-14,msg,'#ffe9a0');}catch(e){}
     try{if(G.screen==='wardrobe')renderWardrobe();}catch(e){}}
-  var nav=document.querySelector('.nav');if(nav){var b=document.createElement('button');b.className='btn';b.id='btnLook';b.type='button';var m=document.getElementById('btnMenu');nav.insertBefore(b,m?m.nextSibling:nav.firstChild);b.addEventListener('click',function(){b.blur();next();});paint();setInterval(paint,1000);}
+  var nav=document.querySelector('.nav');if(nav){var b=document.createElement('button');b.className='btn';b.id='btnLook';b.type='button';var m=document.getElementById('btnMenu');nav.insertBefore(b,m?m.nextSibling:nav.firstChild);b.addEventListener('click',function(){b.blur();next();});paint();pkUi(paint,1000);}
   try{window.__pklook=function(){return cur();};}catch(e){}
 })();
 
@@ -23325,7 +23334,7 @@ function pkGfxFast(){return PKGFX.mode==='fast'||(PKGFX.mode==='auto'&&PKGFX.fas
   var LB={auto:'Graphics: Auto',fast:'Graphics: Fast',fancy:'Graphics: Fancy'},NX={auto:'fast',fast:'fancy',fancy:'auto'};
   function paint(){var b=document.getElementById('btnGfx');if(!b)return;b.textContent=LB[PKGFX.mode]+(PKGFX.mode==='auto'&&PKGFX.fast?' (fast)':'');b.title='Auto picks Fast by itself when the game runs slow. Fast skips the fancy background lighting and draws at lower resolution (much smoother on slow computers). Fancy always draws everything.';}
   var nav=document.querySelector('.nav');if(nav){var b=document.createElement('button');b.className='btn';b.id='btnGfx';b.type='button';var a=document.getElementById('btnLook')||document.getElementById('btnMenu');nav.insertBefore(b,a?a.nextSibling:nav.firstChild);
-    b.addEventListener('click',function(){b.blur();PKGFX.mode=NX[PKGFX.mode]||'auto';PKGFX.fast=false;PKGFX.slowT=0;PKGFX.quickT=0;try{localStorage.setItem('pk_gfx',PKGFX.mode);}catch(e){}paint();});paint();setInterval(paint,1000);}
+    b.addEventListener('click',function(){b.blur();PKGFX.mode=NX[PKGFX.mode]||'auto';PKGFX.fast=false;PKGFX.slowT=0;PKGFX.quickT=0;try{localStorage.setItem('pk_gfx',PKGFX.mode);}catch(e){}paint();});paint();pkUi(paint,1000);}
   try{window.__pkgfx=PKGFX;}catch(e){}
 })();
 
@@ -23928,7 +23937,7 @@ var PK_RARE=[['Star Dust','dust','#ffe36a','#ffffff','Glitters in the dark. Foun
     if(!rows.length)return h+'<p class="meta">Mine glowing ore veins in the realms, defeat foes for their parts, and look for rare materials in chests, puzzles, minibosses, guardians and while fishing.</p>';
     h+='<div style="display:flex;flex-wrap:wrap;gap:6px">';rows.forEach(function(id){var d=hkMatDef(id);h+='<span class="hkchip" title="'+d[0]+': '+d[4].replace(/"/g,'&quot;')+'" style="display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid '+(id>=1200?'#ffd36a':'#41386b')+'"><img src="'+ico(id)+'" alt="" style="width:16px;height:16px;image-rendering:pixelated">'+d[0]+' <b>'+hkMat(id)+'</b></span>';});
     return h+'</div><p class="meta" style="margin-top:6px">Use them at any forge, in the Craft tab.</p>';}
-  setInterval(function(){try{var d=document.getElementById('hkInv');if(!d||!d.querySelector('[data-iv="tmat"].on'))return;if(d.querySelector('#pkMatSec'))return;var s=document.createElement('div');s.id='pkMatSec';s.style.marginTop='10px';s.innerHTML=section();
+  pkUi(function(){try{var d=document.getElementById('hkInv');if(!d||!d.querySelector('[data-iv="tmat"].on'))return;if(d.querySelector('#pkMatSec'))return;var s=document.createElement('div');s.id='pkMatSec';s.style.marginTop='10px';s.innerHTML=section();
       var tb=d.querySelector('.hkdet');if(tb&&tb.parentNode)tb.parentNode.insertBefore(s,tb);else d.appendChild(s);}catch(e){}},200);
 
   /* ---- forge Craft tab ---- */
@@ -26098,7 +26107,7 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
       '<p class="meta" style="width:100%;margin:2px 0 0">Buddy mode: player 2 uses the arrow keys to move, Up to jump, and / or . to attack.</p>';
     e.onclick=function(ev){var b=ev.target.closest('[data-se]');if(!b)return;var k=b.dataset.se,pn=document.getElementById('pkSet');if(k==='buddy'){pkBuddy(!(window.__pkfun&&__pkfun.buddy));paintExtras();return;}window.pkSetShow(false);
       if(k==='badges')pkBadges();else if(k==='photo'){if(G.screen==='play')pkPhoto();else hkToast('Photo mode','Start playing first, then open Settings → Photo mode.','#ffd36a');}else if(k==='tut')startTut();else if(k==='new')whatsNew(true);};}
-  setup();setTimeout(setup,800);setTimeout(setup,2500);setInterval(setup,5000);
+  setup();setTimeout(setup,800);setTimeout(setup,2500);pkUi(setup,5000);
 
   /* ---- beginner tutorial: a short checklist for new players ---- */
   var TUT=null,STEPS=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?[['Move with the Left and Right buttons',function(a){return a==='left'||a==='right';}],['Tap Jump (tap again in the air to double jump)',function(a){return a==='jump';}],['Tap Attack',function(a){return a==='atk';}],['Dodge roll with Dash',function(a){return a==='dash';}],['Hold Skill for a weapon skill, then let go',function(a){return a==='skill';}],['Open your bag: Bag, in the top bar',function(a){return a==='hkinv';}],['Talk, shop and open doors with Use',function(a){return a==='use';}]]:[['Move with A and D (or the arrow keys)',function(a){return a==='left'||a==='right';}],['Jump with W or Space (press again in the air to double jump)',function(a){return a==='jump';}],['Attack with J',function(a){return a==='atk';}],['Dodge roll with K or Shift',function(a){return a==='dash';}],['Hold C for a weapon skill, then let go',function(a){return a==='skill';}],['Open your bag with I',function(a){return a==='hkinv';}],['Open the realm map with M',function(a){return a==='hkmap';}],['Talk, shop and open doors with F',function(a){return a==='use';}]];
@@ -26110,8 +26119,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=pkNow("drawHUD",drawHUD__base);pkAdd("drawHUD","beginner tutorial",function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;});
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-17a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["WEAPON JOBS: every Armory card shows what its weapon type is best at, and the new Weapon jobs guide (Armory) lists every type, its hit effect, the classes that can use it and which foes are beasts, machines and so on.", "Search the Armory by job, like flying, boss or armored. The Minigun (boss shredder) and the Revolver (strong against elite foes) now have jobs of their own.", "LORE REWARDS: read every tablet in a realm for a gold reward. The realm list shows how many tablets you have read in each realm."];
+  var VER='2026-12-20a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["UNICORN LAND SHOP FIXED: four Unicorn Land weapons cost billions of gold by mistake. Every Unicorn Land weapon now has a fair price for its realm.", "SMOOTHER: the game does less work in the background, and rests while its tab is hidden."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -26323,7 +26332,7 @@ var PKMORE=window.PKMORE=window.PKMORE||[];function pkMore(label,fn){PKMORE.push
       '<label class="meta" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Colour-blind view <select data-o="cb" style="padding:4px;background:#0d0b18;color:#fff;border:2px solid #3a3358;font:inherit"><option value="0"'+(PKO.cb==0?' selected':'')+'>Off</option><option value="1"'+(PKO.cb==1?' selected':'')+'>Red-green friendly</option><option value="2"'+(PKO.cb==2?' selected':'')+'>Blue-yellow friendly</option></select></label>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap">'+tg('big','Bigger text')+tg('hard','Tough foes')+tg('mini','Minimap')+tg('tsw','Phone: buttons swapped')+tg('tbig','Phone: big buttons')+'</div>';
     var mb2=document.getElementById('pkMoreB');if(mb2)mb2.innerHTML=PKMORE.map(function(f,i){return '<button class="btn" type="button" data-mo="'+i+'">'+esc(f[0])+'</button>';}).join('');}
-  setInterval(function(){var pn=document.getElementById('pkSet');if(pn&&!pn.hidden&&!document.getElementById('pkOpt'))paintOpt();},400);
+  pkUi(function(){var pn=document.getElementById('pkSet');if(pn&&!pn.hidden&&!document.getElementById('pkOpt'))paintOpt();},400);
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='btnSet')setTimeout(paintOpt,30);},true);
   window.pkPaintOpt=paintOpt;
 
@@ -26338,12 +26347,12 @@ var PKMORE=window.PKMORE=window.PKMORE||[];function pkMore(label,fn){PKMORE.push
     var grids=[].slice.call(d.querySelectorAll('.hkgrid')).filter(function(g){return g.querySelector('[data-iv^="w"]');});if(!grids.length)return;
     slots.sort(function(a,b){var ia=+a.dataset.iv.slice(1),ib=+b.dataset.iv.slice(1),fa=isFav(ia)?1:0,fb=isFav(ib)?1:0;if(PKO.sort==='fav'&&fa!==fb)return fb-fa;return (WEAPONS[ib].dmg||0)-(WEAPONS[ia].dmg||0);});
     var g0=grids[0];slots.forEach(function(s){g0.appendChild(s);});grids.slice(1).forEach(function(g){var h=g.previousElementSibling;if(h&&h.classList.contains('hksec'))h.remove();g.remove();});var h0=g0.previousElementSibling;if(h0&&h0.classList.contains('hksec'))h0.textContent=PKO.sort==='fav'?'Favourites first, then strongest':'Strongest first';}
-  setInterval(sortBag,250);
+  pkUi(sortBag,250);
   /* favourite button on the weapon detail in the bag */
   document.addEventListener('click',function(e){var b=e.target.closest('[data-pkfav]');if(!b)return;e.stopPropagation();var id=+b.dataset.pkfav;var on=pkToggleFav(id);b.textContent=on?'★ Favourite':'☆ Make favourite';},true);
-  setInterval(function(){var d=document.getElementById('hkInv');if(!d)return;var hb=d.querySelector('.hkdet [data-iv^="hb"]');if(hb&&!hb.parentNode.querySelector('[data-pkfav]')){var id=+hb.dataset.iv.slice(2),b=document.createElement('button');b.className='btn';b.type='button';b.dataset.pkfav=id;b.style.marginLeft='6px';b.textContent=isFav(id)?'★ Favourite':'☆ Make favourite';hb.parentNode.insertBefore(b,hb.nextSibling);}},250);
+  pkUi(function(){var d=document.getElementById('hkInv');if(!d)return;var hb=d.querySelector('.hkdet [data-iv^="hb"]');if(hb&&!hb.parentNode.querySelector('[data-pkfav]')){var id=+hb.dataset.iv.slice(2),b=document.createElement('button');b.className='btn';b.type='button';b.dataset.pkfav=id;b.style.marginLeft='6px';b.textContent=isFav(id)?'★ Favourite':'☆ Make favourite';hb.parentNode.insertBefore(b,hb.nextSibling);}},250);
   /* favourites show first in the Armory too */
-  setInterval(function(){var g=document.getElementById('wgrid');if(!g||!g.offsetParent)return;if(!Object.keys(PKO.fav).length&&!g.querySelector('.pkfav'))return;[].slice.call(g.children).forEach(function(c){var id=c.dataset&&(c.dataset.id||c.dataset.pkw||c.dataset.w);if(id==null){var cv0=c.querySelector('[data-pkw]');id=cv0&&cv0.dataset.pkw;}if(id==null)return;var f=isFav(+id);c.style.order=f?'-1':'';if(f&&!c.querySelector('.pkfav')){var s=document.createElement('span');s.className='pkfav';s.textContent='★';s.style.cssText='color:#ffd36a;margin-right:4px';var t=c.querySelector('h4,b,.name,strong');(t||c).insertBefore(s,(t||c).firstChild);}else if(!f){var o=c.querySelector('.pkfav');if(o)o.remove();}});},700);
+  pkUi(function(){var g=document.getElementById('wgrid');if(!g||!g.offsetParent)return;if(!Object.keys(PKO.fav).length&&!g.querySelector('.pkfav'))return;[].slice.call(g.children).forEach(function(c){var id=c.dataset&&(c.dataset.id||c.dataset.pkw||c.dataset.w);if(id==null){var cv0=c.querySelector('[data-pkw]');id=cv0&&cv0.dataset.pkw;}if(id==null)return;var f=isFav(+id);c.style.order=f?'-1':'';if(f&&!c.querySelector('.pkfav')){var s=document.createElement('span');s.className='pkfav';s.textContent='★';s.style.cssText='color:#ffd36a;margin-right:4px';var t=c.querySelector('h4,b,.name,strong');(t||c).insertBefore(s,(t||c).firstChild);}else if(!f){var o=c.querySelector('.pkfav');if(o)o.remove();}});},700);
 
   /* ---- 71 village directory ---- */
   function dirOpen(){var inV=G.village&&L&&L.npcs&&G.area===HK0&&G.screen==='play'&&!pkInt(L);
@@ -26453,7 +26462,7 @@ var PKMORE=window.PKMORE=window.PKMORE||[];function pkMore(label,fn){PKMORE.push
   /* extra buttons that are not in #pkSetE */
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-s2x="rep"]');if(b){window.pkSetShow(false);window.pkReport&&pkReport();}},true);
   document.addEventListener('click',function(e){if(e.target&&e.target.id==='btnSet')setTimeout(render,80);},true);
-  setInterval(function(){var pn=document.getElementById('pkSet');if(pn&&!pn.hidden&&!document.getElementById('pkS2'))render();},500);
+  pkUi(function(){var pn=document.getElementById('pkSet');if(pn&&!pn.hidden&&!document.getElementById('pkS2'))render();},500);
   window.pkSettingsRender=render;try{CALM.noShake=!!PKO.calm;}catch(e){}
 
   /* ---- the Activities menu: everything that used to be in "More", grouped ---- */
@@ -26506,7 +26515,7 @@ var PKMORE=window.PKMORE=window.PKMORE||[];function pkMore(label,fn){PKMORE.push
   document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;var t=(b.textContent||'').trim(),m=/([\d,]{7,})\s*(G|gold)\b/i.exec(t);if(!m)return;var v=+m[1].replace(/,/g,'');if(!(v>=100000))return;
     if(ARM&&ARM.b===b&&Date.now()-ARM.t<4000){var o0=ARM.old;ARM=null;setTimeout(function(){if(b.isConnected&&/^Sure\?/.test(b.textContent)){b.innerHTML=o0;b.style.outline='';}},0);return;}e.preventDefault();e.stopImmediatePropagation();var old=b.innerHTML;ARM={b:b,t:Date.now(),old:old};b.textContent='Sure? '+m[1]+' G';b.style.outline='2px solid #ffd36a';setTimeout(function(){if(ARM&&ARM.b===b)ARM=null;if(b.isConnected&&/^Sure\?/.test(b.textContent)){b.innerHTML=old;b.style.outline='';}},4000);},true);
   /* Damage numbers option lives in Settings → Gameplay */
-  setInterval(function(){var p=document.getElementById('pkS2p');if(!p||p.querySelector('[data-s2="dmgnum"]'))return;var tab=document.querySelector('#pkS2 .tabs .primary');if(!tab||tab.dataset.s2t!=='play')return;var d=document.createElement('div');d.innerHTML='<div class="pkS2r"><div style="min-width:0"><b>Combine damage numbers</b><div class="meta">Quick hits on the same foe add up into one number instead of a pile.</div></div><div class="pkS2c"><button class="btn'+(PKO.dmgnum?' primary':'')+'" type="button" data-s2="dmgnum">'+(PKO.dmgnum?'ON':'OFF')+'</button></div></div>';p.appendChild(d.firstChild);},400);
+  pkUi(function(){var p=document.getElementById('pkS2p');if(!p||p.querySelector('[data-s2="dmgnum"]'))return;var tab=document.querySelector('#pkS2 .tabs .primary');if(!tab||tab.dataset.s2t!=='play')return;var d=document.createElement('div');d.innerHTML='<div class="pkS2r"><div style="min-width:0"><b>Combine damage numbers</b><div class="meta">Quick hits on the same foe add up into one number instead of a pile.</div></div><div class="pkS2c"><button class="btn'+(PKO.dmgnum?' primary':'')+'" type="button" data-s2="dmgnum">'+(PKO.dmgnum?'ON':'OFF')+'</button></div></div>';p.appendChild(d.firstChild);},400);
 })();
 
 
@@ -26598,12 +26607,12 @@ window.pkSpawnGoblin=function(){try{if(!L||!L.hk||!L.hk.rooms||G.village||!G.P)r
   window.addEventListener('resize',function(){setTimeout(function(){if(on)side();else check();},60);});
   window.addEventListener('orientationchange',function(){setTimeout(check,250);});
   if(MQ&&MQ.addEventListener)MQ.addEventListener('change',function(){setTimeout(check,50);});
-  setInterval(check,1500);setTimeout(check,800);
+  pkUi(check,1500);setTimeout(check,800);
 })();
 /* phones: a Throw button (bombs, ice jars, smoke balls) next to Skill / Hook / Ride; it shows up while you carry something to throw */
 (function mkT(n){var g=document.getElementById('pkTouch3');if(!g||!window.pkThrow){if((n|0)<20)setTimeout(function(){mkT((n|0)+1);},300);return;}if(g.querySelector('[data-pk=throw]'))return;var b=document.createElement('button');b.className='btn';b.type='button';b.dataset.pk='throw';b.textContent='Throw';b.title='Throw a bomb, ice jar or smoke ball';b.hidden=true;
   b.addEventListener('pointerdown',function(e){e.preventDefault();try{if(typeof G!=='undefined'&&G.state==='play'&&!(typeof mechOn==='function'&&mechOn()))window.pkThrow();}catch(er){}});b.addEventListener('contextmenu',function(e){e.preventDefault();});g.appendChild(b);
-  setInterval(function(){try{var n=(typeof PKT!=='undefined')?((PKT.bomb|0)+(PKT.ice|0)+(PKT.smoke|0)):0;var show=n>0&&!G.village&&!(typeof mechOn==='function'&&mechOn());if(b.hidden===show)b.hidden=!show;}catch(e){}},700);})();
+  pkUi(function(){try{var n=(typeof PKT!=='undefined')?((PKT.bomb|0)+(PKT.ice|0)+(PKT.smoke|0)):0;var show=n>0&&!G.village&&!(typeof mechOn==='function'&&mechOn());if(b.hidden===show)b.hidden=!show;}catch(e){}},700);})();
 (function(){var st=document.createElement('style');st.textContent='.touch .btn[hidden]{display:none!important}';document.head.appendChild(st);})();
 /* sideways phones: game windows that open inside the game view (bag, shops, book...) use the whole screen, like on phones held upright */
 (function(){var st=document.createElement('style');st.textContent='html.pk-land .stage .hkpan{position:fixed!important;left:max(6px,env(safe-area-inset-left,0px))!important;right:max(6px,env(safe-area-inset-right,0px))!important;top:6px!important;bottom:auto!important;max-height:calc(100vh - 12px)!important;overflow:auto!important;z-index:80!important;width:auto!important}';document.head.appendChild(st);})();
@@ -30374,7 +30383,7 @@ window.__pkq5=PKS;
   window.pkTitles=titles;pkMore('Titles',titles);
   function paintTitle(){var hd=document.querySelector('.chips,.stats,header .right')||null;var el=document.getElementById('pkTitleChip');var lv=[].slice.call(document.querySelectorAll('header *,.top *')).filter(function(x){return x.children.length<=2&&/^LV\s*\d+/i.test((x.textContent||'').trim());})[0];
     if(!el&&lv&&lv.parentNode){el=document.createElement('span');el.id='pkTitleChip';el.className=lv.className;lv.parentNode.insertBefore(el,lv);}if(el){el.textContent=PKS.title?'« '+PKS.title+' »':'';el.style.display=PKS.title?'':'none';}}
-  setTimeout(paintTitle,1500);setInterval(paintTitle,5000);
+  setTimeout(paintTitle,1500);pkUi(paintTitle,5000);
 
   /* ---- 61 the Jester's story ---- */
   var STORY=[[1,'The Jester giggles','"Oh, you beat ONE guardian? Adorable. I stole sixteen realms of treasure. You will never catch me!"',2000],[4,'A note on the floor','"Four guardians down? Fine. FINE. I am not worried. I am juggling. Juggling is not worrying." — J',5000],[8,'The Jester is sweating','"Halfway?! Okay, new plan: I hide the loot under the Lost Isle. No one knows about the Lost Isle." (Everyone knows about the Lost Isle.)',10000],[12,'A shaky voice in the wind','"Twelve. You have beaten twelve. Do you know how long it took me to build those guardians? DO YOU?"',20000],[16,'The Jester\'s challenge','"All sixteen... Then come and face me yourself. Settings → More → The Jester\'s Heist. Bring snacks."',30000]];
@@ -30529,7 +30538,7 @@ window.__pkq5=PKS;
       if(typeof ADM!=='undefined'&&ADM.on)return;var r=equiv(w);if(!r)return;S.owned.delete(id);S.owned.add(r.id);
       for(var i=0;i<S.slots.length;i++)if(S.slots[i]===id)S.slots[i]=r.id;if(S.equipped===id)S.equipped=r.id;swapped.push(w.name+' → '+r.name);});
     if(swapped.length){try{save();}catch(e){}try{hkToast('Old weapon swapped: '+swapped[0]+(swapped.length>1?' (+'+(swapped.length-1)+' more)':''));}catch(e){}}}catch(e){}}
-  setTimeout(sweep,1500);setInterval(sweep,4000);
+  setTimeout(sweep,1500);pkUi(sweep,4000);
 })();
 
 
@@ -31551,7 +31560,7 @@ HKMBX['The Worldeater']={w:64,h:64,f:function(k){var R=k.R,C=k.C,E=k.E,L=k.L,PF=
   window.addEventListener('error',function(e){report(e.message,(e.lineno?'line '+e.lineno:'')+(e.colno?':'+e.colno:''));});
   window.addEventListener('unhandledrejection',function(e){try{var r=e.reason;report('Promise: '+(r&&r.message||r),'');}catch(er){}});
   /* the switch in Settings → Options */
-  setInterval(function(){var box=document.getElementById('pkOpt');if(!box||box.querySelector('[data-ab]'))return;var row=box.querySelector('div[style*="flex-wrap"]');if(!row)return;var b=document.createElement('button');b.type='button';b.dataset.ab='1';b.className='btn'+(PKO.autobug?' primary':'');b.textContent='Auto bug reports: '+(PKO.autobug?'ON':'OFF');b.title='If the game hits an error, send what broke (not your keys or screen) so it can be fixed.';row.appendChild(b);
+  pkUi(function(){var box=document.getElementById('pkOpt');if(!box||box.querySelector('[data-ab]'))return;var row=box.querySelector('div[style*="flex-wrap"]');if(!row)return;var b=document.createElement('button');b.type='button';b.dataset.ab='1';b.className='btn'+(PKO.autobug?' primary':'');b.textContent='Auto bug reports: '+(PKO.autobug?'ON':'OFF');b.title='If the game hits an error, send what broke (not your keys or screen) so it can be fixed.';row.appendChild(b);
     b.addEventListener('click',function(ev){ev.stopPropagation();PKO.autobug=PKO.autobug?0:1;pkOSave();b.className='btn'+(PKO.autobug?' primary':'');b.textContent='Auto bug reports: '+(PKO.autobug?'ON':'OFF');});},500);
   window.pkBugTest=function(m){report(m||'test error','test');return Q.length;};
 })();
@@ -33911,7 +33920,7 @@ HKGDX[24]={w:100,h:96,f:function(k){var i,g=k.g;k.glow('#9aff4a',50,50,44,.2);
   if(typeof mcApply==='function'){var _ma=pkNow("mcApply",mcApply__base);pkAdd("mcApply","stronger: every Exo Frame weapon deals at least 40% more damage...",function(){var r=_ma.apply(this,arguments);try{if(MECH_W&&MECH_W.modes)MECH_W.modes.forEach(function(m){if(!m||String(m.vk||'').indexOf('exo')!==0||!(m.dps>0))return;var T=best()*1.4;if(m.dps<T){var k=T/m.dps;m.dmg=Math.round(m.dmg*k);m.dps=Math.round(T);}});}catch(e){}return r;});try{mcApply();}catch(e){}}
   /* ---- the mech shop no longer sells it ---- */
   window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-mcbuy="exo"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();hkToast('Exo Frame','Build it at the Exo Forge in the Lunar Outpost (realm '+(LUNAR+1)+') from Lunar materials.','#3af0ff');},true);
-  setInterval(function(){var bs=document.querySelectorAll('[data-mcbuy="exo"]');for(var i=0;i<bs.length;i++){var b=bs[i];if(b.dataset.pkx)continue;b.dataset.pkx=1;b.disabled=false;b.textContent='Build it in the Lunar Outpost';}},600);
+  pkUi(function(){var bs=document.querySelectorAll('[data-mcbuy="exo"]');for(var i=0;i<bs.length;i++){var b=bs[i];if(b.dataset.pkx)continue;b.dataset.pkx=1;b.disabled=false;b.textContent='Build it in the Lunar Outpost';}},600);
   /* ---- the Exo Forge, near the start of the Lunar Outpost ---- */
   function mats(){var a=[];for(var k=0;k<3;k++){var id=LUNAR*3+k,d=null;try{d=hkMatDef(id);}catch(e){}a.push({id:id,n:d?d[0]:'Lunar material '+(k+1),have:hkMat(id),need:NEED[k]});}return a;}
   function spot(){var h=L.hk;for(var t=0;t<300;t++){var m=h.rooms[Math.floor(Math.random()*Math.min(3,h.rooms.length))];if(!m||m.i===h.boss)continue;var tx=m.x0+3+Math.floor(Math.random()*(h.RW-6));for(var ty=m.y0+2;ty<m.y0+h.RH-1;ty++){if(tileAt(tx,ty)===0&&tileAt(tx,ty-1)===0&&tileAt(tx,ty-2)===0&&tileAt(tx+1,ty)===0&&tileAt(tx,ty+1)===1&&tileAt(tx+1,ty+1)===1)return {x:tx*16+8,y:(ty+1)*16};}}return null;}
@@ -36674,7 +36683,7 @@ function codeFor__base(a){
     }catch(e){}
   }
   window.addEventListener('resize',function(){requestAnimationFrame(measure);});
-  setInterval(measure,1000);
+  pkUi(measure,1000);
 })();
 /* ===== q100: new melee base shapes drawn in Aseprite (Documents/PixelMCP/sprites/weapons_*_v3.aseprite): swords, axes, hammers, spears and daggers, 5 tiers each.
    Pixels are stored by role (blade shades 1-5, metal a-c, grip g/h, gem e, white w, outline o) so every realm still paints them in its own colours. ===== */
@@ -37145,11 +37154,12 @@ function codeFor__base(a){
 /* ===== BUG FIX: prices. Some realm weapons kept prices from an older system: in City and Cherry Blossom many cost 8x to 2,000x
    the usual price for their tier (a tier I Sakura Rifle cost ~8 million against ~5,000), and since selling pays 40%, a chest
    drop could be sold for millions. A few were near-free (Tower Isle warhammers). Every realm weapon's price is now kept between
-   half and double the usual price for its realm and tier (secret, quest, joke and admin weapons are left alone). ===== */
+   half and double the usual price for its realm and tier (secret, quest, joke and admin weapons are left alone; Unicorn Land's
+   meme weapons are its normal shop weapons, so they are included: four of them cost 1 to 4 billion gold before, Dec 20). ===== */
 (function(){if(typeof HKW==='undefined'||typeof HKT==='undefined')return;
   var done={},n=0;
   for(var hi=0;hi<HKT.length;hi++){if(!HKW[hi])continue;for(var k=0;k<5;k++){
-    var L=(HKW[hi][k]||[]).map(function(i){return WEAPONS[i];}).filter(function(w){return w&&w.price>0&&!w.hkSecret&&!w.quest&&!w.meme&&!w.pkAdm&&!w.custom&&!w.pkRelic;});
+    var L=(HKW[hi][k]||[]).map(function(i){return WEAPONS[i];}).filter(function(w){return w&&w.price>0&&!w.hkSecret&&!w.quest&&(!w.meme||w.hkMemeBase)&&!w.pkAdm&&!w.custom&&!w.pkRelic;});
     if(L.length<4)continue;var p=L.map(function(w){return w.price;}).sort(function(a,b){return a-b;}),med=p[Math.floor(p.length/2)];
     L.forEach(function(w){if(done[w.id])return;done[w.id]=1;var lo=med*.5,hi2=med*2;if(w.price>hi2||w.price<lo){w.price=Math.max(5,Math.round(Math.min(hi2,Math.max(lo,w.price))/5)*5);n++;}});}}
   window.__pkPriceFix=n;
@@ -37433,7 +37443,7 @@ function codeFor__base(a){
     function swallow(){var until=Date.now()+600;function h(ev){if(Date.now()<until){ev.stopPropagation();ev.preventDefault();}document.removeEventListener('click',h,true);}document.addEventListener('click',h,true);setTimeout(function(){document.removeEventListener('click',h,true);},650);}
     b.addEventListener('pointercancel',function(){});b.addEventListener('contextmenu',stop);
     n.addEventListener('pointerdown',function(e){stop(e);try{hkSpellNext();}catch(er){}});}
-  setInterval(function(){try{addBtns();var b=document.getElementById('pkSpB'),nb=document.getElementById('pkSpN');if(!b)return;var show=!!(G&&G.P&&!G.village&&typeof hkSpEq==='function'&&hkSpEq());if(b.hidden===show)b.hidden=!show;var two=show&&own().length>1;if(nb.hidden===two)nb.hidden=!two;if(show){var d=hkSpDef(hkSpEq()),ok=G.P.mana==null||G.P.mana>=d.mana,op=ok?'1':'.5';if(b.style.opacity!==op)b.style.opacity=op;var col=ok?d.c:'#c8b0ff';if(b.style.color!==col)b.style.color=col;var lb='Spell'+(d.rt?' '+ROM[d.rt-1]:'');if(b.textContent!==lb)b.textContent=lb;/* shows the tier, e.g. Spell IV */}}catch(e){}},300);/* the Spell button takes the spell's colour, and dims when you can't afford it */
+  pkUi(function(){try{addBtns();var b=document.getElementById('pkSpB'),nb=document.getElementById('pkSpN');if(!b)return;var show=!!(G&&G.P&&!G.village&&typeof hkSpEq==='function'&&hkSpEq());if(b.hidden===show)b.hidden=!show;var two=show&&own().length>1;if(nb.hidden===two)nb.hidden=!two;if(show){var d=hkSpDef(hkSpEq()),ok=G.P.mana==null||G.P.mana>=d.mana,op=ok?'1':'.5';if(b.style.opacity!==op)b.style.opacity=op;var col=ok?d.c:'#c8b0ff';if(b.style.color!==col)b.style.color=col;var lb='Spell'+(d.rt?' '+ROM[d.rt-1]:'');if(b.textContent!==lb)b.textContent=lb;/* shows the tier, e.g. Spell IV */}}catch(e){}},300);/* the Spell button takes the spell's colour, and dims when you can't afford it */
 })();
 /* Y / Next: with dozens of realm spells known, cycling through all of them is slow. Next now cycles your Tower and class spells
    plus the spells of the realm you are in (or, outside a realm, your best spell from each realm). The full list is on V. */
@@ -37917,7 +37927,7 @@ function pkCmpTag(w){
    On touch screens they now name the buttons: "Use: talk", "Bag (top bar)". Only these hint forms (the game draws them on a canvas without an id). ===== */
 (function(){
   var touch=false;function chk(){try{touch=!!(window.pkIsTouch&&window.pkIsTouch());}catch(e){}}
-  chk();setInterval(chk,1000);
+  chk();pkUi(chk,1000);
   var proto=CanvasRenderingContext2D.prototype,f=proto.fillText,s=proto.strokeText;
   function fix(t){if(typeof t!=='string')return t;if(t.indexOf('F: ')<0&&t.indexOf('I: bag')<0&&t.indexOf(' and press Jump')<0)return t;
     return t.replace(/(^|\s)F: /g,'$1Use: ').replace(/(^|\s)I: bag/g,'$1Bag (top bar)').replace(/Hold \S+ and press Jump/,'Hold Down and press Jump');}
@@ -38377,7 +38387,7 @@ function pkCmpTag(w){
   /* -- the class picker: at the start of a new game, and once for old saves (free) -- */
   function maybeAsk(){try{if(document.getElementById('pkClsPick'))return;if(!(G.screen==='map'||(G.screen==='play'&&G.state==='play')))return;var P=hkProg();if(P.clsAsk||!P.started)return;
       var m=document.getElementById('pkMenu');if(m&&m.style.display!=='none'&&getComputedStyle(m).display!=='none')return;if(document.querySelector('.hkpan'))return;openPick(true);}catch(e){}}
-  setInterval(maybeAsk,700);
+  pkUi(maybeAsk,700);
   function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function openPick(free){if(document.getElementById('pkClsPick'))return;var paused=hkPause(),P=hkProg(),old=!!(P.cls)||S.owned.size>4,sel=P.cls||null;
     var d=document.createElement('div');d.id='pkClsPick';d.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(10,8,20,.86);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));font:13px/1.35 system-ui,sans-serif;color:#eee;overflow:auto';
@@ -39179,7 +39189,7 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
       box.innerHTML=h+'</div>';adm.parentNode.insertBefore(box,adm.nextSibling);
       box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pktest]');if(!b)return;start(TESTS.filter(function(t){return t.id===b.getAttribute('data-pktest');})[0],b.getAttribute('data-full')==='1');});}
     box.hidden=!on||!!window.PK_TEST;}
-  setInterval(function(){try{render();}catch(e){}},1000);
+  pkUi(function(){try{render();}catch(e){}},1000);
   /* direct links: #test-arena, #test-wings, #test-clock, #test-dream open that test straight away (same sandbox: nothing is saved) */
   (function(){var m=/^#test-(arena|wings|clock|dream)$/.exec(location.hash||'');if(!m)return;
     try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
@@ -39863,7 +39873,7 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
     var inp=document.getElementById('pkBoxIn');['keydown','keyup','keypress'].forEach(function(t){inp.addEventListener(t,function(e){e.stopPropagation();if(t==='keydown'&&e.key==='Enter')bgo();if(t==='keydown'&&e.key==='Escape')bp.hidden=true;});});
     setTimeout(function(){boxOwned().forEach(function(id){if(ITEMS[id]&&!used(id)){var r=redeem(boxCode(id));if(r.ok)note('From the Box shop: '+r.msg);}});},3000);}
   /* while you play, the button would sit on the touch buttons (Jump on phones), so it only shows outside play */
-  setInterval(function(){try{var sp=document.getElementById('s-play'),mn=document.getElementById('pkMenu'),play=!!(sp&&!sp.hidden&&sp.offsetParent!==null&&!(mn&&!mn.hidden));
+  pkUi(function(){try{var sp=document.getElementById('s-play'),mn=document.getElementById('pkMenu'),play=!!(sp&&!sp.hidden&&sp.offsetParent!==null&&!(mn&&!mn.hidden));
     bb.style.display=play?'none':'';if(play)bp.hidden=true;
     /* the "Back to village" button sits in the same corner: lift this button (and its code box) above it while it shows (merged from another chat, Dec 13) */
     var vb=document.getElementById('vback'),up=0;if(vb&&!vb.hidden&&getComputedStyle(vb).display!=='none'){var r=vb.getBoundingClientRect();if(r.height)up=Math.round(innerHeight-r.top+8);}
@@ -39879,7 +39889,7 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
     var p=b.parentNode&&b.parentNode.querySelector('.pkBoxMsg');if(!p){p=document.createElement('p');p.className='meta pkBoxMsg';p.style.margin='0';b.parentNode.insertBefore(p,b.nextSibling);}
     p.textContent=r.msg;p.style.color=r.ok?'#9be37a':'#ff8a70';},true);
   /* say so in the boxes' hints */
-  setInterval(function(){try{var a=document.getElementById('pkHolIn');if(a&&a.placeholder!=='Holiday or Box shop code')a.placeholder='Holiday or Box shop code';
+  pkUi(function(){try{var a=document.getElementById('pkHolIn');if(a&&a.placeholder!=='Holiday or Box shop code')a.placeholder='Holiday or Box shop code';
     var l=document.querySelector('label[for="pkHolIn"]');if(l&&l.textContent!=='Holiday or Box shop code')l.textContent='Holiday or Box shop code';
     var g=document.getElementById('pkGiftIn');if(g&&g.placeholder!=='Paste a PKGIFT1 or Box shop code')g.placeholder='Paste a PKGIFT1 or Box shop code';}catch(e){}},700);
 })();
