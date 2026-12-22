@@ -456,6 +456,7 @@ try {
     check(await ev(p, "KING.on && !!KING.e && KING.e.king"), 'the gold portal starts the Mega Scrap King showdown');
     check(await ev(p, "BOSS_INTRO = null; KING.e.hp = 0; killEnemy(KING.e); !KING.on && S.kingBeat === 1 && S.skins.includes('Golden King') && bosses[1].at < 1e9"), 'beating the King gives the Golden King skin');
     check(await ev(p, "achT = 0; achTick(0.1); ['story', 'set1', 'build1', 'kingdown'].every(k => S.ach[k])"), 'the story, set, build and King achievements are earned');
+    check(await ev(p, "S.admOn = true; S.adm.nova = true; const e = makeEnemy('guard', 4, P.x + 120, P.y, {zone:4, noElite:true}); enemies.push(e); P.aim = 0; NOVA_T = 0; fire(); for (let i = 0; i < 30; i++) updateBullets(0.03); const ok = e.dead; S.adm.nova = false; S.admOn = false; ok"), 'the admin Void Nova gun erases a bot in one shot');
     await ev(p, "setTimeout(() => { null.boom; }); 1"); await p.waitForTimeout(500);
     check(await ev(p, "!$('ovCrash').hidden && $('crashErr').textContent.length > 0"), 'an error shows the "blew a fuse" screen');
     errors.splice(0, errors.length, ...errors.filter(m => !/boom/.test(m)));

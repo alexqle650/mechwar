@@ -395,7 +395,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
             <button class="btn" data-adm="areas">Unlock all areas</button><button class="btn" data-adm="arena" id="admArena">Warp to boss arena 1</button><button class="btn" data-adm="spbots">Spawn all 24 special bots (in a zone)</button><button class="btn" data-adm="elites">Spawn Giant, Phantom and Champion elites (in a zone)</button>
-            <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button><button class="btn" data-adm="giant" id="admGiant">Giant mech: Off</button>
+            <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button><button class="btn" data-adm="giant" id="admGiant">Giant mech: Off</button><button class="btn" data-adm="nova" id="admNova">Void Nova gun: Off</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
           </div>
         </div>
@@ -4049,7 +4049,24 @@ function muzzle(){
   if (P.inMech){ const t = (partById(S.eq.Weapon)||{tier:0}).tier, len = (16.5+t*2)*mS(); return {x:P.x + rx*9.8*mS() + Math.cos(f)*len, y:P.y + ry*9.8*mS() + Math.sin(f)*len, h:24*mS() + (P.lift||0)}; }
   return {x:P.x + rx*8.5*PILOT_S + Math.cos(f)*14*PILOT_S, y:P.y + ry*8.5*PILOT_S + Math.sin(f)*14*PILOT_S, h:17*PILOT_S};
 }
+let NOVA_T = 0;
+function novaOn(){ return !!(S.admOn && S.adm && S.adm.nova); }
+function fireNova(){   // admin test weapon: a slow, huge purple void orb that goes through walls and erases everything it touches
+  if (clock < NOVA_T) return; NOVA_T = clock + 0.75;
+  const m = muzzle(), sz = P.inMech ? 1 : 0.6;
+  bullets.push({x:m.x, y:m.y, h:Math.max(m.h, 14), vx:Math.cos(P.aim)*430, vy:Math.sin(P.aim)*430, life:2.4, dmg:0, from:'p', col:'#b44dff', r:30*sz, nova:true, t:0});
+  ring(m.x, m.y, '#e0b3ff', 60*sz); burst(m.x, m.y, '#c77dff', 22, 200); sfx('rail'); sfx('boom');
+  P.flashT = clock + 0.12; P.recoilK = 1; if (!calmMode()) shake = Math.max(shake, 3);
+}
+function novaErase(e){   // instant knockout, used only by the admin Void Nova gun
+  if (e.dead || e.pvp) return;
+  e.sh = 0; e.hp = 0; e.hitT = 0.1;
+  burst(e.x, e.y, '#c77dff', 26, 240); burst(e.x, e.y, '#ffffff', 10, 160); ring(e.x, e.y, '#e0b3ff', e.r*3);
+  floater(e.x, e.y, 'ERASED!', '#e0b3ff', 34*(e.sc||1), 15);
+  killEnemy(e);
+}
 function fire(){
+  if (novaOn()) return fireNova();
   const nb = bullets.length, nbm = beams.length, nbo = bolts.length;
   const m = muzzle(), cs = CS(), wp = partById(S.eq.Weapon);
   const col = P.inMech ? (wp ? TIERS[wp.tier].c : '#5fe0ff') : '#5fe0ff';
@@ -4382,6 +4399,12 @@ function updateBullets(dt){
     if (b.boomer){ b.t0 += dt; if (b.t0 > 0.5){ const dx = P.x-b.x, dy = P.y-b.y, d = Math.hypot(dx,dy)||1; if (!b.back){ b.back = true; b.pierce = new Set(); }
         b.vx += (dx/d*620 - b.vx)*Math.min(1, dt*6); b.vy += (dy/d*620 - b.vy)*Math.min(1, dt*6); if (d < 22){ b.life = 0; continue; } } }
     if (b.flame){ b.vx *= 1 - dt*1.6; b.vy *= 1 - dt*1.6; b.r += dt*14; }
+    if (b.nova){ const bx1 = b.x, by1 = b.y; b.x += b.vx*dt; b.y += b.vy*dt; b.life -= dt; b.t += dt; b.r = Math.min(b.r*1.0 + dt*10, 60);
+      if (parts.length < 600) for (let k=0;k<3;k++){ const a = R()*6.283, rr_ = b.r*rr(0.6, 1.1); parts.push({x:b.x + Math.cos(a)*rr_, y:b.y + Math.sin(a)*rr_, h:b.h + rr(-b.r*0.5, b.r*0.5), vh:rr(-20,20), vx:-b.vx*0.15 + rr(-30,30), vy:-b.vy*0.15 + rr(-30,30), life:0.5, max:0.5, col:R() < 0.3 ? '#ffffff' : R() < 0.5 ? '#7b2cbf' : '#c77dff', s:2}); }
+      for (const e of enemies) if (!e.dead && !e.pvp && segDist(e.x, e.y, bx1, by1, b.x, b.y) < e.r + b.r) novaErase(e);
+      for (const o of bullets) if (o.from === 'e' && o.life > 0 && Math.hypot(o.x - b.x, o.y - b.y) < b.r + 6){ o.life = 0; burst(o.x, o.y, '#c77dff', 3, 60); }   // it eats enemy shots too
+      if (b.life <= 0){ ring(b.x, b.y, '#e0b3ff', b.r*3); burst(b.x, b.y, '#c77dff', 30, 260); sfx('bigboom'); }
+      continue; }
     const bx0 = b.x, by0 = b.y;
     b.x += b.vx*dt; b.y += b.vy*dt; b.life -= dt;
     if (b.life <= 0) continue;
@@ -6465,6 +6488,13 @@ function buildDynamic(){
     box(bt, bx, bz, hb, 12*k, 12*k, 12*k, P.face, '#3b3f48'); box(bt, bx, bz, hb + 4.6*k, 12.6*k, 2.6*k, 12.6*k, P.face, TIERS[flee.tier].c, 1); }
   for (const b of bullets){
     const h = (b.h||12), a = Math.atan2(b.vy,b.vx), ca = Math.cos(a), sa = Math.sin(a), col = b.crit ? '#ffffff' : b.col;
+    if (b.nova){ const r_ = b.r, sp_ = clock*5, pul = 1 + Math.sin(clock*18)*0.05;   // Void Nova: dark core, glowing purple shell, two spinning rings, white rim sparks
+      sph(bt, b.x, b.y, h - r_*pul, r_*2*pul, r_*2*pul, r_*2*pul, sp_, '#b44dff', 1);
+      sph(bt, b.x, b.y, h - r_*0.62, r_*1.24, r_*1.24, r_*1.24, -sp_, '#1a0633', 1);
+      sph(bt, b.x, b.y, h - r_*0.3, r_*0.6, r_*0.6, r_*0.6, 0, '#f3e1ff', 1);
+      for (let k=0;k<10;k++){ const an = sp_*1.6 + k*0.628; box(bt, b.x + Math.cos(an)*r_*1.35, b.y + Math.sin(an)*r_*1.35, h - 1.5 + Math.sin(an*2)*r_*0.25, 6, 3, 3, an, k % 2 ? '#ffffff' : '#e0b3ff', 1); }
+      cyl(bt, b.x, b.y, h - 1, r_*2.6, 1.6, r_*2.6, -sp_*0.7, '#7b2cbf', 1);
+      continue; }
     if (b.flame){ const k = 1 - b.life/0.5, r2 = b.r*2; sph(bt, b.x, b.y, h-r2/2, r2, r2, r2, 0, k < 0.4 ? '#fff3b0' : k < 0.7 ? '#ffb347' : '#ff5a1a', 1); continue; }
     if (b.boomer){ const sp_ = clock*22; for (const o of [0, Math.PI*0.66, Math.PI*1.33]) box(bt, b.x + Math.cos(sp_+o)*5, b.y + Math.sin(sp_+o)*5, h-1, 10, 2, 3, sp_+o, o ? '#dfe6f1' : col, o ? 0 : 1); sph(bt, b.x, b.y, h-2.5, 5, 5, 5, 0, col, 1); continue; }
     if (b.gear){ const R_ = b.r, sp_ = clock*9 + b.x*0.01; cyl(bt, b.x, b.y, h-1.5, R_*1.6, 3, R_*1.6, sp_, col);   // the Gear Titan's spinning gears: a disc with teeth and a glowing hub
@@ -7445,7 +7475,7 @@ function renderAdm(){
   const A = ADM();
   if (!$('admTier').options.length){ $('admTier').innerHTML = TIERS.slice(1).map((t, i) => '<option value="'+(i+1)+'">'+t.r+'</option>').join('');
     $('admArea').innerHTML = ZONES.map((z, i) => '<option value="'+(i+1)+'">'+z.n+' parts</option>').join(''); $('admTier').value = NR; }
-  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admRainbow').textContent = 'Rainbow mech: ' + (A.rainbow ? 'On' : 'Off'); $('admGiant').textContent = 'Giant mech: ' + (A.giant ? 'On' : 'Off'); $('admArena').textContent = 'Warp to boss arena ' + (((A.arena||0) % NZ) + 1); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
+  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admRainbow').textContent = 'Rainbow mech: ' + (A.rainbow ? 'On' : 'Off'); $('admGiant').textContent = 'Giant mech: ' + (A.giant ? 'On' : 'Off'); $('admNova').textContent = 'Void Nova gun: ' + (A.nova ? 'On' : 'Off'); $('admArena').textContent = 'Warp to boss arena ' + (((A.arena||0) % NZ) + 1); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
 }
 $('admShow').addEventListener('click', () => { $('admBox').hidden = !$('admBox').hidden; renderAdm(); });
 $('admBox').addEventListener('click', e => {
@@ -7482,6 +7512,7 @@ $('admBox').addEventListener('click', e => {
   if (k === 'mis'){ ensureMissions(); let n = 0; for (const m of S.missions.slice()) if (m.have < m.need){ m.have = m.need - 1; mission(m.t, 1); n++; } later(n ? 'Finished ' + n + ' mission' + (n === 1 ? '' : 's') + '! New ones are waiting in Tab.' : 'All missions were already done.', '#ffd23f'); }
   if (k === 'rain'){ const sc = 50000*(S.maxArea||1); S.scrap += sc; spillCoins(P.x, P.y, 60); later('SCRAP RAIN! +' + sc.toLocaleString() + ' scrap', '#ffcf3a'); }
   if (k === 'rainbow') A.rainbow = !A.rainbow;
+  if (k === 'nova'){ A.nova = !A.nova; later(A.nova ? 'VOID NOVA GUN! Fire to launch a purple void orb that erases every bot it touches, bosses too. Turn it off here.' : 'Void Nova gun is off. Your normal weapon is back.', '#c77dff'); }
   if (k === 'giant'){ A.giant = !A.giant; later(A.giant ? 'GIANT MECH! Your mech is huge now (it only looks bigger).' : 'Your mech is back to normal size.', '#ffd23f'); }
   if (k === 'lock'){ S.admOn = false; S.adm = {spd:1, god:false, inst:false}; $('admBox').hidden = true; $('admShow').hidden = true; note('Admin tools locked. Enter the admin code again to unlock them.', '#ff9a2e'); save(); return; }
   notes.length = 0; sfx('click'); afterGearChange(); save(); renderAdm();
