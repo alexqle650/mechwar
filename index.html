@@ -395,7 +395,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
             <button class="btn" data-adm="inst" id="admInst">Instant crates: Off</button><button class="btn" data-adm="yard">Finish yard crates</button>
             <button class="btn" data-adm="night">Skip to night/day</button><button class="btn" data-adm="kill">Clear enemies</button><button class="btn" data-adm="lock">Lock admin tools</button>
             <button class="btn" data-adm="areas">Unlock all areas</button><button class="btn" data-adm="arena" id="admArena">Warp to boss arena 1</button><button class="btn" data-adm="spbots">Spawn all 24 special bots (in a zone)</button><button class="btn" data-adm="elites">Spawn Giant, Phantom and Champion elites (in a zone)</button>
-            <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button><button class="btn" data-adm="giant" id="admGiant">Giant mech: Off</button><button class="btn" data-adm="rail" id="admRail">Inferno Rail: Off</button>
+            <button class="btn" data-adm="pet">Get a pet</button><button class="btn" data-adm="mis">Finish all missions</button><button class="btn" data-adm="rain">Scrap rain</button><button class="btn" data-adm="rainbow" id="admRainbow">Rainbow mech: Off</button><button class="btn" data-adm="giant" id="admGiant">Giant mech: Off</button><button class="btn" data-adm="rail" id="admRail">Inferno Rail: Off</button><button class="btn" data-adm="fest" id="admFest">Winter Fest: By date</button>
             <button class="btn" data-adm="ev">Start a world event (in a zone)</button>
           </div>
         </div>
@@ -1093,7 +1093,7 @@ function petNameTag(){   // your pet's name over its head while you are at your 
   const p = myPet(); if (!p || !p.nm || !petPos || PHOTO || !inMyBase(petPos.x, petPos.y)) return; const q = proj(petPos.x, 34, petPos.y); if (!q) return;
   const w = p.nm.length*5.8 + 14; px(q.x - w/2, q.y - 4, w, 15, 'rgba(8,12,24,.75)'); text(p.nm, q.x, q.y, TIERS[p.t].c, 8, 'center'); }
 function endgameHUD(){
-  trophyHUD();
+  trophyHUD(); festHUD();
   mechNameTag(); petNameTag();
   if (INK_T > 0 && INK.length){ const a = Math.min(1, INK_T/0.6)*0.88, m = Math.min(W, H); ctx.save(); ctx.fillStyle = 'rgba(14,10,28,' + a + ')';   // Ink Squid splats on the screen
     for (const b of INK){ ctx.beginPath(); ctx.arc(b.x*W, b.y*H, b.r*m*1.05, 0, 6.283); ctx.fill(); for (let k=0;k<5;k++){ ctx.beginPath(); ctx.arc(b.x*W + Math.cos(k*1.3 + b.r*40)*b.r*m*1.15, b.y*H + Math.sin(k*1.3 + b.r*40)*b.r*m*1.15, b.r*m*0.3, 0, 6.283); ctx.fill(); } }
@@ -1108,6 +1108,47 @@ function endgameHUD(){
     const line2 = endgameOpen() ? sub + (Math.hypot(P.x - pt.x, P.y - pt.y) < 62 ? (isTouch ? '  -  TAP OPEN' : padMode ? '  -  PRESS B' : '  -  PRESS E') : '') : 'BEAT THE STORM TYRANT TO OPEN';
     const wdt = Math.max(nm.length, line2.length)*5.6 + 14; px(p.x - wdt/2, p.y - 4, wdt, 26, 'rgba(8,12,24,.82)');
     text(nm, p.x, p.y, endgameOpen() ? (pt === PORT_RUSH ? '#ff5d4a' : '#ff5cf0') : '#9aa6bd', 8, 'center'); text(line2, p.x, p.y + 11, '#e8eef7', 8, 'center'); }
+}
+// ---------- Winter Fest (Dec 15 - Jan 6): a gift tree at base with a present every day, snow at base, and Gift Bots out in the areas ----------
+const GIFT_TREE = {x:-160, y:1320};
+function festOn(){ if (S.admOn && S.adm && S.adm.fest) return true; const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 15) || (m === 0 && day <= 6); }
+const giftReady = () => festOn() && S.giftDay !== spinToday();
+function tryGift(){
+  if (!festOn() || Math.hypot(P.x - GIFT_TREE.x, P.y - GIFT_TREE.y) > 70) return false;
+  if (!giftReady()){ note('You already opened today\'s present. Come back tomorrow for another one!', '#9be7ff'); sfx('click'); return true; }
+  const z = Math.max(1, Math.min(NZ, S.maxArea||1)), sc = Math.round(120*z*z*rbScrap());
+  S.giftDay = spinToday(); S.gifts = Math.min(1e6, (S.gifts||0) + 1);
+  burst(GIFT_TREE.x, GIFT_TREE.y, '#ff4a5a', 30, 220); burst(GIFT_TREE.x, GIFT_TREE.y, '#3fd46a', 30, 220); ring(GIFT_TREE.x, GIFT_TREE.y, '#ffffff', 90); spillCoins(GIFT_TREE.x, GIFT_TREE.y, 20); sfx('fanfare');
+  giveLoot([newPart(Math.min(NR, rollRarity(z) + 1), null, z)], sc, 'HAPPY HOLIDAYS! Your present had:');
+  if (S.gifts >= 3 && !S.skins.includes('Candy Cane')){ S.skins.push('Candy Cane'); setTimeout(() => note('You opened 3 presents and unlocked the CANDY CANE skin! Equip it in Skins (K).', '#ff8fa3'), 1500); }
+  save(); return true;
+}
+function festTick(dt){
+  if (!festOn() || !inMyBase(P.x, P.y)) return;
+  const d = Math.hypot(P.x - GIFT_TREE.x, P.y - GIFT_TREE.y), rr_ = 34 + P.r;   // the tree is solid
+  if (d < rr_ && d > 0.01){ P.x = GIFT_TREE.x + (P.x - GIFT_TREE.x)/d*rr_; P.y = GIFT_TREE.y + (P.y - GIFT_TREE.y)/d*rr_; }
+  if (parts.length < 450 && !PHOTO) for (let k = R() < dt*30 ? 1 : 0; k > 0; k--) parts.push({x:P.x + rr(-420, 420), y:P.y + rr(-420, 420), h:rr(160, 260), vh:-rr(30, 50), vx:rr(-12, 12), vy:rr(-12, 12), life:5, max:5, col:'#ffffff', s:2, dull:true});   // gentle snow
+}
+function drawFest(bt){
+  if (!festOn() || Math.hypot(P.x - GIFT_TREE.x, P.y - GIFT_TREE.y) > 1400) return; const T = GIFT_TREE;
+  cyl(bt, T.x, T.y, 0, 12, 18, 12, 0, '#6a4426');   // trunk, then four layers of branches getting smaller
+  for (let i=0;i<4;i++) cyl(bt, T.x, T.y, 16 + i*20, 78 - i*16, 24, 78 - i*16, i*0.4, i % 2 ? '#2f8a46' : '#256f39');
+  cyl(bt, T.x, T.y, 96, 14, 12, 14, 0, '#2f8a46');
+  const LC = ['#ff4a5a', '#ffd23f', '#5fe0ff', '#ff8fd8', '#7eff7a'];
+  for (let k=0;k<22;k++){ const t = k/22, hh = 20 + t*80, rad = (38 - t*30), an = k*2.4 + clock*0.3, on = Math.sin(clock*3 + k*1.7) > -0.3;   // twinkling lights in a spiral
+    sph(bt, T.x + Math.cos(an)*rad, T.y + Math.sin(an)*rad, hh, 4, 4, 4, 0, on ? LC[k % 5] : '#3a3f4c', on ? 1 : 0); }
+  const st = clock*1.2; for (let k=0;k<5;k++){ const an = st + k*1.2566; box(bt, T.x + Math.cos(an)*5, T.y + Math.sin(an)*5, 110, 9, 4, 4, an, '#ffd23f', 1); }   // star on top
+  sph(bt, T.x, T.y, 107, 8, 8, 8, st, '#fff3b0', 1);
+  const ready = giftReady(), G = [[-30, 30, '#ff4a5a', '#3fd46a', 18], [26, 34, '#3fd46a', '#ff4a5a', 14], [38, -18, '#5fa8ff', '#ffd23f', 16]];
+  for (const [dx, dy, c, rb, sz] of G){ if (!ready && c !== '#5fa8ff') continue; const bob = ready ? Math.abs(Math.sin(clock*3 + dx))*3 : 0;   // presents under the tree (only one, wrapped plain, once today's is open)
+    box(bt, T.x + dx, T.y + dy, bob, sz, sz, sz, 0.4, c); box(bt, T.x + dx, T.y + dy, bob - 0.2, sz + 1, sz + 0.6, 4, 0.4, rb, ready ? 1 : 0); box(bt, T.x + dx, T.y + dy, bob - 0.2, 4, sz + 0.6, sz + 1, 0.4, rb, ready ? 1 : 0);
+    sph(bt, T.x + dx, T.y + dy, bob + sz, 6, 4, 6, 0, rb, ready ? 1 : 0); }
+}
+function festHUD(){
+  if (!festOn() || !inMyBase(P.x, P.y) || PHOTO) return; const d = Math.hypot(P.x - GIFT_TREE.x, P.y - GIFT_TREE.y); if (d > 520) return;
+  const p = proj(GIFT_TREE.x, 130, GIFT_TREE.y); if (!p) return; p.y = Math.max(34, p.y);   // keep the label on screen when you stand close
+  const l1 = 'WINTER FEST TREE', l2 = giftReady() ? (d < 70 ? (isTouch ? 'TAP OPEN FOR YOUR PRESENT' : padMode ? 'PRESS B FOR YOUR PRESENT' : 'PRESS E FOR YOUR PRESENT') : 'A PRESENT IS WAITING!') : 'NEXT PRESENT TOMORROW';
+  ctx.font = '600 9px "Pixelify Sans", ui-monospace, monospace'; const w = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 14; p.x = clamp(p.x, w/2 + 2, Math.max(w/2 + 2, W - w/2 - 2)); px(p.x - w/2, p.y - 4, w, 26, 'rgba(8,12,24,.82)'); text(l1, p.x, p.y, '#ff8fa3', 8, 'center'); text(l2, p.x, p.y + 11, giftReady() ? '#7eff7a' : '#e8eef7', 8, 'center');
 }
 // trophy shelf at your base: one statue for each boss you have beaten (S.zBeat), with its best time when you walk close
 const TROPHY = i => ({x:368 + (i-1)*28, y:1452});   // 0 = Boss Rush cup, 1..NZ statues, NZ+1 = Overdrive cup
@@ -2116,7 +2157,7 @@ function bossWreck(e){
 // debris: destroyed bots break into tumbling chunks that bounce and fade
 let debris = [];
 function spillDebris(e){
-  const C = CREATURE[e.zone] || {}, body = e.golden ? '#ffcf3a' : C.body || '#8a8f99', dark = C.dark || '#3a3d44', glow = C.glow || '#ffb347';
+  const C = CREATURE[e.zone] || {}, body = e.gift ? '#d8323a' : e.golden ? '#ffcf3a' : C.body || '#8a8f99', dark = C.dark || '#3a3d44', glow = C.glow || '#ffb347';
   const n = Math.min(14, 5 + (e.size||1)*3); if (debris.length > 120) debris.splice(0, n);
   for (let k=0;k<n;k++){ const a = R()*6.283, sp = rr(40, 160)*Math.sqrt(e.sc), sz = rr(2, 4.6)*e.sc;
     debris.push({x:e.x + rr(-e.r, e.r)*0.4, y:e.y + rr(-e.r, e.r)*0.4, h:rr(6, 26)*e.sc, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, vh:rr(80, 220),
@@ -2205,9 +2246,9 @@ function startEvent(kind, z){
     note('METEOR SHOWER! Scrap meteors are falling. Stand clear of the red circles, then grab the loot.', '#ff9a2e'); sfx('roar'); }
   else { const a = R()*6.283; let x = P.x + Math.cos(a)*320, y = P.y + Math.sin(a)*320; if (zoneAt(x, y) !== z){ x = P.x; y = P.y - 300; }
     const g = makeEnemy('guard', z, x, y, {zone:z, size:2, noRole:true, noElite:true, quiet:true, hpm:1.6});
-    g.golden = true; g.spd *= 1.7; g.name = 'Golden Bot'; g.fireT = 99; g.aggro = 99;
-    EV.cur = {kind, z, t:0, bot:g}; sfx('chime'); flash('#ffcf3a', 0.3);
-    note('A GOLDEN BOT appeared! It runs away and vanishes in 40 seconds. Catch it for a jackpot!', '#ffcf3a'); }
+    g.golden = true; g.spd *= 1.7; g.name = 'Golden Bot'; g.fireT = 99; g.aggro = 99; if (festOn() && R() < 0.5){ g.gift = true; g.name = 'Gift Bot'; }   // Winter Fest: half of them carry presents
+    EV.cur = {kind, z, t:0, bot:g}; sfx('chime'); flash(g.gift ? '#ff4a5a' : '#ffcf3a', 0.3);
+    note(g.gift ? 'A GIFT BOT appeared! It is carrying presents and runs away in 40 seconds. Catch it!' : 'A GOLDEN BOT appeared! It runs away and vanishes in 40 seconds. Catch it for a jackpot!', g.gift ? '#ff8fa3' : '#ffcf3a'); }
 }
 function startCache(z){
   let spot = null;
@@ -2277,10 +2318,13 @@ function goldenDown(e){
   if (R() < 0.25) setTimeout(() => hatch(Math.min(NR, e.zone + 1), 'The golden bot had a pet inside! Hatched'), 1200);
   const z = e.zone, sc = Math.round(220*z*z*rbScrap()); EV.cur = null; S.goldCaught = (S.goldCaught||0) + 1; mission('event');
   flash('#ffcf3a', 0.5); hitStop = Math.max(hitStop, 0.1); spillCoins(e.x, e.y, 30);
+  if (e.gift){ S.giftBots = Math.min(1e6, (S.giftBots||0) + 1); BAGS.push({x:e.x, y:e.y, t:0, scrap:sc, gift:1, parts:[newPart(Math.min(NR, rollRarity(z) + 2), null, z), newPart(Math.min(NR, rollRarity(z) + 1), null, z)]}); note('You caught the Gift Bot! It dropped a sack of presents. Walk over it!', '#ff8fa3'); return; }
   BAGS.push({x:e.x, y:e.y, t:0, scrap:sc, parts:[newPart(Math.min(NR, rollRarity(z) + 2), null, z)]}); note('You caught the golden bot! It dropped a big scrap bag. Walk over it!', '#ffcf3a');
 }
 function drawEvent(bt){
-  for (const g of BAGS){ const f = Math.sin(clock*4 + g.x)*2; sph(bt, g.x, g.y, 0, 22, 20, 22, 0, '#8a6a3c'); sph(bt, g.x, g.y, 16 + f*0.3, 10, 8, 10, 0, '#6a5236'); box(bt, g.x, g.y, 8, 6, 8, 23, 0, '#ffcf3a', 1); box(bt, g.x, g.y, 0, 2, 90, 2, 0, '#ffcf3a', 1); }   // golden bot scrap bags
+  for (const g of BAGS){ const f = Math.sin(clock*4 + g.x)*2;
+    if (g.gift){ const sp_ = clock*0.8 + g.x; box(bt, g.x, g.y, 0, 24, 22, 24, sp_, '#d8323a'); box(bt, g.x, g.y, -0.2, 25, 22.6, 5, sp_, '#3fd46a', 1); box(bt, g.x, g.y, -0.2, 5, 22.6, 25, sp_, '#3fd46a', 1); sph(bt, g.x, g.y, 22 + f*0.3, 9, 6, 9, 0, '#3fd46a', 1); box(bt, g.x, g.y, 0, 2, 90, 2, 0, '#ff4a5a', 1); continue; }   // Gift Bot drop: a big wrapped present
+    sph(bt, g.x, g.y, 0, 22, 20, 22, 0, '#8a6a3c'); sph(bt, g.x, g.y, 16 + f*0.3, 10, 8, 10, 0, '#6a5236'); box(bt, g.x, g.y, 8, 6, 8, 23, 0, '#ffcf3a', 1); box(bt, g.x, g.y, 0, 2, 90, 2, 0, '#ffcf3a', 1); }   // golden bot scrap bags
   for (const h of HAZ){ const k = Math.min(1, h.t*4)*(h.t > h.life - 0.8 ? (h.life - h.t)/0.8 : 1); cyl(ALPHA, h.x, h.y, 0.5, h.r*2*k, 1, h.r*2*k, 0, h.poison ? '#9dff3a' : '#ff7a1a', 5); dangerMark(bt, h.x, h.y, h.r*2*k); if (R() < 0.1) parts.push({x:h.x + rr(-h.r, h.r)*0.6, y:h.y + rr(-h.r, h.r)*0.6, h:2, vh:40, vx:0, vy:0, life:0.4, max:0.4, col:'#ffb347'}); }   // Lava Walker puddles
   const E = EV.cur; if (!E) return;
   if (E.kind === 'meteor') for (const m of E.rocks){ const k = Math.min(1, m.t/m.land), on = Math.floor(clock*10)%2 === 0;
@@ -2290,8 +2334,10 @@ function drawEvent(bt){
   if (E.kind === 'cache'){ const f = 0.6 + 0.4*Math.sin(clock*5);
     box(bt, E.x, E.y, 0, 4, 220, 4, 0, '#5fe0ff', 1); cyl(ALPHA, E.x, E.y, 0.5, 46, 1, 46, 0, '#5fe0ff', 5);
     box(bt, E.x, E.y, 10 + f*3, 22, 14, 18, clock*0.6, '#3a4260'); box(bt, E.x, E.y, 18 + f*3, 23, 3, 19, clock*0.6, '#5fe0ff', 1); }
-  if (E.kind === 'golden' && E.bot && !E.bot.dead){ const g = E.bot; cyl(ALPHA, g.x, g.y, 0.5, g.r*4, 1, g.r*4, 0, '#ffcf3a', 5);
-    box(bt, g.x, g.y, 0, 3, 140, 3, 0, '#ffcf3a', 1); }
+  if (E.kind === 'golden' && E.bot && !E.bot.dead){ const g = E.bot, gc = g.gift ? '#ff4a5a' : '#ffcf3a'; cyl(ALPHA, g.x, g.y, 0.5, g.r*4, 1, g.r*4, 0, gc, 5);
+    box(bt, g.x, g.y, 0, 3, 140, 3, 0, gc, 1);
+    if (g.gift){ const hh = 34*g.sc + Math.sin(clock*4)*3, sp_ = clock*1.5;   // a present floats over the Gift Bot
+      box(bt, g.x, g.y, hh, 18, 18, 18, sp_, '#d8323a'); box(bt, g.x, g.y, hh - 0.2, 19, 18.6, 4, sp_, '#3fd46a', 1); box(bt, g.x, g.y, hh - 0.2, 4, 18.6, 19, sp_, '#3fd46a', 1); sph(bt, g.x, g.y, hh + 18, 7, 5, 7, 0, '#3fd46a', 1); } }
   if (E.kind === 'rain') for (const d of E.drops){ const k = Math.min(1, d.t/d.land), hh = (1 - k)*420, c = TIERS[d.tier].c, sw = Math.sin(clock*3 + d.x)*0.2;
     if (k < 1){ cyl(ALPHA, d.x, d.y, 0.5, 40*k + 6, 1, 40*k + 6, 0, c, 5); sph(bt, d.x, d.y, hh + 30, 40, 18, 40, 0, '#f2f2f2'); for (const sd of [-12, 12]) box(bt, d.x + sd, d.y, hh + 14, 0.8, 18, 0.8, 0, '#c9d2e3'); }   // a parachute
     box(bt, d.x, d.y, hh, 18, 16, 18, sw, '#6a5236'); box(bt, d.x, d.y, hh + 7, 19, 3, 19, sw, c, 1);
@@ -2300,7 +2346,7 @@ function drawEvent(bt){
 }
 function eventHUD(){
   const E = EV.cur; if (!E) return;
-  if (E.kind === 'golden' && E.bot) text('GOLDEN BOT  ' + Math.max(0, Math.ceil(40 - E.t)) + 'S  ' + Math.round(dist(E.bot, P)/10) + 'M', W/2, 52, '#ffcf3a', 8, 'center');
+  if (E.kind === 'golden' && E.bot) text((E.bot.gift ? 'GIFT BOT  ' : 'GOLDEN BOT  ') + Math.max(0, Math.ceil(40 - E.t)) + 'S  ' + Math.round(dist(E.bot, P)/10) + 'M', W/2, 52, '#ffcf3a', 8, 'center');
   if (E.kind === 'meteor') text('METEOR SHOWER: ' + (E.left + E.rocks.length) + ' LEFT', W/2, 52, '#ff9a2e', 8, 'center');
   if (E.kind === 'drone' && E.d && !E.d.dead) text((E.d.gold ? 'GOLDEN DRONE  ' : 'SUPPLY DRONE  ') + Math.round(dist(E.d, P)/10) + 'M  HP ' + Math.max(1, Math.round(100*E.d.hp/E.d.max)) + '%', W/2, 52, '#9be7ff', 8, 'center');
   if (E.kind === 'rain') text('CRATE RAIN  ' + Math.max(0, Math.ceil(60 - E.t)) + 'S  GRABBED ' + E.got, W/2, 52, '#ffcf3a', 8, 'center');
@@ -2742,6 +2788,7 @@ const SKINS = [
   {train:2, n:'Shadow',   cost:1200, p:['#24262e','#0c0d12','#3a3d48','#4b2d6b','#b46cff','#b46cff'], m:['#26282f','#101116','#33363f']},
   {train:2.5, n:'Gold Rush',cost:1500, p:['#d9a520','#3a2c10','#e6c36a','#7a5a10','#ff4f93','#ffd23f'], m:['#c8961c','#4a3610','#e6b83a']},
   {train:3.5, n:'Neon',     cost:2500, p:['#14161c','#0a0b0f','#20232c','#2bff88','#2bff88','#ff4fd0'], m:['#16181e','#0b0c10','#22252d']},
+  {train:1.8, n:'Candy Cane', cost:0, fest:1, p:['#f4f1f2','#b8202e','#ffffff','#2f8a46','#ff4a5a','#3fd46a'], m:['#e9e3e4','#b8202e','#ff5a6a']},   // Winter Fest prize: open 3 presents
   {train:4, n:'Golden King', cost:0, story:1, p:['#e8b830','#5a4010','#ffe08a','#8a6a10','#ffffff','#ffd23f'], m:['#e8b830','#6a4a10','#ffd860']}];   // story prize: beat the Mega Scrap King
 const TRAILS = [
   {n:'Dust',    cost:0,     mult:1.00, c:['#8a8070']},
@@ -2762,7 +2809,7 @@ function renderSkins(){
   const sw = cols => cols.map(c => '<i style="background:'+c+'"></i>').join('');
   $('skinGrid').innerHTML = SKINS.map(k => { const own = S.skins.includes(k.n), on = S.skin === k.n;
     return '<div class="scard'+(on?' on':'')+'"><b>'+k.n+' <span style="color:var(--hazard)">train x'+k.train+'</span></b><span class="sw">'+sw(k.p.slice(0,4))+sw(k.m)+'</span>'+
-      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-skin="'+k.n+'">Equip</button>' : k.story ? '<span class="label" style="color:#ffd23f">Beat the Mega Scrap King</span>' : '<button class="btn" data-skin="'+k.n+'"'+(S.scrap < k.cost ? ' disabled' : '')+'>Buy '+k.cost.toLocaleString()+'</button>')+'</div>'; }).join('');
+      (on ? '<span class="label">Equipped</span>' : own ? '<button class="btn" data-skin="'+k.n+'">Equip</button>' : k.story ? '<span class="label" style="color:#ffd23f">Beat the Mega Scrap King</span>' : k.fest ? '<span class="label" style="color:#ff8fa3">Open 3 Winter Fest presents (' + Math.min(3, S.gifts||0) + '/3)</span>' : '<button class="btn" data-skin="'+k.n+'"'+(S.scrap < k.cost ? ' disabled' : '')+'>Buy '+k.cost.toLocaleString()+'</button>')+'</div>'; }).join('');
   $('trailGrid').innerHTML = TRAILS.map(t => { const own = S.trails.includes(t.n), on = S.trail === t.n;
     const cols = t.c === 'rainbow' ? ['#ff4f4f','#ffcf3a','#7eff5a','#5fe0ff','#b46cff'] : t.c;
     return '<div class="scard'+(on?' on':'')+'"><b>'+t.n+' <span style="color:var(--hazard)">x'+t.mult.toFixed(2)+'</span></b><span class="sw">'+sw(cols)+'</span>'+
@@ -2831,6 +2878,7 @@ function ensureSave(){
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
   S.bountyDay = +S.bountyDay || 0;
+  S.giftDay = +S.giftDay || 0; S.gifts = Math.max(0, Math.min(1e6, Math.floor(+S.gifts || 0))); S.giftBots = Math.max(0, Math.min(1e6, Math.floor(+S.giftBots || 0)));   // Winter Fest (optional)
   for (const f of ['kingBeat','buildSaves','buildSwaps','photos']) if (S[f] !== undefined) S[f] = Math.max(0, Math.min(1e9, Math.floor(+S[f] || 0)));
   for (const f of ['storySeen','storyDone']) if (S[f] !== undefined) S[f] = S[f] ? 1 : 0;
   if (S.setsUsed !== undefined){ const u = {}; if (S.setsUsed && typeof S.setsUsed === 'object') for (const q of ['jungle','frost','magma','clock']) if (S.setsUsed[q]) u[q] = 1; if (Object.keys(u).length) S.setsUsed = u; else delete S.setsUsed; }
@@ -2882,7 +2930,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 25, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 26, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2921,9 +2969,10 @@ const NEWS_VER = 25, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   NEWS24 = ['NEW AREA 13: CLOCKWORK CITADEL! Beat the Storm Tyrant to open it: wind-up bots, giant gears, clock towers and its own music.',
   'Meet the Spring Bot, the Tick-Tock Bot, the Cog Sentinel and the Gear Titan, plus 30 new Brass parts.',
   'Boss Rush now has 13 bosses. Your old 12-boss best time is kept in your stats.'],   // v24: area 13
-  NEWS = ['A STORY! The Scrap King sent the bosses. Watch the comic in Settings, hear each boss taunt you, then beat the Mega Scrap King after area 13 for a golden skin.',
+  NEWS25 = ['A STORY! The Scrap King sent the bosses. Watch the comic in Settings, hear each boss taunt you, then beat the Mega Scrap King after area 13 for a golden skin.',
   'Workshop: save 3 builds and swap in one click, plus 4 PART SETS (Jungle, Frost, Magma, Clockwork) for wearing 3 parts from one area.',
   'Pets now do a move on their own every few seconds. New: photo mode (P) can save a picture, change any key in Settings, and color-blind shapes.'];   // v25: story, builds, sets, pet moves
+  NEWS = ['WINTER FEST (Dec 15 to Jan 6)! A gift tree at your base has a present for you every day, snow falls at base, and Gift Bots full of presents run around the areas. Open 3 presents for the Candy Cane skin.'];   // v26: Winter Fest
 if (S.mechBuilt && (S.zBeat||0) >= 1) setTimeout(() => { if (!bountyDone()) note('TODAY\'S BOUNTY: ' + bountyText() + '. Beat one today for a big prize!', '#ffd23f'); }, 14000);   // once per visit
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
@@ -2992,6 +3041,7 @@ function nearBelt(){
 function tryBuy(){
   if (paused() || P.dead) return;
   if (tryEndgamePortal()) return;
+  if (tryGift()) return;
   if (P.onTread && (S.speedLvl||0) >= P.onTread.need){ openGames(P.onTread); return; }
   const b = nearBelt(); if (!b) return;
   if (S.scrap < b.price){ note('Need '+b.price+' scrap for '+b.p.name+'.', '#ff8c7a'); return; }
@@ -3413,6 +3463,8 @@ const ACH = [
   ['mis100', 'Mission Master', 'Finish 100 missions', () => (S.misDone||0) >= 100, 60000],
   ['drone', 'Sky Hunter', 'Shoot down a supply drone', () => (S.dronesDown||0) >= 1, 3000],
   ['bounty7', 'Bounty Hunter', 'Claim 7 daily bounties', () => (S.bounties||0) >= 7, 40000],
+  ['gift1', 'Happy Holidays', 'Open a present from the Winter Fest tree at your base', () => (S.gifts||0) >= 1, 5000],
+  ['giftbot', 'Present Chaser', 'Catch a Gift Bot during Winter Fest', () => (S.giftBots||0) >= 1, 8000],
   ['golddrone', 'Gold Rush', 'Shoot down a golden drone', () => (S.goldDrones||0) >= 1, 25000],
   ['spin', 'Spin to Win', 'Use the Daily Spin', () => (S.spinDay||0) > 0, 300],
   ['spin7', 'Lucky Week', 'Spin the Daily Spin 7 days in a row', () => (S.spinStreak||0) >= 7, 30000],
@@ -3849,7 +3901,7 @@ $('muteBtn').textContent = 'Sound: '+(S.muted ? 'Off' : 'On')+' (M)';
 $('skinClose').addEventListener('click', () => toggleSkins(false));
 $('ovSkins').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.skin){ const k = SKINS.find(x => x.n === b.dataset.skin); if (k.story && !S.skins.includes(k.n)) return; if (!S.skins.includes(k.n)){ if (S.scrap < k.cost) return; S.scrap -= k.cost; S.skins.push(k.n); note('Unlocked the '+k.n+' skin!', '#ff4fd0'); } S.skin = k.n; }
+  if (b.dataset.skin){ const k = SKINS.find(x => x.n === b.dataset.skin); if ((k.story || k.fest) && !S.skins.includes(k.n)) return; if (!S.skins.includes(k.n)){ if (S.scrap < k.cost) return; S.scrap -= k.cost; S.skins.push(k.n); note('Unlocked the '+k.n+' skin!', '#ff4fd0'); } S.skin = k.n; }
   if (b.dataset.trail){ const t = TRAILS.find(x => x.n === b.dataset.trail); if (!S.trails.includes(t.n)){ if (S.scrap < t.cost) return; S.scrap -= t.cost; S.trails.push(t.n); note('Unlocked the '+t.n+' trail! Speed is now x'+trailMul().toFixed(2), '#ff4fd0'); } S.trail = t.n; }
   save(); renderSkins();
 });
@@ -4466,7 +4518,7 @@ function updateBullets(dt){
   for (const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= 0.9; p.vy *= 0.9; p.life -= dt; if (p.vh){ p.h += p.vh*dt; p.vh -= 340*dt; if (p.h < 0){ p.h = 0; p.vh *= -0.35; } } }
   parts = parts.filter(p => p.life > 0); if (parts.length > 1400) parts.splice(0, parts.length - 1400);   // hard limit, so a huge fight can't slow the game down
   if (HAZ.length > 60) HAZ.splice(0, HAZ.length - 60);
-  coinTick(dt); debrisTick(dt); eventTick(dt); bagTick(dt); achTick(dt); petTick(dt); spWorldTick(dt); endgameTick(dt);
+  coinTick(dt); debrisTick(dt); eventTick(dt); bagTick(dt); achTick(dt); petTick(dt); spWorldTick(dt); endgameTick(dt); festTick(dt);
   { const zt = zoneAt(P.x, P.y); if (zt && zt !== TRAVEL.last){ TRAVEL.last = zt; TRAVEL.log.push({z:zt, t:clock}); TRAVEL.log = TRAVEL.log.filter(q => clock - q.t < 60);
       if (new Set(TRAVEL.log.map(q => q.z)).size >= 3){ mission('travel'); TRAVEL.log = []; } } }   // mission: pass through 3 areas in one minute
   { const zv = zoneAt(P.x, P.y); if (zv && !(S.visited||(S.visited={}))[zv]){ S.visited[zv] = 1; note('New area: ' + ZONES[zv-1].n + '. You can now warp here from the world map (N).', ZONES[zv-1].acc); }
@@ -6477,7 +6529,7 @@ function buildDynamic(){
   for (const c of crates) if (Math.abs(c.x-P.x) < 1100 && Math.abs(c.y-P.y) < 1100) drawCrateDyn(bt, c);
   for (const e of enemies) drawEnemyDyn(bt, e);
   drawPlayerDyn(bt);
-  drawPortals(bt); drawTrophies(bt); drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); drawWeather(bt); lockDyn(bt); drawPings(bt); drawDecor(bt, 0, myDecor(), skin().m[0], 0); for (const R of NET.RS.values()) if (R.base) drawDecor(bt, rk(R)*DX, R.base.decor, R.look ? R.look.m[0] : '#8b95a6', R.slot); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
+  drawPortals(bt); drawTrophies(bt); drawFest(bt); drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); drawWeather(bt); lockDyn(bt); drawPings(bt); drawDecor(bt, 0, myDecor(), skin().m[0], 0); for (const R of NET.RS.values()) if (R.base) drawDecor(bt, rk(R)*DX, R.base.decor, R.look ? R.look.m[0] : '#8b95a6', R.slot); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
   // treadmill belts
   if (P.y > 900) for (const t of TREADS) for (let k=0;k<6;k++){ const zz = t.y - 48 + ((k*16 + clock*70) % 96); box(bt, t.x, zz, 6.1, 40, 0.4, 3, 0, '#1a1c22'); }
   // portals (zone side and arena exits)
@@ -6738,7 +6790,7 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
   for (const R of NET.RS.values()) if (R.seen && !R.dead) dot(R.x, R.y, 3, pvpLive(R) ? '#ff6b6b' : '#7ee08a', false, pvpLive(R) ? 'x' : '');
   for (const g of PINGS) if (Math.floor(clock*4)%2) dot(g.x, g.y, 3.4, g.col, true);
   if (EV.cur && EV.cur.kind === 'cache') dot(EV.cur.x, EV.cur.y, 3.6, Math.floor(clock*3)%2 ? '#5fe0ff' : '#ffffff', true);
-  if (EV.cur && EV.cur.kind === 'golden' && EV.cur.bot && !EV.cur.bot.dead) dot(EV.cur.bot.x, EV.cur.bot.y, 3.4, '#ffcf3a');
+  if (EV.cur && EV.cur.kind === 'golden' && EV.cur.bot && !EV.cur.bot.dead) dot(EV.cur.bot.x, EV.cur.bot.y, 3.4, EV.cur.bot.gift ? '#ff4a5a' : '#ffcf3a');
   if (EV.cur && EV.cur.kind === 'rain') for (const d of EV.cur.drops) dot(d.x, d.y, 2.6, Math.floor(clock*4)%2 ? '#ffcf3a' : TIERS[d.tier].c, true);
   if (EV.cur && EV.cur.kind === 'drone' && EV.cur.d && !EV.cur.d.dead) dot(EV.cur.d.x, EV.cur.d.y, 3.4, Math.floor(clock*3)%2 ? '#9be7ff' : '#ffffff');
   if (EV.cur && EV.cur.kind === 'convoy') for (const b of EV.cur.bots) if (!b.dead) dot(b.x, b.y, 3, '#7ee08a', true);
@@ -7499,7 +7551,7 @@ function renderAdm(){
   const A = ADM();
   if (!$('admTier').options.length){ $('admTier').innerHTML = TIERS.slice(1).map((t, i) => '<option value="'+(i+1)+'">'+t.r+'</option>').join('');
     $('admArea').innerHTML = ZONES.map((z, i) => '<option value="'+(i+1)+'">'+z.n+' parts</option>').join(''); $('admTier').value = NR; }
-  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admRainbow').textContent = 'Rainbow mech: ' + (A.rainbow ? 'On' : 'Off'); $('admGiant').textContent = 'Giant mech: ' + (A.giant ? 'On' : 'Off'); $('admRail').textContent = 'Inferno Rail: ' + (A.rail ? 'On' : 'Off'); $('admArena').textContent = 'Warp to boss arena ' + (((A.arena||0) % NZ) + 1); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
+  $('admSpd').textContent = 'Speed: x' + A.spd; $('admBlue').textContent = 'Huss Mech: ' + (A.blue ? 'On' : 'Off'); $('admRainbow').textContent = 'Rainbow mech: ' + (A.rainbow ? 'On' : 'Off'); $('admGiant').textContent = 'Giant mech: ' + (A.giant ? 'On' : 'Off'); $('admRail').textContent = 'Inferno Rail: ' + (A.rail ? 'On' : 'Off'); $('admFest').textContent = 'Winter Fest: ' + (A.fest ? 'Always on' : 'By date'); $('admArena').textContent = 'Warp to boss arena ' + (((A.arena||0) % NZ) + 1); $('admGod').textContent = 'God mode: ' + (A.god ? 'On' : 'Off'); $('admInst').textContent = 'Instant crates: ' + (A.inst ? 'On' : 'Off');
 }
 $('admShow').addEventListener('click', () => { $('admBox').hidden = !$('admBox').hidden; renderAdm(); });
 $('admBox').addEventListener('click', e => {
@@ -7536,6 +7588,7 @@ $('admBox').addEventListener('click', e => {
   if (k === 'mis'){ ensureMissions(); let n = 0; for (const m of S.missions.slice()) if (m.have < m.need){ m.have = m.need - 1; mission(m.t, 1); n++; } later(n ? 'Finished ' + n + ' mission' + (n === 1 ? '' : 's') + '! New ones are waiting in Tab.' : 'All missions were already done.', '#ffd23f'); }
   if (k === 'rain'){ const sc = 50000*(S.maxArea||1); S.scrap += sc; spillCoins(P.x, P.y, 60); later('SCRAP RAIN! +' + sc.toLocaleString() + ' scrap', '#ffcf3a'); }
   if (k === 'rainbow') A.rainbow = !A.rainbow;
+  if (k === 'fest'){ A.fest = !A.fest; later(A.fest ? 'Winter Fest is on all year now (for testing): the gift tree, snow and Gift Bots.' : 'Winter Fest follows the date again (Dec 15 to Jan 6).', '#ff8fa3'); }
   if (k === 'rail'){ A.rail = !A.rail; delete A.nova; later(A.rail ? 'INFERNO RAIL! Hold fire to charge it, let go when it is full: the beam knocks out everything in its line and a fire column bursts up where it ends. Bosses too!' : 'Inferno Rail is off. Your normal weapon is back.', '#ff7a1a'); }
   if (k === 'giant'){ A.giant = !A.giant; later(A.giant ? 'GIANT MECH! Your mech is huge now (it only looks bigger).' : 'Your mech is back to normal size.', '#ffd23f'); }
   if (k === 'lock'){ S.admOn = false; S.adm = {spd:1, god:false, inst:false}; $('admBox').hidden = true; $('admShow').hidden = true; note('Admin tools locked. Enter the admin code again to unlock them.', '#ff9a2e'); save(); return; }

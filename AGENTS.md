@@ -76,6 +76,8 @@ These are backstops. They catch common key formats, not everything, so rule 4 st
 - Pet moves (`PET_MOVES`, indexed by pet kind like `PETS`; `petMove(p)` from `petTick`): every pet does a small move on its cooldown. Bubble shield uses `PET_BUBBLE` in `hurtPlayer`.
 - Story: `COMIC` / `drawComic` (4 canvas panels in `#ovComic`) shows on a new game and from Settings > Watch the story (`S.storySeen`, `S.storyDone`). Each boss says its `BOSS_TAUNT[zone]` in the boss intro. After all `NZ` bosses a gold portal (`PORT_KING`, `kingOpen()`) starts the Mega Scrap King showdown (`KING`, `spawnKing`, `kingDown`, attacks cycle `KING_ATKS`) in arena 1 with the Scrapyard boss held back; beating him sets `S.kingBeat` and gives the 'Golden King' skin (`story:1`, can't be bought). Tests close the comic right after Play.
 
+- Winter Fest (`festOn()`: Dec 15 to Jan 6 by the player's date, or admin Winter Fest: Always on, `S.adm.fest`): a gift tree at base (`GIFT_TREE`, solid, `drawFest`, `festHUD`, E/Open via `tryGift` in `tryBuy`) gives one present a day (`S.giftDay` uses `spinToday()`; a part one rarity up from your best area plus scrap; `S.gifts`), snow falls round you at base (`festTick`), and half of the golden bots become Gift Bots (`e.gift`, red, a present floating over them) that drop a wrapped present (`BAGS` entry with `gift:1`, 2 parts; `S.giftBots`). 3 presents unlock the 'Candy Cane' skin (`fest:1`, can't be bought). All three save fields are optional. Tests run on any date, so new HUD text near the tree must stay on a 390px screen.
+
 ## The claude.ai copy
 
 - The game is also published as a claude.ai artifact (https://claude.ai/artifact/6vzgfmVDZFEHRTfxCu4g8r). After pushing a change to `index.html`, publish the same file there.
