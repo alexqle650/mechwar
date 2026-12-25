@@ -136,6 +136,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
   .setgrid .label{margin:0}
   .setgrid > p.body{grid-column:1/-1}   /* help lines under a setting span both columns, so the label/button pairs after them stay lined up */
   #hatRow{display:contents} #hatRow[hidden]{display:none}
+  @media (max-width:560px){ #photoBar{gap:4px !important;bottom:4px !important} #photoBar .btn{padding:4px 7px;font-size:.62rem;min-height:0} }   /* phones: small photo buttons so the picture stays visible */
   .setgrid input[type=range]{width:100%;max-width:320px;accent-color:#ff7a2a}
   @media (max-width:480px){ .setgrid{grid-template-columns:1fr;gap:2px} .setgrid .label{margin-top:8px} }   /* upright phones: label above its buttons */
   /* new-control popup: one short tip when a control first matters */
@@ -188,7 +189,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
         <div class="btns" style="justify-content:space-between"><span class="label" id="comicNum" style="margin:0"></span><span class="btns" style="margin:0"><button class="btn" id="comicBack">Back</button><button class="btn primary" id="comicNext">Next</button><button class="btn" id="comicSkip">Skip</button></span></div>
       </div>
     </div>
-    <div id="photoBar" hidden style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;display:flex;gap:6px"><button class="btn primary" id="photoSnap">Save picture</button><button class="btn" id="photoExit">Exit photo mode</button></div>
+    <div id="photoBar" hidden style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:96%"><button class="btn primary" id="photoSnap">Save picture</button><button class="btn" id="photoFx">Filter: Normal</button><button class="btn" id="photoStamp">Name stamp: On</button><button class="btn" id="photoExit">Exit photo mode</button></div>
     <div id="photoView" hidden style="position:absolute;inset:0;z-index:7;background:rgba(8,10,16,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px">
       <img id="photoImg" alt="Your mech photo" style="max-width:92%;max-height:72%;border:3px solid #ffd23f">
       <p class="body" style="margin:0;font-size:.85rem;text-align:center">If the download doesn't start, right-click the picture (or press and hold on a phone) to save it.</p>
@@ -2902,7 +2903,7 @@ function ensureSave(){
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
   S.bountyDay = +S.bountyDay || 0;
-  S.giftDay = +S.giftDay || 0; S.noHat = !!S.noHat; S.gifts = Math.max(0, Math.min(1e6, Math.floor(+S.gifts || 0))); S.giftBots = Math.max(0, Math.min(1e6, Math.floor(+S.giftBots || 0)));   // Winter Fest (optional)
+  S.giftDay = +S.giftDay || 0; S.noHat = !!S.noHat; S.photoFx = Math.max(0, Math.min(6, S.photoFx|0)); if (S.photoStamp !== false) delete S.photoStamp; S.gifts = Math.max(0, Math.min(1e6, Math.floor(+S.gifts || 0))); S.giftBots = Math.max(0, Math.min(1e6, Math.floor(+S.giftBots || 0)));   // Winter Fest (optional)
   for (const f of ['kingBeat','buildSaves','buildSwaps','photos']) if (S[f] !== undefined) S[f] = Math.max(0, Math.min(1e9, Math.floor(+S[f] || 0)));
   for (const f of ['storySeen','storyDone']) if (S[f] !== undefined) S[f] = S[f] ? 1 : 0;
   if (S.setsUsed !== undefined){ const u = {}; if (S.setsUsed && typeof S.setsUsed === 'object') for (const q of ['jungle','frost','magma','clock']) if (S.setsUsed[q]) u[q] = 1; if (Object.keys(u).length) S.setsUsed = u; else delete S.setsUsed; }
@@ -3168,6 +3169,7 @@ addEventListener('keydown', e0 => {
   if (e.code==='KeyF') choose(true);
   if (e.code==='KeyG') choose(false);
   if (e.code==='KeyH'){ if (!$('ovChoice').hidden) choose('yard'); else goHome(); }
+  if (PHOTO && (e.code === 'KeyQ' || e.code === 'KeyR')){ if (e.code === 'KeyQ') photoFxNext(); else photoStampToggle(); return; }   // photo mode: Q (X on a controller) changes the filter, R (Y) the name stamp
   if (e.code==='KeyQ') pulse();
   if (e.code==='KeyE' && !tryStealOrBuy()) tryBuy();
   if (e.code==='KeyL') toggleLock();
@@ -3350,7 +3352,23 @@ $('tHome').addEventListener('click', () => goHome());
 $('tPhoto').addEventListener('click', () => { togglePhoto(); sfx('click'); });
 // ---------- photo mode: the game freezes, you turn the camera around your mech, the HUD hides, and you can save a picture ----------
 let SNAP = false;
-function togglePhoto(on){ PHOTO = on === undefined ? !PHOTO : on; $('photoBar').hidden = !PHOTO; $('photoView').hidden = true; if (PHOTO){ camManualT = clock + 3; sfx('click'); } }
+function togglePhoto(on){ PHOTO = on === undefined ? !PHOTO : on; $('photoBar').hidden = !PHOTO; $('photoView').hidden = true; if (PHOTO){ camManualT = clock + 3; sfx('click'); } photoFxApply(); }
+// photo filters and a name stamp: the filter shows live on the game picture (a CSS filter) and is baked into the saved PNG
+const PHOTO_FX = [['Normal', 'none'], ['Retro', 'sepia(0.7) contrast(1.1) brightness(1.05)'], ['Black & white', 'grayscale(1) contrast(1.2)'], ['Comic', 'contrast(1.55) saturate(1.9)'],
+  ['Warm', 'sepia(0.25) saturate(1.45) hue-rotate(-12deg)'], ['Cool', 'saturate(1.2) hue-rotate(22deg) brightness(1.05)'], ['Dreamy', 'brightness(1.15) saturate(1.35) blur(0.7px)']];
+const photoFxI = () => Math.max(0, Math.min(PHOTO_FX.length - 1, S.photoFx|0));
+function photoFxApply(){ cv.style.filter = PHOTO && photoFxI() ? PHOTO_FX[photoFxI()][1] : ''; $('photoFx').textContent = 'Filter: ' + PHOTO_FX[photoFxI()][0]; $('photoStamp').textContent = 'Name stamp: ' + (S.photoStamp === false ? 'Off' : 'On'); }
+function photoFxNext(){ S.photoFx = (photoFxI() + 1) % PHOTO_FX.length; photoFxApply(); sfx('click'); }
+function photoStampToggle(){ S.photoStamp = S.photoStamp === false; photoFxApply(); sfx('click'); }
+function photoBake(){   // the saved picture: the 3D view with the filter, plus a little stamp in the corner
+  const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const g = c2.getContext('2d');
+  g.filter = PHOTO_FX[photoFxI()][1]; g.drawImage(cv, 0, 0); g.filter = 'none';
+  if (S.photoStamp !== false){ const k = Math.max(1, c2.height/360), nm = (S.mechName || 'My mech').toUpperCase(), d = new Date(), dt = d.toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'});
+    g.font = '600 ' + Math.round(11*k) + 'px "Pixelify Sans", ui-monospace, monospace'; const w = Math.max(g.measureText(nm).width, g.measureText('MECH WARS: CRATE CLASH').width, g.measureText(dt).width) + 16*k;
+    g.fillStyle = 'rgba(8,12,24,.72)'; g.fillRect(8*k, c2.height - 54*k, w, 46*k); g.fillStyle = '#ffd23f'; g.fillRect(8*k, c2.height - 54*k, 3*k, 46*k);
+    g.textBaseline = 'top'; g.fillStyle = '#ffffff'; g.fillText(nm, 16*k, c2.height - 50*k); g.fillStyle = '#ffd23f'; g.fillText('MECH WARS: CRATE CLASH', 16*k, c2.height - 36*k); g.fillStyle = '#c9d2e3'; g.fillText(dt, 16*k, c2.height - 22*k); }
+  return c2.toDataURL('image/png');
+}
 function snapPhoto(){ if (PHOTO) SNAP = true; }
 let PHOTO_DL = null;   // on claude.ai a page can't use plain download links; it saves through the downloads capability instead
 try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { PHOTO_DL = d; }, () => {}); } catch(e){}
@@ -3370,6 +3388,8 @@ $('photoDl').addEventListener('click', ev => {
   } catch(e){ note('Press and hold (or right-click) the picture to save it.'); }
 });
 $('photoSnap').addEventListener('click', snapPhoto);
+$('photoFx').addEventListener('click', photoFxNext);
+$('photoStamp').addEventListener('click', photoStampToggle);
 $('photoExit').addEventListener('click', () => togglePhoto(false));
 $('photoBack').addEventListener('click', () => { $('photoView').hidden = true; });
 $('tChat').addEventListener('click', () => { CHAT_TAP = !CHAT_TAP; sfx('click'); });   // quick chat on phones (hold V on a keyboard)   // photo mode (O on a keyboard): the HUD hides and the camera circles; tap again to leave
@@ -6939,7 +6959,7 @@ let VIGK = 0, HUDK = 1;
 let PHOTO = false;
 function drawHUD(){
   if (PHOTO && !BIGMAP){ const hk = hud.width/640; ctx.setTransform(hk,0,0,hk,0,0); ctx.clearRect(0,0,640,360); W = 640; H = 360;
-    ctx.globalAlpha = 0.7; text(padMode ? 'PHOTO MODE  ·  RIGHT STICK TURNS  ·  A SAVES A PICTURE  ·  L3 EXITS' : isTouch ? 'PHOTO MODE  ·  DRAG TO TURN  ·  PINCH TO ZOOM' : 'PHOTO MODE  ·  A/D TURN  ·  W/S TILT  ·  WHEEL ZOOM  ·  SPACE SAVES  ·  ' + keyLabel(bindOf(ACTS.find(a => a[0] === 'photo'))).toUpperCase() + ' EXITS', 320, 12, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
+    ctx.globalAlpha = 0.7; text(padMode ? 'PHOTO MODE  ·  RIGHT STICK TURNS  ·  A SAVES  ·  X FILTER  ·  Y STAMP  ·  L3 EXITS' : isTouch ? 'PHOTO MODE  ·  DRAG TO TURN  ·  PINCH TO ZOOM' : 'PHOTO MODE  ·  A/D TURN  ·  W/S TILT  ·  SPACE SAVES  ·  Q FILTER  ·  R STAMP  ·  ' + keyLabel(bindOf(ACTS.find(a => a[0] === 'photo'))).toUpperCase() + ' EXITS', 320, 12, '#c9d2e3', 8, 'center'); ctx.globalAlpha = 1; return; }
   // small game area (an upright phone): draw the HUD bigger automatically, like the Large text setting but more
   // the Large text setting stacks on top of that (capped so the HUD still fits)
   const cw = hud.clientWidth || 640, k = Math.min(1.45, (cw < 520 ? 1.4 : cw < 700 ? 1.15 : 1) * (S.bigText ? 1.2 : 1)); W = 640/k; H = 360/k; HUDK = k;
@@ -8013,7 +8033,7 @@ function frame(now){
     const tl = (keys.KeyA || keys.ArrowLeft || keys.KeyZ ? -1 : 0) + (keys.KeyD || keys.ArrowRight || keys.KeyC ? 1 : 0) + GP.rx, tp = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - GP.ry;
     camYaw += tl*1.8*dt; camPitch = clamp(camPitch + tp*0.9*dt, -0.2, 1.1); }
   render3D();
-  if (SNAP){ SNAP = false; try { photoTaken(cv.toDataURL('image/png')); } catch(e){ note('Could not save the picture here, sorry.', '#ff8c7a'); } }   // read right after drawing, before the browser clears it
+  if (SNAP){ SNAP = false; try { photoTaken(photoBake()); } catch(e){ note('Could not save the picture here, sorry.', '#ff8c7a'); } }   // read right after drawing, before the browser clears it
   drawHUD();
   chipT -= dt;
   if (chipT <= 0){ chipT = 0.25; $('cPow').textContent = ST.power; $('cScrap').textContent = S.scrap; $('cCore').textContent = S.core; $('cKills').textContent = S.kills; $('cSpeed').textContent = 'x'+(trailMul()*trainMul()).toFixed(2); }

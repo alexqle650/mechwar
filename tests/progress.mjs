@@ -450,6 +450,7 @@ try {
     check(await ev(p, "!$('photoView').hidden && $('photoImg').src.startsWith('data:image/png')"), 'photo mode saves a picture');
     await ev(p, "$('photoBack').click(); 1"); await p.keyboard.press('p'); await p.waitForTimeout(300);
     check(await ev(p, 'PHOTO === false'), 'P leaves photo mode');
+    check(await ev(p, "togglePhoto(true); photoFxNext(); const on = cv.style.filter !== '' && $('photoFx').textContent !== 'Filter: Normal'; const url = photoBake(); togglePhoto(false); const off = cv.style.filter === ''; S.photoFx = 0; [on, url.startsWith('data:image/png'), off].join()") === 'true,true,true', 'photo filters show live, bake into the picture with the name stamp, and clear on exit');
     check(await ev(p, "S.cb = 1; dangerMark && typeof dangerMark === 'function'"), 'the shapes-too colour help is there');
     check(await ev(p, "PET_MOVES.filter(Boolean).length === 12 && PETS.every((pt, i) => !pt || (PET_MOVES[i] && PET_MOVES[i].n))"), 'every pet kind has a fight move');
     await ev(p, "P.x = PORT_KING.x; P.y = PORT_KING.y; tryEndgamePortal(); KING.at = 0; 1"); await p.waitForTimeout(1500);
