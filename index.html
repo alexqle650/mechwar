@@ -4411,6 +4411,8 @@ function playerDie(){
   const ai = arenaAt(P.x, P.y) || (WRECK && clock - WRECK.t < 60 ? WRECK.ai : 0);   // lost a boss fight? offer to go straight back
   RETRY_ARENA = ai && S.mechBuilt && !RUSH.on && !OD.on && !KING.on ? ai : 0;
   $('deadBody').innerHTML = 'You dropped <b>'+lost+' scrap</b>. Your parts are safe. ' + (RETRY_ARENA ? 'Try the boss again right away, or rebuild at base to get stronger first.' : 'Rebuild at base and try again.');
+  if (RETRY_ARENA){ const B = bosses[RETRY_ARENA], bs = B && B.alive && B.e && !B.e.dead ? B.e : null; if (bs && bs.max > 0){ const pc = Math.max(1, Math.round(bs.hp/bs.max*100)), t = document.createElement('p');   // how close you got
+    t.style.color = pc <= 25 ? '#7ee08a' : '#e8eef7'; t.textContent = (pc <= 25 ? 'So close! ' : pc <= 60 ? 'Good try! ' : '') + BOSS_NAMES[RETRY_ARENA-1] + ' had ' + (pc <= 25 ? 'only ' : '') + pc + '% health left.'; $('deadBody').appendChild(t); } }
   const tip = lossTip(); if (tip){ const t = document.createElement('p'); t.style.color = '#ffcf3a'; t.textContent = 'Tip: ' + keyWords(tip); $('deadBody').appendChild(t); }
   $('retryBtn').hidden = !RETRY_ARENA; $('retryBtn').classList.toggle('primary', !!RETRY_ARENA); $('respawnBtn').classList.toggle('primary', !RETRY_ARENA);
   if (RETRY_ARENA) $('retryBtn').textContent = 'Try ' + BOSS_NAMES[RETRY_ARENA-1] + ' again';
