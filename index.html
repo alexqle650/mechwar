@@ -1195,6 +1195,15 @@ function drawTrophies(bt){
     for (const sd of [-1,1]) box(bt, t.x - Math.sin(sp)*sd*3, t.y + Math.cos(sp)*sd*3, 11, 3, 0, 3, sp, M.dark || '#3a3d44');
     cyl(bt, t.x, t.y, 31, 8, 0.8, 8, sp, '#ffd23f', 1); }
 }
+function tryTrophy(){   // walk up to a beaten boss's statue and press E: go fight it again in its arena
+  if (!inMyBase(P.x, P.y)) return false; let best = -1, bd = 26;
+  for (let i=1; i<=NZ; i++){ const t = TROPHY(i), d = Math.hypot(P.x - t.x, P.y - t.y); if (d < bd){ bd = d; best = i; } }
+  if (best < 0 || !trophyWon(best)) return false;
+  if (RUSH.on || OD.on || KING.on) return true;
+  if (!P.inMech){ note('Get in your mech first (press R), then use the statue to go fight ' + BOSS_NAMES[best-1] + '.', '#ff8c7a'); sfx('error'); return true; }
+  const a = ARENA(best); P.portalT = clock + 2.5; teleport(a.x, a.y + a.r - 260, -Math.PI/2);
+  note('Off to fight ' + BOSS_NAMES[best-1] + ' again!' + (S.bossBest && S.bossBest[best] ? ' Your best time is ' + S.bossBest[best] + 's.' : ''), ZONES[best-1].acc); return true;
+}
 function trophyHUD(){
   if (!inMyBase(P.x, P.y) || PHOTO) return; let best = 0, bd = 70;
   best = -1; for (let i=0; i<=NZ+1; i++){ const t = TROPHY(i), d = Math.hypot(P.x - t.x, P.y - t.y); if (d < bd){ bd = d; best = i; } }
@@ -1202,7 +1211,8 @@ function trophyHUD(){
   if (best === 0 || best === NZ+1){ const rush = best === 0, l1 = rush ? (won ? 'BOSS RUSH CUP' : 'BOSS RUSH CUP: NOT WON YET') : (won ? 'OVERDRIVE CUP' : 'OVERDRIVE CUP: NOT WON YET'),
       l2 = rush ? (won ? 'BEST TIME ' + mmss(S.rushBest) : 'FINISH BOSS RUSH') : (won ? 'BEST WAVE ' + S.odBest : 'REACH WAVE 10 IN OVERDRIVE');
     const w = Math.max(l1.length, l2.length)*5.8 + 14; px(p.x - w/2, p.y - 4, w, 26, 'rgba(8,12,24,.82)'); text(l1, p.x, p.y, won ? '#ffd23f' : '#9aa6bd', 8, 'center'); text(l2, p.x, p.y + 11, '#e8eef7', 8, 'center'); return; }
-  const l1 = won ? 'TROPHY: ' + BOSS_NAMES[best-1].toUpperCase() : 'BOSS ' + best + ': NOT BEATEN YET', l2 = won ? (S.bossBest && S.bossBest[best] ? 'BEST TIME ' + S.bossBest[best] + 'S' : 'BEATEN') : 'BEAT IT IN ' + ZONES[best-1].n.toUpperCase();
+  const go = bd < 26 ? (isTouch ? '  -  TAP OPEN TO FIGHT' : padMode ? '  -  B TO FIGHT' : '  -  E TO FIGHT') : '';
+  const l1 = won ? 'TROPHY: ' + BOSS_NAMES[best-1].toUpperCase() : 'BOSS ' + best + ': NOT BEATEN YET', l2 = won ? (S.bossBest && S.bossBest[best] ? 'BEST TIME ' + S.bossBest[best] + 'S' : 'BEATEN') + go : 'BEAT IT IN ' + ZONES[best-1].n.toUpperCase();
   const w = Math.max(l1.length, l2.length)*5.8 + 14; px(p.x - w/2, p.y - 4, w, 26, 'rgba(8,12,24,.82)'); text(l1, p.x, p.y, won ? '#ffd23f' : '#9aa6bd', 8, 'center'); text(l2, p.x, p.y + 11, '#e8eef7', 8, 'center');
 }
 function drawPortals(bt){
@@ -3068,6 +3078,7 @@ function tryBuy(){
   if (paused() || P.dead) return;
   if (tryEndgamePortal()) return;
   if (tryGift()) return;
+  if (tryTrophy()) return;
   if (P.onTread && (S.speedLvl||0) >= P.onTread.need){ openGames(P.onTread); return; }
   const b = nearBelt(); if (!b) return;
   if (S.scrap < b.price){ note('Need '+b.price+' scrap for '+b.p.name+'.', '#ff8c7a'); return; }
