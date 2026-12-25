@@ -1123,8 +1123,10 @@ function tryGift(){
   if (S.gifts >= 3 && !S.skins.includes('Candy Cane')){ S.skins.push('Candy Cane'); setTimeout(() => note('You opened 3 presents and unlocked the CANDY CANE skin! Equip it in Skins (K).', '#ff8fa3'), 1500); }
   save(); return true;
 }
+let FEST_TOLD = false;
 function festTick(dt){
   if (!festOn() || !inMyBase(P.x, P.y)) return;
+  if (!FEST_TOLD && giftReady() && S.mechBuilt && !BOSS_INTRO){ FEST_TOLD = true; setTimeout(() => note('WINTER FEST! A present is waiting under the tree at your base (the flashing square on the minimap).', '#ff8fa3'), 3000); }   // once a visit
   const d = Math.hypot(P.x - GIFT_TREE.x, P.y - GIFT_TREE.y), rr_ = 34 + P.r;   // the tree is solid
   if (d < rr_ && d > 0.01){ P.x = GIFT_TREE.x + (P.x - GIFT_TREE.x)/d*rr_; P.y = GIFT_TREE.y + (P.y - GIFT_TREE.y)/d*rr_; }
   if (parts.length < 450 && !PHOTO) for (let k = R() < dt*30 ? 1 : 0; k > 0; k--) parts.push({x:P.x + rr(-420, 420), y:P.y + rr(-420, 420), h:rr(160, 260), vh:-rr(30, 50), vx:rr(-12, 12), vy:rr(-12, 12), life:5, max:5, col:'#ffffff', s:2, dull:true});   // gentle snow
@@ -6797,6 +6799,7 @@ function mapThings(ctx2, sc, range){   // markers on top, sized in screen pixels
   for (const g of BAGS) dot(g.x, g.y, 3.4, Math.floor(clock*3)%2 ? '#ffcf3a' : '#ffffff', true);
   if (endgameOpen() && (!range || !zoneAt(P.x, P.y))){ dot(PORT_RUSH.x, PORT_RUSH.y, 2.6, '#ff5d4a'); dot(PORT_OD.x, PORT_OD.y, 2.6, '#ff5cf0'); }
   if (kingOpen() && (!range || !zoneAt(P.x, P.y))) dot(PORT_KING.x, PORT_KING.y, 3, Math.floor(clock*2)%2 ? '#ffd23f' : '#ffffff');
+  if (giftReady() && (!range || !zoneAt(P.x, P.y))) dot(GIFT_TREE.x, GIFT_TREE.y, 3.2, Math.floor(clock*2)%2 ? '#3fd46a' : '#ff4a5a', true);   // Winter Fest: today's present is waiting
 }
 function drawMinimap(){
   if (BIGMAP) return drawBigMap();
