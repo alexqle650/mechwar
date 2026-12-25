@@ -134,6 +134,8 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
   .setgrid{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;align-items:center;margin-top:8px}
   .setgrid .label{margin:0}
+  .setgrid > p.body{grid-column:1/-1}   /* help lines under a setting span both columns, so the label/button pairs after them stay lined up */
+  #hatRow{display:contents} #hatRow[hidden]{display:none}
   .setgrid input[type=range]{width:100%;max-width:320px;accent-color:#ff7a2a}
   @media (max-width:480px){ .setgrid{grid-template-columns:1fr;gap:2px} .setgrid .label{margin-top:8px} }   /* upright phones: label above its buttons */
   /* new-control popup: one short tip when a control first matters */
@@ -370,7 +372,8 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
           <p class="label">Text size</p><div class="btns"><button class="btn" id="txtBtn">Text: Normal</button></div>
           <p class="label">Motion</p><div class="btns"><button class="btn" id="calmBtn">Shake, flashes &amp; rumble: On</button></div>
-          <p class="label">Color-blind help</p><div class="btns"><button class="btn" id="cbBtn">Shapes too: Off</button><button class="btn" id="hatBtn">Holiday hat: On</button></div><p class="body" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)">Adds shapes as well as colors: X marks on danger zones, rarity pips on crates (1 pip = Common, more pips = rarer) and enemy X / friend circle / special bot diamond on the map.</p>
+          <p class="label">Color-blind help</p><div class="btns"><button class="btn" id="cbBtn">Shapes too: Off</button></div><p class="body" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)">Adds shapes as well as colors: X marks on danger zones, rarity pips on crates (1 pip = Common, more pips = rarer) and enemy X / friend circle / special bot diamond on the map.</p>
+          <div id="hatRow"><p class="label">Winter Fest</p><div class="btns"><button class="btn" id="hatBtn">Holiday hat: On</button></div></div>
           <p class="label">Hints</p><div class="btns"><button class="btn" id="hintBtn">Control hints: On</button><button class="btn" id="tutBtn">Restart guide</button><button class="btn" id="storyBtn">Watch the story</button></div>
         </div>
         <div id="ctlBox" hidden style="margin-top:10px;padding:10px;border:2px solid var(--cyan)">
@@ -7633,7 +7636,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('allCtlBtn').textContent = 'Show all controls: ' + (S.allCtl ? 'On' : 'Off');
   $('botTipsBtn').textContent = 'Bot tips: ' + (S.noBotTips ? 'Off' : 'On');
   $('cbBtn').textContent = 'Shapes too: ' + (S.cb ? 'On' : 'Off');
-  $('hatBtn').hidden = !festOn(); $('hatBtn').textContent = 'Holiday hat: ' + (S.noHat ? 'Off' : 'On');
+  $('hatRow').hidden = !festOn(); $('hatBtn').textContent = 'Holiday hat: ' + (S.noHat ? 'Off' : 'On');
   $('diffBtn').textContent = 'Difficulty: ' + diff().n; $('diffInfo').textContent = diff().t;
   { const ma = matchArea(mechLook0()); $('matchBtn').textContent = 'Matching look: ' + (S.matchLook ? 'On' + (ma ? ' (' + AREA_PREFIX[ma-1] + ')' : '') : 'Off'); $('matchBtn').title = 'Every part wears the look of the area you have the most parts from. Looks only: stats stay the same.'; }
   $('hintBtn').textContent = 'Control hints: ' + (S.hints === false ? 'Off' : 'On');
