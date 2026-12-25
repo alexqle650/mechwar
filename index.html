@@ -367,7 +367,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
           <p class="label">Shape style</p><div class="btns"><button class="btn" id="styleBtn">Style: Mixed</button></div>
           <p class="label">Mech look</p><div class="btns"><button class="btn" id="matchBtn">Matching look: Off</button></div>
           <p class="label">Difficulty</p><div class="btns"><button class="btn" id="diffBtn">Difficulty: Normal</button></div><p class="body" id="diffInfo" style="font-size:.85rem;margin:2px 0 0;color:var(--dim)"></p>
-          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button><button class="btn" id="tipsAgainBtn">Show control tips again</button><button class="btn" id="botTipsBtn">Bot tips: On</button><button class="btn" id="ctlEditBtn">Change controls</button></div>
+          <p class="label">Controls</p><div class="btns"><button class="btn" id="allCtlBtn">Show all controls: Off</button><button class="btn" id="autoFireBtn">Auto-fire: Off</button><button class="btn" id="tipsAgainBtn">Show control tips again</button><button class="btn" id="botTipsBtn">Bot tips: On</button><button class="btn" id="ctlEditBtn">Change controls</button></div>
           <p class="label">Camera</p><div class="btns"><button class="btn" id="sensBtn">Camera: Normal</button><button class="btn" id="invBtn">Up/down: Normal</button></div>
           <p class="label">Sound volume</p><input type="range" id="volSfx" min="0" max="100" step="5">
           <p class="label">Music volume</p><input type="range" id="volMus" min="0" max="100" step="5">
@@ -2903,7 +2903,7 @@ function ensureSave(){
   S.diff = [0, 1, 2].includes(S.diff) ? S.diff : 1;
   if (S.rushSplits !== undefined && !(Array.isArray(S.rushSplits) && S.rushSplits.length <= NZ && S.rushSplits.every(v => typeof v === 'number' && v > 0 && v < 1e7))) delete S.rushSplits;
   S.bountyDay = +S.bountyDay || 0;
-  S.giftDay = +S.giftDay || 0; S.noHat = !!S.noHat; S.photoFx = Math.max(0, Math.min(6, S.photoFx|0)); if (S.photoStamp !== false) delete S.photoStamp; S.gifts = Math.max(0, Math.min(1e6, Math.floor(+S.gifts || 0))); S.giftBots = Math.max(0, Math.min(1e6, Math.floor(+S.giftBots || 0)));   // Winter Fest (optional)
+  S.giftDay = +S.giftDay || 0; S.noHat = !!S.noHat; S.autoFire = !!S.autoFire; S.photoFx = Math.max(0, Math.min(6, S.photoFx|0)); if (S.photoStamp !== false) delete S.photoStamp; S.gifts = Math.max(0, Math.min(1e6, Math.floor(+S.gifts || 0))); S.giftBots = Math.max(0, Math.min(1e6, Math.floor(+S.giftBots || 0)));   // Winter Fest (optional)
   for (const f of ['kingBeat','buildSaves','buildSwaps','photos']) if (S[f] !== undefined) S[f] = Math.max(0, Math.min(1e9, Math.floor(+S[f] || 0)));
   for (const f of ['storySeen','storyDone']) if (S[f] !== undefined) S[f] = S[f] ? 1 : 0;
   if (S.setsUsed !== undefined){ const u = {}; if (S.setsUsed && typeof S.setsUsed === 'object') for (const q of ['jungle','frost','magma','clock']) if (S.setsUsed[q]) u[q] = 1; if (Object.keys(u).length) S.setsUsed = u; else delete S.setsUsed; }
@@ -2955,7 +2955,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 26, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 27, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -2997,7 +2997,8 @@ const NEWS_VER = 26, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   NEWS25 = ['A STORY! The Scrap King sent the bosses. Watch the comic in Settings, hear each boss taunt you, then beat the Mega Scrap King after area 13 for a golden skin.',
   'Workshop: save 3 builds and swap in one click, plus 4 PART SETS (Jungle, Frost, Magma, Clockwork) for wearing 3 parts from one area.',
   'Pets now do a move on their own every few seconds. New: photo mode (P) can save a picture, change any key in Settings, and color-blind shapes.'];   // v25: story, builds, sets, pet moves
-  NEWS = ['WINTER FEST (Dec 15 to Jan 6)! A gift tree at your base has a present for you every day, snow falls at base, and Gift Bots full of presents run around the areas. Open 3 presents for the Candy Cane skin.'];   // v26: Winter Fest
+  NEWS26 = ['WINTER FEST (Dec 15 to Jan 6)! A gift tree at your base has a present for you every day, snow falls at base, and Gift Bots full of presents run around the areas. Open 3 presents for the Candy Cane skin.'];   // v26: Winter Fest
+  NEWS = ['Lost to a boss? The new Try again button rebuilds your mech right at the arena.', 'Photo mode (P) has 7 filters and a name stamp with your mech\'s name.', 'New in Settings > Controls: Auto-fire shoots the closest bot for you, so you only steer. Great on phones!'];   // v27
 if (S.mechBuilt && (S.zBeat||0) >= 1) setTimeout(() => { if (!bountyDone()) note('TODAY\'S BOUNTY: ' + bountyText() + '. Beat one today for a big prize!', '#ffd23f'); }, 14000);   // once per visit
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
@@ -4415,7 +4416,7 @@ function respawn(){
   P.dead = false; P.inMech = false; P.r = 6; P.x = SPAWN.x; P.y = SPAWN.y; ST = stats(); P.hp = PILOT.maxhp; P.pilotHp = PILOT.maxhp; P.hurtT = 0; camYaw = -Math.PI/2;
   if (MECH.state === 'parked' && Math.hypot(MECH.x-HANGAR.x, MECH.y-HANGAR.y) > 60){ MECH.x = HANGAR.x; MECH.y = HANGAR.y; note('Your mech was towed back to base.', '#5fe0ff'); }
 }
-let lastStep = 0, shake = 0;
+let lastStep = 0, shake = 0, AUTO_SHOOT = false;
 function updatePlayer(dt){
   if (MECH.state === 'repair'){ MECH.repairT -= dt; if (MECH.repairT <= 0){ MECH.state = 'parked'; MECH.hp = ST.maxhp; MECH.face = Math.PI/2; note('Your mech is repaired and waiting at base.', '#7ee08a'); } }
   if (MECH.state === 'parked') MECH.hp = Math.min(ST.maxhp, MECH.hp + ST.maxhp*0.02*dt);
@@ -4505,15 +4506,20 @@ function updatePlayer(dt){
     const a = Math.atan2(e.y-P.y, e.x-P.x), df = Math.abs(angDiff(a, base));
     if (df < best){ best = df; aim = a; }
   }
+  AUTO_SHOOT = false;
+  if (S.autoFire && !(firing || touchFire) && !railOn() && !flee && !P.carry){ const wk = P.inMech ? ST.weapon : 'Pilot', mr = {Blade:50, Hammer:52, Spear:115, Claws:44, Drill:48, Whip:150}[wk];   // Settings > Auto-fire: aim at and shoot the closest bot by itself
+    let bd = mr ? Infinity : 400, tg = null;   // melee weapons only swing when a bot is in reach
+    for (const e of targets()){ if (e.dead || e.pvp || e.decoy) continue; const d = dist(e, P); if (mr && d - e.r > mr*mS()/1.45 + 30) continue; if (d < bd){ bd = d; tg = e; } }
+    if (tg){ aim = Math.atan2(tg.y - P.y, tg.x - P.x); AUTO_SHOOT = true; } }
   P.aim = aim; P.lockOn = aim !== base;
-  if (firing || touchFire) P.shootT = 0.9;
+  if (firing || touchFire || AUTO_SHOOT) P.shootT = 0.9;
   // body turns toward where you walk, or toward the crosshair while shooting
   const want = shiftLock ? camYaw : P.shootT > 0 ? aim : (P.moving ? Math.atan2(my, mx) : P.face);
   const rate = shiftLock ? (P.inMech ? 9 : 20) : (P.inMech ? 5 : 13);
   P.face += clamp(angDiff(want, P.face), -rate*dt, rate*dt);
   if ((firing || touchFire) && (flee || P.carry) && P.fireT <= 0){ P.fireT = 0.8; floater(P.x, P.y, 'WEAPONS LOCKED', '#ff8c7a', P.inMech ? 60 : 30); sfx('click'); }
   if (railOn() || RAIL.ch || RAIL.cols.length || RAIL.beam) railTick(dt, railOn() && (firing || touchFire) && !flee && !P.carry && !P.dead);
-  if (!railOn() && (firing || touchFire) && !flee && !P.carry && P.fireT <= 0 && Math.abs(angDiff(aim, P.face)) < 0.6){ const wk = P.inMech ? cs.weapon : 'Pilot'; if (wk === 'Minigun') P.spin = Math.min(1, (P.spin||0) + 0.07); P.fireT = cs.cd * (WCD[wk]||1) * (P.odT > 0 && P.inMech ? 0.5 : 1) * (wk === 'Minigun' ? 1.6 - P.spin : 1); fire(); }
+  if (!railOn() && (firing || touchFire || AUTO_SHOOT) && !flee && !P.carry && P.fireT <= 0 && Math.abs(angDiff(aim, P.face)) < 0.6){ const wk = P.inMech ? cs.weapon : 'Pilot'; if (wk === 'Minigun') P.spin = Math.min(1, (P.spin||0) + 0.07); P.fireT = cs.cd * (WCD[wk]||1) * (P.odT > 0 && P.inMech ? 0.5 : 1) * (wk === 'Minigun' ? 1.6 - P.spin : 1); fire(); }
   if (P.inMech && ST.repair) P.hp = Math.min(cs.maxhp, P.hp + cs.maxhp*ST.repair*dt);
   if (P.regenT <= 0 && !RUSH.on) P.hp = Math.min(cs.maxhp, P.hp + cs.maxhp*(P.inMech && ST.K.Legs === 'Strider Legs' ? 0.04 : 0.02)*dt);
   if (Math.hypot(P.x-REPAIR.x, P.y-REPAIR.y) < 50) P.hp = Math.min(cs.maxhp, P.hp + cs.maxhp*0.3*dt);
@@ -7667,6 +7673,7 @@ function renderSet(){ $('ctrlTouch').hidden = !isTouch; $('ctrlKeys').hidden = i
   $('txtBtn').textContent = 'Text: ' + (S.bigText ? 'Large' : 'Normal');
   $('calmBtn').textContent = 'Shake, flashes & rumble: ' + (calmMode() ? 'Off' : 'On');
   $('allCtlBtn').textContent = 'Show all controls: ' + (S.allCtl ? 'On' : 'Off');
+  $('autoFireBtn').textContent = 'Auto-fire: ' + (S.autoFire ? 'On' : 'Off'); $('autoFireBtn').title = 'Shoots the closest bot by itself, so you only have to steer. Great on phones.';
   $('botTipsBtn').textContent = 'Bot tips: ' + (S.noBotTips ? 'Off' : 'On');
   $('cbBtn').textContent = 'Shapes too: ' + (S.cb ? 'On' : 'Off');
   $('hatRow').hidden = !festOn(); $('hatBtn').textContent = 'Holiday hat: ' + (S.noHat ? 'Off' : 'On');
@@ -7694,6 +7701,7 @@ $('hatBtn').addEventListener('click', () => { S.noHat = !S.noHat; save(); render
 $('botTipsBtn').addEventListener('click', () => { S.noBotTips = !S.noBotTips; save(); renderSet(); });   // the tips when you first meet a special bot or elite
 $('tipsAgainBtn').addEventListener('click', () => { S.ctl = {}; TEACH_Q.length = 0; save(); ctlStrip(); note('Control tips will show again as each control comes up, like for a new player.', '#5fe0ff'); });
 $('allCtlBtn').addEventListener('click', () => { S.allCtl = !S.allCtl; save(); renderSet(); ctlStrip(); });
+$('autoFireBtn').addEventListener('click', () => { S.autoFire = !S.autoFire; save(); renderSet(); if (S.autoFire) note('Auto-fire is on: your mech shoots the closest bot by itself. You can still aim and fire yourself.', '#7ee08a'); });
 ctlStrip();
 $('matchBtn').addEventListener('click', () => { S.matchLook = !S.matchLook; save(); renderSet(); note(S.matchLook ? 'Matching look on: every part wears your most-used area\'s look (stats stay the same)' : 'Matching look off: each part shows its own area'); });
 $('fpsBtn').addEventListener('click', () => { S.fps = !S.fps; save(); renderSet(); });
