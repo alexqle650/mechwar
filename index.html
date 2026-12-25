@@ -1129,8 +1129,27 @@ function festTick(dt){
   if (!FEST_TOLD && giftReady() && S.mechBuilt && !BOSS_INTRO){ FEST_TOLD = true; setTimeout(() => note('WINTER FEST! A present is waiting under the tree at your base (the flashing square on the minimap).', '#ff8fa3'), 3000); }   // once a visit
   const d = Math.hypot(P.x - GIFT_TREE.x, P.y - GIFT_TREE.y), rr_ = 34 + P.r;   // the tree is solid
   if (d < rr_ && d > 0.01){ P.x = GIFT_TREE.x + (P.x - GIFT_TREE.x)/d*rr_; P.y = GIFT_TREE.y + (P.y - GIFT_TREE.y)/d*rr_; }
-  if (parts.length < 450 && !PHOTO) for (let k = R() < dt*30 ? 1 : 0; k > 0; k--) parts.push({x:P.x + rr(-420, 420), y:P.y + rr(-420, 420), h:rr(160, 260), vh:-rr(30, 50), vx:rr(-12, 12), vy:rr(-12, 12), life:5, max:5, col:'#ffffff', s:2, dull:true});   // gentle snow
+  if (PHOTO) return;
+  if (FEST_FX.length < 260 && R() < dt*26) FEST_FX.push({x:P.x + rr(-460, 460), y:P.y + rr(-460, 460), h:rr(180, 280), vx:rr(-8, 8), vy:rr(-8, 8), vh:-rr(22, 34), g:0, life:9, max:9, col:'#ffffff', s:1.3, snow:1});   // gentle snow that drifts down slowly
+  if (newYearOn() && (FW_T -= dt) <= 0){ FW_T = rr(0.9, 2.2); const a = camYaw + rr(-0.45, 0.45), d = rr(380, 720);   // New Year fireworks over the base, out in front of the camera so you can see them
+    FEST_FX.push({x:P.x + Math.cos(a)*d, y:P.y + Math.sin(a)*d, h:4, vx:rr(-10, 10), vy:rr(-10, 10), vh:rr(165, 195), g:110, life:3, max:3, col:'#fff3b0', s:4, rocket:1}); tone(300, 0.5, 'sawtooth', 0.02, 900); }
+  const NYD = new Date(); if (!NY_TOLD && NYD.getMonth() === 0 && NYD.getDate() === 1){ NY_TOLD = true; note('HAPPY NEW YEAR ' + NYD.getFullYear() + '! Watch the fireworks over your base!', '#ffd23f'); sfx('fanfare'); }
 }
+let FEST_FX = [], FW_T = 2, NY_TOLD = false;
+function newYearOn(){ if (S.admOn && S.adm && S.adm.fest) return true; const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11 && day === 31) || (m === 0 && day === 1); }
+const FW_COLS = ['#ff4a5a', '#ffd23f', '#5fe0ff', '#7eff7a', '#ff8fd8', '#b46cff', '#ffffff'];
+function festFxTick(dt){
+  if (!FEST_FX.length) return; const add = [];
+  for (const f of FEST_FX){ f.x += f.vx*dt; f.y += f.vy*dt; f.h += f.vh*dt; f.vh -= f.g*dt; f.life -= dt;
+    if (f.snow){ f.vx += Math.sin(clock*1.3 + f.y*0.01)*6*dt; if (f.h <= 0) f.life = 0; }
+    else if (f.rocket && f.vh < 30){ f.life = 0; const c1 = FW_COLS[ri(0, FW_COLS.length - 1)], c2 = FW_COLS[ri(0, FW_COLS.length - 1)];   // bang: a ball of sparks in two colours
+      for (let k=0;k<44;k++){ const th = R()*6.283, ph = Math.acos(rr(-1, 1)), sp = rr(90, 130); add.push({x:f.x, y:f.y, h:f.h, vx:Math.sin(ph)*Math.cos(th)*sp, vy:Math.sin(ph)*Math.sin(th)*sp, vh:Math.cos(ph)*sp, g:45, life:rr(1.3, 1.9), max:1.9, col:k % 2 ? c1 : c2, s:4.4, spark:1}); }
+      tone(120, 0.35, 'square', 0.035, 50); tone(80, 0.5, 'triangle', 0.04, 40, 0.02); }
+    else if (f.spark){ f.vx *= 1 - dt*0.8; f.vy *= 1 - dt*0.8; }
+    else if (f.rocket && R() < 0.6) add.push({x:f.x, y:f.y, h:f.h, vx:0, vy:0, vh:-10, g:0, life:0.4, max:0.4, col:'#ffb347', s:2.6, spark:1}); }
+  FEST_FX = FEST_FX.filter(f => f.life > 0).concat(add); if (FEST_FX.length > 700) FEST_FX.splice(0, FEST_FX.length - 700);
+}
+function drawFestFx(bt){ for (const f of FEST_FX){ const k = f.spark ? Math.min(1, f.life/(f.max*0.5)) : 1, r_ = f.s*(f.snow ? 1.6 : 1.8)*k; if (r_ > 0.1) sph(bt, f.x, f.y, f.h, r_, r_, r_, 0, f.col, 1); } }
 function drawFest(bt){
   if (!festOn() || Math.hypot(P.x - GIFT_TREE.x, P.y - GIFT_TREE.y) > 1400) return; const T = GIFT_TREE;
   cyl(bt, T.x, T.y, 0, 12, 18, 12, 0, '#6a4426');   // trunk, then four layers of branches getting smaller
@@ -4520,7 +4539,7 @@ function updateBullets(dt){
   for (const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= 0.9; p.vy *= 0.9; p.life -= dt; if (p.vh){ p.h += p.vh*dt; p.vh -= 340*dt; if (p.h < 0){ p.h = 0; p.vh *= -0.35; } } }
   parts = parts.filter(p => p.life > 0); if (parts.length > 1400) parts.splice(0, parts.length - 1400);   // hard limit, so a huge fight can't slow the game down
   if (HAZ.length > 60) HAZ.splice(0, HAZ.length - 60);
-  coinTick(dt); debrisTick(dt); eventTick(dt); bagTick(dt); achTick(dt); petTick(dt); spWorldTick(dt); endgameTick(dt); festTick(dt);
+  coinTick(dt); debrisTick(dt); eventTick(dt); bagTick(dt); achTick(dt); petTick(dt); spWorldTick(dt); endgameTick(dt); festTick(dt); festFxTick(dt);
   { const zt = zoneAt(P.x, P.y); if (zt && zt !== TRAVEL.last){ TRAVEL.last = zt; TRAVEL.log.push({z:zt, t:clock}); TRAVEL.log = TRAVEL.log.filter(q => clock - q.t < 60);
       if (new Set(TRAVEL.log.map(q => q.z)).size >= 3){ mission('travel'); TRAVEL.log = []; } } }   // mission: pass through 3 areas in one minute
   { const zv = zoneAt(P.x, P.y); if (zv && !(S.visited||(S.visited={}))[zv]){ S.visited[zv] = 1; note('New area: ' + ZONES[zv-1].n + '. You can now warp here from the world map (N).', ZONES[zv-1].acc); }
@@ -6539,7 +6558,7 @@ function buildDynamic(){
   for (const c of crates) if (Math.abs(c.x-P.x) < 1100 && Math.abs(c.y-P.y) < 1100) drawCrateDyn(bt, c);
   for (const e of enemies) drawEnemyDyn(bt, e);
   drawPlayerDyn(bt);
-  drawPortals(bt); drawTrophies(bt); drawFest(bt); drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); drawWeather(bt); lockDyn(bt); drawPings(bt); drawDecor(bt, 0, myDecor(), skin().m[0], 0); for (const R of NET.RS.values()) if (R.base) drawDecor(bt, rk(R)*DX, R.base.decor, R.look ? R.look.m[0] : '#8b95a6', R.slot); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
+  drawPortals(bt); drawTrophies(bt); drawFest(bt); drawFestFx(bt); drawRemoteDyn(bt); drawFriendBaseDyn(bt); drawMotes(bt); drawWeather(bt); lockDyn(bt); drawPings(bt); drawDecor(bt, 0, myDecor(), skin().m[0], 0); for (const R of NET.RS.values()) if (R.base) drawDecor(bt, rk(R)*DX, R.base.decor, R.look ? R.look.m[0] : '#8b95a6', R.slot); drawCoins(bt); drawDebris(bt); drawEvent(bt); drawMyPet(bt); drawRemotePet(bt);
   // treadmill belts
   if (P.y > 900) for (const t of TREADS) for (let k=0;k<6;k++){ const zz = t.y - 48 + ((k*16 + clock*70) % 96); box(bt, t.x, zz, 6.1, 40, 0.4, 3, 0, '#1a1c22'); }
   // portals (zone side and arena exits)
