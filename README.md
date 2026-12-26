@@ -1,4 +1,4 @@
-# Mech Wars: Crate Clash
+# Mech Wars: Bolt Brigade
 
 A browser mech game in a single self-contained HTML file (WebGL2, no dependencies).
 

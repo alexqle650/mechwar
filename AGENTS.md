@@ -4,7 +4,7 @@ Instructions for AI coding agents (and humans) working on this repo.
 
 ## Project
 
-Mech Wars: Crate Clash is a browser game in one self-contained file, `index.html` (WebGL2, no build step, no dependencies).
+Mech Wars: Bolt Brigade is a browser game in one self-contained file, `index.html` (WebGL2, no build step, no dependencies).
 This repo is **public**, and `main` is deployed to GitHub Pages at https://alexqle650.github.io/mechwar/.
 Everything committed here, and everything in `index.html`, can be read by anyone.
 

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Build a mech from crates, fight bots and area bosses, collect pets, and play online with up to 4 friends. Free in your browser.">
-<meta property="og:title" content="Mech Wars: Crate Clash">
+<meta property="og:title" content="Mech Wars: Bolt Brigade">
 <meta property="og:description" content="Build a mech from crates, fight bots and area bosses, collect pets, and play online with up to 4 friends. Free in your browser.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b0f1c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%230b0f1c'/%3E%3Crect%20x='14'%20y='16'%20width='36'%20height='30'%20rx='5'%20fill='%23ffcf3a'/%3E%3Crect%20x='20'%20y='25'%20width='24'%20height='9'%20rx='2'%20fill='%230b0f1c'/%3E%3Crect%20x='23'%20y='27'%20width='6'%20height='5'%20fill='%235fe0ff'/%3E%3Crect%20x='35'%20y='27'%20width='6'%20height='5'%20fill='%235fe0ff'/%3E%3Crect%20x='29'%20y='7'%20width='6'%20height='9'%20fill='%23ffcf3a'/%3E%3Crect%20x='18'%20y='48'%20width='10'%20height='9'%20fill='%23ffcf3a'/%3E%3Crect%20x='36'%20y='48'%20width='10'%20height='9'%20fill='%23ffcf3a'/%3E%3C/svg%3E">
-<title>Mech Wars: Crate Clash</title>
+<title>Mech Wars: Bolt Brigade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -154,7 +154,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>Mech Wars: Crate Clash</h1>
+    <h1>Mech Wars: Bolt Brigade</h1>
     <div class="chips">
       <span class="chip">Power <b id="cPow">0</b></span>
       <span class="chip">Scrap <b id="cScrap">0</b></span>
@@ -199,7 +199,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
     <div class="ov" id="ovStart">
       <div class="panel px">
         <p class="label">Scrapyard pilot program</p>
-        <h2>Mech Wars: Crate Clash</h2>
+        <h2>Mech Wars: Bolt Brigade</h2>
         <div class="body">
           <ol class="steps" id="startSteps">
             <li><b>Build a mech.</b> Buy parts off the conveyor (E), fill all 6 slots at the Mech Workshop (B), then climb in (R).</li>
@@ -3382,9 +3382,9 @@ function photoBake(){   // the saved picture: the 3D view with the filter, plus 
   const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const g = c2.getContext('2d');
   g.filter = PHOTO_FX[photoFxI()][1]; g.drawImage(cv, 0, 0); g.filter = 'none';
   if (S.photoStamp !== false){ const k = Math.max(1, c2.height/360), nm = (S.mechName || 'My mech').toUpperCase(), d = new Date(), dt = d.toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'});
-    g.font = '600 ' + Math.round(11*k) + 'px "Pixelify Sans", ui-monospace, monospace'; const w = Math.max(g.measureText(nm).width, g.measureText('MECH WARS: CRATE CLASH').width, g.measureText(dt).width) + 16*k;
+    g.font = '600 ' + Math.round(11*k) + 'px "Pixelify Sans", ui-monospace, monospace'; const w = Math.max(g.measureText(nm).width, g.measureText('MECH WARS: BOLT BRIGADE').width, g.measureText(dt).width) + 16*k;
     g.fillStyle = 'rgba(8,12,24,.72)'; g.fillRect(8*k, c2.height - 54*k, w, 46*k); g.fillStyle = '#ffd23f'; g.fillRect(8*k, c2.height - 54*k, 3*k, 46*k);
-    g.textBaseline = 'top'; g.fillStyle = '#ffffff'; g.fillText(nm, 16*k, c2.height - 50*k); g.fillStyle = '#ffd23f'; g.fillText('MECH WARS: CRATE CLASH', 16*k, c2.height - 36*k); g.fillStyle = '#c9d2e3'; g.fillText(dt, 16*k, c2.height - 22*k); }
+    g.textBaseline = 'top'; g.fillStyle = '#ffffff'; g.fillText(nm, 16*k, c2.height - 50*k); g.fillStyle = '#ffd23f'; g.fillText('MECH WARS: BOLT BRIGADE', 16*k, c2.height - 36*k); g.fillStyle = '#c9d2e3'; g.fillText(dt, 16*k, c2.height - 22*k); }
   return c2.toDataURL('image/png');
 }
 function snapPhoto(){ if (PHOTO) SNAP = true; }
