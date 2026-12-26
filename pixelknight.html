@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>Pixel Knight: Jester&#39;s Heist</title>
+<title>Realmbreaker Knight</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -129,7 +129,7 @@ h1{font-family:var(--f-label);font-weight:700;font-size:1.05rem;letter-spacing:.
 
 <div class="wrap">
   <header class="top">
-    <h1>Pixel Knight: Jester's Heist</h1>
+    <h1>Realmbreaker Knight</h1>
     <div class="chips" id="chips"></div>
     <nav class="nav" aria-label="Screens">
       <button class="btn" id="btnMusic" type="button">Music: On</button>
@@ -16078,7 +16078,7 @@ function hkTAGun(K,fam,k){var p=K.p,M=K.M,A=K.A,R=K.R,P=K.P,K0='#14121f',wood='#
     function lvl(){return (typeof shineOff==='function'&&shineOff(w))?0:wupLvl(w);}
     CUSTOMGUN[w.name]=function(g){var K=hkTAKit(g,C,k);K.g=g;var m=hkTAGun(K,fam,k);if(C.rb&&k>=3){var cv=g.canvas,id=g.getImageData(0,0,cv.width,cv.height),d=id.data,a=parseInt(C.A.slice(1),16);for(var i=0;i<d.length;i+=4){if(d[i+3]&&Math.abs(d[i]-((a>>16)&255))<8&&Math.abs(d[i+1]-((a>>8)&255))<8&&Math.abs(d[i+2]-(a&255))<8){var x=(i/4)%cv.width,n=parseInt(['#ff5a5a','#ffb03a','#ffe36a','#7fe08a','#6ec6ff','#c070ff'][Math.floor(x/3)%6].slice(1),16);d[i]=(n>>16)&255;d[i+1]=(n>>8)&255;d[i+2]=n&255;}}g.putImageData(id,0,0);}
       __pkArt.pshine(g,lvl());return m;};}
-  var _ti=hkTAInstall;hkTAInstall=function(w){_ti(w);inst(w);};WEAPONS.forEach(function(w){hkTAInstall(w);});
+  var _ti=pkNow('hkTAInstall',hkTAInstall);pkAdd('hkTAInstall','extra weapon art',function(w){_ti(w);inst(w);});hkTAInstall=function(){var c=PKSTEPS.hkTAInstall;return c[c.length-1].f.apply(this,arguments);};WEAPONS.forEach(function(w){hkTAInstall(w);});
   /* melee art closures already point at the new shapes; clear caches so everything redraws */
   for(var key in spriteCache)delete spriteCache[key];for(var k2 in iconCache)delete iconCache[k2];if(typeof foeHiCache!=='undefined'){}
   if(typeof HKTIERM!=='undefined'&&HKTIERM)HKTIERM=new WeakMap();})();
@@ -21614,7 +21614,7 @@ function pkMenuOpen__base(){
     m.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(12,10,22,.94);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto';
     m.innerHTML='<div class="px" role="dialog" aria-modal="true" aria-labelledby="pkMenuT" style="--edge:var(--gold);padding:22px 20px;width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">'+
       '<p class="label">Main menu</p>'+
-      '<h2 id="pkMenuT" style="margin:0;font-family:var(--f-label);font-size:clamp(1.1rem,4.6vw,1.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-wrap:balance">Pixel Knight: Jester\'s Heist</h2>'+
+      '<h2 id="pkMenuT" style="margin:0;font-family:var(--f-label);font-size:clamp(1.1rem,4.6vw,1.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-wrap:balance">Realmbreaker Knight</h2>'+
       '<canvas id="pkMenuArt" width="240" height="140" style="width:min(100%,300px);height:auto;image-rendering:pixelated;background:#000;box-shadow:0 0 0 2px var(--line)" aria-hidden="true"></canvas>'+
       '<div style="display:flex;flex-direction:column;gap:12px;width:min(100%,280px)">'+
         '<button class="btn primary" type="button" data-pkm="single" style="font-size:.86rem;padding:1em">Single player</button>'+
@@ -21723,8 +21723,8 @@ function pkXferParse(txt){
   try{if(/^PKSAVE1:/.test(txt))o=JSON.parse(decodeURIComponent(escape(atob(txt.slice(8).replace(/\s+/g,'')))));
     else{if(txt[0]==="'"||txt[0]==='"'){try{var un=JSON.parse(txt);if(typeof un==='string')txt=un;}catch(e){}}o=JSON.parse(txt);}}
   catch(e){return {err:'That code is not complete or got changed. Copy it again and paste the whole thing.'};}
-  if(!o||typeof o!=='object'||Array.isArray(o))return {err:'That is not a Pixel Knight progress code.'};
-  var sv=o[SAVE_KEY];if(typeof sv!=='string')return {err:'No Pixel Knight save was found in that code. Make sure you copied it from the game.'};
+  if(!o||typeof o!=='object'||Array.isArray(o))return {err:'That is not a Realmbreaker Knight progress code.'};
+  var sv=o[SAVE_KEY];if(typeof sv!=='string')return {err:'No Realmbreaker Knight save was found in that code. Make sure you copied it from the game.'};
   try{var j=JSON.parse(sv);if(!j||typeof j!=='object')throw 0;}catch(e){return {err:'The save inside that code is damaged.'};}
   var keep={};for(var k in o){if(/adm/i.test(k)||k==='pkq_mpcid'||k==='pkq_backup')continue;if(typeof o[k]==='string')keep[k]=o[k];}
   return {data:keep,lv:j.l|0,gold:+j.g||0};
@@ -26119,8 +26119,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=pkNow("drawHUD",drawHUD__base);pkAdd("drawHUD","beginner tutorial",function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;});
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-20a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["UNICORN LAND SHOP FIXED: four Unicorn Land weapons cost billions of gold by mistake. Every Unicorn Land weapon now has a fair price for its realm.", "SMOOTHER: the game does less work in the background, and rests while its tab is hidden."];
+  var VER='2026-12-25a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["A NEW NAME: Realmbreaker Knight. Same game, same saves.", "COURIER DELIVERIES: quest givers send parcels to each other's camps. Three hits and the crate breaks. Each delivery pays gold and a Courier Book stamp.", "In Cherry Blossom, God's Gardens and Scrapyard the guardian's gate opens only after you fetch something from the camp of the realm before."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -26391,7 +26391,7 @@ var PKMORE=window.PKMORE=window.PKMORE||[];function pkMore(label,fn){PKMORE.push
 
   /* ---- 80 bug report helper ---- */
   var ERRS=[];window.addEventListener('error',function(e){ERRS.push(new Date().toISOString().slice(11,19)+' '+String(e.message||'').slice(0,160)+(e.lineno?' @'+e.lineno:''));if(ERRS.length>8)ERRS.shift();});
-  function report(){var info=['Pixel Knight bug report','When: '+new Date().toString().slice(0,24),'Screen: '+G.screen+' / '+G.state,'Area: '+(G.village?'village':(typeof AREAS!=='undefined'&&AREAS[G.area]?AREAS[G.area].name:G.area)),'Level: '+S.level+' · Gold: '+Math.floor(S.gold),'Weapon: '+(function(){try{return weapon().name;}catch(e){return '?';}})(),'View: '+innerWidth+'x'+innerHeight+(('ontouchstart' in window)?' (touch)':''),'Browser: '+navigator.userAgent.slice(0,140),'Recent errors: '+(ERRS.length?ERRS.join(' | '):'none')].join('\n');
+  function report(){var info=['Realmbreaker Knight bug report','When: '+new Date().toString().slice(0,24),'Screen: '+G.screen+' / '+G.state,'Area: '+(G.village?'village':(typeof AREAS!=='undefined'&&AREAS[G.area]?AREAS[G.area].name:G.area)),'Level: '+S.level+' · Gold: '+Math.floor(S.gold),'Weapon: '+(function(){try{return weapon().name;}catch(e){return '?';}})(),'View: '+innerWidth+'x'+innerHeight+(('ontouchstart' in window)?' (touch)':''),'Browser: '+navigator.userAgent.slice(0,140),'Recent errors: '+(ERRS.length?ERRS.join(' | '):'none')].join('\n');
     window.pkModal('Report a bug','#ff9a6a',function(){return '<p class="meta" style="margin:0">1. Press Copy. 2. Press Open comments. 3. Paste it and say what went wrong.</p><textarea id="pkBugT" readonly rows="9" style="width:100%;box-sizing:border-box;background:#0d0b18;color:#f0e7d0;border:2px solid #3a3358;font:12px monospace;padding:6px">'+esc(info)+'</textarea><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" type="button" data-m="copy">Copy</button><button class="btn" type="button" data-m="cm">Open comments</button></div>';},
       function(m){if(m==='copy'){var t=document.getElementById('pkBugT');try{navigator.clipboard.writeText(info).catch(function(){});}catch(e){}if(t){t.focus();t.select();}return 'Copied (or selected; press Ctrl+C if it did not copy).';}if(m==='cm'){window.pkModalClose();var b=navBtn(/^Comments/i);if(b)b.click();}});}
   window.pkReport=report;pkMore('Report a bug',report);
@@ -32814,7 +32814,7 @@ function pixelate__base(A){/* never runs: a newer step replaced it (removed in t
   pkAdd("pixelate","Aseprite art wins when it is there",function(A,key){if(!A||!A.n)return A;var im=window.HKASEI&&window.HKASEI[String(key)];if(im){if(!A.pkAse)aseApply(A,im);A.pkPix=1;return A;}
     if(key!=null&&!A.pkAse){var L=window.HKASEPEND[String(key)]||(window.HKASEPEND[String(key)]=[]);if(L.indexOf(A)<0)L.push(A);}return pixLite(A,key);});
   var NEW=function(hi){return typeof hi==='number'&&((hi>=28&&hi<=42)||(hi>=0&&hi<28&&hi!==1&&hi!==8));};/* slight pixel look on every boss except Frostfang and the Tomato Titan */
-  var _b=hkGDXBuild;hkGDXBuild=function(hi){var A=_b.apply(this,arguments);return NEW(hi)?pixelate(A,hi):A;};
+  var _b=pkNow('hkGDXBuild',hkGDXBuild);pkAdd('hkGDXBuild','slight pixel look on bosses',function(hi){var A=_b.apply(this,arguments);return NEW(hi)?pixelate(A,hi):A;});hkGDXBuild=function(){var c=PKSTEPS.hkGDXBuild;return c[c.length-1].f.apply(this,arguments);};
   var MINI={};['Crystal Broodmother','Geode Colossus','Storm Spinosaur','Thunderwing','Moonhorn Stallion','Fae Knight Captain','Molten Drake','Kobold War-Chief','Arcane Colossus','Elder Griffin'].forEach(function(n){MINI['mbx:'+n]=1;});
   window.__pkPixMini=MINI;var _ga=pkNow("hkGuardArt",hkGuardArt__base);pkAdd("hkGuardArt","slight pixel look on every boss except Frostfang and the Tomato Titan",function(k){var A=_ga.apply(this,arguments);if(typeof k==='number'&&NEW(k)&&A)return pixelate(A,k);if(typeof k==='string'&&MINI[k]&&A)return pixelate(A,k);return A;});
 })();
@@ -38517,7 +38517,7 @@ function pkFoeArt(D){
   window.pkNormId=function(v){v=String(v||'').trim();var m=v.match(/#join-([a-z0-9]+)/i);if(m)v=m[1];v=v.replace(/[\s-]+/g,'').replace(/^pkjh/i,'').toLowerCase();return v?'pkjh-'+v:'';};
   function inC(){return !!(window.claude&&typeof window.claude.use==='function');}
   window.pkInviteText=function(id){var c=pkCode(id);if(!c)return '';if(inC())return c;
-    var u=location.href.split('#')[0];return 'Join my Pixel Knight game: '+u+'#join-'+c.toLowerCase()+' (game code '+c+')';};
+    var u=location.href.split('#')[0];return 'Join my Realmbreaker Knight game: '+u+'#join-'+c.toLowerCase()+' (game code '+c+')';};
   /* opened from an invite link: open Join and connect */
   function auto(){try{var m=(location.hash||'').match(/^#join-([a-z0-9]{3,12})$/i);if(!m)return;if(window.PK_MP_OFF){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}return;}/* multiplayer switched off: ignore invite links */var code=m[1];
       var tries=0;(function go(){tries++;if(typeof mpOpen!=='function'||typeof G==='undefined'||!G.screen){if(tries<40)setTimeout(go,500);return;}
@@ -39805,6 +39805,108 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
     document.body.appendChild(ov);try{x.focus();}catch(e){}}
   window.pkJobsGuide=guide;
   try{var tools=document.getElementById('armTools');if(tools&&!document.getElementById('armJobs')){var bt=document.createElement('button');bt.id='armJobs';bt.className='btn';bt.type='button';bt.textContent='Weapon jobs';bt.onclick=guide;tools.appendChild(bt);}}catch(e){}
+})();
+
+/* ===== Courier: deliveries between realm camps (Dec 2026).
+   The quest givers at the start of each story realm (0-15) send parcels to each other. Talk to a giver (F) to get a job,
+   carry it to the other realm's giver and talk to them to hand it over: gold plus a stamp in your Courier Book.
+   Three realms need a delivery before their guardian's gate opens (Cherry Blossom, God's Gardens, Scrapyard): you fetch
+   something from the previous realm's camp and bring it back. That only applies while the realm's guardian is not beaten.
+   Crates are fragile: 3 hits and it breaks, and you collect a new one from the sender.
+   Saved in localStorage 'pk_courier' (separate from the main save). ===== */
+(function(){
+  var QD=window.PKQD||{};
+  /* optional jobs: [from realm, to realm, item, why] */
+  var JOBS=[
+    [0,1,'Lantern oil','so the mountain huts have light on long nights'],
+    [1,2,'Yak-wool scarves','because the sailors keep catching colds'],
+    [2,3,'A barrel of pickled kelp','the City cooks swear it makes the best soup'],
+    [3,5,'A crate of city lamps','for the dark paths between the old trees'],
+    [5,6,'Frost-moss','to cool the fire pits before they spread'],
+    [6,9,'Hell coals','so the Barrens can keep warm at night'],
+    [7,8,'Feather pillows','the gardeners have been sleeping on pumpkins'],
+    [8,10,'A giant pumpkin','a thank-you gift for the scribes'],
+    [9,11,'An old brass cog','dug out of the dust, it might fit something'],
+    [10,13,'A jar of hourglass sand','to set the timers on the exo suits'],
+    [11,12,'Spare springs','the scavengers always need more'],
+    [13,15,'Robot glitter','for the rainbow parade'],
+    [14,0,'A music box that plays lullabies','the lighthouse keeper cannot sleep'],
+    [15,4,'Rainbow ribbons','for the blossom festival']];
+  /* required fetches: realm -> [fetch from realm, item, why (said by the giver at home), line from the sender] */
+  var GATES={
+    4:[3,'Bell bronze',"The Spirit Bell is cracked, and the guardian's gate only opens to its ring. The City foundry has bronze. Please bring some back!","Bronze for the Spirit Bell? Here you go. Careful, it dents if you get hit."],
+    8:[7,'A flask of holy water',"The garden gate is grown shut with thorns. Only holy water from Heaven will make them let go. Please fetch a flask!","Holy water, blessed this morning. Try not to spill it: three bumps and it's gone."],
+    12:[11,'A magnet key',"The crane yard gate is locked tight with magnets. Cogwork makes magnet keys. Could you get one?","One magnet key, fresh off the line. It's fragile, so keep your distance from foes."]};
+  var KEY='pk_courier';
+  function ld(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+  var C=ld();C.done=C.done&&typeof C.done==='object'?C.done:{};C.gate=C.gate&&typeof C.gate==='object'?C.gate:{};C.stamps=+C.stamps||0;
+  if(C.job&&(typeof C.job!=='object'||QD[C.job.to]==null||QD[C.job.from]==null))C.job=null;
+  function sv(){try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}}
+  window.pkCourier=function(){return C;};
+  function rn(hi){return (HKT[hi]&&HKT[hi].n)||('realm '+hi);}
+  function gv(hi){return (QD[hi]&&QD[hi].giver)||'the quest giver';}
+  function unlocked(hi){try{var P=hkProg();return hi<=(P.u|0);}catch(e){return false;}}
+  function pay(hi){try{return Math.max(80,Math.round((typeof pkLoreGold==='function'?pkLoreGold(hi):500)*.5/10)*10);}catch(e){return 300;}}
+  function D0(){var h=L&&L.hk;return h&&!G.village&&!h.secret&&!G.hkRun&&QD[h.hi]?h:null;}
+  function giverPos(){if(!L.spawn)return null;return {x:L.spawn.x+40,y:L.spawn.y+14};}
+  function nearGiver(){var gp=giverPos(),P=G.P;return gp&&P&&Math.abs(P.x+5-gp.x)<26&&Math.abs(P.y+7-gp.y)<30;}
+  function carrying(){return C.job&&C.job.st==='carry';}
+  function gateOpen(hi){return !GATES[hi]||C.gate[hi]||hkPA(hi).boss;}
+  window.pkCourierGateOpen=gateOpen;
+
+  /* what the giver of realm hi says about deliveries (null = nothing to say, the story lines play instead) */
+  function talk(hi){var J=C.job,me=gv(hi);
+    if(J&&J.st==='carry'&&J.to===hi){var g=pay(hi);S.gold+=g;if(S.st)S.st.gold=(S.st.gold||0)+g;save();updateHeader();C.stamps++;
+      if(J.gate!=null){C.gate[J.gate]=1;}else C.done[J.id]=1;C.job=null;sv();
+      try{hkToast('Delivered! +'+g+' gold','Courier stamp '+C.stamps,(HKT[hi]&&HKT[hi].col)||'#ffd36a');beep(660,.1,'square',.04,300);beep(880,.16,'square',.04,300);}catch(e){}
+      var L1=[[me,J.gate!=null?(J.item+"! Thank you, knight. The guardian's gate can open now."):(J.item+"? For me? Oh, wonderful. Here is your pay, courier.")]];
+      var nx=offer(hi);if(nx)L1=L1.concat(nx);return L1;}
+    if(J&&J.st==='pickup'&&J.from===hi){J.st='carry';J.hits=3;sv();
+      return [[me,J.gate!=null?GATES[J.gate][3]:("Here is the "+J.item.toLowerCase()+". Take it to "+gv(J.to)+" in "+rn(J.to)+". Three hits and it breaks!")]];}
+    if(GATES[hi]&&!gateOpen(hi)){var pre=[];if(J&&J.gate==null)pre.push([me,"Put the "+J.item.toLowerCase()+" down for now. "+gv(J.from)+" will give it to you again later."]);
+      if(!J||J.gate!==hi){C.job={gate:hi,from:GATES[hi][0],to:hi,item:GATES[hi][1],st:'pickup'};sv();}
+      return pre.concat([[me,GATES[hi][2]],[me,"Go to "+gv(GATES[hi][0])+" at the camp in "+rn(GATES[hi][0])+". The world map (M) will take you there."]]);}
+    if(!J)return offer(hi);
+    return null;}
+  function offer(hi){if(C.job)return null;for(var i=0;i<JOBS.length;i++){var j=JOBS[i];if(j[0]!==hi||C.done[i]||!unlocked(j[1]))continue;
+      C.job={id:i,from:hi,to:j[1],item:j[2],st:'carry',hits:3};sv();
+      return [[gv(hi),"Could you do me a favour? Take the "+j[2].toLowerCase()+" to "+gv(j[1])+" in "+rn(j[1])+", "+j[3]+"."],[gv(hi),"It's fragile: three hits and it breaks. You get paid when it arrives."]];}
+    return null;}
+
+  /* F next to the giver: deliveries first; otherwise the story's own lines play */
+  var _up=pkNow('update',update__base);pkAdd('update','courier: talk to the giver about deliveries',function(dt){
+    try{var h=D0();if(h&&!h.arena&&G.state==='play'&&typeof MV!=='undefined'&&MV.useP&&!(typeof HKD!=='undefined'&&HKD)&&nearGiver()){var t=talk(h.hi);if(t){MV.useP=false;hkTalk(t);}}}catch(e){}
+    return _up.apply(this,arguments);});
+
+  /* fragile crate: each hit costs one, three and it breaks */
+  var _hp=pkNow('hurtPlayer',hurtPlayer__base);pkAdd('hurtPlayer','courier: hits break the crate',function(dmg,dir){var P=G.P,before=P?P.hp:0,inv=P&&(P.inv||P.iframes);
+    var r=_hp.apply(this,arguments);
+    try{if(carrying()&&P&&P.hp<before&&!inv){C.job.hits=(C.job.hits||3)-1;var J=C.job;
+      if(J.hits<=0){var from=J.from;J.st='pickup';J.hits=3;sv();hkToast('The '+J.item.toLowerCase()+' broke!','Get a new one from '+gv(from)+' in '+rn(from),'#ff6a5a');}
+      else{sv();hkToast('Careful!',J.item+': '+J.hits+' hit'+(J.hits>1?'s':'')+' left','#ffb84a');}}}catch(e){}
+    return r;});
+
+  /* a guardian gate that needs a delivery stays shut */
+  var _ea=pkNow('hkEnterArena',hkEnterArena__base);pkAdd('hkEnterArena','courier: some gates need a delivery first',function(){
+    try{var h=D0();if(h&&GATES[h.hi]&&!gateOpen(h.hi)&&G.state==='play'){var J=C.job,hi=h.hi;
+      hkTalk([[gv(hi),J&&J.gate===hi&&J.st==='carry'?"You have the "+J.item.toLowerCase()+"! Bring it to me at the camp, back at the start of the realm.":"The gate won't open yet. Talk to me at the camp first: I need you to fetch something."]]);return;}}catch(e){}
+    return _ea.apply(this,arguments);});
+
+  /* the crate on your back, the job line, and an arrow to the giver when they are off screen in the right realm */
+  var _hud=pkNow('drawHUD',drawHUD__base);pkAdd('drawHUD','courier: crate, job line and arrow',function(){var r=_hud.apply(this,arguments);
+    try{var J=C.job;if(!J||!G.P||G.village)return r;var h=L&&L.hk;if(h&&h.arena)return r;var P=G.P,x=Math.round(P.x-G.cam),y=Math.round(P.y-(G.camY||0)),col='#ffd36a';
+      if(J.st==='carry'&&h){var f=P.face<0?1:-1,bx=x+(f>0?6:-6);ctx.fillStyle='#14121f';ctx.fillRect(bx-1,y-1,10,9);ctx.fillStyle='#c8924a';ctx.fillRect(bx,y,8,7);ctx.fillStyle='#8a5a2a';ctx.fillRect(bx,y+3,8,1);ctx.fillRect(bx+3,y,1,7);ctx.fillStyle=J.hits<=1?'#ff6a5a':'#ffe36a';ctx.fillRect(bx+4,y-2,2,2);}
+      var line=J.st==='carry'?('Deliver: '+J.item+' -> '+gv(J.to)+', '+rn(J.to)):('Pick up: '+J.item+' from '+gv(J.from)+', '+rn(J.from));
+      var line2=J.st==='carry'?('Crate: '+J.hits+' hit'+(J.hits===1?'':'s')+' left'+(J.gate!=null?'   (needed for the guardian gate)':'')):(J.gate!=null?'Needed to open the guardian gate in '+rn(J.gate):'');
+      if(h&&h.title)return r;
+      ctx.font='bold 7px monospace';ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='#14121f';ctx.strokeText(line,8,58);ctx.fillStyle=col;ctx.fillText(line,8,58);
+      if(line2){ctx.strokeText(line2,8,67);ctx.fillStyle=J.st==='carry'&&J.hits<=1?'#ff6a5a':'#9be37a';ctx.fillText(line2,8,67);}
+      var target=J.st==='carry'?J.to:J.from;if(h&&h.hi===target&&!h.arena){var gp=giverPos();if(gp){var gx=gp.x-G.cam;if(gx<-8||gx>VW+8){var left=gx<0,ax=left?14:VW-14,t=G.time||0,o=Math.sin(t*5)*2;ax+=left?-o:o;
+        ctx.fillStyle='#14121f';ctx.beginPath();if(left){ctx.moveTo(ax-8,100);ctx.lineTo(ax+4,92);ctx.lineTo(ax+4,108);}else{ctx.moveTo(ax+8,100);ctx.lineTo(ax-4,92);ctx.lineTo(ax-4,108);}ctx.fill();
+        ctx.fillStyle=col;ctx.beginPath();if(left){ctx.moveTo(ax-6,100);ctx.lineTo(ax+3,94);ctx.lineTo(ax+3,106);}else{ctx.moveTo(ax+6,100);ctx.lineTo(ax-3,94);ctx.lineTo(ax-3,106);}ctx.fill();
+        ctx.font='7px monospace';ctx.textAlign=left?'left':'right';ctx.fillStyle=col;ctx.fillText(gv(target),left?ax+8:ax-8,103);ctx.textAlign='left';}}}
+    }catch(e){}return r;});
+  window.pkCourierJobs=JOBS;window.pkCourierGates=GATES;
 })();
 
 /* ===== qzw: Box shop codes. The Box website sells Pixel Knight items and hands out a code for each
