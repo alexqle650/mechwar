@@ -26119,8 +26119,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=pkNow("drawHUD",drawHUD__base);pkAdd("drawHUD","beginner tutorial",function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;});
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-25a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["A NEW NAME: Realmbreaker Knight. Same game, same saves.", "COURIER DELIVERIES: quest givers send parcels to each other's camps. Three hits and the crate breaks. Each delivery pays gold and a Courier Book stamp.", "In Cherry Blossom, God's Gardens and Scrapyard the guardian's gate opens only after you fetch something from the camp of the realm before."];
+  var VER='2026-12-28a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["KILLS FEEL BETTER: foes go down with a crunchy hit and a chime that climbs higher while you keep a kill streak going.", "XP orbs fly into your XP bar, and 3 kills in a row start a COMBO count."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
@@ -39907,6 +39907,70 @@ var PK_MP_OFF=true;try{window.PK_MP_OFF=true;}catch(e){}
         ctx.font='7px monospace';ctx.textAlign=left?'left':'right';ctx.fillStyle=col;ctx.fillText(gv(target),left?ax+8:ax-8,103);ctx.textAlign='left';}}}
     }catch(e){}return r;});
   window.pkCourierJobs=JOBS;window.pkCourierGates=GATES;
+})();
+
+/* ===== Kill feel (Dec 2026): every defeated foe now
+   - pops with a crunchy hit sound and a short chime that climbs in pitch while you keep a kill streak going,
+   - throws out glowing XP orbs that curve up into the XP bar (it flashes and ticks as they land),
+   - shows a quick shock ring, "+N XP" next to the gold, and a COMBO count from 3 kills in a row.
+   The orbs are only for show: the XP is added the moment the foe falls, as before.
+   Light effects (Settings) means fewer orbs and no ring; calm screen means no bar flash. ===== */
+(function(){
+  var K={orbs:[],rings:[],combo:0,comboT:0,tickT:0,sndT:0,flash:0};
+  function aud(){try{return AC&&AC.on&&AC.ctx?AC.ctx:null;}catch(e){return null;}}
+  /* a short filtered noise burst: the "crunch" of a hit landing */
+  function crunch(vol){var c=aud();if(!c)return;try{var n=Math.floor(c.sampleRate*.06),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);
+    var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;s.buffer=b;f.type='bandpass';f.frequency.value=1400;f.Q.value=.9;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);s.stop(t+.08);}catch(e){}}
+  function killSound(boss){var now=G.time||0;if(now-K.sndT<.035)return;K.sndT=now;
+    crunch(boss?.09:.06);var st=Math.min(K.combo-1,12),f=(boss?392:523)*Math.pow(2,st/12);
+    try{beep(f,.07,'triangle',.028,0);setTimeout(function(){try{beep(f*1.5,.11,'triangle',.024,f*.25);}catch(e){}},55);}catch(e){}}
+  function tick(i){var now=G.time||0;if(now-K.tickT<.045)return;K.tickT=now;try{beep(880+i*70,.04,'sine',.014,120);}catch(e){}}
+  function light(){return typeof PKO!=='undefined'&&PKO.fxl;}
+  function calm(){return typeof PKO!=='undefined'&&PKO.calm;}
+  function camY(){return G.camY||0;}
+  function barTarget(){var r=S.level>=MAXLV?1:Math.max(0,Math.min(1,S.xp/xpNeed(S.level)));return {x:6+Math.max(4,Math.round(80*r))+G.cam,y:19.5+camY()};}
+
+  var _ke=pkNow('killEnemy',killEnemy__base);pkAdd('killEnemy','kill feel: sound, XP orbs, ring, combo',function(e){
+    var lv0=S.level,xp0=S.xp,was=e&&e.dead;
+    var r=_ke.apply(this,arguments);
+    try{if(!e||was||!e.dead||e.npc||!G.P)return r;
+      var gained=S.level>lv0?Math.max(1,Math.round(e.xp||1)):Math.max(0,S.xp-xp0);
+      K.combo=K.comboT>0?K.combo+1:1;K.comboT=1.6;
+      killSound(!!e.boss);
+      var cx=e.x+e.w/2,cy=e.y+e.h/2;
+      if(!light())K.rings.push({x:cx,y:cy,t:0,big:!!(e.boss||e.mini)});
+      var n=e.boss?14:e.mini?9:Math.max(2,Math.min(7,Math.round(Math.log(gained+1)/Math.LN2)));if(light())n=Math.min(n,2);
+      for(var i=0;i<n&&K.orbs.length<70;i++){var a=Math.random()*Math.PI*2,sp=40+Math.random()*60;
+        K.orbs.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-50,t:0,d:.22+Math.random()*.15,i:i});}
+      if(gained>0)txt(cx,e.y-14,'+'+gained+' XP','#6ec6ff');
+      if(K.combo>=3)txt(G.P.x+5,G.P.y-24,K.combo+' COMBO!',K.combo>=8?'#ff8ad8':K.combo>=5?'#ffb84a':'#ffe36a');
+    }catch(x){}return r;});
+
+  var _up=pkNow('update',update__base);pkAdd('update','kill feel: move XP orbs and rings',function(dt){var r=_up.apply(this,arguments);
+    try{if(G.state!=='play'||!(dt>0))return r;if(K.comboT>0)K.comboT-=dt;if(K.flash>0)K.flash-=dt;
+      var T=barTarget();
+      for(var i=K.orbs.length-1;i>=0;i--){var o=K.orbs[i];o.t+=dt;
+        if(o.t<o.d){o.vx*=.9;o.vy=o.vy*.9+120*dt;}
+        else{var dx=T.x-o.x,dy=T.y-o.y,dd=Math.sqrt(dx*dx+dy*dy)||1,acc=900+o.t*1400;o.vx=o.vx*.86+dx/dd*acc*dt;o.vy=o.vy*.86+dy/dd*acc*dt;
+          if(dd<7||o.t>2.2){K.orbs.splice(i,1);K.flash=.18;tick(o.i);continue;}}
+        o.x+=o.vx*dt;o.y+=o.vy*dt;}
+      for(var j=K.rings.length-1;j>=0;j--){K.rings[j].t+=dt;if(K.rings[j].t>.25)K.rings.splice(j,1);}
+    }catch(e){}return r;});
+
+  /* when you leave an area, clear what is still flying */
+  var _sa=pkNow('startArea',startArea__base);pkAdd('startArea','kill feel: clear orbs on a new area',function(){K.orbs.length=0;K.rings.length=0;K.combo=0;K.comboT=0;return _sa.apply(this,arguments);});
+
+  var _hud=pkNow('drawHUD',drawHUD__base);pkAdd('drawHUD','kill feel: rings, XP orbs, XP bar flash',function(){var r=_hud.apply(this,arguments);
+    try{var cy0=camY();
+      K.rings.forEach(function(g){var k=g.t/.25,rad=(g.big?6:3)+k*(g.big?34:18);ctx.globalAlpha=Math.max(0,1-k)*.8;ctx.strokeStyle='#ffffff';ctx.lineWidth=g.big?2:1.5;
+        ctx.beginPath();ctx.arc(Math.round(g.x-G.cam),Math.round(g.y-cy0),rad,0,Math.PI*2);ctx.stroke();});ctx.globalAlpha=1;
+      K.orbs.forEach(function(o){var x=Math.round(o.x-G.cam),y=Math.round(o.y-cy0),p=.6+.4*Math.sin((G.time||0)*20+o.i);
+        ctx.globalAlpha=.35*p;ctx.fillStyle='#6ec6ff';ctx.fillRect(x-3,y-3,6,6);ctx.globalAlpha=1;ctx.fillStyle='#bfe8ff';ctx.fillRect(x-1,y-1,3,3);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,1,1);});
+      if(K.flash>0&&!calm()){var fw=S.level>=MAXLV?80:Math.max(3,Math.round(80*S.xp/xpNeed(S.level)));ctx.globalAlpha=Math.min(1,K.flash/.18)*.6;ctx.fillStyle='#ffffff';ctx.fillRect(5,17,fw+2,5);ctx.globalAlpha=1;}
+    }catch(e){}return r;});
+  window.pkKillFx=K;
 })();
 
 /* ===== qzw: Box shop codes. The Box website sells Pixel Knight items and hands out a code for each
