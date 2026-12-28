@@ -379,13 +379,7 @@ function pkEvery(fn,ms){PK_TIMERS.push({f:fn,ms:ms,t:0});
   return PK_TIMERS.length;}
 
 function PKBX(){return PKZ===3?(VW-400)/2:0;}function PKBY(){return PKZ===3?26:0;}
-/* a clean copy of this whole page, taken before the game changes anything (used by the admin "Download game HTML" button) */
-var PK_SRC='',PK_SRC_HEAD='';
-(function(){try{var cs=document.currentScript,root=document.documentElement.cloneNode(true);
-  PK_SRC_HEAD=cs?cs.textContent.slice(0,120):'';
-  Array.prototype.forEach.call(root.querySelectorAll('script'),function(s){if(!cs||s.textContent!==cs.textContent)s.parentNode.removeChild(s);});
-  Array.prototype.forEach.call(root.querySelectorAll('#pkMenu,#mpOv,#pkXfer'),function(n){n.parentNode.removeChild(n);});
-  PK_SRC='<!doctype html>\n'+root.outerHTML;}catch(e){PK_SRC='';}})();
+
 /* a downloaded copy carries your progress: load it once, only if this browser has no save yet */
 try{if(window.PK_SEED&&typeof window.PK_SEED==='object'&&!localStorage.getItem(SAVE_KEY)){for(var _sk in window.PK_SEED){if(localStorage.getItem(_sk)==null)localStorage.setItem(_sk,String(window.PK_SEED[_sk]));}}}catch(e){}
 function $(s,r){return (r||document).querySelector(s);}
@@ -7888,7 +7882,7 @@ function admSave(){try{localStorage.setItem('pkq_admin',JSON.stringify(ADM));}ca
     if(!ADM.on){box.innerHTML=codeLine()+'<b>Admin</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input id="admCode" type="password" placeholder="Admin code" style="padding:6px;background:#0d0b18;color:#fff;border:2px solid #3a3358;font:inherit"><button class="btn" id="admGo" type="button">Unlock</button></div><p class="label" id="admMsg"></p>';return;}
     function tb(k,l){var on=!!ADMBK[k];return '<button class="btn'+(on?' primary':'')+'" type="button" data-adma="'+k+'">'+l+': '+(on?'ON':'OFF')+'</button>';}
     function tg(k,l){return '<button class="btn'+(ADM[k]?' primary':'')+'" type="button" data-adm="'+k+'">'+l+': '+(ADM[k]?'ON':'OFF')+'</button>';}
-    box.innerHTML='<b>Admin tools</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn primary" type="button" data-adma="dlhtml">Download game HTML</button><button class="btn" type="button" data-adma="cphtml">Copy game code</button></div><p class="meta" id="admDlMsg" aria-live="polite" style="margin:4px 0 8px">Saves the full game (with multiplayer and this admin panel) as one HTML file, plus a copy of your progress.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+tg('gold','Infinite gold')+tg('lv','All realms unlocked')+tg('god','God mode')+
+    box.innerHTML='<b>Admin tools</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+tg('gold','Infinite gold')+tg('lv','All realms unlocked')+tg('god','God mode')+
       tb('weapons','Own every weapon')+'<button class="btn" type="button" data-adma="hkall">Fill materials &amp; potions</button>'+tb('maxlv','Max player level')+tb('abil','Castle abilities')+'<button class="btn" type="button" data-adma="lock">Lock admin</button></div><p class="meta" style="margin:6px 0 0">Turning a tool OFF puts back what you had before you turned it on.</p><div id="admEdit"></div>'+codeLine();
   }
   rend();
@@ -7900,8 +7894,6 @@ function admSave(){try{localStorage.setItem('pkq_admin',JSON.stringify(ADM));}ca
     function keep(){try{box.scrollIntoView({block:'center'});requestAnimationFrame(function(){box.scrollIntoView({block:'center'});});}catch(er){}}
     if(b.dataset.adm){var k=b.dataset.adm;ADM[k]=!ADM[k];if(k==='gold'){if(ADM.gold)S.gold=Math.max(S.gold,1e15);else{while(S.gold>=1e9)S.gold=Math.floor(S.gold*.1);}}admSave();save();updateHeader();rend();keep();return;}
     var a=b.dataset.adma;
-    if(a==='dlhtml'){pkDownloadGame();return;}
-    if(a==='cphtml'){pkCopyGame();return;}
     if(a==='weapons'){
       if(!ADMBK.weapons){ADMBK.weapons={o:Array.from(S.owned),m:!!S.mechOwn};WEAPONS.forEach(function(w){if(!w.custom)S.owned.add(w.id);});S.mechOwn=true;}
       else{var bk=ADMBK.weapons;S.owned=new Set(bk.o);S.mechOwn=bk.m;delete ADMBK.weapons;
@@ -21642,50 +21634,6 @@ function pkMenuClose(){var m=document.getElementById('pkMenu');if(m)m.hidden=tru
 })();
 
 
-/* ================= ADMIN: download the whole game as one HTML file (with a copy of your progress) ================= */
-function pkSeedJSON(){
-  var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||/adm/i.test(k)||k==='pkq_mpcid')continue;o[k]=localStorage.getItem(k);}}catch(e){}
-  return JSON.stringify(o).replace(/</g,'\\u003c');
-}
-function pkGameHTML(){
-  var src=PK_SRC;
-  if(!src){try{src='<!doctype html>\n'+document.documentElement.outerHTML;}catch(e){src='';}}
-  if(!src)return '';
-  try{save();}catch(e){}
-  var mark=PK_SRC_HEAD?src.indexOf(PK_SRC_HEAD):-1,at=mark>0?src.lastIndexOf('<script',mark):-1;
-  if(at>0)src=src.slice(0,at)+'<script>window.PK_SEED='+pkSeedJSON()+';<\/script>\n'+src.slice(at);
-  return src;
-}
-function pkAdmMsg(s){var m=document.getElementById('admDlMsg');if(m)m.textContent=s;}
-function pkBlobSave(html,name){
-  try{
-    var blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();
-    setTimeout(function(){try{URL.revokeObjectURL(url);a.remove();}catch(e){}},8000);
-    pkAdmMsg('Saving '+name+' ('+Math.round(html.length/1024)+' KB). It includes a copy of your progress. If no file appears, use Copy game code.');
-  }catch(e){pkAdmMsg('This page blocked the download. Use Copy game code, paste it into a text file and save it as '+name+'.');}
-}
-function pkDownloadGame(){
-  var html=pkGameHTML();if(!html){pkAdmMsg('Could not build the file in this browser. Try Copy game code instead.');return;}
-  var name='Pixel_Knight_Jesters_Heist.html',cl=window.claude;
-  /* inside a Claude artifact, downloads go through the viewer's own save prompt */
-  if(cl&&typeof cl.use==='function'){
-    pkAdmMsg('Preparing '+name+'...');
-    cl.use('downloads').then(function(dl){
-      if(!dl){pkBlobSave(html,name);return;}
-      return dl.save({filename:name,data:new Blob([html])}).then(function(){pkAdmMsg('Saved '+name+' ('+Math.round(html.length/1024)+' KB), with a copy of your progress.');},
-        function(e){var c=e&&e.code;pkAdmMsg(c==='declined'?'Download cancelled.':c==='rate_limited'?'A save prompt is already open. Try again in a moment.':'Downloads are not available here ('+(c||'error')+'). Use Copy game code.');});
-    }).catch(function(){pkBlobSave(html,name);});
-    return;
-  }
-  pkBlobSave(html,name);
-}
-function pkCopyGame(){
-  var html=pkGameHTML();if(!html){pkAdmMsg('Could not build the game code.');return;}
-  try{navigator.clipboard.writeText(html).then(function(){pkAdmMsg('Copied the whole game ('+Math.round(html.length/1024)+' KB). Paste it into a new text file and save it as Pixel_Knight_Jesters_Heist.html.');},
-    function(){pkAdmMsg('This page would not allow copying. Open the game from your own hosted copy and try again.');});}
-  catch(e){pkAdmMsg('This page would not allow copying.');}
-}
 
 
 /* ================= MINIBOSS ROOMS: platforms across the holes going up and down, so you cannot fall out ================= */
@@ -26119,8 +26067,8 @@ function pkFSave(){try{var c={};for(var k in PKF)if(k!=='ghosts')c[k]=PKF[k];loc
   var _hud=pkNow("drawHUD",drawHUD__base);pkAdd("drawHUD","beginner tutorial",function(){var r=_hud.apply(this,arguments);try{if(TUT&&G.state==='play'){var s=STEPS[TUT.i];if(s){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#0d0b18';ctx.fillRect(VW/2-130,VH-58,260,14);ctx.restore();T('Tutorial '+(TUT.i+1)+'/'+STEPS.length+': '+s[0],VW/2,VH-56,'#9fd8ff','center',7);}}}catch(e){}return r;});
 
   /* ---- What's new popup (once per update) ---- */
-  var VER='2026-12-28a',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
-  var NEWS=["KILLS FEEL BETTER: foes go down with a crunchy hit and a chime that climbs higher while you keep a kill streak going.", "XP orbs fly into your XP bar, and 3 kills in a row start a COMBO count."];
+  var VER='2026-12-28b',HAD=false;try{HAD=!!localStorage.getItem(SAVE_KEY);}catch(e){}
+  var NEWS=["KILLS FEEL BETTER: a crunchy hit, a chime that climbs during a kill streak, XP orbs that fly into your XP bar and a COMBO count.", "LIGHTER START: the game now uses less memory when it starts."];
   function whatsNew(force){if(!force){try{if(localStorage.getItem('pk_ver')===VER)return;localStorage.setItem('pk_ver',VER);if(!HAD)return;}catch(e){return;}}
     var d=document.createElement('div');d.id='pkNew';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,6,16,.8);display:flex;align-items:center;align-items:safe center;justify-content:center;padding:12px;overflow:auto';
     d.innerHTML='<div class="px" style="background:#16122a;padding:14px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 4px);overflow-y:auto;box-sizing:border-box"><h3 style="margin:0;color:#ffd36a">What\'s new</h3><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">'+NEWS.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul><button class="btn primary" type="button" id="pkNewX">Let\'s go!</button></div>';
