@@ -846,6 +846,25 @@ const rbScrap = () => (1 + 0.25*(S.rb||0)) * (1 + 0.1*((S.rbs||{}).scrap||0));
 // part sets (Dec 2026): wear 3+ parts from one of these areas for a bonus (on top of the rarity set bonus)
 var PSETS = [{id:'jungle', a:2, n:'Jungle set', fx:'every bot you beat heals you a little'}, {id:'frost', a:4, n:'Frost set', fx:'your shots slow bots down'},
   {id:'magma', a:6, n:'Magma set', fx:'your shots set bots on fire'}, {id:'clock', a:13, n:'Clockwork set', fx:'you shoot 15% faster'}];
+// ---------- build styles (Dec 31 2026): part weight makes a Light, Balanced or Heavy mech, and 4 parts from one area turn the Pulse into that area's special move ----------
+const WEIGHT = {'Optic Helm':1, 'Visor Unit':1, 'Sensor Dome':2, 'Crown Visor':2, 'Lucky Helm':2, 'Battle Helm':3,
+  'Chassis':2, 'Hull Plate':3, 'Shield Frame':3, 'Reactive Plate':3, 'Drone Bay':2, 'Vampire Frame':1,
+  'Servo Arms':1, 'Hydraulic Arms':3, 'Grip Arms':2, 'Repair Arms':2, 'Drone Arms':1, 'Rage Arms':2,
+  'Strider Legs':2, 'Piston Legs':3, 'Thruster Legs':1, 'Hover Legs':1, 'Tank Treads':3, 'Spider Legs':1, 'Jet Wings':1,
+  'Reactor':3, 'Power Cell':1, 'Fusion Core':2, 'Singularity Core':3, 'Drone Core':2, 'Freeze Core':2,
+  'Blade':1, 'Hammer':3, 'Spear':2, 'Claws':1, 'Drill':2, 'Whip':1, 'Blaster':1, 'Scatter Gun':2, 'Tesla Coil':2, 'Minigun':3, 'Laser':1,
+  'Flamethrower':2, 'Boomerang':1, 'Rail Cannon':3, 'Rocket Pod':3, 'Mortar':3, 'Sniper':2, 'Grenade Launcher':2};
+const partW = p => p ? (WEIGHT[kindOf(p)] || 2) + ((p.size||1) >= 2 ? 1 : 0) : 0;   // Big, Gigantic and Colossal parts weigh one more
+const W_NAME = ['', 'light', 'medium', 'heavy', 'heavy'];
+const BUILD_CLS = [{n:'Light', col:'#5fe0ff', fx:'+12% speed, +10% damage, fire 8% faster, dash 30% faster'}, {n:'Balanced', col:'#7ee08a', fx:'+5% damage and +5% HP'},
+  {n:'Heavy', col:'#ffb347', fx:'Pulse hits 25% harder, but 8% slower, fires 8% slower and a slower dash (heavy parts are already tough)'}];
+function buildCls(w){ return w <= 10 ? 0 : w >= 15 ? 2 : 1; }   // six parts weigh 6 to 18 (more with big parts): Light 10 or less, Heavy 15 or more
+const SMOVES = [null, {n:'Magnet Pull', fx:'pulls nearby bots in close'}, {n:'Vine Snare', fx:'roots nearby bots in place'}, {n:'Sand Blast', fx:'blows bots back and slows them'},
+  {n:'Deep Freeze', fx:'freezes nearby bots solid'}, {n:'Chain Zap', fx:'zaps up to 5 bots further away'}, {n:'Fire Ring', fx:'sets nearby bots on fire'},
+  {n:'Void Crush', fx:'pulls bots in, then crushes them'}, {n:'Star Shield', fx:'you take 60% less damage for 3 seconds'}, {n:'Shard Nova', fx:'shoots 12 crystal shards all around'},
+  {n:'Healing Wave', fx:'heals you 20% and pushes bots back'}, {n:'Toxic Cloud', fx:'poisons and slows nearby bots'}, {n:'Sky Slam', fx:'stuns bots and hits them harder'},
+  {n:'Overclock', fx:'you fire 40% faster for 5 seconds'}];
+const SMOVE_NEED = 4;
 function stats(){
   const e = {}, K = {}, T = {}; let power = S.core*3, sz = 0, nsz = 0;
   for (const sl of SLOTS){ const p = partById(S.eq[sl]); e[sl] = p ? p.power : 0; K[sl] = kindOf(p); T[sl] = p ? p.tier : 1; power += e[sl]; if (p){ sz += SIZES[p.size||1].s; nsz++; } }
@@ -872,6 +891,11 @@ function stats(){
   maxhp *= 1 + setK; dmg *= 1 + setK; if (setN >= 6) speed *= 1.1;
   const areaC = {}; for (const sl of SLOTS){ const p = partById(S.eq[sl]); if (p) areaC[p.area||1] = (areaC[p.area||1]||0) + 1; }
   const asets = PSETS.filter(q => (areaC[q.a]||0) >= 3).map(q => q.id); if (asets.includes('clock')) cd *= 0.85;
+  let wt = 0, full = true; for (const sl of SLOTS){ const p = partById(S.eq[sl]); if (p) wt += partW(p); else full = false; }
+  const cls = full ? buildCls(wt) : -1; let dashK = 1;   // build style: only once all six slots are filled
+  // heavy parts already bring lots of HP and damage (a random Heavy build scores about 1.5x a Light one but is slower), so the bonuses narrow that gap instead of widening it
+  if (cls === 0){ speed *= 1.12; dmg *= 1.1; cd *= 0.92; dashK = 0.7; } else if (cls === 1){ dmg *= 1.05; maxhp *= 1.05; } else if (cls === 2){ pulse *= 1.25; speed *= 0.92; cd *= 1.08; dashK = 1.2; }
+  let smove = 0, smN = 0; if (full){ const torsoA = (partById(S.eq.Torso)||{}).area || 1; for (const a in areaC){ const n = areaC[a]; if (n > smN || (n === smN && +a === torsoA)){ smN = n; smove = +a; } } if (smN < SMOVE_NEED) smove = 0; }
   const drones = (K.Torso === 'Drone Bay' ? 1 : 0) + (K.Arms === 'Drone Arms' ? 1 : 0) + (K.Core === 'Drone Core' ? 2 : 0);
   return petApply({power, maxhp:Math.floor(maxhp), dmg:Math.floor(dmg), speed, cd:Math.max(0.06,cd), pulse:Math.floor(pulse), pulseCd, K, T, weapon:K.Weapon || 'Blaster',
     shield: K.Torso === 'Shield Frame' ? Math.floor(maxhp*(0.2+0.04*T.Torso)) : 0,
@@ -879,11 +903,11 @@ function stats(){
     resist: Math.min(0.6, resist), thorns: K.Torso === 'Reactive Plate' ? 0.2+0.06*T.Torso : 0,
     openMul: K.Arms === 'Grip Arms' ? Math.max(0.1, 0.5-0.05*T.Arms) : 1,
     scrapMul: (K.Arms === 'Grip Arms' ? 1.1+0.04*T.Arms : 1) * (K.Head === 'Crown Visor' ? 1.1+0.05*T.Head : 1) * rbScrap(),
-    repair: K.Arms === 'Repair Arms' ? 0.01+0.005*T.Arms : 0, slam: 0.6+0.15*T.Legs, dashCd: Math.max(0.8, 3-0.25*T.Legs),
+    repair: K.Arms === 'Repair Arms' ? 0.01+0.005*T.Arms : 0, slam: 0.6+0.15*T.Legs, dashCd: Math.max(0.6, (3-0.25*T.Legs)*dashK),
     od: 2.5+0.5*T.Core, heal: 0.1+0.04*T.Core, luck: (K.Head === 'Lucky Helm' ? 0.08+0.03*T.Head : 0) + 0.03*((S.rbs||{}).luck||0),
     rage: K.Arms === 'Rage Arms' ? 0.4+0.08*T.Arms : 0, vamp: K.Torso === 'Vampire Frame' ? 0.03+0.01*T.Torso : 0,
     freeze: K.Core === 'Freeze Core' ? 2+0.4*T.Core : 0, drones, droneMul: K.Torso === 'Drone Bay' ? 1.1+0.05*T.Torso : 1,
-    scale: Math.min(1.9, 1 + sz - nsz), setT, setN, setK, areaC, asets});   // every Big/Gigantic/Colossal part adds its own growth, so one big part is visible
+    scale: Math.min(1.9, 1 + sz - nsz), setT, setN, setK, areaC, asets, wt, cls, smove});   // every Big/Gigantic/Colossal part adds its own growth, so one big part is visible
 }
 const setText = st => st.setK ? TIERS[st.setT].r+' set '+st.setN+'/6: +'+Math.round(st.setK*100)+'% damage and HP'+(st.setN >= 6 ? ', +10% speed' : '') :
   st.setN ? 'No set bonus yet. Wear 3 parts of the same rarity ('+TIERS[st.setT].r+' '+st.setN+'/3)' : '';
@@ -2422,7 +2446,7 @@ function enemyShoot(e){
 function updateEnemies(dt){
   for (const e of enemies){
     if (e.dead) continue;
-    e.fireT -= dt*(e.slowT > 0 ? 0.5 : 1); e.hitT -= dt; e.aggro -= dt; e.slowT -= dt;
+    e.fireT -= dt*(e.stunT > 0 ? 0 : e.slowT > 0 ? 0.5 : 1); e.hitT -= dt; e.aggro -= dt; e.slowT -= dt; if (e.stunT > 0){ e.stunT -= dt; if (R() < dt*6) parts.push({x:e.x + rr(-e.r, e.r)*0.7, y:e.y + rr(-e.r, e.r)*0.7, h:rr(6, 26)*e.sc, vh:20, vx:0, vy:0, life:0.4, max:0.4, col:'#bff4ff', s:1.6}); }   // stunned by a special move
     if (e.burnT > 0){ e.burnT -= dt; e.burnAcc = (e.burnAcc||0) + dt; if (e.burnAcc >= 0.5){ e.burnAcc = 0; BURN_TICK = true; hurtEnemy(e, Math.max(1, e.burnD), false); BURN_TICK = false; burst(e.x, e.y, '#ff7a1a', 4, 60); } if (e.dead) continue; }   // Magma set burn
     if (e.burnT > 0){ e.burnT -= dt; e.burnAcc = (e.burnAcc||0) + dt; if (R() < 0.4) parts.push({x:e.x+rr(-e.r,e.r)*0.6, y:e.y+rr(-e.r,e.r)*0.6, h:rr(4,20)*e.sc, vh:40, vx:0, vy:0, life:0.4, max:0.4, col:R()<0.5?'#ff7a1a':'#ffd23f', s:3});
       if (e.burnAcc >= 0.4){ e.burnAcc = 0; hurtEnemy(e, e.burnD, false); if (e.dead) continue; } }
@@ -2468,7 +2492,7 @@ function updateEnemies(dt){
       let dx = tx-e.x, dy = ty-e.y; const d = Math.hypot(dx,dy) || 1; dx/=d; dy/=d;
       if (e.strafeT > 0){ e.strafeT -= dt; const sx=-dy*e.sd, sy=dx*e.sd; dx=dx*0.25+sx; dy=dy*0.25+sy; }
       const ox=e.x, oy=e.y;
-      const sp = (e.slow ? e.spd*0.45 : e.spd) * (e.slowT > 0 ? 0.45 : 1) * (SLUG_K && !e.pvp && Math.hypot(e.x - P.x, e.y - P.y) < 300 ? 1 - SLUG_K : 1); e.slow = false;   // Bog Slug: bots near you are slower
+      const sp = (e.slow ? e.spd*0.45 : e.spd) * (e.stunT > 0 ? 0 : e.slowT > 0 ? 0.45 : 1) * (SLUG_K && !e.pvp && Math.hypot(e.x - P.x, e.y - P.y) < 300 ? 1 - SLUG_K : 1); e.slow = false;   // Bog Slug: bots near you are slower
       e.x += dx*sp*dt; e.y += dy*sp*dt;
       collide(e,false); arenaClamp(e);
       if (Math.hypot(e.x-ox,e.y-oy) < sp*dt*0.3){ e.stuckT += dt; if (e.stuckT > 0.35){ e.strafeT = 0.8; e.sd = R()<0.5?1:-1; e.stuckT = 0; } }
@@ -2971,7 +2995,7 @@ if (!S.secretV){ S.secretV = 1; for (const q of S.parts || []) if (q.tier === 8)
 for (const q of S.parts || []) if (q.base && q.plus){ const exp = Math.round(q.base*(1 + 0.12*q.plus)); if (q.power > exp*1.03) q.base = Math.round(q.power/(1 + 0.12*q.plus)); }
 // what's new: shown once after an update
 // what's new, shown once to returning players as a few short messages (one long one took over the screen)
-const NEWS_VER = 27, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
+const NEWS_VER = 28, NEWS8 = ['NEW: boss title cards, a fight timer with your best time, and a scrap bonus every time you beat your record.',
   'NEW: Equip best and the equip prompt now count set bonuses, and the Workshop warns when a part would break your set.',
   'NEW: scrapping good parts, releasing pets and rebirth ask twice. Codes & Save can undo a New game or a loaded save code.',
   'NEW: Settings > Motion turns off screen shake and flashes. On phones, every key now has a button or a tap, and you can pinch to zoom.',
@@ -3014,7 +3038,8 @@ const NEWS_VER = 27, NEWS8 = ['NEW: boss title cards, a fight timer with your be
   'Workshop: save 3 builds and swap in one click, plus 4 PART SETS (Jungle, Frost, Magma, Clockwork) for wearing 3 parts from one area.',
   'Pets now do a move on their own every few seconds. New: photo mode (P) can save a picture, change any key in Settings, and color-blind shapes.'];   // v25: story, builds, sets, pet moves
   NEWS26 = ['WINTER FEST (Dec 15 to Jan 6)! A gift tree at your base has a present for you every day, snow falls at base, and Gift Bots full of presents run around the areas. Open 3 presents for the Candy Cane skin.'];   // v26: Winter Fest
-  NEWS = ['Lost to a boss? The new Try again button rebuilds your mech right at the arena.', 'Photo mode (P) has 7 filters and a name stamp with your mech\'s name.', 'New in Settings > Controls: Auto-fire shoots the closest bot for you, so you only steer. Great on phones!'];   // v27
+  NEWS27 = ['Lost to a boss? The new Try again button rebuilds your mech right at the arena.', 'Photo mode (P) has 7 filters and a name stamp with your mech\'s name.', 'New in Settings > Controls: Auto-fire shoots the closest bot for you, so you only steer. Great on phones!'];   // v27
+  NEWS = ['BUILD STYLES! Light mechs are faster, Heavy mechs hit harder with their Pulse, Balanced ones get a bit of both. See yours in the Workshop (B).', 'Wear 4 parts from the same area and your Pulse gets a SPECIAL MOVE, like Deep Freeze or Fire Ring. Every area has its own!'];   // v28: build styles
 if (S.mechBuilt && (S.zBeat||0) >= 1) setTimeout(() => { if (!bountyDone()) note('TODAY\'S BOUNTY: ' + bountyText() + '. Beat one today for a big prize!', '#ffd23f'); }, 14000);   // once per visit
 if (S.newsSeen !== NEWS_VER){ if (S.mechBuilt) NEWS.forEach((t, k) => setTimeout(() => note('NEW: ' + t, '#5fe0ff'), 4500 + k*2500)); S.newsSeen = NEWS_VER; }   // only the newest update, not the whole history
 { const w = $('whatsNew'); if (w){ w.innerHTML = '<b>What\'s new</b>'; const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '18px'; for (const t of NEWS){ const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); } w.appendChild(ul); w.hidden = false; } }   // title screen: the newest changes
@@ -3999,6 +4024,16 @@ function toggleBay(force){
   if (on) renderBay();
 }
 let bayFilter = 'All', BAY_SHOW = 60;   // big inventories show the strongest 60 parts first, with Show more
+function buildStyleHTML(st){   // the build style and special move, shown while you build
+  const c = st.cls >= 0 ? BUILD_CLS[st.cls] : null, bar = [0, 1, 2].map(i => '<span style="display:inline-block;padding:0 6px;border:1px solid '+BUILD_CLS[i].col+';'+(i === st.cls ? 'background:'+BUILD_CLS[i].col+';color:#10131c' : 'color:'+BUILD_CLS[i].col)+'">'+BUILD_CLS[i].n+'</span>').join('');
+  let h = '<div style="grid-column:1/-1"><span class="label">Build style (weight '+st.wt+': Light 10 or less, Heavy 15 or more)</span><div style="font-size:.85rem;margin:3px 0;padding:0;background:none;flex-direction:row;flex-wrap:wrap;gap:4px">'+bar+'</div>'+
+    '<div style="font-size:.85rem;color:'+(c ? c.col : '#9aa6bd')+'">'+(c ? c.n+': '+c.fx : 'Fill all 6 slots to get a build style.')+'</div></div>';
+  let bestA = 0, bestN = 0; for (const a in st.areaC || {}) if (st.areaC[a] > bestN){ bestN = st.areaC[a]; bestA = +a; }
+  h += '<div style="grid-column:1/-1"><span class="label">Special move ('+SMOVE_NEED+' parts from one area)</span><div style="font-size:.85rem;color:'+(st.smove ? ZONES[st.smove-1].acc : '#c9d2e3')+'">'+
+    (st.smove ? '★ '+SMOVES[st.smove].n+' ('+ZONES[st.smove-1].n+'): '+SMOVES[st.smove].fx+'. It goes off with your Pulse ('+(isTouch ? 'Pulse button' : padMode ? 'X' : 'Q')+').'
+      : bestA ? ZONES[bestA-1].n+' '+Math.min(bestN, SMOVE_NEED)+'/'+SMOVE_NEED+': '+SMOVES[bestA].n+', '+SMOVES[bestA].fx+'.' : 'Wear '+SMOVE_NEED+' parts from the same area.')+'</div></div>';
+  return h;
+}
 function renderBay(){
   ST = stats();
   $('slots').innerHTML = SLOTS.map(sl => { const p = partById(S.eq[sl]);
@@ -4008,7 +4043,7 @@ function renderBay(){
   $('statgrid').innerHTML = st.map(([k,v]) => '<div><span class="label">'+k+'</span><b>'+v+'</b></div>').join('') +
     (ST.setN ? '<div style="grid-column:1/-1"><span class="label">Set bonus</span><b style="color:'+(ST.setK ? TIERS[ST.setT].c : '#9aa6bd')+'">'+setText(ST)+'</b></div>' : '') +
     '<div style="grid-column:1/-1"><span class="label">Part sets (3 parts from one area)</span>' + PSETS.map(q => { const n = Math.min(3, (ST.areaC||{})[q.a]||0), on = n >= 3;
-      return '<div style="font-size:.85rem;color:'+(on ? ZONES[q.a-1].acc : n ? '#c9d2e3' : '#7f8aa3')+'">'+(on ? '★ ' : '')+q.n+' ('+ZONES[q.a-1].n+' parts) '+n+'/3: '+q.fx+'</div>'; }).join('') + '</div>';
+      return '<div style="font-size:.85rem;color:'+(on ? ZONES[q.a-1].acc : n ? '#c9d2e3' : '#7f8aa3')+'">'+(on ? '★ ' : '')+q.n+' ('+ZONES[q.a-1].n+' parts) '+n+'/3: '+q.fx+'</div>'; }).join('') + '</div>' + buildStyleHTML(ST);
   const cost = upCost(S.core);
   $('upBtn').textContent = 'Core Lv '+S.core+' → '+(S.core+1)+' ('+cost+' scrap)';
   $('upBtn').disabled = S.scrap < cost || S.core >= 50;
@@ -4033,9 +4068,12 @@ function renderBay(){
     const diff = eq || !cur ? null : p.power - cur.power, plus = p.plus || 0, upC = partUpCost(p), canFuse = !eq && !pad && !lk && p.tier < NR && (dupes[p.name+'|'+p.tier]||0) >= 3;
     // a stronger part that would break your set bonus gets a warning (checked with the real stats)
     let breaks = false; if (diff > 0 && baseSt.setK){ const was = S.eq[p.slot]; S.eq[p.slot] = p.id; const t = stats(); S.eq[p.slot] = was; breaks = t.setK < baseSt.setK && t.dmg*t.maxhp <= baseSt.dmg*baseSt.maxhp; }
-    const cmp = diff === null ? '' : ' <b style="color:'+(breaks ? '#ffcf3a' : diff > 0 ? '#7ee08a' : diff < 0 ? '#ff8c7a' : '#9aa6bd')+'">'+(diff > 0 ? '+' : '')+diff+' vs equipped'+(breaks ? ', but breaks your set' : '')+'</b>';
+    let cmp = diff === null ? '' : ' <b style="color:'+(breaks ? '#ffcf3a' : diff > 0 ? '#7ee08a' : diff < 0 ? '#ff8c7a' : '#9aa6bd')+'">'+(diff > 0 ? '+' : '')+diff+' vs equipped'+(breaks ? ', but breaks your set' : '')+'</b>';
+    if (!eq && cur && baseSt.cls >= 0){ const was = S.eq[p.slot]; S.eq[p.slot] = p.id; const t = stats(); S.eq[p.slot] = was;   // would it change your build style or special move?
+      if (t.cls !== baseSt.cls) cmp += ' <b style="color:'+BUILD_CLS[t.cls].col+'">· makes you '+BUILD_CLS[t.cls].n+'</b>';
+      if (t.smove && t.smove !== baseSt.smove) cmp += ' <b style="color:'+ZONES[t.smove-1].acc+'">· unlocks '+SMOVES[t.smove].n+'</b>'; else if (baseSt.smove && !t.smove) cmp += ' <b style="color:#ff8c7a">· loses '+SMOVES[baseSt.smove].n+'</b>'; }
     return '<div class="row'+(eq?' eq':'')+(pad?' pad':'')+'"><div class="nm" style="color:'+(p.od ? '#ff5cf0' : TIERS[p.tier].c)+'">'+(p.id > BAY_NEW ? '<span style="background:#ffd23f;color:#10131c;padding:0 4px;margin-right:5px;font-size:.7em;vertical-align:middle">NEW</span>' : '')+(lk ? '[LOCKED] ' : '')+(p.od ? 'OVERDRIVE ' : '')+p.name+(plus ? ' +'+plus : '')+cmp+
-      '<small>'+(p.size>1 ? SIZES[p.size].n.toUpperCase()+' · ' : '')+TIERS[p.tier].r+' · '+(p.slot==='Weapon' ? weaponCat(kindOf(p)) : p.slot)+' · +'+p.power+' power · '+ZONES[(p.area||1)-1].n+(eq?' · equipped':'')+(pad?' · on display pad':'')+'</small><small style="color:#c9d2e3">'+perkText(p)+'</small></div>'+
+      '<small>'+(p.size>1 ? SIZES[p.size].n.toUpperCase()+' · ' : '')+TIERS[p.tier].r+' · '+W_NAME[Math.min(4, partW(p))]+' · '+(p.slot==='Weapon' ? weaponCat(kindOf(p)) : p.slot)+' · +'+p.power+' power · '+ZONES[(p.area||1)-1].n+(eq?' · equipped':'')+(pad?' · on display pad':'')+'</small><small style="color:#c9d2e3">'+perkText(p)+'</small></div>'+
       (eq ? '' : '<button class="btn" data-eq="'+p.id+'">Install</button>')+
       (eq ? '' : pad ? '<button class="btn" data-un="'+p.id+'">Unpad</button>' : (freePad ? '<button class="btn" data-pad="'+p.id+'">Pad</button>' : ''))+
       (plus < 10 ? '<button class="btn" data-upg="'+p.id+'"'+(S.scrap < upC ? ' disabled' : '')+'>Upgrade +'+(plus+1)+' ('+upC+')</button>' : '')+
@@ -4349,10 +4387,33 @@ function pulse(){
   if (ST.K.Core === 'Singularity Core'){ P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp*ST.heal); ring(P.x,P.y,'#ff4f93',90); }
   ring(P.x,P.y,'#5fe0ff',110); ring(P.x,P.y,'#ffffff',70); burst(P.x,P.y,'#5fe0ff',24,220);
   for (const e of targets()) if (!e.dead && dist(e,P) <= 110 + e.r) hurtEnemy(e, ST.pulse);
+  if (ST.smove) specialMove(ST.smove);
+}
+function specialMove(a){   // 4 parts from one area: the Pulse also does that area's move
+  const M = SMOVES[a], col = ZONES[a-1].acc, near = r => enemies.filter(e => !e.dead && !e.hid && !e.pvp && !e.drone && dist(e, P) <= r + e.r);
+  const stun = (e, t) => { e.stunT = Math.max(e.stunT||0, e.kind === 'boss' || e.mini ? t*0.35 : t); };   // bosses shrug it off faster
+  const pull = (e, k) => { const d = dist(e, P), keep = P.r + e.r + 20; if (d > keep){ const m = (d - keep)*k; e.x += (P.x - e.x)/d*m; e.y += (P.y - e.y)/d*m; collide(e, false); } };
+  const push = (e, m) => { const d = dist(e, P) || 1; e.x += (e.x - P.x)/d*m; e.y += (e.y - P.y)/d*m; collide(e, false); };
+  floater(P.x, P.y, M.n.toUpperCase() + '!', col, 80, 15); ring(P.x, P.y, col, 170); burst(P.x, P.y, col, 30, 260);
+  if (a === 1) for (const e of near(260)) if (e.kind !== 'boss') pull(e, 0.7);
+  if (a === 2) for (const e of near(180)){ stun(e, 2.2); burst(e.x, e.y, '#4fbf5a', 8, 80); }
+  if (a === 3) for (const e of near(190)){ if (e.kind !== 'boss') push(e, 110); e.slowT = Math.max(e.slowT||0, 2.5); }
+  if (a === 4) for (const e of near(170)){ stun(e, 2.5); burst(e.x, e.y, '#bff4ff', 10, 90); }
+  if (a === 5) enemies.filter(e => !e.dead && !e.hid && !e.pvp && dist(e, P) <= 340).sort((x, y) => dist(x, P) - dist(y, P)).slice(0, 5).forEach(e => {
+    hurtEnemy(e, ST.pulse*0.6); for (let k=1;k<6;k++){ const q = k/6; parts.push({x:P.x + (e.x - P.x)*q + rr(-6,6), y:P.y + (e.y - P.y)*q + rr(-6,6), h:20, vh:0, vx:0, vy:0, life:0.3, max:0.3, col:'#7ee0ff', s:2}); } });
+  if (a === 6) for (const e of near(200)){ e.burnT = 4; e.burnD = Math.max(e.burnD||0, ST.pulse*0.15); }
+  if (a === 7){ const L = near(260); for (const e of L) if (e.kind !== 'boss') pull(e, 0.8); for (const e of L) hurtEnemy(e, ST.pulse*0.4); }
+  if (a === 8){ P.guardT = clock + 3; ring(P.x, P.y, '#ffe27a', 60); }
+  if (a === 9){ const m = muzzle(); for (let k=0;k<12;k++){ const an = k*0.5236; bullets.push({x:P.x, y:P.y, h:m.h, vx:Math.cos(an)*520, vy:Math.sin(an)*520, life:0.7, dmg:ST.pulse*0.35, from:'p', col:'#d9a8ff', r:4, pierce:new Set()}); } }
+  if (a === 10){ P.hp = Math.min(ST.maxhp, P.hp + ST.maxhp*0.2); floater(P.x, P.y, '+HEAL', '#7ee08a', 60); for (const e of near(160)) if (e.kind !== 'boss') push(e, 70); }
+  if (a === 11) for (const e of near(200)){ e.burnT = 5; e.burnD = Math.max(e.burnD||0, ST.pulse*0.1); e.slowT = Math.max(e.slowT||0, 3); burst(e.x, e.y, '#9be84a', 6, 60); }
+  if (a === 12) for (const e of near(170)){ stun(e, 1.5); hurtEnemy(e, ST.pulse*0.5); }
+  if (a === 13){ P.ocT = clock + 5; }
 }
 function hurtPlayer(d, src, pvp){
   if (P.dead || (S.adm && S.adm.god)) return;
   if (!pvp) d *= diff().dmg;
+  if (P.guardT > clock) d *= 0.4;   // Star Shield special move
   if (!pvp && src && src.mod === 'Vampire' && !src.dead && src.hp < src.max){ src.hp = Math.min(src.max, src.hp + src.max*0.08); floater(src.x, src.y, '+HEAL', '#ff3b5c', 40*src.sc); ring(src.x, src.y, '#ff3b5c', 26*src.sc); }   // Vampire elite drinks 8% health back on every hit
   if (!pvp && PET_BUBBLE){ PET_BUBBLE = 0; floater(P.x, P.y, 'BUBBLE BLOCK', '#3fe0c8'); ring(P.x, P.y, '#3fe0c8', 34); sfx('shield'); return; }   // Tide Turtle's bubble shield
   if (!pvp && R() < Math.min(0.35, petV('block'))){ floater(P.x, P.y, 'BLOCKED', '#3fe0c8'); ring(P.x, P.y, '#3fe0c8', 30); return; }   // Tide Turtle
@@ -4538,7 +4599,7 @@ function updatePlayer(dt){
   P.face += clamp(angDiff(want, P.face), -rate*dt, rate*dt);
   if ((firing || touchFire) && (flee || P.carry) && P.fireT <= 0){ P.fireT = 0.8; floater(P.x, P.y, 'WEAPONS LOCKED', '#ff8c7a', P.inMech ? 60 : 30); sfx('click'); }
   if (railOn() || RAIL.ch || RAIL.cols.length || RAIL.beam) railTick(dt, railOn() && (firing || touchFire) && !flee && !P.carry && !P.dead);
-  if (!railOn() && (firing || touchFire || AUTO_SHOOT) && !flee && !P.carry && P.fireT <= 0 && Math.abs(angDiff(aim, P.face)) < 0.6){ const wk = P.inMech ? cs.weapon : 'Pilot'; if (wk === 'Minigun') P.spin = Math.min(1, (P.spin||0) + 0.07); P.fireT = cs.cd * (WCD[wk]||1) * (P.odT > 0 && P.inMech ? 0.5 : 1) * (wk === 'Minigun' ? 1.6 - P.spin : 1); fire(); }
+  if (!railOn() && (firing || touchFire || AUTO_SHOOT) && !flee && !P.carry && P.fireT <= 0 && Math.abs(angDiff(aim, P.face)) < 0.6){ const wk = P.inMech ? cs.weapon : 'Pilot'; if (wk === 'Minigun') P.spin = Math.min(1, (P.spin||0) + 0.07); P.fireT = cs.cd * (WCD[wk]||1) * (P.odT > 0 && P.inMech ? 0.5 : 1) * (P.ocT > clock ? 0.6 : 1) * (wk === 'Minigun' ? 1.6 - P.spin : 1); fire(); }
   if (P.inMech && ST.repair) P.hp = Math.min(cs.maxhp, P.hp + cs.maxhp*ST.repair*dt);
   if (P.regenT <= 0 && !RUSH.on) P.hp = Math.min(cs.maxhp, P.hp + cs.maxhp*(P.inMech && ST.K.Legs === 'Strider Legs' ? 0.04 : 0.02)*dt);
   if (Math.hypot(P.x-REPAIR.x, P.y-REPAIR.y) < 50) P.hp = Math.min(cs.maxhp, P.hp + cs.maxhp*0.3*dt);
@@ -7046,7 +7107,8 @@ function drawHUDInner(){
     text(c >= 1 ? 'INFERNO RAIL READY: LET GO!' : c > 0 ? 'CHARGING ' + Math.round(c*100) + '%' : (isTouch ? 'HOLD FIRE TO CHARGE' : padMode ? 'HOLD RT TO CHARGE' : 'HOLD CLICK TO CHARGE'), W/2, H-40, '#fff', 8, 'center'); }
   px(6,H-20,90,14,'rgba(8,12,24,.58)');
   px(9,H-17,84*(1-P.pulseT/PULSE_CD),8, P.pulseT<=0 ? '#5fe0ff' : '#2b6f84');
-  text(flee ? 'PULSE LOCKED' : P.pulseT<=0 ? (padMode ? 'X PULSE READY' : isTouch ? 'PULSE READY' : 'Q PULSE READY') : 'PULSE '+Math.ceil(P.pulseT), 51, H-17, flee ? '#ff8c7a' : '#fff', 8, 'center');
+  { const pn = P.inMech && ST.smove ? SMOVES[ST.smove].n.toUpperCase() : null;   // a special move shows its name on the pulse bar
+    text(flee ? 'PULSE LOCKED' : P.pulseT<=0 ? (pn ? (padMode ? 'X ' : isTouch ? '' : 'Q ') + pn : padMode ? 'X PULSE READY' : isTouch ? 'PULSE READY' : 'Q PULSE READY') : 'PULSE '+Math.ceil(P.pulseT), 51, H-17, flee ? '#ff8c7a' : pn ? ZONES[ST.smove-1].acc : '#fff', 8, 'center'); }
   const abName = !P.inMech ? 'DODGE' : ST.K.Legs === 'Jet Wings' ? (P.fly ? 'LAND' : 'FLY') : ST.K.Legs === 'Thruster Legs' ? 'DASH' : ST.K.Legs === 'Piston Legs' ? 'SLAM' : ST.K.Legs === 'Spider Legs' ? 'WEB' : null;
   if (abName){ px(100,H-20,90,14,'rgba(8,12,24,.58)'); px(103,H-17,84*(P.abT > 0 ? 1-P.abT/(P.inMech ? (abName==='SLAM'?5:abName==='WEB'?4:ST.dashCd) : 1.4) : 1),8, P.abT<=0 ? '#ffcf3a' : '#7a6420');
     text(P.abT<=0 ? (padMode ? 'LB ' : isTouch ? '' : 'X ')+abName : abName+' '+Math.ceil(P.abT), 145, H-17, '#fff', 8, 'center'); }
